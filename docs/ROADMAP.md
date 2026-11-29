@@ -33,13 +33,14 @@ Chaque lot est livré par une pull request vers `develop` (voir la section Git d
       joueur quitte
 - [x] Minuteur tenu par le serveur, le même chez tous : pause, reprise, ajout de temps
 - [x] Chat écrit entre le maître du jeu et les joueurs
-- [ ] Écran d'histoire d'intro, au lancement, tiré du scénario (lot 10)
+- [x] Écran d'histoire d'intro, au lancement, tiré du scénario (lot 10a)
 - [x] Missions « code » et « mot ou phrase », avec leurs déclencheurs : manuel, dès le début, après
       une autre mission, mot ou phrase écrit dans le chat (voir
       [Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md))
 - [ ] Indices envoyés à tout moment : texte et image (v1), audio (v1.1) ; le texte est fait (lot 9a)
 - [x] Fin de partie : victoire, défaite ou fin manuelle, et son récapitulatif
-- [ ] Scénarios : une partie préparée et réutilisable, gardée un temps limité
+- [x] Scénarios : une partie préparée et réutilisable, gardée un temps limité (48 h après sa dernière
+      modification) ; les indices préparés suivent (lot 10b)
 - Plus tard (v1.1 et v2) : notifications push, journal complet côté maître du jeu, indices liés aux
   missions, nouveaux types de mission, mode écran partagé, historique, premium. Le détail est dans
   [Produit/01_VISION_ET_VOCABULAIRE.md](./Produit/01_VISION_ET_VOCABULAIRE.md).
@@ -375,8 +376,38 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
      - Décision : l'identifiant réservé avant l'envoi de l'image borne ce qu'un maître du jeu peut
        mettre dans Storage (une image par indice, 100 indices par partie) ; sans lui, rien ne
        limiterait les fichiers envoyés hors de tout indice.
-10. **Scénarios** : éditeur, expiration (TTL), créer une partie depuis un scénario ; l'histoire
-    d'intro, affichée au lancement, vient du scénario.
+10. **Scénarios**, en deux pull requests :
+    - 10a, **les scénarios** : mes scénarios (titre, durée, intro, missions), gardés 48 h après leur
+      dernière modification ; créer une partie depuis un scénario ; l'intro en plein écran au
+      lancement, pour tous, relisible ensuite.
+      - [x] `saveScenario`, `deleteScenario`, `saveScenarioMission`, `deleteScenarioMission` : un
+            scénario est un seul document (`scenarios/{id}`, missions et réponses comprises, lu par
+            son propriétaire seul), que chaque écriture garde 48 h de plus (`expiresAt`) ; le TTL de
+            Firestore le supprime plus tard, le code le tient déjà pour absent (comme celui d'un
+            autre) ; 10 scénarios par utilisateur, les expirés à part ; une mission vérifiée comme
+            celle d'une partie (cercles, mots-clés) ; la suppression du compte emporte ses
+            scénarios ; règle et index (avec la politique TTL) déclarés ; testés
+      - [x] `createGame` depuis un scénario : une copie de ses missions, leurs identifiants et leur
+            ordre gardés, dans la transaction de la création ; l'intro attend le lancement
+            (`private/setup`), que `startGame` révèle dans la partie : un client ne la lit pas en
+            salle d'attente ; une modification du scénario ensuite laisse la partie telle quelle
+      - [x] App : « Mes scénarios » sur l'accueil (la liste, le temps restant), l'écran Scénario
+            (titre, durée, intro, missions par l'écran Mission, créer une partie, supprimer) ; la
+            création de partie prise du scénario (titre et durée proposés) ; l'intro en plein écran
+            à l'arrivée sur l'écran de jeu depuis la salle d'attente au lancement, jamais à une
+            réouverture, et une carte « Relire l'intro »
+      - [x] Vérifié contre les émulateurs sur un émulateur Android (API 36), en français : un scénario
+            créé (titre, durée, intro), rouvert avec « Expire dans 48 h », renommé et enregistré
+            (l'échéance repoussée) ; deux missions écrites par l'écran Mission, la seconde après la
+            première ; une partie créée depuis lui (titre et durée proposés), ses missions dans
+            l'ordre ; l'intro absente de la partie avant le lancement, en plein écran chez le maître
+            du jeu au lancement, relue par la carte, pas à la réouverture depuis l'accueil ; chez un
+            joueur, l'intro d'un scénario d'un maître du jeu joué par un script, au lancement ; le
+            scénario supprimé, la partie gardant sa copie
+      - [ ] Non vérifié : changer ou supprimer une mission d'un scénario depuis l'app (testé par le
+            backend) ; iOS (aucun code natif dans ce lot) ; la politique TTL sur le vrai projet
+    - 10b, **les indices préparés** : texte et image, rangés dans le scénario, envoyés en un geste
+      pendant la partie.
 11. **Finitions v1** : animations, accessibilité, langues, remontée des crashs, publication.
     - [x] Retouches après un premier essai sur un téléphone (2026-11-27) : les transitions de la
           première version (glissements, fondu entre les deux côtés de la session) ; l'accueil qui
@@ -401,6 +432,11 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   démarrage à froid (1,3 à 2,3 s) se tolère pour les gestes du maître du jeu, et la validation des
   réponses se mesurera sur un vrai téléphone après le déploiement avant de décider. L'option
   s'ajoute en une ligne, fonction par fonction.
+- **Lot 10 découpé en 10a et 10b** (décidé le 2026-11-29) : les scénarios, puis leurs indices
+  préparés. **Un scénario est gardé 48 h après sa dernière modification** (à vie pour les premiums,
+  plus tard) : le TTL de Firestore le supprime ensuite, en général dans les 24 h, et le code le tient
+  pour absent dès son heure passée. L'intro s'affiche en plein écran pour tous au lancement, puis se
+  relit depuis l'écran de jeu.
 - **Lot 9 découpé en 9a et 9b** (décidé le 2026-11-29) : les indices texte, puis les images
   (galerie et appareil photo). Un joueur est averti d'un indice par un bandeau, le son de
   notification et une vibration ; le maître du jeu peut retirer un indice envoyé par erreur.
@@ -432,11 +468,6 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
 
 - **Présence en ligne** (« joueur connecté ») : Firestore ne la fournit pas. La Realtime Database
   pourrait servir à elle seule, si on la veut en v1.
-- **Expiration des scénarios** : 24 ou 48 h (durée exacte à trancher), réglée côté serveur ; à vie pour les
-  premiums, plus tard. Le TTL de Firestore supprime le document seul, sans ses sous-collections ni
-  les fichiers de Storage, en général dans les 24 h (vérifié, voir
-  [ADR-0004](./adr/0004-firestore-et-le-serveur-source-de-verite.md)) : suppression en cascade des
-  médias par une fonction.
 - **Remontée des crashs** : Crashlytics n'est pas encore branché. Sur iOS, il passera par le code
   Kotlin et le paquet de liaison, jamais par un paquet SwiftPM ajouté à la main (voir
   [iosApp/CLAUDE.md](../iosApp/CLAUDE.md)).

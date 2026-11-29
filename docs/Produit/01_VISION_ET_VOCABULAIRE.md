@@ -27,7 +27,8 @@ documentation.
 
 1. **Préparer** (optionnel, en amont) : il crée un scénario, avec l'histoire d'intro (du texte, plus
    tard une image ou un audio d'ambiance), les missions avec leurs réponses et leurs déclencheurs, et
-   les indices préparés. Le scénario expire au bout d'un temps réglé côté serveur.
+   les indices préparés. Le scénario est gardé 48 h après sa dernière modification, puis supprimé ;
+   une partie créée depuis lui garde sa copie.
 2. **Créer la partie**, depuis un scénario ou de zéro : titre, durée, nombre maximum de joueurs
    (optionnel).
 3. **Inviter** : code de partie, QR code, lien de partage.
@@ -47,7 +48,8 @@ documentation.
 
 1. Il rejoint par code, QR code ou lien, **sans compte obligatoire** (en invité).
 2. Salle d'attente : il voit les autres joueurs et attend le lancement.
-3. **Intro** : l'histoire s'affiche au lancement, en plein écran.
+3. **Intro** : l'histoire s'affiche au lancement, en plein écran, pour le MJ comme pour les joueurs ;
+   le minuteur tourne déjà. Elle se relit depuis l'écran de jeu.
 4. **Écran de jeu** : le minuteur toujours visible, les missions actives à résoudre (un champ de
    code ou de texte, un retour immédiat bon ou mauvais), les indices reçus (avec vibration), le chat.
 5. **Fin** : un écran de succès ou de défaite, avec le récapitulatif.

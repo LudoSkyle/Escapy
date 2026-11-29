@@ -61,6 +61,10 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   donnée du client. Tout fichier part avec ce qui le porte (l'indice, la partie) : une suppression
   Firestore ne touche pas Storage. Sur les émulateurs, le bucket est `demo-escapy.appspot.com`
   (`adminBucket()` dans les tests).
+- **TTL** : la politique TTL d'un champ se déclare dans `firestore.indexes.json` (`fieldOverrides`,
+  `"ttl": true`) et se déploie avec les index. Le TTL supprime en retard (jusqu'à 24 h) et l'émulateur
+  ne l'applique pas : le code tient lui-même un document expiré pour absent, et les tests écrivent une
+  heure passée par le SDK Admin.
 - **Index** : une requête composée (égalité et plage, `array-contains` et tri) demande un index dans
   `firestore.indexes.json`, que l'émulateur n'exige pas ; il se déploie avec les règles
   (`--only firestore`). Une fonction planifiée (`onSchedule`) demande Cloud Scheduler, que le premier

@@ -69,8 +69,10 @@ lancement, après une autre, à la main ou par un mot-clé qu'un joueur écrit d
 résolvent sur le serveur et font la victoire ; le maître du jeu lit le journal des réponses et des
 déblocages (8b). Le maître du jeu envoie des indices texte, que les joueurs reçoivent avec un son et
 une vibration (9a), ou des images de la galerie ou de l'appareil photo, envoyées sur Storage (9b).
-La suite arrive dans l'ordre de la
-[feuille de route](./docs/ROADMAP.md).
+Le maître du jeu
+prépare des scénarios (titre, durée, intro, missions), gardés 48 h après leur dernière modification, et
+crée une partie depuis l'un d'eux, dont l'intro s'affiche au lancement (10a) ; les indices préparés
+suivent (10b). La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
 

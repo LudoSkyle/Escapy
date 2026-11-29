@@ -12,9 +12,13 @@ et iOS, dans `shared/src/commonMain`.
 
 L'app a deux côtés : sans session (`Route.Welcome` : se connecter, s'inscrire, jouer en invité ;
 puis `Route.SignIn`, `Route.SignUp`, `Route.ForgotPassword(email)`) et avec (`Route.Home` :
-rejoindre ou créer une partie, puis `Route.CreateGame`, `Route.WaitingRoom(gameId)` et, une fois la
-partie lancée, `Route.Play(gameId)`, qui remplace la salle d'attente ; la salle d'attente d'une
-partie déjà lancée laisse aussitôt place au jeu). La session, lue par `MainViewModel` depuis
+rejoindre ou créer une partie, puis `Route.CreateGame(scenarioId?)`, `Route.WaitingRoom(gameId)` et,
+une fois la partie lancée, `Route.Play(gameId, isLaunch)`, qui remplace la salle d'attente ; la salle
+d'attente d'une partie déjà lancée laisse aussitôt place au jeu. `isLaunch` dit que la salle
+d'attente a vu la partie en attente puis lancée : l'intro s'affiche alors en plein écran, jamais à
+une réouverture depuis l'accueil. Les scénarios : `Route.Scenarios`, `Route.Scenario(scenarioId?)`.
+`Route.EditMission(target, missionId?)` écrit une mission d'une partie ou d'un scénario
+(`MissionTarget`, sérialisable comme toute route), par un `MissionStore` propre à chaque cible). La session, lue par `MainViewModel` depuis
 Firebase Auth, décide de la racine du back stack :
 
 - tant que la première session n'est pas lue, puis, connecté, tant que son profil n'est pas là (les
