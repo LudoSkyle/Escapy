@@ -1,7 +1,9 @@
 import { DocumentData, DocumentReference, FieldValue, Transaction } from "firebase-admin/firestore";
 import { failure } from "../core/errors";
 import { db, GAMES, isNotFound, JOIN_CODES, PLAYERS, USER_GAMES, USERS } from "../core/firestore";
+import { bucket } from "../core/storage";
 import { GameMember } from "./game";
+import { gameFilesPrefix } from "./hint";
 
 /** Where a game keeps what no client reads: the players its game master excluded. */
 export function accessOf(game: DocumentReference): DocumentReference {
@@ -62,7 +64,8 @@ export function removePlayer(
 }
 
 /**
- * Deletes a game, its code, its entries in the lists of its members, then its subcollections. Safe to
+ * Deletes a game, its code, its entries in the lists of its members, then its subcollections and its
+ * files. Safe to
  * run again. One transaction for the game and what points to it: a player joining meanwhile is either
  * among the members whose entry goes, or finds no game.
  */
@@ -79,8 +82,10 @@ export async function deleteGame(game: DocumentReference): Promise<void> {
     }
     transaction.delete(game);
   });
-  // The players and the excluded players, once nothing reaches them any more
+  // The players and the excluded players, once nothing reaches them any more; then the images of its
+  // hints, which no Firestore deletion reaches. Run again, both go on where they stopped
   await db().recursiveDelete(game);
+  await bucket().deleteFiles({ prefix: gameFilesPrefix(game.id) });
 }
 
 /**

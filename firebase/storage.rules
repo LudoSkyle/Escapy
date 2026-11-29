@@ -1,9 +1,30 @@
 rules_version = '2';
 
-// No file yet: the images and sounds of the hints open their own paths, with their tests.
+// The images of the hints only; everything else is refused.
 // Tested in functions/test/storageRules.test.ts.
 service firebase.storage {
   match /b/{bucket}/o {
+    function game(gameId) {
+      return firestore.get(/databases/(default)/documents/games/$(gameId)).data;
+    }
+
+    // games/{gameId}/hints/{hintId}.jpg: the image of a hint. The game master sends it once the
+    // server reserved its id (reserveHintImage, counted with the hints of the game), and before the
+    // hint is sent: an image sent is never replaced. The members read it; the functions delete it.
+    match /games/{gameId}/hints/{fileName} {
+      allow read: if request.auth != null && request.auth.uid in game(gameId).memberIds;
+      // Never over an image already there: an overwrite reads as a creation
+      allow create: if request.auth != null
+        && resource == null
+        && fileName.matches('[A-Za-z0-9_-]{1,64}[.]jpg')
+        && request.auth.uid == game(gameId).masterId
+        && firestore.exists(/databases/(default)/documents/games/$(gameId)/hintUploads/$(fileName.split('[.]')[0]))
+        && !firestore.exists(/databases/(default)/documents/games/$(gameId)/hints/$(fileName.split('[.]')[0]))
+        && request.resource.size <= 3 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow update, delete: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }
