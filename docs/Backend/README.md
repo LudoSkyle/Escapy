@@ -32,16 +32,16 @@ Décidés par l'[ADR-0004](../adr/0004-firestore-et-le-serveur-source-de-verite.
 |---|---|---|---|
 | `users/{uid}` | `username`, `avatarId` (1 à 50), `createdAt`, `updatedAt` (horodatages serveur). Ni e-mail ni nom réel | son propriétaire | les fonctions |
 | `users/{uid}/games/{gameId}` | `title`, `isMaster`, `master` (`username`, `avatarId`), `status`, `createdAt` : la liste des parties de l'utilisateur, pour son accueil. Une fiche écrite avant le minuteur n'a pas de `status` : elle est d'une partie en attente | son propriétaire | les fonctions |
-| `games/{gameId}` | `title`, `durationMinutes`, `maxPlayers` (ou `null`), `status` (`WAITING`, `RUNNING`, `PAUSED`, `FINISHED`), `masterId`, `master` (`username`, `avatarId`), `memberIds` (le maître du jeu et les joueurs), `playerCount`, `joinCode`, `createdAt`, `updatedAt` ; une fois lancée : `startedAt`, `runningSince` (l'heure de son lancement ou de sa dernière reprise), `endsAt` (tant qu'elle tourne), `remainingMs` (en pause, et à la fin), `addedMinutes`, `hintCount` (les indices envoyés, retirés compris), `intro` (celle du scénario de la partie, écrite au lancement) ; à la fin : `result` (`WON`, `TIME_UP`, `ENDED_BY_MASTER`), `playedMs` (le temps joué, pauses à part), `finishedAt` | ses membres ; une partie qui n'existe pas se lit absente | les fonctions |
+| `games/{gameId}` | `title`, `durationMinutes`, `maxPlayers` (ou `null`), `status` (`WAITING`, `RUNNING`, `PAUSED`, `FINISHED`), `masterId`, `master` (`username`, `avatarId`), `memberIds` (le maître du jeu et les joueurs), `playerCount`, `joinCode`, `createdAt`, `updatedAt` ; une fois lancée : `startedAt`, `runningSince` (l'heure de son lancement ou de sa dernière reprise), `endsAt` (tant qu'elle tourne), `remainingMs` (en pause, et à la fin), `addedMinutes`, `hintCount` (les indices envoyés, retirés compris, et les images réservées), `pendingHintImages` (les indices image réservés, dont l'image attend son envoi : les règles de Storage le lisent ici), `intro` (celle du scénario de la partie, écrite au lancement) ; à la fin : `result` (`WON`, `TIME_UP`, `ENDED_BY_MASTER`), `playedMs` (le temps joué, pauses à part), `finishedAt` | ses membres ; une partie qui n'existe pas se lit absente | les fonctions |
 | `games/{gameId}/messages/{messageId}` | `authorId`, `author` (`username`, `avatarId`, recopiés du profil), `text` (de 1 à 500 unités UTF-16, pas que des espaces), `sentAt` (horodatage serveur) : un message du chat | les membres de la partie | un membre, en son nom, partie en cours ou en pause avant son heure de fin ; jamais modifié ni supprimé |
 | `games/{gameId}/masterMissions/{missionId}` | Une mission telle que le maître du jeu l'a écrite : `title`, `statement`, `type` (`CODE`, `TEXT`), `answers`, `codeLength` (ou `null`), `trigger` (`MANUAL`, `ON_START`, `AFTER_MISSION` et son `missionId`, ou `CHAT_KEYWORD` et ses `keywords`), `isFinal` ; et son état : `state` (`LOCKED`, `ACTIVE`, `SOLVED`), `createdAt`, `unlockedAt`, `solvedAt`, `solvedBy` (`userId`, `username`), `answerWindow` (`startedAt`, `count` : les réponses de la minute en cours) | le maître du jeu | les fonctions |
 | `games/{gameId}/missions/{missionId}` | Ce qu'en voient les joueurs, créé au déblocage : `title`, `statement`, `type`, `codeLength`, `isFinal`, `state`, `createdAt`, `unlockedAt`, `solvedAt`, `solvedBy` ; **jamais une réponse** | les membres de la partie | les fonctions |
 | `games/{gameId}/events/{eventId}` | Le journal : `type` (`ANSWER`, `MISSION_UNLOCKED`, `MISSION_VALIDATED`), `missionId`, `missionTitle`, `at` (heure du serveur) ; une réponse : `user` (`userId`, `username`), `answer`, `correct` ; un déblocage : `cause` (`ON_START`, `AFTER_MISSION` et `afterMissionTitle`, `MANUAL`, `CHAT_KEYWORD` et `user`, `keyword`) ; une validation : `user` | le maître du jeu | les fonctions |
 | `games/{gameId}/hints/{hintId}` | `type` (`TEXT` ou `IMAGE` ; l'app ignore un type qu'elle ne connaît pas), `text` (1 à 1 000 caractères ; la légende d'une image, qui peut être vide), `imagePath` (le chemin de l'image dans Storage, ou `null`), `sentAt` (horodatage serveur) : un indice envoyé par le maître du jeu | les membres de la partie | les fonctions |
-| `games/{gameId}/hintUploads/{hintId}` | `createdAt` : un indice image réservé, dont le maître du jeu peut envoyer l'image dans Storage ; retiré à l'envoi de l'indice | personne (les règles de Storage le lisent) | les fonctions |
+| `games/{gameId}/preparedHints/{hintId}` | `text`, `hasImage`, `createdAt` (l'ordre du scénario), `sentAt` (`null` jusqu'à l'envoi) : un indice préparé dans le scénario de la partie, que le maître du jeu envoie en un geste ; son image attend dans Storage, au chemin de l'indice | le maître du jeu | les fonctions |
 | `games/{gameId}/players/{uid}` | `username`, `avatarId`, `joinedAt` : un joueur, le maître du jeu à part | les membres de la partie | les fonctions |
 | `games/{gameId}/private/setup` | `intro` : l'intro du scénario d'une partie, gardée jusqu'au lancement | personne | les fonctions |
-| `scenarios/{scenarioId}` | `ownerId`, `title`, `durationMinutes`, `intro` (3 000 caractères au plus, peut être vide), `missions` (dans leur ordre : `id`, `title`, `statement`, `type`, `answers`, `codeLength`, `trigger`, `isFinal`), `createdAt`, `updatedAt`, `expiresAt` (la dernière modification plus 48 h ; le champ du TTL) | son propriétaire, et une liste filtrée sur `ownerId` | les fonctions |
+| `scenarios/{scenarioId}` | `ownerId`, `title`, `durationMinutes`, `intro` (3 000 caractères au plus, peut être vide), `missions` (dans leur ordre : `id`, `title`, `statement`, `type`, `answers`, `codeLength`, `trigger`, `isFinal`), `hints` (les indices préparés, dans leur ordre : `id`, `text`, `hasImage` ; 20 au plus, images réservées comprises), `pendingHintImages` (les images réservées, pas encore jointes à un indice), `createdAt`, `updatedAt`, `expiresAt` (la dernière modification plus 48 h ; le champ du TTL) | son propriétaire, et une liste filtrée sur `ownerId` | les fonctions |
 | `games/{gameId}/private/access` | `excludedIds` : les joueurs exclus, que le code ne laisse plus entrer | personne | les fonctions |
 | `joinCodes/{code}` | `gameId`, `createdAt` : l'index d'unicité des codes de partie | personne | les fonctions |
 | `joinAttempts/{uid}` | `failures`, `windowStartedAt` : les codes inconnus essayés par un utilisateur | personne | les fonctions |
@@ -123,12 +123,24 @@ crée (voir [ROADMAP.md](../ROADMAP.md)).
 - **Le code** a 6 caractères tirés de `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (ni 0, O, 1, I ni L). Il est
   libéré quand la partie est supprimée.
 
-Storage n'ouvre qu'un chemin, `games/{gameId}/hints/{hintId}.jpg`, l'image d'un indice : écrite une
-fois par le maître du jeu, un JPEG de 3 Mo au plus, quand l'indice est réservé
-(`hintUploads/{hintId}`) et pas encore envoyé ; lue par les membres ; supprimée par les fonctions
-seules. Les règles lisent la partie dans Firestore (`firestore.get`, `firestore.exists`). Un envoi
-par-dessus une image déjà là se lit comme une création : la règle exige `resource == null`. Tout
-autre chemin est refusé.
+Storage ouvre deux chemins, tout autre est refusé :
+
+- `games/{gameId}/hints/{hintId}.jpg`, l'image d'un indice : écrite une fois par le maître du jeu, un
+  JPEG de 3 Mo au plus, quand l'indice est réservé (son identifiant dans `pendingHintImages` de la
+  partie, retiré à l'envoi) ; ou copiée là par `createGame` depuis un scénario. **Un membre la lit une
+  fois l'indice envoyé** (son document existe), le maître du jeu toujours ; **personne ne liste le
+  dossier**, où attendent des images pas encore envoyées.
+- `scenarios/{scenarioId}/hints/{hintId}.jpg`, l'image d'un indice préparé : écrite une fois par le
+  propriétaire du scénario, avant son expiration, quand l'indice est réservé (`pendingHintImages` du
+  scénario) ; lue par lui seul.
+
+Les fonctions seules les suppriment. Un envoi par-dessus une image déjà là se lit comme une
+création : les règles exigent `resource == null`.
+
+- **Deux documents Firestore au plus par règle** : Storage n'en laisse pas lire davantage à une
+  évaluation, et l'émulateur ne le vérifie pas. Ce qu'une règle vérifie vit donc dans la partie ou
+  dans le scénario (la réservation, le maître du jeu, les membres, l'expiration), plus, au besoin,
+  l'existence de l'indice envoyé.
 
 - **Pourquoi une réservation** : les règles de Storage ne savent pas compter. Sans elle, un maître du
   jeu (un invité qui crée une partie) pourrait envoyer autant de fichiers qu'il veut hors de tout
@@ -138,6 +150,11 @@ autre chemin est refusé.
   l'image (un fichier déjà absent n'est pas une erreur) ; la suppression d'une partie retire tout
   ce qui commence par `games/{gameId}/`, barre finale comprise, après `recursiveDelete`. Relancée,
   elle reprend où elle s'était arrêtée.
+- **Les images d'un scénario** partent avec lui, quelle que soit la façon (son propriétaire, la
+  suppression du compte, le TTL de Firestore) : `cleanScenarioFiles`, déclenchée par la suppression
+  du document, retire `scenarios/{scenarioId}/`. Retirer un indice préparé retire son image. Les
+  parties créées depuis le scénario gardent leurs copies, faites après la transaction de la création
+  (Storage n'y entre pas) : une copie manquée laisse son indice sans image, que l'envoi refuse.
 - **Sur les émulateurs**, le bucket par défaut est `demo-escapy.appspot.com`, pour les fonctions comme
   pour l'app.
 
@@ -165,6 +182,11 @@ Toutes exigent un utilisateur connecté (sinon `unauthenticated`, raison `UNAUTH
 | `saveScenario` | `{ scenarioId, title, durationMinutes, intro }` | `{ scenarioId }` | Crée ou modifie un scénario de l'utilisateur, l'identifiant choisi par l'app ; le titre et la durée sont ceux d'une partie, l'intro a 3 000 caractères au plus. 10 scénarios par utilisateur, les expirés à part. Le garde 48 h de plus |
 | `deleteScenario` | `{ scenarioId }` | `{ deleted: true }` | Supprime un scénario de l'utilisateur ; les parties créées depuis lui gardent leur copie. Un scénario déjà absent, ou d'un autre, n'est pas une erreur et reste tel quel |
 | `saveScenarioMission` | `{ scenarioId, missionId, title, statement, type, answers, trigger, isFinal }` | `{ missionId }` | Crée ou modifie une mission d'un scénario, vérifiée comme celle d'une partie ; une nouvelle va à la fin ; 30 au plus. Le garde 48 h de plus |
+| `reserveScenarioHintImage` | `{ scenarioId, hintId }` | `{ hintId }` | Réserve l'identifiant d'un indice image d'un scénario de l'utilisateur, avant l'envoi de son image ; compté dans les 20. Le garde 48 h de plus |
+| `saveScenarioHint` | `{ scenarioId, hintId, text, hasImage }` | `{ hintId }` | Ajoute un indice préparé à la fin d'un scénario de l'utilisateur (un texte, ou l'image réservée et envoyée avec une légende qui peut être vide), ou change son texte. 20 au plus. Le garde 48 h de plus |
+| `deleteScenarioHint` | `{ scenarioId, hintId }` | `{ deleted: true }` | Retire un indice préparé et son image ; les parties déjà créées gardent leur copie. Le garde 48 h de plus |
+| `sendPreparedHint` | `{ gameId, hintId }` | `{ hintId }` | Envoie en un geste un indice préparé d'une partie lancée, en cours ou en pause, pour le maître du jeu : l'indice garde son identifiant (renvoyé, il n'est envoyé qu'une fois), son image devient lisible par les membres. Compté dans les 100 indices |
+| `cleanScenarioFiles` | (déclenchée par la suppression d'un scénario) | — | Supprime les images du scénario |
 | `deleteScenarioMission` | `{ scenarioId, missionId }` | `{ deleted: true }` | Supprime une mission d'un scénario ; celles qui la suivaient passent en déblocage manuel. Le garde 48 h de plus |
 | `saveMission` | `{ gameId, missionId, title, statement, type, answers, trigger, isFinal }` | `{ missionId }` | Crée ou modifie une mission, pour le maître du jeu, en attente comme en jeu. L'app choisit l'identifiant : une création renvoyée ne crée rien deux fois. Titre de 1 à 60 caractères, énoncé de 1000 au plus, de 1 à 10 réponses (un code de 3 à 8 chiffres, tous de même longueur ; un texte de 100 caractères au plus) ; une mission en suit une autre de la partie, jamais elle-même, même par d'autres ; un déclencheur du chat a de 1 à 10 mots-clés de 50 caractères au plus. 30 missions par partie |
 | `deleteMission` | `{ gameId, missionId }` | `{ deleted: true }` | Supprime une mission, pour le maître du jeu ; celles qui la suivaient passent en déblocage manuel. Une mission déjà supprimée n'est pas une erreur |
@@ -229,6 +251,7 @@ raison en exception typée (voir [ADR-0005](../adr/0005-le-contrat-des-callables
 | `TOO_MANY_ANSWERS` | `resource-exhausted` | Plus de 10 réponses en une minute à une mission : les joueurs réessaient plus tard |
 | `HINT_INVALID` | `invalid-argument` | Un indice vide, ou de plus de 1 000 caractères |
 | `TOO_MANY_HINTS` | `resource-exhausted` | Un cent unième indice dans la partie, réservé ou envoyé |
+| `HINT_NOT_FOUND` | `not-found` | Aucun indice préparé de la partie n'a cet identifiant |
 | `SCENARIO_INVALID` | `invalid-argument` | Une intro de plus de 3 000 caractères |
 | `SCENARIO_NOT_FOUND` | `not-found` | Aucun scénario de l'utilisateur n'a cet identifiant : absent, expiré, ou d'un autre |
 | `TOO_MANY_SCENARIOS` | `resource-exhausted` | Un onzième scénario gardé à la fois |

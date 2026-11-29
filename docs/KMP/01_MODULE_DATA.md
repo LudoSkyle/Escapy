@@ -181,6 +181,10 @@ internal expect val platformDataModule: Module
 - Les joueurs reçoivent l'indice par Firestore, puis lisent les octets de l'image (`getData`, 3 Mo
   au plus), jamais une URL de téléchargement : une URL resterait valable pour un joueur exclu, quand
   `getData` repasse par les règles. Le Repository garde en mémoire les 20 dernières images lues.
+- L'image d'un indice préparé s'envoie de même sous `scenarios/{scenarioId}/hints/{hintId}.jpg`, après
+  `reserveScenarioHintImage` (`uploadJpeg`, commun aux deux chemins). Dans une partie créée depuis le
+  scénario, l'indice préparé garde son identifiant et son chemin d'image une fois envoyé : une lecture
+  sert aux deux.
 - Les erreurs de Storage passent par `storageExceptionOf` : un refus des règles devient
   `AccessDeniedException`, un transfert abandonné faute de réseau `NetworkUnavailableException`, le
   reste `StorageFailureException`.
