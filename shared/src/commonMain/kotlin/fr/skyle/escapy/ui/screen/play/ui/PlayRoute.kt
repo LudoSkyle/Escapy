@@ -162,6 +162,7 @@ fun PlayRoute(
         onHintImageRemoved = viewModel::onHintImageRemoved,
         onHintImageClicked = { hintId -> hintIdToView = hintId },
         onHintImageRetried = viewModel::onHintImageRetried,
+        onPreparedHintSendClicked = viewModel::onPreparedHintSendClicked,
         onHintImageDismissed = { hintIdToView = null },
         onHintDraftChanged = { text -> hintDraft = text },
         onSendHintDismissed = { if (!isActing) isHintDialogShown = false },

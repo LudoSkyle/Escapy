@@ -2,6 +2,9 @@ package fr.skyle.escapy.fake
 
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
+import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
@@ -56,6 +59,26 @@ class FakeLoadHintImageUseCase : LoadHintImageUseCase {
         return byteArrayOf(1, 2, 3)
     }
 }
+
+class FakeWatchPreparedHintsUseCase : WatchPreparedHintsUseCase {
+
+    val preparedHints = MutableSharedFlow<List<PreparedHint>>()
+
+    /** The games whose prepared hints were asked for. */
+    val calls = mutableListOf<String>()
+
+    override fun invoke(gameId: String): Flow<List<PreparedHint>> {
+        calls += gameId
+        return preparedHints
+    }
+}
+
+class FakeSendPreparedHintUseCase : FakeAction(), SendPreparedHintUseCase {
+    override suspend fun invoke(gameId: String, hintId: String) = record(hintId)
+}
+
+fun preparedHint(id: String, isSent: Boolean = false, imagePath: String? = null): PreparedHint =
+    PreparedHint(id = id, text = "Sous le tapis", imagePath = imagePath, isSent = isSent)
 
 /** Counts the alerts instead of ringing. */
 class FakeHintAlert : HintAlert {

@@ -11,6 +11,10 @@ import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.WatchScenariosUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flow
+import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
 import kotlin.time.Instant
 
 class FakeWatchScenariosUseCase : WatchScenariosUseCase {
@@ -47,12 +51,30 @@ class FakeDeleteScenarioMissionUseCase : FakeAction(), DeleteScenarioMissionUseC
     override suspend fun invoke(scenarioId: String, missionId: String) = record("$scenarioId:$missionId")
 }
 
-fun scenario(id: String, expiresAtMs: Long = 2_000_000_000L, missionIds: List<String> = listOf("safe")): Scenario =
+class FakeAddScenarioHintUseCase : AddScenarioHintUseCase {
+    val calls = mutableListOf<String>()
+    override fun invoke(scenarioId: String, text: String, jpeg: ByteArray?): Flow<Float?> = flow {
+        calls += "$scenarioId:$text:${jpeg?.size}"
+        if (jpeg != null) emit(0.5f)
+    }
+}
+
+class FakeDeleteScenarioHintUseCase : FakeAction(), DeleteScenarioHintUseCase {
+    override suspend fun invoke(scenarioId: String, hintId: String) = record("$scenarioId:$hintId")
+}
+
+fun scenario(
+    id: String,
+    expiresAtMs: Long = 2_000_000_000L,
+    missionIds: List<String> = listOf("safe"),
+    hints: List<PreparedHint> = emptyList(),
+): Scenario =
     Scenario(
         id = id,
         title = "Le manoir",
         durationMinutes = 45,
         intro = "Minuit sonne.",
         missions = missionIds.map { missionId -> mission(id = missionId) },
+        hints = hints,
         expiresAt = Instant.fromEpochMilliseconds(expiresAtMs),
     )

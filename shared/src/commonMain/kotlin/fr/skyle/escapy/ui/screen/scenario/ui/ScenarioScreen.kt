@@ -37,17 +37,24 @@ import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
 import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.domain.model.Mission
+import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add_mission
+import fr.skyle.escapy.resources.action_add_prepared_hint
+import fr.skyle.escapy.resources.action_cancel
 import fr.skyle.escapy.resources.action_create_game_from_scenario
 import fr.skyle.escapy.resources.action_create_scenario
+import fr.skyle.escapy.resources.action_delete_hint
 import fr.skyle.escapy.resources.action_delete_scenario
 import fr.skyle.escapy.resources.action_keep_scenario
 import fr.skyle.escapy.resources.action_save_scenario
+import fr.skyle.escapy.resources.add_prepared_hint_dialog_message
 import fr.skyle.escapy.resources.create_game_duration
 import fr.skyle.escapy.resources.create_game_longer
 import fr.skyle.escapy.resources.create_game_shorter
 import fr.skyle.escapy.resources.create_game_title_help
+import fr.skyle.escapy.resources.delete_hint_dialog_title
+import fr.skyle.escapy.resources.delete_prepared_hint_dialog_message
 import fr.skyle.escapy.resources.delete_scenario_dialog_message
 import fr.skyle.escapy.resources.delete_scenario_dialog_title
 import fr.skyle.escapy.resources.error_scenario_not_found
@@ -60,6 +67,9 @@ import fr.skyle.escapy.resources.scenario_missions_empty
 import fr.skyle.escapy.resources.scenario_new_title
 import fr.skyle.escapy.resources.scenario_title
 import fr.skyle.escapy.ui.core.game.durationText
+import fr.skyle.escapy.ui.core.hint.HintComposer
+import fr.skyle.escapy.ui.core.hint.HintImageViewer
+import fr.skyle.escapy.ui.core.hint.PreparedHintsSection
 import fr.skyle.escapy.ui.core.scenario.expiryText
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel.ScenarioUIState
 import org.jetbrains.compose.resources.stringResource
@@ -68,6 +78,14 @@ import org.jetbrains.compose.resources.stringResource
 fun ScenarioScreen(
     uiState: ScenarioUIState,
     isDeleteDialogShown: Boolean,
+    // The text of the hint being prepared, or null when its dialog is closed
+    hintDraft: String?,
+    // The hint the removal dialog is about, or null when it is closed
+    hintIdToRemove: String?,
+    // The image of a hint shown full screen, or null
+    hintImageToView: ByteArray?,
+    canTakePhoto: Boolean,
+    hintImageError: String?,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
     onTitleChanged: (String) -> Unit,
@@ -81,6 +99,19 @@ fun ScenarioScreen(
     onDeleteClicked: () -> Unit,
     onDeleteDismissed: () -> Unit,
     onDeleteConfirmed: () -> Unit,
+    onAddHintClicked: () -> Unit,
+    onHintDraftChanged: (String) -> Unit,
+    onPickImageClicked: () -> Unit,
+    onTakePhotoClicked: () -> Unit,
+    onHintImageRemoved: () -> Unit,
+    onAddHintDismissed: () -> Unit,
+    onAddHintConfirmed: () -> Unit,
+    onRemoveHintClicked: (hintId: String) -> Unit,
+    onRemoveHintDismissed: () -> Unit,
+    onRemoveHintConfirmed: () -> Unit,
+    onHintImageClicked: (hintId: String) -> Unit,
+    onHintImageRetried: (hintId: String) -> Unit,
+    onHintImageDismissed: () -> Unit,
 ) {
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
@@ -123,6 +154,10 @@ fun ScenarioScreen(
                     onAddMissionClicked = onAddMissionClicked,
                     onCreateGameClicked = onCreateGameClicked,
                     onDeleteClicked = onDeleteClicked,
+                    onAddHintClicked = onAddHintClicked,
+                    onRemoveHintClicked = onRemoveHintClicked,
+                    onHintImageClicked = onHintImageClicked,
+                    onHintImageRetried = onHintImageRetried,
                 )
             }
         }
@@ -140,6 +175,51 @@ fun ScenarioScreen(
             isConfirmLoading = uiState.isDeleting,
         )
     }
+
+    if (hintDraft != null) {
+        val hasImage = uiState.hintImage != null
+        ESDialog(
+            title = stringResource(Res.string.action_add_prepared_hint),
+            message = stringResource(Res.string.add_prepared_hint_dialog_message),
+            confirmText = stringResource(Res.string.action_add_prepared_hint),
+            onConfirm = onAddHintConfirmed,
+            dismissText = stringResource(Res.string.action_cancel),
+            onDismiss = onAddHintDismissed,
+            style = ESDialogDefaults.Style.STANDARD,
+            isConfirmLoading = uiState.isAddingHint,
+            isConfirmEnabled = if (hasImage) HintRules.isValidCaption(hintDraft) else HintRules.isValidText(hintDraft),
+        ) {
+            HintComposer(
+                draft = hintDraft,
+                image = uiState.hintImage,
+                uploadProgress = uiState.hintUploadProgress,
+                isSending = uiState.isAddingHint,
+                canTakePhoto = canTakePhoto,
+                error = hintImageError,
+                onDraftChanged = onHintDraftChanged,
+                onPickImageClicked = onPickImageClicked,
+                onTakePhotoClicked = onTakePhotoClicked,
+                onImageRemoved = onHintImageRemoved,
+            )
+        }
+    }
+
+    if (hintIdToRemove != null) {
+        ESDialog(
+            title = stringResource(Res.string.delete_hint_dialog_title),
+            message = stringResource(Res.string.delete_prepared_hint_dialog_message),
+            confirmText = stringResource(Res.string.action_delete_hint),
+            onConfirm = onRemoveHintConfirmed,
+            dismissText = stringResource(Res.string.action_cancel),
+            onDismiss = onRemoveHintDismissed,
+            style = ESDialogDefaults.Style.DESTRUCTIVE,
+            isConfirmLoading = uiState.removingHintId == hintIdToRemove,
+        )
+    }
+
+    if (hintImageToView != null) {
+        HintImageViewer(jpeg = hintImageToView, onDismiss = onHintImageDismissed)
+    }
 }
 
 @Composable
@@ -154,6 +234,10 @@ private fun ScenarioForm(
     onAddMissionClicked: () -> Unit,
     onCreateGameClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
+    onAddHintClicked: () -> Unit,
+    onRemoveHintClicked: (hintId: String) -> Unit,
+    onHintImageClicked: (hintId: String) -> Unit,
+    onHintImageRetried: (hintId: String) -> Unit,
 ) {
     expiryText(hoursLeft = uiState.hoursLeft)?.let { expiry ->
         ESText(
@@ -222,6 +306,19 @@ private fun ScenarioForm(
     Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
     ScenarioMissions(missions = uiState.missions, onMissionClicked = onMissionClicked, onAddMissionClicked = onAddMissionClicked)
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
+
+    PreparedHintsSection(
+        hints = uiState.hints,
+        hintImages = uiState.hintImages,
+        failedHintImageIds = uiState.failedHintImageIds,
+        actingHintId = uiState.removingHintId,
+        onImageClicked = onHintImageClicked,
+        onImageRetried = onHintImageRetried,
+        onAddClicked = onAddHintClicked,
+        onRemoveClicked = onRemoveHintClicked,
+    )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
@@ -304,6 +401,24 @@ private fun PreviewScenarioScreen() {
             onDeleteClicked = {},
             onDeleteDismissed = {},
             onDeleteConfirmed = {},
+            hintDraft = null,
+            hintIdToRemove = null,
+            hintImageToView = null,
+            canTakePhoto = true,
+            hintImageError = null,
+            onAddHintClicked = {},
+            onHintDraftChanged = {},
+            onPickImageClicked = {},
+            onTakePhotoClicked = {},
+            onHintImageRemoved = {},
+            onAddHintDismissed = {},
+            onAddHintConfirmed = {},
+            onRemoveHintClicked = {},
+            onRemoveHintDismissed = {},
+            onRemoveHintConfirmed = {},
+            onHintImageClicked = {},
+            onHintImageRetried = {},
+            onHintImageDismissed = {},
         )
     }
 }

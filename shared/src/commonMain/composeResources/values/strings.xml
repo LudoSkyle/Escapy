@@ -8,6 +8,7 @@
     <string name="action_add_answer">Add an answer</string>
     <string name="action_add_keyword">Add a keyword</string>
     <string name="action_add_mission">Add a mission</string>
+    <string name="action_add_prepared_hint">Add a hint</string>
     <string name="action_add_time">Add time</string>
     <string name="action_allow_camera">Allow the camera</string>
     <string name="action_back_to_home">Back to home</string>
@@ -52,12 +53,14 @@
     <string name="action_scan_qr_code">Scan the QR code of a game</string>
     <string name="action_send">Send</string>
     <string name="action_send_hint">Send a hint</string>
+    <string name="action_send_prepared_hint">Send</string>
     <string name="action_start_game">Start the game</string>
     <string name="action_start_game_intro">Start</string>
     <string name="action_submit_answer">Check</string>
     <string name="action_take_photo">Photo</string>
     <string name="action_unlock">Unlock</string>
     <string name="action_validate">Validate</string>
+    <string name="add_prepared_hint_dialog_message">It waits in the scenario: you send it in one gesture during the game.</string>
     <string name="add_time_dialog_message">The players see the timer change at once.</string>
     <string name="add_time_fewer">Fewer minutes</string>
     <string name="add_time_minutes">Time</string>
@@ -104,6 +107,7 @@
     <string name="delete_hint_dialog_title">Remove this hint?</string>
     <string name="delete_mission_dialog_message">The players no longer see it, and the missions after it will be unlocked by hand.</string>
     <string name="delete_mission_dialog_title">Delete this mission?</string>
+    <string name="delete_prepared_hint_dialog_message">The games created from the scenario afterwards won\'t have it.</string>
     <string name="delete_scenario_dialog_message">The games created from it keep their copy.</string>
     <string name="delete_scenario_dialog_title">Delete this scenario?</string>
     <string name="duration_hours">%1$d h</string>
@@ -151,6 +155,7 @@
     <string name="error_google_account_already_in_use">This Google account already has an account. To use it, sign out, then continue with Google: your guest account will be deleted.</string>
     <string name="error_hint_image">The image could not be sent or read. Try again.</string>
     <string name="error_hint_invalid">A hint has 1 to 1,000 characters.</string>
+    <string name="error_hint_not_found">This hint no longer exists.</string>
     <string name="error_image_unreadable">This image could not be read.</string>
     <string name="error_invalid_credentials">Wrong email or password.</string>
     <string name="error_invalid_email">This email address is not valid.</string>
@@ -264,6 +269,9 @@
     <string name="play_time_up_title">Time is up</string>
     <string name="play_won_message">Every final mission is solved.</string>
     <string name="play_won_title">Victory!</string>
+    <string name="prepared_hint_sent">Sent</string>
+    <string name="prepared_hints_empty">No hint prepared: the game master sends them in one gesture during the game.</string>
+    <string name="prepared_hints_title">Prepared hints</string>
     <string name="profile_about">About</string>
     <string name="profile_account">Account</string>
     <string name="profile_change_avatar">Change the avatar</string>
@@ -294,7 +302,7 @@
     <string name="scenario_saved">Scenario saved.</string>
     <string name="scenario_title">Scenario</string>
     <string name="scenarios_empty">No scenario yet.</string>
-    <string name="scenarios_help">A scenario prepares a game ahead: its intro and its missions. It is kept 48 hours after its last change.</string>
+    <string name="scenarios_help">A scenario prepares a game ahead: its intro, its missions and its hints. It is kept 48 hours after its last change.</string>
     <string name="send_hint_dialog_message">Every player reads it at once.</string>
     <string name="sign_in_action">Sign in</string>
     <string name="sign_in_forgot_password">Forgot your password?</string>

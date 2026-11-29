@@ -1,0 +1,194 @@
+package fr.skyle.escapy.ui.core.hint
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import fr.skyle.escapy.designsystem.core.button.ESButton
+import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
+import fr.skyle.escapy.designsystem.core.card.ESCard
+import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
+import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButton
+import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButtonDefaults
+import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
+import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
+import fr.skyle.escapy.designsystem.core.text.ESText
+import fr.skyle.escapy.designsystem.theme.ESTheme
+import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.action_add_prepared_hint
+import fr.skyle.escapy.resources.action_remove_hint
+import fr.skyle.escapy.resources.action_send_prepared_hint
+import fr.skyle.escapy.resources.ic_close
+import fr.skyle.escapy.resources.prepared_hint_sent
+import fr.skyle.escapy.resources.prepared_hints_empty
+import fr.skyle.escapy.resources.prepared_hints_title
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * The hints prepared ahead, in their order: in a scenario, its owner adds and removes them
+ * ([onAddClicked], [onRemoveClicked]); in a game, its game master sends each in one gesture
+ * ([onSendClicked]).
+ */
+@Composable
+fun PreparedHintsSection(
+    hints: List<PreparedHint>?,
+    // The images read, by hint, and the hints whose image failed
+    hintImages: Map<String, ByteArray>,
+    failedHintImageIds: Set<String>,
+    // The hint the action under way is about, if any
+    actingHintId: String?,
+    onImageClicked: (hintId: String) -> Unit,
+    onImageRetried: (hintId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    onAddClicked: (() -> Unit)? = null,
+    onRemoveClicked: ((hintId: String) -> Unit)? = null,
+    onSendClicked: ((hintId: String) -> Unit)? = null,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        ESText(
+            text = stringResource(Res.string.prepared_hints_title),
+            style = ESTheme.typography.subtitle,
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+        when {
+            hints == null -> ESProgressIndicator(
+                style = ESProgressIndicatorDefaults.Style.PRIMARY,
+                size = ESProgressIndicatorDefaults.Size.SMALL,
+            )
+
+            hints.isEmpty() -> ESText(
+                text = stringResource(Res.string.prepared_hints_empty),
+                style = ESTheme.typography.body,
+                color = ESTheme.colors.textSecondary,
+            )
+
+            else -> Column(verticalArrangement = Arrangement.spacedBy(ESTheme.spacing.s)) {
+                hints.forEach { hint ->
+                    PreparedHintCard(
+                        hint = hint,
+                        image = hintImages[hint.id],
+                        isImageFailed = hint.id in failedHintImageIds,
+                        isActing = actingHintId == hint.id,
+                        onImageClicked = { onImageClicked(hint.id) },
+                        onImageRetried = { onImageRetried(hint.id) },
+                        onRemoveClicked = onRemoveClicked?.let { remove -> { remove(hint.id) } },
+                        onSendClicked = onSendClicked?.let { send -> { send(hint.id) } },
+                    )
+                }
+            }
+        }
+
+        if (onAddClicked != null) {
+            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+            ESButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.action_add_prepared_hint),
+                onClick = onAddClicked,
+                style = ESButtonDefaults.Style.SECONDARY,
+                size = ESButtonDefaults.Size.LARGE,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PreparedHintCard(
+    hint: PreparedHint,
+    image: ByteArray?,
+    isImageFailed: Boolean,
+    isActing: Boolean,
+    onImageClicked: () -> Unit,
+    onImageRetried: () -> Unit,
+    onRemoveClicked: (() -> Unit)?,
+    onSendClicked: (() -> Unit)?,
+) {
+    ESCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = ESCardDefaults.Style.STANDARD,
+    ) {
+        Column(modifier = Modifier.padding(ESTheme.spacing.m)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Column(modifier = Modifier.weight(1f)) {
+                    if (hint.imagePath != null) {
+                        HintImage(jpeg = image, isFailed = isImageFailed, onClick = onImageClicked, onRetryClicked = onImageRetried)
+                    }
+                    if (hint.text.isNotEmpty()) {
+                        ESText(
+                            modifier = Modifier.padding(top = if (hint.imagePath != null) ESTheme.spacing.xs else ESTheme.spacing.xxs),
+                            text = hint.text,
+                            style = ESTheme.typography.body,
+                        )
+                    }
+                }
+                if (onRemoveClicked != null) {
+                    if (isActing) {
+                        ESProgressIndicator(
+                            modifier = Modifier.padding(ESTheme.spacing.s),
+                            style = ESProgressIndicatorDefaults.Style.PRIMARY,
+                            size = ESProgressIndicatorDefaults.Size.SMALL,
+                        )
+                    } else {
+                        ESIconButton(
+                            icon = painterResource(Res.drawable.ic_close),
+                            contentDescription = stringResource(Res.string.action_remove_hint),
+                            onClick = onRemoveClicked,
+                            style = ESIconButtonDefaults.Style.STANDARD,
+                            size = ESIconButtonDefaults.Size.MEDIUM,
+                        )
+                    }
+                }
+            }
+            if (onSendClicked != null) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+                if (hint.isSent) {
+                    ESText(
+                        text = stringResource(Res.string.prepared_hint_sent),
+                        style = ESTheme.typography.bodySmall,
+                        color = ESTheme.colors.success,
+                    )
+                } else {
+                    ESButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(Res.string.action_send_prepared_hint),
+                        onClick = onSendClicked,
+                        style = ESButtonDefaults.Style.PRIMARY,
+                        size = ESButtonDefaults.Size.MEDIUM,
+                        isLoading = isActing,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewPreparedHintsSectionInAGame() {
+    ESTheme {
+        PreparedHintsSection(
+            hints = listOf(
+                PreparedHint(id = "carpet", text = "Regardez sous le tapis.", imagePath = null, isSent = true),
+                PreparedHint(id = "clock", text = "L'horloge retarde de dix minutes.", imagePath = null, isSent = false),
+            ),
+            hintImages = emptyMap(),
+            failedHintImageIds = emptySet(),
+            actingHintId = null,
+            onImageClicked = {},
+            onImageRetried = {},
+            onSendClicked = {},
+        )
+    }
+}
