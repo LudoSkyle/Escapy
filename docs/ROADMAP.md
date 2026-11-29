@@ -351,6 +351,21 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
    - 9b, **les indices image** : galerie et appareil photo, compression, envoi sur Storage avec sa
      progression, affichage, et les fichiers supprimés avec la partie (`recursiveDelete` ne touche
      pas Storage).
+     - [x] `reserveHintImage` réserve l'identifiant d'un indice image, compté avec les indices de la
+           partie (`hintUploads`) ; les règles de Storage ne prennent que l'image d'un indice réservé
+           et pas encore envoyé, une seule fois (jamais par-dessus une autre), un JPEG de 3 Mo au plus,
+           du maître du jeu, et la font lire par les membres, en lisant la partie dans Firestore ;
+           `sendHint` (`hasImage`) vérifie l'image dans Storage et consomme la réservation ;
+           `deleteHint` retire l'image ; la suppression d'une partie retire `games/{id}/`, barre
+           finale comprise (une partie dont l'identifiant commence pareil garde ses fichiers) ; testés
+     - [x] App : Galerie (Photo Picker, `PHPickerViewController`) et Photo (appareil photo, avec sa
+           permission ; masqué sans caméra) ; l'image redressée, réduite à 1 600 px de côté, encodée
+           à nouveau en JPEG, sans aucune métadonnée (ni lieu, ni date) ; l'aperçu et la progression
+           dans le dialogue d'envoi, une légende facultative ; l'image dans l'indice, en plein écran au
+           toucher, un nouvel essai si elle n'a pas pu être lue ; lue par `getData`, gardée en mémoire
+     - Décision : l'identifiant réservé avant l'envoi de l'image borne ce qu'un maître du jeu peut
+       mettre dans Storage (une image par indice, 100 indices par partie) ; sans lui, rien ne
+       limiterait les fichiers envoyés hors de tout indice.
 10. **Scénarios** : éditeur, expiration (TTL), créer une partie depuis un scénario ; l'histoire
     d'intro, affichée au lancement, vient du scénario.
 11. **Finitions v1** : animations, accessibilité, langues, remontée des crashs, publication.

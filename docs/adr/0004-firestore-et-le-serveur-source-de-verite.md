@@ -49,8 +49,11 @@ coût est le démarrage à froid de la fonction, quelle que soit la base.
 - **Horodatage serveur** pour toute heure qui compte : messages, déblocages, minuteur (début, pause,
   temps ajouté). Le minuteur se calcule à partir de ces horodatages, corrigés de l'écart estimé entre
   l'appareil et le serveur.
-- **Storage** : le bucket par défaut existe, en mode production (règles fermées). Les fichiers d'un
-  indice seront lisibles par les membres de la partie et écrits par son maître du jeu. **Son
+- **Storage** : le bucket par défaut existe, en mode production (règles fermées). L'image d'un indice
+  est lisible par les membres de la partie et écrite une fois par son maître du jeu, après que le
+  serveur a réservé l'indice (lot 9b) : les règles de Storage lisent la partie dans Firestore
+  (`firestore.get`, `firestore.exists`), ce que le vrai projet doit autoriser (le compte de service
+  de Storage reçoit ce droit au premier déploiement de telles règles : à vérifier alors). **Son
   emplacement exact reste à consigner ici**.
 - Les règles de Firestore et de Storage sont versionnées dans le dépôt (`firebase/`) et testées sur
   l'émulateur (`@firebase/rules-unit-testing`), dans la CI. Tout chemin est refusé tant qu'un lot ne

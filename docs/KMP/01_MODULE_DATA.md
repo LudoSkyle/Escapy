@@ -170,10 +170,20 @@ internal expect val platformDataModule: Module
 
 ### Storage
 
-- Un indice image ou audio s'envoie dans Storage, sous un chemin contrôlé par les règles ; la
-  callable `sendHint` ne reçoit que ce chemin. L'envoi expose sa progression (`putDataResumable` rend un flux de progression)
-  pour l'écran du maître du jeu.
-- Les joueurs reçoivent l'indice par Firestore, puis téléchargent le fichier.
+- `FirebaseServices` porte `storage` : le bucket par défaut du vrai projet, ou, sur les émulateurs,
+  `gs://demo-escapy.appspot.com` (port 9199), celui que les fonctions utilisent : les deux côtés
+  voient les mêmes fichiers.
+- L'image d'un indice s'envoie dans Storage sous `games/{gameId}/hints/{hintId}.jpg`, un chemin que
+  l'app tire des identifiants, après que le serveur a réservé l'identifiant (`reserveHintImage`) ;
+  `sendHint` ne reçoit que `hasImage`, et retrouve le chemin lui-même. L'envoi rend sa progression
+  (`putDataResumable`), de 0 à 1, ou null tant que le transfert ne la dit pas : une petite image n'en
+  donne parfois qu'un ou deux événements.
+- Les joueurs reçoivent l'indice par Firestore, puis lisent les octets de l'image (`getData`, 3 Mo
+  au plus), jamais une URL de téléchargement : une URL resterait valable pour un joueur exclu, quand
+  `getData` repasse par les règles. Le Repository garde en mémoire les 20 dernières images lues.
+- Les erreurs de Storage passent par `storageExceptionOf` : un refus des règles devient
+  `AccessDeniedException`, un transfert abandonné faute de réseau `NetworkUnavailableException`, le
+  reste `StorageFailureException`.
 
 ### Émulateur Firebase
 

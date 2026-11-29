@@ -90,7 +90,8 @@ Communes (`commonMain`), en place :
 Android (`androidApp`) : `activity-compose`, `core-splashscreen`, le plugin Google Services (appliqué
 seulement avec le fichier Firebase).
 
-Android, dans `shared/androidMain` : CameraX (`camera2`, `lifecycle`, `compose`) et ML Kit Barcode
+Android, dans `shared/androidMain` : ExifInterface (`androidx.exifinterface`), pour redresser l'image
+d'un indice selon son orientation ; CameraX (`camera2`, `lifecycle`, `compose`) et ML Kit Barcode
 Scanning, dans sa version au modèle embarqué (pas de téléchargement par les services Google), pour
 scanner le QR code d'une partie. Sur iOS, AVFoundation, sans bibliothèque.
 
@@ -99,7 +100,7 @@ Prévues, ajoutées avec le lot qui en a besoin (et retirées du catalogue si el
 | Besoin | Bibliothèque envisagée | Lot |
 |---|---|---|
 | Préférences locales | DataStore Preferences (multiplateforme) | quand un réglage local apparaît |
-| Images (avatars, indices) | Coil 3 | 5, 9 |
+| Images chargées par une URL | Coil 3 | quand une image viendra d'une URL : celles des indices se lisent par Storage (`getData`) et se décodent par Compose Resources (`decodeToImageBitmap`) |
 | Appel d'une API HTTP (le dépôt GitHub de l'À propos) | Ktor | 5 |
 | Remontée des crashs | Crashlytics, branché sur Kermit | 11 |
 

@@ -55,6 +55,12 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   `.firebaserc` n'a pas d'alias `default` : un `firebase deploy` sans `--project prod` échoue. Une
   fonction se supprime par `firebase functions:delete <nom> --project prod`, explicitement, jamais
   par `--force`.
+- **Storage** : une seule écriture client, l'image d'un indice réservé par le serveur
+  (`reserveHintImage`), et jamais par-dessus une autre : les règles de Storage ne comptent pas, la
+  réservation borne ce qui s'y envoie. Le chemin d'un fichier vient des identifiants, jamais d'une
+  donnée du client. Tout fichier part avec ce qui le porte (l'indice, la partie) : une suppression
+  Firestore ne touche pas Storage. Sur les émulateurs, le bucket est `demo-escapy.appspot.com`
+  (`adminBucket()` dans les tests).
 - **Index** : une requête composée (égalité et plage, `array-contains` et tri) demande un index dans
   `firestore.indexes.json`, que l'émulateur n'exige pas ; il se déploie avec les règles
   (`--only firestore`). Une fonction planifiée (`onSchedule`) demande Cloud Scheduler, que le premier
