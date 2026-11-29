@@ -146,7 +146,8 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
 - **`ESDialog`** : `STANDARD` ou `DESTRUCTIVE` (l'action en couleur d'erreur). Pendant
   `isConfirmLoading`, l'action montre sa progression et le dialogue ne se ferme pas. Un `content`
   facultatif, sous le message, porte ce que l'utilisateur règle avant de confirmer (les minutes à
-  ajouter à une partie).
+  ajouter à une partie, le texte d'un indice) ; `isConfirmEnabled` faux désactive l'action tant que
+  ce contenu ne peut pas être confirmé (un texte vide).
 - **`ESScreenStructure`** : le cadre de chaque écran, qui garde son contenu hors des barres
   système et du clavier (`safeDrawing`) et lui passe ces marges (`PaddingValues`). Un toucher hors
   d'un champ et d'un bouton retire le focus, ce qui ferme le clavier : iOS le garde sinon, sur les
