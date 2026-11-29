@@ -14,6 +14,10 @@ import fr.skyle.escapy.data.function.SaveScenarioMissionRequest
 import fr.skyle.escapy.data.function.SaveScenarioRequest
 import fr.skyle.escapy.data.function.ScenarioMissionRequest
 import fr.skyle.escapy.data.function.ScenarioRequest
+import fr.skyle.escapy.data.function.SaveScenarioHintRequest
+import fr.skyle.escapy.data.function.ScenarioHintRequest
+import fr.skyle.escapy.data.model.StoredPreparedHint
+import fr.skyle.escapy.data.repository.hint.uploadJpeg
 import fr.skyle.escapy.data.function.TriggerRequest
 import fr.skyle.escapy.data.model.StoredMission
 import fr.skyle.escapy.data.model.StoredScenario
@@ -88,19 +92,39 @@ internal class ScenarioRepositoryImpl(
         functionCall { callable.invoke(request) }
     }
 
+    override suspend fun reserveScenarioHintImage(scenarioId: String, hintId: String) {
+        val callable = services().functions.httpsCallable(RESERVE_SCENARIO_HINT_IMAGE)
+        functionCall { callable.invoke(ScenarioHintRequest(scenarioId = scenarioId, hintId = hintId)) }
+    }
+
+    override fun uploadScenarioHintImage(scenarioId: String, hintId: String, jpeg: ByteArray): Flow<Float?> =
+        services().storage.reference("$SCENARIOS/$scenarioId/$HINTS/$hintId$JPEG_EXTENSION").uploadJpeg(jpeg = jpeg)
+
+    override suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean) {
+        val callable = services().functions.httpsCallable(SAVE_SCENARIO_HINT)
+        functionCall { callable.invoke(SaveScenarioHintRequest(scenarioId = scenarioId, hintId = hintId, text = text, hasImage = hasImage)) }
+    }
+
+    override suspend fun deleteScenarioHint(scenarioId: String, hintId: String) {
+        val callable = services().functions.httpsCallable(DELETE_SCENARIO_HINT)
+        functionCall { callable.invoke(ScenarioHintRequest(scenarioId = scenarioId, hintId = hintId)) }
+    }
+
     override suspend fun deleteScenarioMission(scenarioId: String, missionId: String) {
         val callable = services().functions.httpsCallable(DELETE_SCENARIO_MISSION)
         functionCall { callable.invoke(ScenarioMissionRequest(scenarioId = scenarioId, missionId = missionId)) }
     }
 
     private companion object {
-        const val SCENARIOS = "scenarios"
         const val OWNER_ID = "ownerId"
         const val EXPIRES_AT = "expiresAt"
         const val SAVE_SCENARIO = "saveScenario"
         const val DELETE_SCENARIO = "deleteScenario"
         const val SAVE_SCENARIO_MISSION = "saveScenarioMission"
         const val DELETE_SCENARIO_MISSION = "deleteScenarioMission"
+        const val RESERVE_SCENARIO_HINT_IMAGE = "reserveScenarioHintImage"
+        const val SAVE_SCENARIO_HINT = "saveScenarioHint"
+        const val DELETE_SCENARIO_HINT = "deleteScenarioHint"
     }
 }
 
@@ -112,6 +136,14 @@ private fun DocumentSnapshot.toStoredScenario(): StoredScenario {
         durationMinutes = scenario.durationMinutes,
         intro = scenario.intro,
         missions = scenario.missions.map { mission -> mission.toStoredMission() },
+        hints = scenario.hints.map { hint ->
+            StoredPreparedHint(
+                id = hint.id,
+                text = hint.text,
+                imagePath = if (hint.hasImage) "$SCENARIOS/$id/$HINTS/${hint.id}$JPEG_EXTENSION" else null,
+                isSent = false,
+            )
+        },
         expiresAtMs = scenario.expiresAt?.toMilliseconds()?.toLong(),
     )
 }
@@ -133,3 +165,7 @@ private fun ScenarioMissionDocument.toStoredMission(): StoredMission =
         triggerMissionId = trigger.missionId,
         triggerKeywords = trigger.keywords,
     )
+
+private const val SCENARIOS = "scenarios"
+private const val HINTS = "hints"
+private const val JPEG_EXTENSION = ".jpg"

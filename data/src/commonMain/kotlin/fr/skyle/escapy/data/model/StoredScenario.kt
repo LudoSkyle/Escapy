@@ -7,6 +7,7 @@ data class StoredScenario(
     val durationMinutes: Int,
     val intro: String,
     val missions: List<StoredMission>,
+    val hints: List<StoredPreparedHint>,
     // When it expires, by the clock of the server
     val expiresAtMs: Long?,
 )

@@ -69,5 +69,8 @@ class InvalidScenarioException(cause: Throwable? = null) : Exception("Invalid sc
 /** The user keeps as many scenarios as they may. */
 class TooManyScenariosException(cause: Throwable? = null) : Exception("Too many scenarios", cause)
 
+/** No hint of the game is prepared with this id. */
+class HintNotFoundException(cause: Throwable? = null) : Exception("Hint not found", cause)
+
 /** The game has as many hints as it may. */
 class TooManyHintsException(cause: Throwable? = null) : Exception("Too many hints", cause)

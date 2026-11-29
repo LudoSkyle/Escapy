@@ -12,7 +12,23 @@ internal data class SendHintRequest(
     val hasImage: Boolean,
 )
 
-/** The data of deleteHint. */
+/** The data of saveScenarioHint: the hint, its id chosen by the app; its image sent first. */
+@Serializable
+internal data class SaveScenarioHintRequest(
+    val scenarioId: String,
+    val hintId: String,
+    val text: String,
+    val hasImage: Boolean,
+)
+
+/** The data of reserveScenarioHintImage and deleteScenarioHint. */
+@Serializable
+internal data class ScenarioHintRequest(
+    val scenarioId: String,
+    val hintId: String,
+)
+
+/** The data of deleteHint, reserveHintImage and sendPreparedHint. */
 @Serializable
 internal data class HintRequest(
     val gameId: String,

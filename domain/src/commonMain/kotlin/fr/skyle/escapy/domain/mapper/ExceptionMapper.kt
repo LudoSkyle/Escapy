@@ -29,6 +29,7 @@ import fr.skyle.escapy.domain.exception.RecentSignInRequiredException
 import fr.skyle.escapy.domain.exception.TooManyAnswersException
 import fr.skyle.escapy.domain.exception.TooManyHintsException
 import fr.skyle.escapy.domain.exception.HintImageFailedException
+import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.InvalidScenarioException
 import fr.skyle.escapy.domain.exception.ScenarioNotFoundException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
@@ -91,6 +92,7 @@ internal fun Throwable.toDomainException(): Throwable =
             "SCENARIO_NOT_FOUND" -> ScenarioNotFoundException(cause = this)
             "SCENARIO_INVALID" -> InvalidScenarioException(cause = this)
             "TOO_MANY_SCENARIOS" -> TooManyScenariosException(cause = this)
+            "HINT_NOT_FOUND" -> HintNotFoundException(cause = this)
             else -> AccountUnavailableException(cause = this)
         }
         else -> this

@@ -90,6 +90,14 @@ import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCase
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
+import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.profile.EnsureProfileUseCase
@@ -162,6 +170,10 @@ val domainModule = module {
     factoryOf(::ValidateMissionUseCaseImpl) bind ValidateMissionUseCase::class
     factoryOf(::WatchMissionsUseCaseImpl) bind WatchMissionsUseCase::class
     factoryOf(::WatchJournalUseCaseImpl) bind WatchJournalUseCase::class
+    factoryOf(::AddScenarioHintUseCaseImpl) bind AddScenarioHintUseCase::class
+    factoryOf(::DeleteScenarioHintUseCaseImpl) bind DeleteScenarioHintUseCase::class
+    factoryOf(::WatchPreparedHintsUseCaseImpl) bind WatchPreparedHintsUseCase::class
+    factoryOf(::SendPreparedHintUseCaseImpl) bind SendPreparedHintUseCase::class
     factoryOf(::WatchScenariosUseCaseImpl) bind WatchScenariosUseCase::class
     factoryOf(::WatchScenarioUseCaseImpl) bind WatchScenarioUseCase::class
     factoryOf(::SaveScenarioUseCaseImpl) bind SaveScenarioUseCase::class

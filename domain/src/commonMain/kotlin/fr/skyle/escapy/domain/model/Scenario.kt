@@ -11,6 +11,8 @@ data class Scenario(
     val intro: String,
     // In their order, answers and triggers included
     val missions: List<Mission>,
+    // The hints prepared, in their order
+    val hints: List<PreparedHint>,
     // When it expires, unless changed before
     val expiresAt: Instant?,
 )

@@ -39,6 +39,18 @@ class FakeScenarioRepository : ScenarioRepository {
 
     override suspend fun deleteScenarioMission(scenarioId: String, missionId: String) = record("deleteMission:$scenarioId:$missionId")
 
+    override suspend fun reserveScenarioHintImage(scenarioId: String, hintId: String) = record("reserveHint:$hintId")
+
+    override fun uploadScenarioHintImage(scenarioId: String, hintId: String, jpeg: ByteArray): Flow<Float?> {
+        calls += "uploadHint:$hintId:${jpeg.size}"
+        return kotlinx.coroutines.flow.flowOf(null, 1f)
+    }
+
+    override suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean) =
+        record("saveHint:$hintId:$text:$hasImage")
+
+    override suspend fun deleteScenarioHint(scenarioId: String, hintId: String) = record("deleteHint:$scenarioId:$hintId")
+
     private fun record(call: String) {
         calls += call
         failure?.let { exception -> throw exception }
@@ -52,5 +64,6 @@ fun storedScenario(id: String, expiresAtMs: Long?): StoredScenario =
         durationMinutes = 45,
         intro = "Minuit sonne.",
         missions = listOf(storedMission(id = "safe", state = "LOCKED", triggerType = "ON_START")),
+        hints = emptyList(),
         expiresAtMs = expiresAtMs,
     )
