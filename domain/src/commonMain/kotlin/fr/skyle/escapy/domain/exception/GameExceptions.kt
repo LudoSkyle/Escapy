@@ -53,3 +53,9 @@ class TooManyMissionsException(cause: Throwable? = null) : Exception("Too many m
 
 /** Too many answers were sent to this mission this minute, by all the players together. */
 class TooManyAnswersException(cause: Throwable? = null) : Exception("Too many answers", cause)
+
+/** The hint written breaks a rule of HintRules. */
+class InvalidHintException(cause: Throwable? = null) : Exception("Invalid hint", cause)
+
+/** The game has as many hints as it may. */
+class TooManyHintsException(cause: Throwable? = null) : Exception("Too many hints", cause)
