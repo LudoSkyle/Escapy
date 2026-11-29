@@ -262,6 +262,7 @@ describe("missions", () => {
       await setDoc(doc(firestore, "games/manor/missions/safe"), { title: "Le coffre", state: "ACTIVE" });
       await setDoc(doc(firestore, "games/manor/events/first"), { type: "ANSWER", answer: "0427", correct: true });
       await setDoc(doc(firestore, "games/manor/hints/first"), { type: "TEXT", text: "Regardez sous le tapis" });
+      await setDoc(doc(firestore, "games/manor/preparedHints/first"), { text: "Sous le tapis", hasImage: false, sentAt: null });
     });
   });
 
@@ -299,6 +300,16 @@ describe("missions", () => {
     await assertFails(getDocs(collection(carol, "games/manor/hints")));
     await assertFails(getDocs(collection(testEnv.authenticatedContext("dave").firestore(), "games/manor/hints")));
     await assertFails(getDocs(collection(testEnv.unauthenticatedContext().firestore(), "games/manor/hints")));
+  });
+
+  test("only the game master reads the prepared hints, and nobody writes them", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    await assertSucceeds(getDocs(collection(alice, "games/manor/preparedHints")));
+    await assertFails(setDoc(doc(alice, "games/manor/preparedHints/fake"), { text: "Hack" }));
+    const bob = testEnv.authenticatedContext("bob").firestore();
+    await assertFails(getDocs(collection(bob, "games/manor/preparedHints")));
+    await assertFails(getDoc(doc(bob, "games/manor/preparedHints/first")));
+    await assertFails(getDocs(collection(testEnv.unauthenticatedContext().firestore(), "games/manor/preparedHints")));
   });
 
   test("only the game master reads the journal, and nobody writes it", async () => {

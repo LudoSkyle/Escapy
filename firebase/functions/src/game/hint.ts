@@ -25,6 +25,13 @@ export function hintOf(game: DocumentReference, hintId: string): DocumentReferen
   return game.collection(HINTS).doc(hintId);
 }
 
+/** The hints prepared in the scenario of a game, read by its game master only, until sent. */
+export const PREPARED_HINTS = "preparedHints";
+
+export function preparedHintOf(game: DocumentReference, hintId: string): DocumentReference {
+  return game.collection(PREPARED_HINTS).doc(hintId);
+}
+
 /** Where the image of a hint is, in Storage: from the ids, never from what a client sends. */
 export function hintImagePath(gameId: string, hintId: string): string {
   return `games/${gameId}/hints/${hintId}.jpg`;
