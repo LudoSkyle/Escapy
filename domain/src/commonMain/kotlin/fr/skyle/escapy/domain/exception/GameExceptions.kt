@@ -60,5 +60,14 @@ class InvalidHintException(cause: Throwable? = null) : Exception("Invalid hint",
 /** The image of a hint could not be sent or read, for a reason other than the network. */
 class HintImageFailedException(cause: Throwable? = null) : Exception("Hint image failed", cause)
 
+/** No scenario of the user has this id: deleted, expired, or never theirs. */
+class ScenarioNotFoundException(cause: Throwable? = null) : Exception("Scenario not found", cause)
+
+/** The scenario written breaks a rule of ScenarioRules. */
+class InvalidScenarioException(cause: Throwable? = null) : Exception("Invalid scenario", cause)
+
+/** The user keeps as many scenarios as they may. */
+class TooManyScenariosException(cause: Throwable? = null) : Exception("Too many scenarios", cause)
+
 /** The game has as many hints as it may. */
 class TooManyHintsException(cause: Throwable? = null) : Exception("Too many hints", cause)

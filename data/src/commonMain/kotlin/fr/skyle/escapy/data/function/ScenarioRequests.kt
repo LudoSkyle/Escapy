@@ -1,0 +1,38 @@
+package fr.skyle.escapy.data.function
+
+import kotlinx.serialization.Serializable
+
+/** The data of saveScenario: its id chosen by the app. */
+@Serializable
+internal data class SaveScenarioRequest(
+    val scenarioId: String,
+    val title: String,
+    val durationMinutes: Int,
+    val intro: String,
+)
+
+/** The data of deleteScenario. */
+@Serializable
+internal data class ScenarioRequest(
+    val scenarioId: String,
+)
+
+/** The data of saveScenarioMission: a mission as the game master writes it, in a scenario. */
+@Serializable
+internal data class SaveScenarioMissionRequest(
+    val scenarioId: String,
+    val missionId: String,
+    val title: String,
+    val statement: String,
+    val type: String,
+    val answers: List<String>,
+    val trigger: TriggerRequest,
+    val isFinal: Boolean,
+)
+
+/** The data of deleteScenarioMission. */
+@Serializable
+internal data class ScenarioMissionRequest(
+    val scenarioId: String,
+    val missionId: String,
+)

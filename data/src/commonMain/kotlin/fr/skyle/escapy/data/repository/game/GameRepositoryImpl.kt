@@ -62,9 +62,9 @@ internal class GameRepositoryImpl(
             .distinctUntilChanged()
             .withFirestoreErrors()
 
-    override suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?): String {
+    override suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?, scenarioId: String?): String {
         val callable = services().functions.httpsCallable(CREATE_GAME)
-        val request = CreateGameRequest(title = title, durationMinutes = durationMinutes, maxPlayers = maxPlayers)
+        val request = CreateGameRequest(title = title, durationMinutes = durationMinutes, maxPlayers = maxPlayers, scenarioId = scenarioId)
         return functionCall { callable.invoke(request).data<GameIdResponse>() }.gameId
     }
 
@@ -144,6 +144,7 @@ private fun DocumentSnapshot.toStoredGame(): StoredGame {
         addedMinutes = document.addedMinutes,
         result = document.result,
         playedMs = document.playedMs,
+        intro = document.intro?.takeIf { intro -> intro.isNotEmpty() },
     )
 }
 

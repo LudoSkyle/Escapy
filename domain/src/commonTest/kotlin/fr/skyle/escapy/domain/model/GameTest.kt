@@ -23,6 +23,7 @@ class GameTest {
             status = status,
             timer = timer,
             end = null,
+            intro = null,
         )
 
     @Test

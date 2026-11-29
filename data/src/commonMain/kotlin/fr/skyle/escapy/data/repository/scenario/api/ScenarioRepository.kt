@@ -1,0 +1,37 @@
+package fr.skyle.escapy.data.repository.scenario.api
+
+import fr.skyle.escapy.data.model.StoredScenario
+import kotlinx.coroutines.flow.Flow
+
+interface ScenarioRepository {
+
+    /** The scenarios of [ownerId], the latest changed first, expired ones included: the TTL deletes them late. */
+    fun watchScenarios(ownerId: String): Flow<List<StoredScenario>>
+
+    /**
+     * A scenario of the user, then each change; null once deleted. Throws AccessDeniedException for
+     * the scenario of another user.
+     */
+    fun watchScenario(scenarioId: String): Flow<StoredScenario?>
+
+    /** Creates or changes a scenario of the user; [scenarioId] is new for a creation. */
+    suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String)
+
+    suspend fun deleteScenario(scenarioId: String)
+
+    /** Creates or changes a mission of a scenario of the user; [missionId] is new for a creation. */
+    suspend fun saveScenarioMission(
+        scenarioId: String,
+        missionId: String,
+        title: String,
+        statement: String,
+        type: String,
+        answers: List<String>,
+        triggerType: String,
+        triggerMissionId: String?,
+        triggerKeywords: List<String>,
+        isFinal: Boolean,
+    )
+
+    suspend fun deleteScenarioMission(scenarioId: String, missionId: String)
+}

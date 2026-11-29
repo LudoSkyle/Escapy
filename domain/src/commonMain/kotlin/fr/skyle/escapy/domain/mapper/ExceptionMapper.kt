@@ -29,6 +29,9 @@ import fr.skyle.escapy.domain.exception.RecentSignInRequiredException
 import fr.skyle.escapy.domain.exception.TooManyAnswersException
 import fr.skyle.escapy.domain.exception.TooManyHintsException
 import fr.skyle.escapy.domain.exception.HintImageFailedException
+import fr.skyle.escapy.domain.exception.InvalidScenarioException
+import fr.skyle.escapy.domain.exception.ScenarioNotFoundException
+import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.data.exception.StorageFailureException
 import fr.skyle.escapy.domain.exception.InvalidHintException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
@@ -85,6 +88,9 @@ internal fun Throwable.toDomainException(): Throwable =
             "TOO_MANY_HINTS" -> TooManyHintsException(cause = this)
             // The image did not reach Storage before the hint was sent
             "HINT_IMAGE_MISSING" -> HintImageFailedException(cause = this)
+            "SCENARIO_NOT_FOUND" -> ScenarioNotFoundException(cause = this)
+            "SCENARIO_INVALID" -> InvalidScenarioException(cause = this)
+            "TOO_MANY_SCENARIOS" -> TooManyScenariosException(cause = this)
             else -> AccountUnavailableException(cause = this)
         }
         else -> this

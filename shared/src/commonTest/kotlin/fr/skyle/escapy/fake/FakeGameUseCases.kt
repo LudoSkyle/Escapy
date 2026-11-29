@@ -55,8 +55,8 @@ class FakeWatchGameUseCase : WatchGameUseCase {
 }
 
 class FakeCreateGameUseCase : FakeAction(), CreateGameUseCase {
-    override suspend fun invoke(title: String, durationMinutes: Int, maxPlayers: Int?): String {
-        record("$title:$durationMinutes:$maxPlayers")
+    override suspend fun invoke(title: String, durationMinutes: Int, maxPlayers: Int?, scenarioId: String?): String {
+        record("$title:$durationMinutes:$maxPlayers" + if (scenarioId == null) "" else ":$scenarioId")
         return "game"
     }
 }
@@ -227,6 +227,7 @@ fun game(
         status = status,
         timer = timer,
         end = end,
+        intro = null,
     )
 
 fun gameSummary(isMaster: Boolean, status: GameStatus = GameStatus.WAITING): GameSummary =

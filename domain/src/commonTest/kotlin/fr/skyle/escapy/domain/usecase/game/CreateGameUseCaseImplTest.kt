@@ -20,11 +20,12 @@ class CreateGameUseCaseImplTest {
             title = "Le manoir",
             durationMinutes = 90,
             maxPlayers = null,
+            scenarioId = "manor",
         )
 
         // Then
         assertEquals(expected = "game", actual = gameId)
-        assertEquals(expected = listOf("create:Le manoir:90:null"), actual = gameRepository.calls)
+        assertEquals(expected = listOf("create:Le manoir:90:null:manor"), actual = gameRepository.calls)
     }
 
     @Test
@@ -32,9 +33,9 @@ class CreateGameUseCaseImplTest {
         val createGameUseCase = CreateGameUseCaseImpl(gameRepository = gameRepository)
 
         gameRepository.failure = FunctionFailureException(reason = "GAME_TITLE_INVALID")
-        assertFailsWith<InvalidGameTitleException> { createGameUseCase(title = "Ab", durationMinutes = 60, maxPlayers = null) }
+        assertFailsWith<InvalidGameTitleException> { createGameUseCase(title = "Ab", durationMinutes = 60, maxPlayers = null, scenarioId = null) }
 
         gameRepository.failure = FunctionFailureException(reason = "TOO_MANY_GAMES")
-        assertFailsWith<TooManyGamesException> { createGameUseCase(title = "Le manoir", durationMinutes = 60, maxPlayers = 4) }
+        assertFailsWith<TooManyGamesException> { createGameUseCase(title = "Le manoir", durationMinutes = 60, maxPlayers = 4, scenarioId = null) }
     }
 }
