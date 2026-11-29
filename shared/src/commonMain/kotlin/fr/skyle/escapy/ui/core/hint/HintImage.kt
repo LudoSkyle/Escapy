@@ -4,11 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,17 +68,20 @@ fun HintImage(
     val image = rememberDecodedImage(jpeg = jpeg)
     val shape = ESTheme.shapes.medium
     when {
-        image != null -> Image(
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(max = 320.dp)
-                .aspectRatio(image.width.toFloat() / image.height.coerceAtLeast(1))
-                .clip(shape)
-                .clickable(role = Role.Image, onClick = onClick),
-            bitmap = image,
-            contentDescription = stringResource(Res.string.hint_image),
-            contentScale = ContentScale.Fit,
-        )
+        // As wide as the card, as high as its proportions ask, up to a limit: a tall photo fits in it
+        image != null -> BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+            val height = minOf(maxWidth * (image.height.toFloat() / image.width.coerceAtLeast(1)), IMAGE_MAX_HEIGHT)
+            Image(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(height)
+                    .clip(shape)
+                    .clickable(role = Role.Image, onClick = onClick),
+                bitmap = image,
+                contentDescription = stringResource(Res.string.hint_image),
+                contentScale = ContentScale.Fit,
+            )
+        }
 
         isFailed -> Box(
             modifier = modifier
@@ -140,3 +142,5 @@ fun HintImageViewer(jpeg: ByteArray, onDismiss: () -> Unit) {
         }
     }
 }
+
+private val IMAGE_MAX_HEIGHT = 320.dp
