@@ -2,7 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
-import { hintOf, hintUploadOf, HINTS_PER_GAME_LIMIT, validateHintId } from "./hint";
+import { hintOf, HINTS_PER_GAME_LIMIT, PENDING_HINT_IMAGES, validateHintId } from "./hint";
 import { onGame, requireStarted } from "./timer";
 
 /**
@@ -18,16 +18,15 @@ export const reserveHintImage = onCall(async (request): Promise<{ hintId: string
   const outcome = await onGame(uid, data.gameId, true, async ({ transaction, game, data: current }) => {
     if (current.status === "FINISHED") return "FINISHED";
     requireStarted(current);
-    const upload = hintUploadOf(game, hintId);
     // Reads first: a reservation made, or a hint already sent, is kept as it is
-    const [reserved, sent] = await Promise.all([transaction.get(upload), transaction.get(hintOf(game, hintId))]);
-    if (reserved.exists || sent.exists) return "RESERVED";
+    const pending = (current[PENDING_HINT_IMAGES] as string[] | undefined) ?? [];
+    const sent = await transaction.get(hintOf(game, hintId));
+    if (pending.includes(hintId) || sent.exists) return "RESERVED";
     const count = (current.hintCount as number | undefined) ?? 0;
     if (count >= HINTS_PER_GAME_LIMIT) {
       throw failure("resource-exhausted", "TOO_MANY_HINTS", `A game has ${HINTS_PER_GAME_LIMIT} hints at most`);
     }
-    transaction.create(upload, { createdAt: FieldValue.serverTimestamp() });
-    transaction.update(game, { hintCount: count + 1 });
+    transaction.update(game, { hintCount: count + 1, [PENDING_HINT_IMAGES]: FieldValue.arrayUnion(hintId) });
     return "RESERVED";
   });
 

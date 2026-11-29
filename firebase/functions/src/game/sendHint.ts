@@ -8,9 +8,9 @@ import {
   HINT_IMAGE_MAX_BYTES,
   hintImagePath,
   hintOf,
-  hintUploadOf,
   HINTS_PER_GAME_LIMIT,
   HintType,
+  PENDING_HINT_IMAGES,
   validateHintId,
   validateHintText,
 } from "./hint";
@@ -34,15 +34,14 @@ export const sendHint = onCall(async (request): Promise<{ hintId: string }> => {
     if (current.status === "FINISHED") return "FINISHED";
     requireStarted(current);
     const hint = hintOf(game, hintId);
-    const upload = hintUploadOf(game, hintId);
     // Read before any write: a hint sent again is already there
-    const [sent, reserved] = await Promise.all([transaction.get(hint), transaction.get(upload)]);
+    const sent = await transaction.get(hint);
     if (sent.exists) return "SENT";
 
     let type: HintType = "TEXT";
     if (imagePath !== null) {
       // An image hint was counted when reserved, and its image is in Storage, as the rules let it be
-      if (!reserved.exists) {
+      if (!((current[PENDING_HINT_IMAGES] as string[] | undefined) ?? []).includes(hintId)) {
         throw failure("failed-precondition", "HINT_IMAGE_MISSING", "The image of this hint was not reserved");
       }
       const [exists] = await bucket().file(imagePath).exists();
@@ -51,7 +50,7 @@ export const sendHint = onCall(async (request): Promise<{ hintId: string }> => {
         throw failure("failed-precondition", "HINT_IMAGE_MISSING", "The image of this hint is not in Storage");
       }
       type = "IMAGE";
-      transaction.delete(upload);
+      transaction.update(game, { [PENDING_HINT_IMAGES]: FieldValue.arrayRemove(hintId) });
     } else {
       const count = (current.hintCount as number | undefined) ?? 0;
       if (count >= HINTS_PER_GAME_LIMIT) {

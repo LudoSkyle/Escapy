@@ -143,7 +143,7 @@ describe("hints", () => {
       const hint = (await hints(gameId).doc("photo").get()).data()!;
       expect(hint).toMatchObject({ type: "IMAGE", text: "", imagePath: path });
       expect((await adminFirestore().collection("games").doc(gameId).get()).data()!.hintCount).toBe(1);
-      expect((await adminFirestore().collection("games").doc(gameId).collection("hintUploads").get()).size).toBe(0);
+      expect((await adminFirestore().collection("games").doc(gameId).get()).data()!.pendingHintImages).toEqual([]);
       await expect(uploadBytes(ref(master.storage, path), image, JPEG)).rejects.toThrow();
       expect(await fileExists(path)).toBe(true);
       expect(player.uid).toBeDefined();
