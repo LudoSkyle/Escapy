@@ -20,6 +20,10 @@ import fr.skyle.escapy.fake.FakeSubmitAnswerUseCase
 import fr.skyle.escapy.fake.FakeUnlockMissionUseCase
 import fr.skyle.escapy.fake.FakeValidateMissionUseCase
 import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
+import fr.skyle.escapy.fake.FakeDeleteHintUseCase
+import fr.skyle.escapy.fake.FakeHintAlert
+import fr.skyle.escapy.fake.FakeSendHintUseCase
+import fr.skyle.escapy.fake.FakeWatchHintsUseCase
 import fr.skyle.escapy.fake.FakeWatchJournalUseCase
 import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
 import fr.skyle.escapy.fake.mission
@@ -27,6 +31,7 @@ import fr.skyle.escapy.fake.answerEntry
 import fr.skyle.escapy.fake.chatMessage
 import fr.skyle.escapy.fake.game
 import fr.skyle.escapy.fake.gameMember
+import fr.skyle.escapy.fake.hint
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel
@@ -65,6 +70,10 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val submitAnswerUseCase = FakeSubmitAnswerUseCase()
     private val validateMissionUseCase = FakeValidateMissionUseCase()
     private val watchJournalUseCase = FakeWatchJournalUseCase()
+    private val watchHintsUseCase = FakeWatchHintsUseCase()
+    private val sendHintUseCase = FakeSendHintUseCase()
+    private val deleteHintUseCase = FakeDeleteHintUseCase()
+    private val hintAlert = FakeHintAlert()
 
     // The device clock moves with the virtual time of the test, as delay() does
     private val clock = object : Clock {
@@ -94,6 +103,10 @@ class PlayViewModelTest : MainDispatcherTest() {
             unlockMissionUseCase = FakeUnlockMissionUseCase(),
             validateMissionUseCase = validateMissionUseCase,
             watchJournalUseCase = watchJournalUseCase,
+            watchHintsUseCase = watchHintsUseCase,
+            sendHintUseCase = sendHintUseCase,
+            deleteHintUseCase = deleteHintUseCase,
+            hintAlert = hintAlert,
             clock = clock,
         ).also { viewModel -> viewModels += viewModel }
 
@@ -395,6 +408,58 @@ class PlayViewModelTest : MainDispatcherTest() {
 
         // Then
         assertTrue(watchJournalUseCase.calls.isEmpty())
+    }
+
+    @Test
+    fun `a player is alerted once of the hints they had not seen and never of those already there`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+
+        // When: one already there, then two at once, then one removed
+        watchHintsUseCase.hints.emit(listOf(hint(id = "old")))
+        val alertsAtFirstRead = hintAlert.alerts
+        watchHintsUseCase.hints.emit(listOf(hint(id = "b"), hint(id = "a"), hint(id = "old")))
+        watchHintsUseCase.hints.emit(listOf(hint(id = "b"), hint(id = "old")))
+
+        // Then
+        assertEquals(expected = 0, actual = alertsAtFirstRead)
+        assertEquals(expected = 1, actual = hintAlert.alerts)
+        assertEquals(expected = PlayEvent.HintReceived, actual = viewModel.event.first())
+        assertEquals(expected = listOf("b", "old"), actual = viewModel.uiState.value.hints?.map { hint -> hint.id })
+    }
+
+    @Test
+    fun `the game master is never alerted of the hints they send`() = playTest {
+        // Given
+        viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = true))
+
+        // When
+        watchHintsUseCase.hints.emit(emptyList())
+        watchHintsUseCase.hints.emit(listOf(hint(id = "carpet")))
+
+        // Then
+        assertEquals(expected = 0, actual = hintAlert.alerts)
+    }
+
+    @Test
+    fun `the game master sends a hint then removes it`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = true))
+
+        // When
+        viewModel.onHintSendClicked(text = "   ")
+        viewModel.onHintSendClicked(text = "Regardez sous le tapis")
+        val afterSend = listOf(viewModel.event.first(), viewModel.event.first())
+        viewModel.onHintDeleteConfirmed(hintId = "carpet")
+
+        // Then
+        assertEquals(expected = listOf("Regardez sous le tapis"), actual = sendHintUseCase.calls)
+        assertEquals(expected = listOf(PlayEvent.HintSent, PlayEvent.ActionFinished), actual = afterSend)
+        assertEquals(expected = listOf("carpet"), actual = deleteHintUseCase.calls)
+        assertEquals(expected = PlayEvent.ActionFinished, actual = viewModel.event.first())
     }
 
     @Test

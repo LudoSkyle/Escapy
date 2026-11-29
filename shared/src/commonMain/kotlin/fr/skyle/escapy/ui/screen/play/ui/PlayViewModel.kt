@@ -7,6 +7,7 @@ import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.Game
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.model.JournalEntry
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
@@ -22,7 +23,11 @@ import fr.skyle.escapy.domain.usecase.game.ResumeGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
 import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
+import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
 import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
+import fr.skyle.escapy.platform.alert.HintAlert
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.ui.core.error.GameError
@@ -78,6 +83,10 @@ class PlayViewModel(
     private val unlockMissionUseCase: UnlockMissionUseCase,
     private val validateMissionUseCase: ValidateMissionUseCase,
     private val watchJournalUseCase: WatchJournalUseCase,
+    private val watchHintsUseCase: WatchHintsUseCase,
+    private val sendHintUseCase: SendHintUseCase,
+    private val deleteHintUseCase: DeleteHintUseCase,
+    private val hintAlert: HintAlert,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -91,6 +100,11 @@ class PlayViewModel(
     private var watchingChat: Job? = null
     private var watchingMissions: Job? = null
     private var watchingJournal: Job? = null
+    private var watchingHints: Job? = null
+
+    // The hints already seen, null until the first read: those of the first read are no news, and a
+    // hint seen once never alerts again, even when the observation starts over
+    private var seenHintIds: Set<String>? = null
 
     // Kept apart from the state: observing the state here would count as the screen observing it
     private val isRunning = MutableStateFlow(false)
@@ -123,6 +137,18 @@ class PlayViewModel(
                     _uiState.update { uiState ->
                         uiState.copy(lastMessage = messages.lastOrNull(), hasReadChat = true)
                     }
+                }
+        }
+        watchingHints = viewModelScope.launch {
+            watchHintsUseCase(gameId = gameId)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the hints" }
+                }
+                .collect { hints ->
+                    _uiState.update { uiState ->
+                        uiState.copy(hints = hints)
+                    }
+                    onHintsRead(ids = hints.map { hint -> hint.id }.toSet())
                 }
         }
         watching = viewModelScope.launch {
@@ -173,6 +199,35 @@ class PlayViewModel(
                         uiState.copy(lastJournalEntry = entries.firstOrNull(), hasReadJournal = true)
                     }
                 }
+        }
+    }
+
+    // A player is told of the hints they had not seen yet, once however many arrive; the game master
+    // sent them
+    private suspend fun onHintsRead(ids: Set<String>) {
+        val seen = seenHintIds
+        seenHintIds = (seen ?: emptySet()) + ids
+        if (seen == null || (ids - seen).isEmpty()) return
+        if (availableGame()?.isMaster == false) {
+            hintAlert.alert()
+            _event.send(PlayEvent.HintReceived)
+        }
+    }
+
+    /** Sends a hint to the players, for the game master; the dialog closes once it is sent. */
+    fun onHintSendClicked(text: String) {
+        if (text.isBlank()) return
+        runAction(action = PlayAction.SEND_HINT, failureMessage = "Failed to send a hint") {
+            sendHintUseCase(gameId = gameId, text = text)
+
+            _event.send(PlayEvent.HintSent)
+        }
+    }
+
+    /** Removes a hint sent by mistake, for the game master. */
+    fun onHintDeleteConfirmed(hintId: String) {
+        runAction(action = PlayAction.DELETE_HINT, failureMessage = "Failed to remove a hint", hintId = hintId) {
+            deleteHintUseCase(gameId = gameId, hintId = hintId)
         }
     }
 
@@ -347,11 +402,17 @@ class PlayViewModel(
     }
 
     // One action at a time; what changed comes back through the game, which the screen observes
-    private fun runAction(action: PlayAction, failureMessage: String, missionId: String? = null, block: suspend () -> Unit) {
+    private fun runAction(
+        action: PlayAction,
+        failureMessage: String,
+        missionId: String? = null,
+        hintId: String? = null,
+        block: suspend () -> Unit,
+    ) {
         if (_uiState.value.action != null) return
         viewModelScope.launch {
             _uiState.update { uiState ->
-                uiState.copy(action = action, actionMissionId = missionId)
+                uiState.copy(action = action, actionMissionId = missionId, actionHintId = hintId)
             }
             try {
                 block()
@@ -363,7 +424,7 @@ class PlayViewModel(
                 _event.send(PlayEvent.ShowError(error = exception.toGameError()))
             } finally {
                 _uiState.update { uiState ->
-                    uiState.copy(action = null, actionMissionId = null)
+                    uiState.copy(action = null, actionMissionId = null, actionHintId = null)
                 }
                 _event.send(PlayEvent.ActionFinished)
             }
@@ -387,6 +448,7 @@ class PlayViewModel(
             watchingMissions = null
             watchingJournal?.cancelAndJoin()
             watchingJournal = null
+            watchingHints?.cancelAndJoin()
             try {
                 block()
 
@@ -429,6 +491,10 @@ class PlayViewModel(
         val answeringMissionId: String? = null,
         // The mission the action under way is about, if any
         val actionMissionId: String? = null,
+        // The hints sent, the newest first; null until read
+        val hints: List<Hint>? = null,
+        // The hint the action under way is about, if any
+        val actionHintId: String? = null,
     )
 
     enum class PlayAction {
@@ -441,6 +507,8 @@ class PlayViewModel(
         DELETE,
         UNLOCK,
         VALIDATE,
+        SEND_HINT,
+        DELETE_HINT,
     }
 
     sealed interface PlayEvent {
@@ -453,6 +521,12 @@ class PlayViewModel(
 
         /** The server checked an answer: right, the mission shows solved through the game. */
         data class AnswerChecked(val missionId: String, val isCorrect: Boolean) : PlayEvent
+
+        /** A hint the player had not seen arrived: the screen shows a banner. */
+        data object HintReceived : PlayEvent
+
+        /** The hint of the game master is sent: its dialog empties. */
+        data object HintSent : PlayEvent
     }
 
     private companion object {

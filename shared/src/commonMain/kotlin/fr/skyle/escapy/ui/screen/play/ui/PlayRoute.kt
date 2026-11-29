@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.hint_received
 import fr.skyle.escapy.resources.mission_answer_right
 import fr.skyle.escapy.resources.mission_answer_wrong
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
@@ -41,10 +42,15 @@ fun PlayRoute(
     var isLeaveDialogShown by rememberSaveable { mutableStateOf(false) }
     var isDeleteDialogShown by rememberSaveable { mutableStateOf(false) }
     var missionIdToValidate by rememberSaveable { mutableStateOf<String?>(null) }
+    // The hint being written stays when its dialog closes on a failure, to be sent again
+    var isHintDialogShown by rememberSaveable { mutableStateOf(false) }
+    var hintDraft by rememberSaveable { mutableStateOf("") }
+    var hintIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
     // What each player typed or turned for each mission, until answered right
     val answerDrafts = remember { mutableStateMapOf<String, String>() }
     val rightAnswerMessage = stringResource(Res.string.mission_answer_right)
     val wrongAnswerMessage = stringResource(Res.string.mission_answer_wrong)
+    val hintReceivedMessage = stringResource(Res.string.hint_received)
     val snackbarState = rememberESSnackbarState()
     val errorMessages = gameErrorMessages()
 
@@ -61,6 +67,8 @@ fun PlayRoute(
         isLeaveDialogShown = false
         isDeleteDialogShown = false
         missionIdToValidate = null
+        isHintDialogShown = false
+        hintIdToDelete = null
     }
 
     ObserveEvents(viewModel.event) { event ->
@@ -77,6 +85,9 @@ fun PlayRoute(
                 if (event.isCorrect) answerDrafts.remove(event.missionId)
                 snackbarState.show(message = if (event.isCorrect) rightAnswerMessage else wrongAnswerMessage)
             }
+            // The phone already rang and vibrated, from the ViewModel
+            PlayEvent.HintReceived -> snackbarState.show(message = hintReceivedMessage)
+            PlayEvent.HintSent -> hintDraft = ""
         }
     }
 
@@ -89,6 +100,9 @@ fun PlayRoute(
     // A mission deleted meanwhile is no longer to validate: the dialog goes with it
     val missionToValidate = uiState.missions?.firstOrNull { mission -> mission.id == missionIdToValidate }
 
+    // A hint removed meanwhile is no longer to remove: the dialog goes with it
+    val hintToDelete = uiState.hints?.firstOrNull { hint -> hint.id == hintIdToDelete }
+
     PlayScreen(
         uiState = uiState,
         playerToKick = playerToKick,
@@ -97,6 +111,8 @@ fun PlayRoute(
         isLeaveDialogShown = isLeaveDialogShown,
         isDeleteDialogShown = isDeleteDialogShown,
         missionToValidate = missionToValidate,
+        hintDraft = if (isHintDialogShown) hintDraft else null,
+        hintToDelete = hintToDelete,
         answerDrafts = answerDrafts,
         snackbarState = snackbarState,
         onBackClicked = navigateBack,
@@ -110,6 +126,13 @@ fun PlayRoute(
         onValidateClicked = { missionId -> missionIdToValidate = missionId },
         onValidateDismissed = { if (!isActing) missionIdToValidate = null },
         onValidateConfirmed = { missionToValidate?.let { mission -> viewModel.onValidateConfirmed(missionId = mission.id) } },
+        onSendHintClicked = { isHintDialogShown = true },
+        onHintDraftChanged = { text -> hintDraft = text },
+        onSendHintDismissed = { if (!isActing) isHintDialogShown = false },
+        onSendHintConfirmed = { viewModel.onHintSendClicked(text = hintDraft) },
+        onDeleteHintClicked = { hintId -> hintIdToDelete = hintId },
+        onDeleteHintDismissed = { if (!isActing) hintIdToDelete = null },
+        onDeleteHintConfirmed = { hintToDelete?.let { hint -> viewModel.onHintDeleteConfirmed(hintId = hint.id) } },
         onPauseClicked = viewModel::onPauseClicked,
         onResumeClicked = viewModel::onResumeClicked,
         onAddTimeClicked = { minutesToAdd = DEFAULT_MINUTES_TO_ADD },

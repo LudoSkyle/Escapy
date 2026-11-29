@@ -22,12 +22,13 @@ import fr.skyle.escapy.ui.screen.signup.ui.SignUpViewModel
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel
 import fr.skyle.escapy.ui.screen.waitingroom.ui.WaitingRoomViewModel
 import fr.skyle.escapy.ui.screen.welcome.ui.WelcomeViewModel
+import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val sharedModule = module {
-    includes(domainModule)
+    includes(domainModule, platformSharedModule)
 
     viewModelOf(::MainViewModel)
     viewModelOf(::WelcomeViewModel)
@@ -100,9 +101,16 @@ val sharedModule = module {
             unlockMissionUseCase = get(),
             validateMissionUseCase = get(),
             watchJournalUseCase = get(),
+            watchHintsUseCase = get(),
+            sendHintUseCase = get(),
+            deleteHintUseCase = get(),
+            hintAlert = get(),
             clock = get(),
         )
     }
     // The version the host gave when it started
     viewModel { AboutViewModel(appVersion = getProperty(APP_VERSION_PROPERTY)) }
 }
+
+/** What only a platform provides, for the screens: the alert of a hint. */
+internal expect val platformSharedModule: Module

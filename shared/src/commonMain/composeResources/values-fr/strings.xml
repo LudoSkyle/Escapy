@@ -17,6 +17,7 @@
     <string name="action_create">Créer la partie</string>
     <string name="action_create_game">Créer une partie</string>
     <string name="action_delete_game">Supprimer la partie</string>
+    <string name="action_delete_hint">Retirer</string>
     <string name="action_delete_mission">Supprimer la mission</string>
     <string name="action_end_game">Terminer la partie</string>
     <string name="action_join">Rejoindre</string>
@@ -31,6 +32,7 @@
     <string name="action_open_settings">Ouvrir les réglages</string>
     <string name="action_pause">Mettre en pause</string>
     <string name="action_remove_answer">Retirer la réponse %1$s</string>
+    <string name="action_remove_hint">Retirer l’indice</string>
     <string name="action_remove_keyword">Retirer le mot-clé %1$s</string>
     <string name="action_resume">Reprendre</string>
     <string name="action_retry">Réessayer</string>
@@ -38,6 +40,7 @@
     <string name="action_save_mission">Enregistrer la mission</string>
     <string name="action_scan_qr_code">Scanner le QR code d’une partie</string>
     <string name="action_send">Envoyer</string>
+    <string name="action_send_hint">Envoyer un indice</string>
     <string name="action_start_game">Lancer la partie</string>
     <string name="action_submit_answer">Vérifier</string>
     <string name="action_unlock">Débloquer</string>
@@ -82,6 +85,8 @@
     <string name="delete_account_warning">Toutes les données de votre compte seront supprimées : votre profil, et plus tard vos parties et vos scénarios. C’est définitif.</string>
     <string name="delete_game_dialog_message">Elle disparaît pour tous les joueurs, récapitulatif compris.</string>
     <string name="delete_game_dialog_title">Supprimer la partie ?</string>
+    <string name="delete_hint_dialog_message">Les joueurs ne le voient plus.</string>
+    <string name="delete_hint_dialog_title">Retirer cet indice ?</string>
     <string name="delete_mission_dialog_message">Les joueurs ne la voient plus, et les missions qui la suivaient se débloqueront à la main.</string>
     <string name="delete_mission_dialog_title">Supprimer cette mission ?</string>
     <string name="duration_hours">%1$d h</string>
@@ -126,6 +131,7 @@
     <string name="error_game_paused">La partie est en pause : les réponses attendent qu’elle reprenne.</string>
     <string name="error_game_title_invalid">Le titre a de 3 à 40 caractères.</string>
     <string name="error_google_account_already_in_use">Ce compte Google a déjà un compte. Pour l’utiliser, déconnectez-vous, puis continuez avec Google : votre compte invité sera supprimé.</string>
+    <string name="error_hint_invalid">Un indice fait de 1 à 1 000 caractères.</string>
     <string name="error_invalid_credentials">E-mail ou mot de passe incorrect.</string>
     <string name="error_invalid_email">Cette adresse e-mail n’est pas valide.</string>
     <string name="error_invalid_username">Ce pseudo est trop court, trop long ou contient un caractère interdit.</string>
@@ -140,6 +146,7 @@
     <string name="error_too_many_answers">Trop de réponses à cette mission : attendez une minute.</string>
     <string name="error_too_many_attempts">Trop de tentatives. Réessayez dans quelques minutes.</string>
     <string name="error_too_many_games">Vous menez déjà 5 parties. Annulez-en une pour en créer une autre.</string>
+    <string name="error_too_many_hints">Une partie a 100 indices au plus.</string>
     <string name="error_too_many_missions">Une partie a 30 missions au plus.</string>
     <string name="error_unknown">Une erreur est survenue. Réessayez.</string>
     <string name="error_weak_password">Ce mot de passe est trop faible.</string>
@@ -171,6 +178,11 @@
     <string name="game_status_running">En cours</string>
     <string name="game_summary_master">Vous la menez</string>
     <string name="game_summary_player">Menée par %1$s</string>
+    <string name="hint_field">Indice</string>
+    <string name="hint_received">Nouvel indice !</string>
+    <string name="hints_empty_master">Aucun indice envoyé pour l’instant.</string>
+    <string name="hints_empty_player">Aucun indice pour l’instant : le maître du jeu les envoie pendant la partie.</string>
+    <string name="hints_title">Indices</string>
     <string name="home_join_code_help">6 caractères, donnés par le maître du jeu</string>
     <string name="home_join_title">Rejoindre une partie</string>
     <string name="home_my_games">Mes parties</string>
@@ -246,6 +258,7 @@
     <string name="scan_qr_code_camera_unavailable">Aucune caméra n’est disponible. Saisissez le code de la partie sur l’accueil.</string>
     <string name="scan_qr_code_help">Visez le QR code affiché par le maître du jeu.</string>
     <string name="scan_qr_code_title">Scanner un QR code</string>
+    <string name="send_hint_dialog_message">Tous les joueurs le lisent aussitôt.</string>
     <string name="sign_in_action">Se connecter</string>
     <string name="sign_in_forgot_password">Mot de passe oublié ?</string>
     <string name="sign_in_title">Connexion</string>

@@ -95,7 +95,19 @@ import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
 import fr.skyle.escapy.resources.waiting_room_master
 import fr.skyle.escapy.resources.waiting_room_players
+import fr.skyle.escapy.domain.model.Hint
+import fr.skyle.escapy.domain.validation.HintRules
+import fr.skyle.escapy.designsystem.core.textfield.ESTextField
+import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
+import fr.skyle.escapy.resources.action_delete_hint
+import fr.skyle.escapy.resources.action_send
+import fr.skyle.escapy.resources.action_send_hint
+import fr.skyle.escapy.resources.delete_hint_dialog_message
+import fr.skyle.escapy.resources.delete_hint_dialog_title
+import fr.skyle.escapy.resources.hint_field
+import fr.skyle.escapy.resources.send_hint_dialog_message
 import fr.skyle.escapy.ui.core.game.GameMemberRow
+import fr.skyle.escapy.ui.core.hint.HintsSection
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.game.timerText
 import fr.skyle.escapy.ui.core.journal.journalEntryText
@@ -124,6 +136,10 @@ fun PlayScreen(
     isDeleteDialogShown: Boolean,
     // The mission the validation dialog is about, or null when it is closed
     missionToValidate: Mission?,
+    // The text of the hint to send, or null when its dialog is closed
+    hintDraft: String?,
+    // The hint the removal dialog is about, or null when it is closed
+    hintToDelete: Hint?,
     answerDrafts: Map<String, String>,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
@@ -137,6 +153,13 @@ fun PlayScreen(
     onValidateClicked: (missionId: String) -> Unit,
     onValidateDismissed: () -> Unit,
     onValidateConfirmed: () -> Unit,
+    onSendHintClicked: () -> Unit,
+    onHintDraftChanged: (String) -> Unit,
+    onSendHintDismissed: () -> Unit,
+    onSendHintConfirmed: () -> Unit,
+    onDeleteHintClicked: (hintId: String) -> Unit,
+    onDeleteHintDismissed: () -> Unit,
+    onDeleteHintConfirmed: () -> Unit,
     onPauseClicked: () -> Unit,
     onResumeClicked: () -> Unit,
     onAddTimeClicked: () -> Unit,
@@ -200,6 +223,7 @@ fun PlayScreen(
                             onBackClicked = onBackClicked,
                             onChatClicked = onChatClicked,
                             onJournalClicked = onJournalClicked,
+                            onDeleteHintClicked = onDeleteHintClicked,
                             onLeaveClicked = onLeaveClicked,
                             onDeleteClicked = onDeleteClicked,
                         )
@@ -216,6 +240,8 @@ fun PlayScreen(
                             onMissionClicked = onMissionClicked,
                             onUnlockClicked = onUnlockClicked,
                             onValidateClicked = onValidateClicked,
+                            onSendHintClicked = onSendHintClicked,
+                            onDeleteHintClicked = onDeleteHintClicked,
                             onPauseClicked = onPauseClicked,
                             onResumeClicked = onResumeClicked,
                             onAddTimeClicked = onAddTimeClicked,
@@ -259,6 +285,43 @@ fun PlayScreen(
             onDismiss = onValidateDismissed,
             style = ESDialogDefaults.Style.STANDARD,
             isConfirmLoading = uiState.action == PlayAction.VALIDATE,
+        )
+    }
+
+    if (hintDraft != null) {
+        ESDialog(
+            title = stringResource(Res.string.action_send_hint),
+            message = stringResource(Res.string.send_hint_dialog_message),
+            confirmText = stringResource(Res.string.action_send),
+            onConfirm = onSendHintConfirmed,
+            dismissText = stringResource(Res.string.action_cancel),
+            onDismiss = onSendHintDismissed,
+            style = ESDialogDefaults.Style.STANDARD,
+            isConfirmLoading = uiState.action == PlayAction.SEND_HINT,
+            isConfirmEnabled = HintRules.isValidText(hintDraft),
+        ) {
+            ESTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = hintDraft,
+                onValueChange = onHintDraftChanged,
+                label = stringResource(Res.string.hint_field),
+                kind = ESTextFieldDefaults.Kind.MESSAGE,
+                style = ESTextFieldDefaults.Style.STANDARD,
+                isEnabled = uiState.action != PlayAction.SEND_HINT,
+            )
+        }
+    }
+
+    if (hintToDelete != null) {
+        ESDialog(
+            title = stringResource(Res.string.delete_hint_dialog_title),
+            message = stringResource(Res.string.delete_hint_dialog_message),
+            confirmText = stringResource(Res.string.action_delete_hint),
+            onConfirm = onDeleteHintConfirmed,
+            dismissText = stringResource(Res.string.action_cancel),
+            onDismiss = onDeleteHintDismissed,
+            style = ESDialogDefaults.Style.DESTRUCTIVE,
+            isConfirmLoading = uiState.action == PlayAction.DELETE_HINT,
         )
     }
 
@@ -309,6 +372,8 @@ private fun PlayContent(
     onMissionClicked: (missionId: String) -> Unit,
     onUnlockClicked: (missionId: String) -> Unit,
     onValidateClicked: (missionId: String) -> Unit,
+    onSendHintClicked: () -> Unit,
+    onDeleteHintClicked: (hintId: String) -> Unit,
     onPauseClicked: () -> Unit,
     onResumeClicked: () -> Unit,
     onAddTimeClicked: () -> Unit,
@@ -378,6 +443,17 @@ private fun PlayContent(
         onMissionClicked = onMissionClicked,
         onUnlockClicked = onUnlockClicked,
         onValidateClicked = onValidateClicked,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    HintsSection(
+        hints = uiState.hints,
+        isMaster = game.isMaster,
+        canSend = true,
+        deletingHintId = uiState.actionHintId,
+        onSendHintClicked = onSendHintClicked,
+        onDeleteHintClicked = onDeleteHintClicked,
     )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -455,6 +531,7 @@ private fun EndContent(
     onBackClicked: () -> Unit,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
+    onDeleteHintClicked: (hintId: String) -> Unit,
     onLeaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
 ) {
@@ -518,6 +595,20 @@ private fun EndContent(
     }
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    // The hints sent stay to read; none is sent any more
+    if (!uiState.hints.isNullOrEmpty()) {
+        HintsSection(
+            hints = uiState.hints,
+            isMaster = game.isMaster,
+            canSend = false,
+            deletingHintId = uiState.actionHintId,
+            onSendHintClicked = {},
+            onDeleteHintClicked = onDeleteHintClicked,
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+    }
 
     Members(state = state, onKickClicked = null)
 
@@ -799,6 +890,15 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             onBackClicked = {},
             onChatClicked = {},
             onJournalClicked = {},
+            hintDraft = null,
+            hintToDelete = null,
+            onSendHintClicked = {},
+            onHintDraftChanged = {},
+            onSendHintDismissed = {},
+            onSendHintConfirmed = {},
+            onDeleteHintClicked = {},
+            onDeleteHintDismissed = {},
+            onDeleteHintConfirmed = {},
             onAnswerChanged = { _, _ -> },
             onAnswerSubmitted = { _, _ -> },
             onAddMissionClicked = {},

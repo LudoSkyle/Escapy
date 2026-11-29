@@ -17,6 +17,8 @@ import fr.skyle.escapy.domain.exception.MessageRefusedException
 import fr.skyle.escapy.domain.exception.MissionNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.TooManyAnswersException
+import fr.skyle.escapy.domain.exception.TooManyHintsException
+import fr.skyle.escapy.domain.exception.InvalidHintException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
 import fr.skyle.escapy.domain.exception.TooManyMissionsException
@@ -38,6 +40,8 @@ import fr.skyle.escapy.resources.error_mission_not_found
 import fr.skyle.escapy.resources.error_network
 import fr.skyle.escapy.resources.error_not_a_game_qr_code
 import fr.skyle.escapy.resources.error_too_many_answers
+import fr.skyle.escapy.resources.error_too_many_hints
+import fr.skyle.escapy.resources.error_hint_invalid
 import fr.skyle.escapy.resources.error_too_many_attempts
 import fr.skyle.escapy.resources.error_too_many_games
 import fr.skyle.escapy.resources.error_too_many_missions
@@ -63,6 +67,8 @@ enum class GameError {
     MISSION_NOT_FOUND,
     TOO_MANY_MISSIONS,
     TOO_MANY_ANSWERS,
+    INVALID_HINT,
+    TOO_MANY_HINTS,
     MESSAGE_REFUSED,
     // A QR code read by the camera that holds no code of a game: never sent to the server
     NOT_A_GAME_QR_CODE,
@@ -93,6 +99,8 @@ internal fun Throwable.toGameError(): GameError =
         is MissionNotFoundException -> GameError.MISSION_NOT_FOUND
         is TooManyMissionsException -> GameError.TOO_MANY_MISSIONS
         is TooManyAnswersException -> GameError.TOO_MANY_ANSWERS
+        is InvalidHintException -> GameError.INVALID_HINT
+        is TooManyHintsException -> GameError.TOO_MANY_HINTS
         is MessageRefusedException -> GameError.MESSAGE_REFUSED
         is NetworkUnavailableException -> GameError.NETWORK
         else -> GameError.UNKNOWN
@@ -119,6 +127,8 @@ internal fun GameError.message(): String =
             GameError.MISSION_NOT_FOUND -> Res.string.error_mission_not_found
             GameError.TOO_MANY_MISSIONS -> Res.string.error_too_many_missions
             GameError.TOO_MANY_ANSWERS -> Res.string.error_too_many_answers
+            GameError.INVALID_HINT -> Res.string.error_hint_invalid
+            GameError.TOO_MANY_HINTS -> Res.string.error_too_many_hints
             GameError.MESSAGE_REFUSED -> Res.string.error_message_refused
             GameError.NOT_A_GAME_QR_CODE -> Res.string.error_not_a_game_qr_code
             GameError.NETWORK -> Res.string.error_network
