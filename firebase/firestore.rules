@@ -60,6 +60,13 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // The journal: the answers sent, the missions unlocked and validated, answers included. For
+      // the game master only, observed by their app only, as above
+      match /events/{eventId} {
+        allow read: if request.auth != null && request.auth.uid == game(gameId).data.masterId;
+        allow write: if false;
+      }
+
       // games/{gameId}/private: the excluded players, for the functions only (refused below)
     }
 

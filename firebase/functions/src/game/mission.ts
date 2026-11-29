@@ -3,11 +3,15 @@ import { failure } from "../core/errors";
 /** What a player types to solve a mission: digits of a fixed length, or a word or a sentence. */
 export type MissionType = "CODE" | "TEXT";
 
-/** What makes a mission visible to the players. The chat keyword comes in lot 8b. */
+/**
+ * What makes a mission visible to the players: the game master, the start, another mission solved,
+ * or one of its keywords written in the chat by a player.
+ */
 export type MissionTrigger =
   | { type: "MANUAL" }
   | { type: "ON_START" }
-  | { type: "AFTER_MISSION"; missionId: string };
+  | { type: "AFTER_MISSION"; missionId: string }
+  | { type: "CHAT_KEYWORD"; keywords: string[] };
 
 /** Locked, a mission does not exist for the players; active, they solve it; solved, it is done. */
 export type MissionState = "LOCKED" | "ACTIVE" | "SOLVED";
@@ -18,6 +22,8 @@ export const MISSION_ANSWERS_MAX = 10;
 export const TEXT_ANSWER_MAX_LENGTH = 100;
 export const CODE_LENGTH_MIN = 3;
 export const CODE_LENGTH_MAX = 8;
+export const KEYWORDS_MAX = 10;
+export const KEYWORD_MAX_LENGTH = 50;
 /** The longest answer a player may send, whatever the mission: more is no answer. */
 export const SUBMITTED_ANSWER_MAX_LENGTH = 200;
 
@@ -102,6 +108,15 @@ function validateTrigger(raw: unknown, missionId: string, otherTriggers: Map<str
       return { type: "MANUAL" };
     case "ON_START":
       return { type: "ON_START" };
+    case "CHAT_KEYWORD": {
+      const keywords = trigger.keywords;
+      if (!Array.isArray(keywords) || keywords.length === 0 || keywords.length > KEYWORDS_MAX) {
+        invalid(`A chat trigger has 1 to ${KEYWORDS_MAX} keywords`);
+      }
+      const cleaned = (keywords as unknown[]).map((keyword) => cleanLine(keyword, KEYWORD_MAX_LENGTH, "keyword", false));
+      if (cleaned.some((keyword) => keywordWords(keyword).length === 0)) invalid("A keyword has letters or digits");
+      return { type: "CHAT_KEYWORD", keywords: [...new Set(cleaned)] };
+    }
     case "AFTER_MISSION": {
       const target = trigger.missionId;
       if (typeof target !== "string" || !otherTriggers.has(target) || target === missionId) {
@@ -119,7 +134,7 @@ function validateTrigger(raw: unknown, missionId: string, otherTriggers: Map<str
       return { type: "AFTER_MISSION", missionId: target };
     }
     default:
-      return invalid("The trigger is MANUAL, ON_START or AFTER_MISSION");
+      return invalid("The trigger is MANUAL, ON_START, AFTER_MISSION or CHAT_KEYWORD");
   }
 }
 
@@ -152,6 +167,26 @@ export function isCorrectAnswer(mission: Pick<MissionDefinition, "type" | "answe
   }
   const normalized = normalizeText(answer);
   return normalized.length > 0 && mission.answers.some((expected) => normalizeText(expected) === normalized);
+}
+
+/**
+ * A text as words, for the keywords of the chat: normalized as an answer, apostrophes and hyphens
+ * apart, so that "l'escalier" holds the word "escalier".
+ */
+function keywordWords(text: string): string {
+  return normalizeText(text).replace(/['-]/gu, " ").replace(/\s+/gu, " ").trim();
+}
+
+/**
+ * The first of [keywords] written in [message], as whole words: "escalier" is in "Sous l'escalier !",
+ * "porte" is not in "peu importe". A keyword of several words is found as written, in that order.
+ */
+export function keywordFound(message: string, keywords: string[]): string | null {
+  const words = ` ${keywordWords(message)} `;
+  return keywords.find((keyword) => {
+    const wanted = keywordWords(keyword);
+    return wanted.length > 0 && words.includes(` ${wanted} `);
+  }) ?? null;
 }
 
 /** The id of a mission, chosen by the app so that a creation sent again creates nothing twice. */

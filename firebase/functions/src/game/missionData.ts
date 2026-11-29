@@ -1,4 +1,5 @@
 import { DocumentData, DocumentReference, Timestamp, Transaction } from "firebase-admin/firestore";
+import { Journal, UnlockCause } from "./journal";
 import { MissionDefinition, MissionState } from "./mission";
 import { finish } from "./timer";
 
@@ -55,23 +56,35 @@ export function definitionData(definition: MissionDefinition): DocumentData {
 }
 
 /**
- * Unlocks a locked mission: active for the game master, and created for the players. The mission
- * read is updated too, for what follows in the same transaction.
+ * Unlocks a locked mission: active for the game master, and created for the players, with why in the
+ * journal. The mission read is updated too, for what follows in the same transaction.
  */
-export function unlock(transaction: Transaction, game: DocumentReference, mission: StoredMission): void {
+export function unlock(
+  transaction: Transaction,
+  game: DocumentReference,
+  mission: StoredMission,
+  journal: Journal,
+  cause: UnlockCause,
+): void {
   if (mission.data.state !== "LOCKED") return;
   const now = Timestamp.now();
   const state: MissionState = "ACTIVE";
   mission.data = { ...mission.data, state, unlockedAt: now };
   transaction.update(masterMissionOf(game, mission.id), { state, unlockedAt: now });
   transaction.set(visibleMissionOf(game, mission.id), visibleMissionData(mission.data));
+  journal.add({ type: "MISSION_UNLOCKED", missionId: mission.id, missionTitle: mission.data.title, ...cause });
 }
 
-/** Unlocks the locked missions of the start, when the game starts or one is added while it runs. */
-export function unlockOnStart(transaction: Transaction, game: DocumentReference, missions: StoredMission[]): void {
+/** Unlocks the locked missions of the start, when the game starts. */
+export function unlockOnStart(
+  transaction: Transaction,
+  game: DocumentReference,
+  missions: StoredMission[],
+  journal: Journal,
+): void {
   for (const mission of missions) {
     if (mission.data.trigger?.type === "ON_START") {
-      unlock(transaction, game, mission);
+      unlock(transaction, game, mission, journal, { cause: "ON_START" });
     }
   }
 }
@@ -93,7 +106,8 @@ export function isDue(missions: StoredMission[], trigger: DocumentData | undefin
  * Solves a mission, active or locked (the game master validates one the players found "for real"):
  * the missions after it unlock, and the game is won once every final mission is solved. Only a
  * mission solved wins a game: neither a change nor a deletion does. [extra] goes in the same write
- * of the mission: each document is written once per transaction.
+ * of the mission: each document is written once per transaction. The missions unlocked go in the
+ * journal; the answer or the validation that solved it, the caller writes.
  */
 export function solve(
   transaction: Transaction,
@@ -103,6 +117,7 @@ export function solve(
   mission: StoredMission,
   solver: Solver,
   nowMs: number,
+  journal: Journal,
   extra: DocumentData = {},
 ): void {
   if (mission.data.state === "SOLVED") return;
@@ -115,7 +130,7 @@ export function solve(
 
   for (const next of missions) {
     if (next.data.trigger?.type === "AFTER_MISSION" && next.data.trigger.missionId === mission.id) {
-      unlock(transaction, game, next);
+      unlock(transaction, game, next, journal, { cause: "AFTER_MISSION", afterMissionTitle: mission.data.title });
     }
   }
 

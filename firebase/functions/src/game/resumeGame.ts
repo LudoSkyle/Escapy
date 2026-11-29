@@ -15,7 +15,8 @@ export const resumeGame = onCall(async (request): Promise<TimerResponse> => {
       return timerResponse(data, nowMs);
     }
     const endsAt = Timestamp.fromMillis(nowMs + (data.remainingMs as number));
-    setStatus(transaction, game, data, "RUNNING", { endsAt, remainingMs: null });
+    // Since when it runs: a message of the chat written before, in the pause, unlocks nothing
+    setStatus(transaction, game, data, "RUNNING", { endsAt, remainingMs: null, runningSince: Timestamp.fromMillis(nowMs) });
     return timerResponse({ ...data, status: "RUNNING", endsAt }, nowMs);
   });
 });

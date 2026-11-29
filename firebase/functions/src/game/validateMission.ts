@@ -1,6 +1,7 @@
 import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
+import { Journal } from "./journal";
 import { validateMissionId } from "./mission";
 import { readMissions, solve } from "./missionData";
 import { onGame, requireStarted } from "./timer";
@@ -23,8 +24,11 @@ export const validateMission = onCall(async (request): Promise<{ validated: true
     if (!mission) {
       throw failure("not-found", "MISSION_NOT_FOUND", "No mission has this id");
     }
-    const master = current.master as { username: string };
-    solve(transaction, game, current, missions, mission, { userId: uid, username: master.username }, nowMs);
+    if (mission.data.state === "SOLVED") return "VALIDATED";
+    const user = { userId: uid, username: (current.master as { username: string }).username };
+    const journal = new Journal(transaction, game, nowMs);
+    journal.add({ type: "MISSION_VALIDATED", missionId, missionTitle: mission.data.title, user });
+    solve(transaction, game, current, missions, mission, user, nowMs, journal);
     return "VALIDATED";
   });
 

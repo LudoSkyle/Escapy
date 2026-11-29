@@ -1,7 +1,7 @@
 import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { ANSWERS_PER_MINUTE, isCorrectAnswer, MISSIONS_PER_GAME_LIMIT, normalizeText, validateMission } from "../src/game/mission";
+import { ANSWERS_PER_MINUTE, isCorrectAnswer, keywordFound, MISSIONS_PER_GAME_LIMIT, normalizeText, validateMission } from "../src/game/mission";
 import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
 
 interface Created {
@@ -56,6 +56,41 @@ describe("missions", () => {
 
   async function visibleMission(gameId: string, missionId: string) {
     return (await game(gameId).collection("missions").doc(missionId).get()).data();
+  }
+
+  /** The journal of a game, in its order, without the server times. */
+  async function journal(gameId: string) {
+    const snapshot = await game(gameId).collection("events").orderBy("at").get();
+    return snapshot.docs.map((document) => {
+      const { at, ...entry } = document.data();
+      expect(at).toBeInstanceOf(Timestamp);
+      return entry;
+    });
+  }
+
+  /** A message of the chat, written as the rules let a member write it: the trigger runs after it. */
+  async function say(gameId: string, author: { uid: string }, text: string) {
+    const profile = (await adminFirestore().collection("users").doc(author.uid).get()).data()!;
+    await game(gameId).collection("messages").add({
+      authorId: author.uid,
+      author: { username: profile.username, avatarId: profile.avatarId },
+      text,
+      sentAt: Timestamp.now(),
+    });
+  }
+
+  /** Waits for what a trigger writes, a little after the write that runs it. */
+  async function eventually<T>(read: () => Promise<T>, done: (value: T) => boolean): Promise<T> {
+    const deadline = Date.now() + 10_000;
+    for (;;) {
+      const value = await read();
+      if (done(value) || Date.now() > deadline) return value;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+
+  async function usernameOf(uid: string) {
+    return (await adminFirestore().collection("users").doc(uid).get()).data()!.username as string;
   }
 
   beforeEach(async () => {
@@ -304,9 +339,122 @@ describe("missions", () => {
       expect((await game(gameId).get()).data()!.status).toBe("RUNNING");
     });
   });
+
+  describe("the keywords of the chat", () => {
+    test("a player who writes a keyword unlocks its mission, once, with who and which word in the journal", async () => {
+      // Given
+      const { master, player, gameId, save } = await waitingGame();
+      await save("stairs", { trigger: { type: "CHAT_KEYWORD", keywords: ["escalier", "cave"] } });
+      await save("other", { trigger: { type: "CHAT_KEYWORD", keywords: ["grenier"] } });
+      await master.call("startGame", { gameId });
+
+      // When
+      await say(gameId, player, "On a vu une trappe sous l'escalier");
+      const unlocked = await eventually(() => visibleMission(gameId, "stairs"), (mission) => mission !== undefined);
+      await say(gameId, player, "et la cave, l'escalier encore");
+
+      // Then: the other mission waits for its own word
+      expect(unlocked?.state).toBe("ACTIVE");
+      expect(await visibleMission(gameId, "other")).toBeUndefined();
+      await say(gameId, player, "le grenier");
+      await eventually(() => visibleMission(gameId, "other"), (mission) => mission !== undefined);
+      const entries = await journal(gameId);
+      expect(entries.filter((entry) => entry.missionId === "stairs")).toEqual([
+        {
+          type: "MISSION_UNLOCKED", missionId: "stairs", missionTitle: "Mission stairs", cause: "CHAT_KEYWORD",
+          user: { userId: player.uid, username: await usernameOf(player.uid) }, keyword: "escalier",
+        },
+      ]);
+    });
+
+    test("neither the game master's words nor a paused game unlock a mission", async () => {
+      // Given
+      const { master, player, gameId, save } = await waitingGame();
+      await save("stairs", { trigger: { type: "CHAT_KEYWORD", keywords: ["escalier"] } });
+      await save("probe", { trigger: { type: "CHAT_KEYWORD", keywords: ["sonde"] } });
+      await master.call("startGame", { gameId });
+
+      // When: the game master writes it, then a player while paused
+      await say(gameId, master, "Cherchez près de l'escalier");
+      await master.call("pauseGame", { gameId });
+      await say(gameId, player, "l'escalier ?");
+      await master.call("resumeGame", { gameId });
+      // A word that does unlock, written last: once it shows, the messages before it were handled
+      await say(gameId, player, "une sonde");
+      await eventually(() => visibleMission(gameId, "probe"), (mission) => mission !== undefined);
+
+      // Then
+      expect(await visibleMission(gameId, "stairs")).toBeUndefined();
+      expect((await masterMission(gameId, "stairs"))?.state).toBe("LOCKED");
+    });
+  });
+
+  describe("the journal", () => {
+    test("it holds the answers, right or wrong, the missions unlocked and why, and the validations", async () => {
+      // Given
+      const { master, player, gameId, save } = await waitingGame();
+      await save("safe");
+      await save("next", { trigger: { type: "AFTER_MISSION", missionId: "safe" } });
+      await save("hidden", { trigger: { type: "MANUAL" } });
+      await master.call("startGame", { gameId });
+
+      // When
+      await player.call("submitAnswer", { gameId, missionId: "safe", answer: " 1234 " });
+      await player.call("submitAnswer", { gameId, missionId: "safe", answer: "0427" });
+      await master.call("unlockMission", { gameId, missionId: "hidden" });
+      await master.call("validateMission", { gameId, missionId: "hidden" });
+      await master.call("validateMission", { gameId, missionId: "hidden" });
+
+      // Then
+      const playerUser = { userId: player.uid, username: await usernameOf(player.uid) };
+      const masterUser = { userId: master.uid, username: await usernameOf(master.uid) };
+      expect(await journal(gameId)).toEqual([
+        { type: "MISSION_UNLOCKED", missionId: "safe", missionTitle: "Mission safe", cause: "ON_START" },
+        { type: "ANSWER", missionId: "safe", missionTitle: "Mission safe", user: playerUser, answer: "1234", correct: false },
+        { type: "ANSWER", missionId: "safe", missionTitle: "Mission safe", user: playerUser, answer: "0427", correct: true },
+        { type: "MISSION_UNLOCKED", missionId: "next", missionTitle: "Mission next", cause: "AFTER_MISSION", afterMissionTitle: "Mission safe" },
+        { type: "MISSION_UNLOCKED", missionId: "hidden", missionTitle: "Mission hidden", cause: "MANUAL" },
+        { type: "MISSION_VALIDATED", missionId: "hidden", missionTitle: "Mission hidden", user: masterUser },
+      ]);
+    });
+
+    test("a mission added while the game runs, already due, unlocks with its cause in the journal", async () => {
+      // Given
+      const { master, gameId, save } = await waitingGame();
+      await master.call("startGame", { gameId });
+
+      // When
+      await save("late");
+
+      // Then
+      expect(await journal(gameId)).toEqual([
+        { type: "MISSION_UNLOCKED", missionId: "late", missionTitle: "Mission late", cause: "ON_START" },
+      ]);
+    });
+  });
 });
 
 describe("mission values", () => {
+  test("a keyword is found as whole words, apostrophes and hyphens apart, without case nor accents", () => {
+    expect(keywordFound("Regardez sous l'escalier !", ["escalier"])).toBe("escalier");
+    expect(keywordFound("C'est l’ÉTÉ", ["été"])).toBe("été");
+    expect(keywordFound("Peu importe", ["porte"])).toBeNull();
+    expect(keywordFound("la porte-fenêtre", ["fenêtre"])).toBe("fenêtre");
+    expect(keywordFound("on a trouvé la clé rouillée", ["clé rouillée", "clé"])).toBe("clé rouillée");
+    expect(keywordFound("rouillée la clé", ["clé rouillée"])).toBeNull();
+  });
+
+  test("a chat trigger has 1 to 10 keywords, each with a letter or a digit, kept once", () => {
+    const base = { title: "Coffre", type: "CODE", answers: ["123"], isFinal: false };
+    const none = new Map();
+    expect(validateMission({ ...base, trigger: { type: "CHAT_KEYWORD", keywords: [" Escalier ", "Escalier"] } }, "c", none).trigger)
+      .toEqual({ type: "CHAT_KEYWORD", keywords: ["Escalier"] });
+    expect(() => validateMission({ ...base, trigger: { type: "CHAT_KEYWORD", keywords: [] } }, "c", none)).toThrow();
+    expect(() => validateMission({ ...base, trigger: { type: "CHAT_KEYWORD", keywords: ["?!"] } }, "c", none)).toThrow();
+    expect(() => validateMission({ ...base, trigger: { type: "CHAT_KEYWORD", keywords: ["x".repeat(51)] } }, "c", none)).toThrow();
+    expect(() => validateMission({ ...base, trigger: { type: "CHAT_KEYWORD", keywords: Array(11).fill("a") } }, "c", none)).toThrow();
+  });
+
   test("a text is normalized: case, accents, ligatures, apostrophes, punctuation and spaces", () => {
     expect(normalizeText("  L’Œuvre  d'Été !")).toBe("l'oeuvre d'ete");
     expect(normalizeText("Ça, c'est « LÀ »")).toBe("ca c'est la");
