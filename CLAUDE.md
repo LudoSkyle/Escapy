@@ -71,8 +71,8 @@ déblocages (8b). Le maître du jeu envoie des indices texte, que les joueurs re
 une vibration (9a), ou des images de la galerie ou de l'appareil photo, envoyées sur Storage (9b).
 Le maître du jeu
 prépare des scénarios (titre, durée, intro, missions), gardés 48 h après leur dernière modification, et
-crée une partie depuis l'un d'eux, dont l'intro s'affiche au lancement (10a) ; les indices préparés
-suivent (10b). La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
+crée une partie depuis l'un d'eux, dont l'intro s'affiche au lancement (10a) ; il y prépare des
+indices, texte ou image, qu'il envoie en un geste pendant la partie (10b). La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
 

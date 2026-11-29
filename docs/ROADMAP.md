@@ -353,7 +353,7 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
      progression, affichage, et les fichiers supprimés avec la partie (`recursiveDelete` ne touche
      pas Storage).
      - [x] `reserveHintImage` réserve l'identifiant d'un indice image, compté avec les indices de la
-           partie (`hintUploads`) ; les règles de Storage ne prennent que l'image d'un indice réservé
+           partie (`pendingHintImages`, dans la partie depuis le lot 10b) ; les règles de Storage ne prennent que l'image d'un indice réservé
            et pas encore envoyé, une seule fois (jamais par-dessus une autre), un JPEG de 3 Mo au plus,
            du maître du jeu, et la font lire par les membres, en lisant la partie dans Firestore ;
            `sendHint` (`hasImage`) vérifie l'image dans Storage et consomme la réservation ;
@@ -408,6 +408,28 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             backend) ; iOS (aucun code natif dans ce lot) ; la politique TTL sur le vrai projet
     - 10b, **les indices préparés** : texte et image, rangés dans le scénario, envoyés en un geste
       pendant la partie.
+      - [x] Correctif du 9b : la règle Storage d'envoi d'une image lisait trois documents Firestore,
+            Storage n'en permet que deux (l'émulateur ne le vérifie pas) : la réservation vit
+            désormais dans la partie (`pendingHintImages`). Et un joueur ne lit plus l'image d'un
+            indice pas encore envoyé, ni ne liste le dossier
+      - [x] `reserveScenarioHintImage`, `saveScenarioHint`, `deleteScenarioHint` : 20 indices par
+            scénario, images réservées comprises, dans `scenarios/{id}/hints/` (son propriétaire seul) ;
+            `cleanScenarioFiles` retire les images d'un scénario supprimé, TTL compris ; `createGame`
+            copie les indices (`preparedHints`, lus par le maître du jeu seul) et leurs images, à leur
+            chemin dans la partie ; `sendPreparedHint` les envoie en un geste, une seule fois ; testés
+      - [x] App : la section Indices préparés de l'écran Scénario (ajouter, texte ou image de la
+            galerie ou de l'appareil photo, avec la progression ; retirer) et de l'écran de jeu du
+            maître du jeu (« Envoyer », puis « Envoyé ») ; `PreparedHintsSection`, commune aux deux
+      - [x] Vérifié contre les émulateurs sur un émulateur Android (API 36), en français : dans un
+            scénario, un indice texte et un indice image de la galerie (droite, avec sa légende)
+            ajoutés, un troisième retiré ; une partie créée depuis lui, l'image copiée dans la
+            partie, illisible pour un joueur joué par un script tant que l'indice n'est pas envoyé ;
+            les deux indices envoyés d'un geste par le maître du jeu (« Envoyé », dans la liste des
+            indices, comptés) ; l'image lue ensuite par le joueur ; le scénario supprimé, ses images
+            avec lui, celle de la partie gardée
+      - [ ] Non vérifié : l'appareil photo et iOS pour ce lot (le code natif est celui du 9b) ; la
+            réception chez un joueur dans l'app (celle du 9a et du 9b) ; les règles de Storage sur le
+            vrai projet, où la limite de deux documents s'applique
 11. **Finitions v1** : animations, accessibilité, langues, remontée des crashs, publication.
     - [x] Retouches après un premier essai sur un téléphone (2026-11-27) : les transitions de la
           première version (glissements, fondu entre les deux côtés de la session) ; l'accueil qui

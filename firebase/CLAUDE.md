@@ -55,11 +55,13 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   `.firebaserc` n'a pas d'alias `default` : un `firebase deploy` sans `--project prod` échoue. Une
   fonction se supprime par `firebase functions:delete <nom> --project prod`, explicitement, jamais
   par `--force`.
-- **Storage** : une seule écriture client, l'image d'un indice réservé par le serveur
-  (`reserveHintImage`), et jamais par-dessus une autre : les règles de Storage ne comptent pas, la
+- **Storage** : une règle lit **deux documents Firestore au plus** (limite de Storage, que
+  l'émulateur ne vérifie pas) : ce qu'elle vérifie vit dans la partie ou le scénario. Les seules
+  écritures client sont l'image d'un indice réservé par le serveur (`reserveHintImage`,
+  `reserveScenarioHintImage`), jamais par-dessus une autre : les règles de Storage ne comptent pas, la
   réservation borne ce qui s'y envoie. Le chemin d'un fichier vient des identifiants, jamais d'une
-  donnée du client. Tout fichier part avec ce qui le porte (l'indice, la partie) : une suppression
-  Firestore ne touche pas Storage. Sur les émulateurs, le bucket est `demo-escapy.appspot.com`
+  donnée du client. Tout fichier part avec ce qui le porte (l'indice, la partie, le scénario) : une
+  suppression Firestore ne touche pas Storage. Une lecture se donne par `get`, jamais par `list`. Sur les émulateurs, le bucket est `demo-escapy.appspot.com`
   (`adminBucket()` dans les tests).
 - **TTL** : la politique TTL d'un champ se déclare dans `firestore.indexes.json` (`fieldOverrides`,
   `"ttl": true`) et se déploie avec les index. Le TTL supprime en retard (jusqu'à 24 h) et l'émulateur
