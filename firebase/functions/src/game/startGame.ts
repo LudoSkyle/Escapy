@@ -2,6 +2,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { Journal } from "./journal";
+import { setupOf } from "./gameData";
 import { readMissions, unlockOnStart } from "./missionData";
 import { MINUTE_MS, onGame, setStatus, timerResponse, TimerResponse } from "./timer";
 
@@ -15,8 +16,10 @@ export const startGame = onCall(async (request): Promise<TimerResponse> => {
     if (data.status !== "WAITING") {
       return timerResponse(data, nowMs);
     }
-    // Read before any write: the missions of the start go on with the timer
+    // Read before any write: the missions of the start go on with the timer, and the intro of a
+    // game made from a scenario shows to the players now
     const missions = await readMissions(transaction, game);
+    const intro = ((await transaction.get(setupOf(game))).data()?.intro as string | undefined) ?? null;
     const endsAt = Timestamp.fromMillis(nowMs + (data.durationMinutes as number) * MINUTE_MS);
     setStatus(transaction, game, data, "RUNNING", {
       startedAt: FieldValue.serverTimestamp(),
@@ -24,6 +27,7 @@ export const startGame = onCall(async (request): Promise<TimerResponse> => {
       runningSince: Timestamp.fromMillis(nowMs),
       remainingMs: null,
       addedMinutes: 0,
+      ...(intro ? { intro } : {}),
     });
     unlockOnStart(transaction, game, missions, new Journal(transaction, game, nowMs));
     return timerResponse({ ...data, status: "RUNNING", endsAt }, nowMs);

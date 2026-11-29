@@ -323,6 +323,26 @@ describe("missions", () => {
   });
 });
 
+describe("scenarios", () => {
+  beforeEach(async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "scenarios/manor"), { ownerId: "alice", title: "Le manoir", missions: [{ id: "safe", answers: ["0427"] }] });
+    });
+  });
+
+  test("only its owner reads a scenario, answers included, and lists theirs; nobody writes one", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    await assertSucceeds(getDoc(doc(alice, "scenarios/manor")));
+    await assertSucceeds(getDocs(query(collection(alice, "scenarios"), where("ownerId", "==", "alice"))));
+    await assertFails(getDocs(collection(alice, "scenarios")));
+    await assertFails(setDoc(doc(alice, "scenarios/manor"), { ownerId: "alice", title: "Hack" }));
+    const bob = testEnv.authenticatedContext("bob").firestore();
+    await assertFails(getDoc(doc(bob, "scenarios/manor")));
+    await assertFails(getDocs(query(collection(bob, "scenarios"), where("ownerId", "==", "alice"))));
+    await assertFails(getDoc(doc(testEnv.unauthenticatedContext().firestore(), "scenarios/manor")));
+  });
+});
+
 describe("every other collection", () => {
   test("is neither readable nor writable", async () => {
     const alice = testEnv.authenticatedContext("alice").firestore();

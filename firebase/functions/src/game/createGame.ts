@@ -1,4 +1,4 @@
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
@@ -12,7 +12,9 @@ import {
   validateGameTitle,
   validateMaxPlayers,
 } from "./game";
-import { readMember, userGameOf } from "./gameData";
+import { readMember, setupOf, userGameOf } from "./gameData";
+import { MISSION_STATE_LOCKED, masterMissionOf } from "./missionData";
+import { missionsOf, readOwnedScenario, validateScenarioId } from "../scenario/scenario";
 
 /** A clash among 31^6 codes is rare: a few tries are plenty. */
 const JOIN_CODE_TRIES = 5;
@@ -24,7 +26,9 @@ export interface CreateGameResponse {
 
 /**
  * Creates a waiting game run by the user who calls, with a code nobody else has, and returns both.
- * The user joins no game: they run it.
+ * The user joins no game: they run it. From a scenario of theirs, the game takes a copy of its
+ * missions, their ids and order kept, and of its intro: a later change of the scenario, or its end,
+ * leaves the game as it is.
  */
 export const createGame = onCall(async (request): Promise<CreateGameResponse> => {
   const uid = requireUid(request);
@@ -32,6 +36,7 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
   const title = validateGameTitle(data.title);
   const durationMinutes = validateDurationMinutes(data.durationMinutes);
   const maxPlayers = validateMaxPlayers(data.maxPlayers);
+  const scenarioId = data.scenarioId == null ? null : validateScenarioId(data.scenarioId);
   await requireExistingAccount(uid);
 
   const running = await db()
@@ -53,6 +58,8 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
       if ((await transaction.get(code)).exists) {
         return false;
       }
+      // Read in the same transaction: a scenario expired or deleted meanwhile reads as none
+      const scenario = scenarioId === null ? null : await readOwnedScenario(transaction, scenarioId, uid, Date.now());
       const status: GameStatus = "WAITING";
       transaction.create(code, { gameId: game.id, createdAt: FieldValue.serverTimestamp() });
       transaction.create(userGameOf(uid, game.id), {
@@ -75,6 +82,9 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
+      if (scenario !== null) {
+        copyScenario(transaction, game, scenario);
+      }
       return true;
     });
     if (created) {
@@ -83,3 +93,21 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
   }
   throw new Error("No free join code after several tries");
 });
+
+/**
+ * The missions of a scenario as the locked missions of a game, in their order: each a microsecond
+ * after the one before, as the missions of a game are read by their creation time. Its intro waits
+ * for the start.
+ */
+function copyScenario(transaction: FirebaseFirestore.Transaction, game: FirebaseFirestore.DocumentReference, scenario: FirebaseFirestore.DocumentData) {
+  const nowMs = Date.now();
+  const seconds = Math.floor(nowMs / 1000);
+  missionsOf(scenario).forEach(({ id, ...definition }, index) => {
+    const createdAt = new Timestamp(seconds, (nowMs - seconds * 1000) * 1_000_000 + index * 1000);
+    transaction.create(masterMissionOf(game, id), { ...definition, state: MISSION_STATE_LOCKED, createdAt });
+  });
+  const intro = (scenario.intro as string | undefined) ?? "";
+  if (intro.length > 0) {
+    transaction.create(setupOf(game), { intro });
+  }
+}

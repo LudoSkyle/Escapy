@@ -1,7 +1,7 @@
 import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
-import { validateMissionId } from "./mission";
+import { follows, validateMissionId } from "./mission";
 import { masterMissionOf, readMissions, visibleMissionOf } from "./missionData";
 import { onGame } from "./timer";
 
@@ -20,7 +20,7 @@ export const deleteMission = onCall(async (request): Promise<{ deleted: true }> 
     const missions = await readMissions(transaction, game);
     if (!missions.some((mission) => mission.id === missionId)) return "DELETED";
     for (const mission of missions) {
-      if (mission.data.trigger?.type === "AFTER_MISSION" && mission.data.trigger.missionId === missionId) {
+      if (follows(mission.data.trigger, missionId)) {
         transaction.update(masterMissionOf(game, mission.id), { trigger: { type: "MANUAL" } });
       }
     }

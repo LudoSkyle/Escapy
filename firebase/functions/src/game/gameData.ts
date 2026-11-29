@@ -11,6 +11,14 @@ export function accessOf(game: DocumentReference): DocumentReference {
 }
 
 /**
+ * What a game created from a scenario keeps for its start, read by no client: the intro, which the
+ * players read once the game starts, not in the waiting room.
+ */
+export function setupOf(game: DocumentReference): DocumentReference {
+  return game.collection("private").doc("setup");
+}
+
+/**
  * The entry of a game in the list of a user (users/{uid}/games/{gameId}): what their home screen
  * shows, from documents they always read. A list made by a query on the games would keep a game the
  * user lost access to, which the Android SDK leaves in its cache (see docs/Backend/README.md).

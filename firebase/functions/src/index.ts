@@ -31,3 +31,7 @@ export { unlockMission } from "./game/unlockMission";
 export { validateMission } from "./game/validateMission";
 export { ensureProfile } from "./profile/ensureProfile";
 export { updateProfile } from "./profile/updateProfile";
+export { deleteScenario } from "./scenario/deleteScenario";
+export { deleteScenarioMission } from "./scenario/deleteScenarioMission";
+export { saveScenario } from "./scenario/saveScenario";
+export { saveScenarioMission } from "./scenario/saveScenarioMission";

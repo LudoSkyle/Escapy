@@ -1,0 +1,198 @@
+import { signInAnonymously } from "firebase/auth";
+import { Timestamp } from "firebase-admin/firestore";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { SCENARIO_LIFETIME_MS, SCENARIOS_PER_USER } from "../src/scenario/scenario";
+import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
+
+interface Created {
+  gameId: string;
+  joinCode: string;
+}
+
+const SCENARIO = { title: "Le manoir", durationMinutes: 45, intro: "Minuit sonne au manoir.\nLa porte claque." };
+
+function mission(missionId: string, change: Record<string, unknown> = {}) {
+  return {
+    missionId,
+    title: `Mission ${missionId}`,
+    statement: "Trouvez le code du coffre.",
+    type: "CODE",
+    answers: ["0427"],
+    trigger: { type: "ON_START" },
+    isFinal: false,
+    ...change,
+  };
+}
+
+describe("scenarios", () => {
+  let clients: TestClient[] = [];
+
+  async function user() {
+    const client = newClient();
+    const { user: signedIn } = await signInAnonymously(client.auth);
+    await client.call("ensureProfile");
+    clients.push(client);
+    return Object.assign(client, { uid: signedIn.uid });
+  }
+
+  function scenario(scenarioId: string) {
+    return adminFirestore().collection("scenarios").doc(scenarioId);
+  }
+
+  function game(gameId: string) {
+    return adminFirestore().collection("games").doc(gameId);
+  }
+
+  async function expire(scenarioId: string) {
+    await scenario(scenarioId).update({ expiresAt: Timestamp.fromMillis(Date.now() - 1000) });
+  }
+
+  beforeEach(async () => {
+    await clearEmulators();
+    clients = [];
+  });
+
+  afterEach(async () => {
+    await Promise.all(clients.map((client) => client.close()));
+  });
+
+  test("a user creates a scenario, once even when sent again, kept 48 hours after each change", async () => {
+    // Given
+    const owner = await user();
+    const before = Date.now();
+
+    // When
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, title: "  Le   manoir hanté " });
+
+    // Then
+    const data = (await scenario("manor").get()).data()!;
+    expect(data).toMatchObject({ ownerId: owner.uid, title: "Le manoir hanté", durationMinutes: 45, intro: SCENARIO.intro, missions: [] });
+    const expiresAt = (data.expiresAt as Timestamp).toMillis();
+    expect(expiresAt).toBeGreaterThanOrEqual(before + SCENARIO_LIFETIME_MS);
+    expect(expiresAt).toBeLessThanOrEqual(Date.now() + SCENARIO_LIFETIME_MS);
+  });
+
+  test("another user's scenario, or an expired one, reads as none and is never changed", async () => {
+    // Given
+    const owner = await user();
+    const other = await user();
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+
+    // When
+    const byOther = await failureOf(other.call("saveScenario", { scenarioId: "manor", ...SCENARIO }));
+    const missionByOther = await failureOf(other.call("saveScenarioMission", { scenarioId: "manor", ...mission("safe") }));
+    await other.call("deleteScenario", { scenarioId: "manor" });
+    await expire("manor");
+    const expired = await failureOf(owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("safe") }));
+    const expiredMeta = await failureOf(owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO }));
+
+    // Then
+    for (const refusal of [byOther, missionByOther, expired, expiredMeta]) {
+      expect(refusal).toEqual({ code: "functions/not-found", reason: "SCENARIO_NOT_FOUND" });
+    }
+    expect((await scenario("manor").get()).exists).toBe(true);
+  });
+
+  test("a user keeps 10 scenarios at most, the expired ones apart", async () => {
+    // Given
+    const owner = await user();
+    for (let index = 0; index < SCENARIOS_PER_USER; index++) {
+      await owner.call("saveScenario", { scenarioId: `s${index}`, ...SCENARIO });
+    }
+
+    // When
+    const eleventh = await failureOf(owner.call("saveScenario", { scenarioId: "more", ...SCENARIO }));
+    await expire("s0");
+    await owner.call("saveScenario", { scenarioId: "more", ...SCENARIO });
+
+    // Then
+    expect(eleventh).toEqual({ code: "functions/resource-exhausted", reason: "TOO_MANY_SCENARIOS" });
+    expect((await scenario("more").get()).exists).toBe(true);
+  });
+
+  test("the missions of a scenario keep their order; a change keeps its place, a deletion frees those after it", async () => {
+    // Given
+    const owner = await user();
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("a") });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("b", { trigger: { type: "AFTER_MISSION", missionId: "a" } }) });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("c", { type: "TEXT", answers: ["Lumière"] }) });
+
+    // When
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("a", { title: "Le coffre" }) });
+    const circle = await failureOf(
+      owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("a", { trigger: { type: "AFTER_MISSION", missionId: "b" } }) }),
+    );
+    await owner.call("deleteScenarioMission", { scenarioId: "manor", missionId: "a" });
+    await owner.call("deleteScenarioMission", { scenarioId: "manor", missionId: "a" });
+
+    // Then
+    expect(circle).toEqual({ code: "functions/invalid-argument", reason: "MISSION_INVALID" });
+    const missions = (await scenario("manor").get()).data()!.missions as Array<{ id: string; trigger: unknown }>;
+    expect(missions.map((saved) => saved.id)).toEqual(["b", "c"]);
+    expect(missions[0].trigger).toEqual({ type: "MANUAL" });
+  });
+
+  test("a game created from a scenario plays a copy of it, its intro shown at the start only", async () => {
+    // Given
+    const owner = await user();
+    const player = await user();
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("safe") });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("word", { type: "TEXT", answers: ["Lumière"], trigger: { type: "AFTER_MISSION", missionId: "safe" }, isFinal: true }) });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("stairs", { trigger: { type: "CHAT_KEYWORD", keywords: ["escalier"] } }) });
+
+    // When
+    const created = await owner.call<Created>("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" });
+    await player.call("joinGame", { code: created.joinCode });
+    const introBeforeStart = (await game(created.gameId).get()).data()!.intro;
+    // A change of the scenario after the creation leaves the game as it is
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("late") });
+    await owner.call("startGame", { gameId: created.gameId });
+    await player.call("submitAnswer", { gameId: created.gameId, missionId: "safe", answer: "0427" });
+    await player.call("submitAnswer", { gameId: created.gameId, missionId: "word", answer: "lumiere" });
+
+    // Then
+    const master = await game(created.gameId).collection("masterMissions").orderBy("createdAt").get();
+    expect(master.docs.map((document) => document.id)).toEqual(["safe", "word", "stairs"]);
+    expect(master.docs[2].data()).toMatchObject({ state: "LOCKED", trigger: { type: "CHAT_KEYWORD", keywords: ["escalier"] } });
+    expect(introBeforeStart).toBeUndefined();
+    const played = (await game(created.gameId).get()).data()!;
+    expect(played).toMatchObject({ intro: SCENARIO.intro, status: "FINISHED", result: "WON" });
+  });
+
+  test("a game is created from none of another user's scenarios, nor from an expired one", async () => {
+    // Given
+    const owner = await user();
+    const other = await user();
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+
+    // When
+    const byOther = await failureOf(other.call("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" }));
+    await expire("manor");
+    const expired = await failureOf(owner.call("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" }));
+
+    // Then
+    expect(byOther).toEqual({ code: "functions/not-found", reason: "SCENARIO_NOT_FOUND" });
+    expect(expired).toEqual({ code: "functions/not-found", reason: "SCENARIO_NOT_FOUND" });
+    expect((await adminFirestore().collection("games").get()).size).toBe(0);
+  });
+
+  test("deleting a scenario, or the account of its owner, deletes it", async () => {
+    // Given
+    const owner = await user();
+    await owner.call("saveScenario", { scenarioId: "kept", ...SCENARIO });
+    await owner.call("saveScenario", { scenarioId: "gone", ...SCENARIO });
+
+    // When
+    await owner.call("deleteScenario", { scenarioId: "gone" });
+    await owner.call("deleteScenario", { scenarioId: "gone" });
+    const afterDeletion = (await scenario("kept").get()).exists;
+    await owner.call("deleteAccount");
+
+    // Then
+    expect(afterDeletion).toBe(true);
+    expect((await adminFirestore().collection("scenarios").get()).size).toBe(0);
+  });
+});

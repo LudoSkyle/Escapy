@@ -103,6 +103,14 @@ service cloud.firestore {
         && message.sentAt == request.time;
     }
 
+    // A scenario, answers included, for its owner only: a list asks for their scenarios
+    // (ownerId == uid). The functions write it; the app leaves out the expired ones, which the TTL
+    // deletes late
+    match /scenarios/{scenarioId} {
+      allow read: if request.auth != null && resource.data.ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
     // Everything else is refused, until a lot opens it with its tests
     match /{document=**} {
       allow read, write: if false;
