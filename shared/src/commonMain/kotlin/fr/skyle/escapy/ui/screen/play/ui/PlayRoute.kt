@@ -29,6 +29,7 @@ fun PlayRoute(
     gameId: String,
     navigateBack: () -> Unit,
     navigateToChat: () -> Unit,
+    navigateToJournal: () -> Unit,
     // A mission to change, or null for a new one
     navigateToEditMission: (missionId: String?) -> Unit,
     viewModel: PlayViewModel = koinViewModel(key = gameId) { parametersOf(gameId) },
@@ -100,6 +101,7 @@ fun PlayRoute(
         snackbarState = snackbarState,
         onBackClicked = navigateBack,
         onChatClicked = navigateToChat,
+        onJournalClicked = navigateToJournal,
         onAnswerChanged = { missionId, answer -> answerDrafts[missionId] = answer },
         onAnswerSubmitted = viewModel::onAnswerSubmitted,
         onAddMissionClicked = { navigateToEditMission(null) },

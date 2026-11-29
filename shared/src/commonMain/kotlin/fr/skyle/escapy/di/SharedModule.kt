@@ -12,6 +12,7 @@ import fr.skyle.escapy.ui.screen.editavatar.ui.EditAvatarViewModel
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel
 import fr.skyle.escapy.ui.screen.editusername.ui.EditUsernameViewModel
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
+import fr.skyle.escapy.ui.screen.journal.ui.JournalViewModel
 import fr.skyle.escapy.ui.screen.linkaccount.ui.LinkAccountViewModel
 import fr.skyle.escapy.ui.screen.profile.ui.ProfileViewModel
 import fr.skyle.escapy.ui.screen.forgotpassword.ui.ForgotPasswordViewModel
@@ -66,6 +67,12 @@ val sharedModule = module {
         )
     }
     viewModel { parameters ->
+        JournalViewModel(
+            gameId = parameters.get(),
+            watchJournalUseCase = get(),
+        )
+    }
+    viewModel { parameters ->
         ChatViewModel(
             gameId = parameters.get(),
             watchGameUseCase = get(),
@@ -92,6 +99,7 @@ val sharedModule = module {
             submitAnswerUseCase = get(),
             unlockMissionUseCase = get(),
             validateMissionUseCase = get(),
+            watchJournalUseCase = get(),
             clock = get(),
         )
     }

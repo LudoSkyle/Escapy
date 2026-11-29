@@ -20,8 +20,10 @@ import fr.skyle.escapy.fake.FakeSubmitAnswerUseCase
 import fr.skyle.escapy.fake.FakeUnlockMissionUseCase
 import fr.skyle.escapy.fake.FakeValidateMissionUseCase
 import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
+import fr.skyle.escapy.fake.FakeWatchJournalUseCase
 import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
 import fr.skyle.escapy.fake.mission
+import fr.skyle.escapy.fake.answerEntry
 import fr.skyle.escapy.fake.chatMessage
 import fr.skyle.escapy.fake.game
 import fr.skyle.escapy.fake.gameMember
@@ -62,6 +64,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val watchMissionsUseCase = FakeWatchMissionsUseCase()
     private val submitAnswerUseCase = FakeSubmitAnswerUseCase()
     private val validateMissionUseCase = FakeValidateMissionUseCase()
+    private val watchJournalUseCase = FakeWatchJournalUseCase()
 
     // The device clock moves with the virtual time of the test, as delay() does
     private val clock = object : Clock {
@@ -90,6 +93,7 @@ class PlayViewModelTest : MainDispatcherTest() {
             submitAnswerUseCase = submitAnswerUseCase,
             unlockMissionUseCase = FakeUnlockMissionUseCase(),
             validateMissionUseCase = validateMissionUseCase,
+            watchJournalUseCase = watchJournalUseCase,
             clock = clock,
         ).also { viewModel -> viewModels += viewModel }
 
@@ -361,6 +365,36 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertEquals(expected = listOf(true), actual = watchMissionsUseCase.asMaster)
         assertEquals(expected = listOf("safe"), actual = validateMissionUseCase.calls)
         assertEquals(expected = PlayEvent.ActionFinished, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `the game master sees the latest entry of the journal`() = playTest {
+        // Given
+        val masterViewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = true))
+
+        // When
+        watchJournalUseCase.journal.emit(emptyList())
+        val beforeAnyEntry = masterViewModel.uiState.value
+        watchJournalUseCase.journal.emit(listOf(answerEntry(id = "2", answer = "0427"), answerEntry(id = "1")))
+
+        // Then
+        assertTrue(beforeAnyEntry.hasReadJournal)
+        assertNull(beforeAnyEntry.lastJournalEntry)
+        assertEquals(expected = "2", actual = masterViewModel.uiState.value.lastJournalEntry?.id)
+        assertEquals(expected = listOf("game"), actual = watchJournalUseCase.calls)
+    }
+
+    @Test
+    fun `a player never asks for the journal`() = playTest {
+        // Given
+        viewModel()
+
+        // When
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+
+        // Then
+        assertTrue(watchJournalUseCase.calls.isEmpty())
     }
 
     @Test

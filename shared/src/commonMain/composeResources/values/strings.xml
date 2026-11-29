@@ -6,6 +6,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="action_add">Add</string>
     <string name="action_add_answer">Add an answer</string>
+    <string name="action_add_keyword">Add a keyword</string>
     <string name="action_add_mission">Add a mission</string>
     <string name="action_add_time">Add time</string>
     <string name="action_allow_camera">Allow the camera</string>
@@ -30,6 +31,7 @@
     <string name="action_open_settings">Open the settings</string>
     <string name="action_pause">Pause</string>
     <string name="action_remove_answer">Remove the answer %1$s</string>
+    <string name="action_remove_keyword">Remove the keyword %1$s</string>
     <string name="action_resume">Resume</string>
     <string name="action_retry">Retry</string>
     <string name="action_save">Save</string>
@@ -92,6 +94,8 @@
     <string name="edit_mission_code_help">3 to 8 digits; several codes have the same length.</string>
     <string name="edit_mission_final">Final mission</string>
     <string name="edit_mission_final_help">Solving every final mission wins the game.</string>
+    <string name="edit_mission_keyword">Keyword %1$s</string>
+    <string name="edit_mission_keywords">Keywords</string>
     <string name="edit_mission_new_title">New mission</string>
     <string name="edit_mission_statement">Statement</string>
     <string name="edit_mission_text_help">Compared without case, accents nor extra spaces.</string>
@@ -100,6 +104,8 @@
     <string name="edit_mission_trigger">Shown to the players</string>
     <string name="edit_mission_trigger_after">After another mission</string>
     <string name="edit_mission_trigger_after_none">Write another mission first.</string>
+    <string name="edit_mission_trigger_chat">When a player writes it in the chat</string>
+    <string name="edit_mission_trigger_chat_help">One of the keywords, as whole words, while the game runs.</string>
     <string name="edit_mission_trigger_manual">When you unlock it</string>
     <string name="edit_mission_trigger_start">When the game starts</string>
     <string name="edit_mission_type">Answer</string>
@@ -173,6 +179,17 @@
     <string name="home_welcome">Welcome,\n%1$s!</string>
     <string name="home_welcome_anonymous">Welcome!</string>
     <string name="join_code_qr_description">QR code to join the game, code %1$s</string>
+    <string name="journal_answer">%1$s answered “%2$s” to %3$s</string>
+    <string name="journal_answer_right">Right</string>
+    <string name="journal_answer_wrong">Wrong</string>
+    <string name="journal_empty">Nothing yet. The answers of the players and the missions unlocked show here.</string>
+    <string name="journal_preview_empty">The answers of the players and the missions unlocked.</string>
+    <string name="journal_title">Journal</string>
+    <string name="journal_unlocked_after">%1$s unlocked after %2$s</string>
+    <string name="journal_unlocked_keyword">%1$s unlocked: %2$s wrote “%3$s”</string>
+    <string name="journal_unlocked_manual">%1$s unlocked by hand</string>
+    <string name="journal_unlocked_start">%1$s unlocked at the start</string>
+    <string name="journal_validated">%1$s validated by %2$s</string>
     <string name="kick_player_dialog_message">%1$s leaves the game, and its code no longer lets them in.</string>
     <string name="kick_player_dialog_title">Exclude %1$s?</string>
     <string name="leave_game_dialog_message">You can join it again with its code while it waits for players.</string>

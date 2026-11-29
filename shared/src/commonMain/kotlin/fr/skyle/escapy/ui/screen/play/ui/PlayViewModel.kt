@@ -7,6 +7,7 @@ import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.Game
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.JournalEntry
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
@@ -21,6 +22,7 @@ import fr.skyle.escapy.domain.usecase.game.ResumeGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
 import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
+import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.ui.core.error.GameError
@@ -75,6 +77,7 @@ class PlayViewModel(
     private val submitAnswerUseCase: SubmitAnswerUseCase,
     private val unlockMissionUseCase: UnlockMissionUseCase,
     private val validateMissionUseCase: ValidateMissionUseCase,
+    private val watchJournalUseCase: WatchJournalUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -87,6 +90,7 @@ class PlayViewModel(
     private var watching: Job? = null
     private var watchingChat: Job? = null
     private var watchingMissions: Job? = null
+    private var watchingJournal: Job? = null
 
     // Kept apart from the state: observing the state here would count as the screen observing it
     private val isRunning = MutableStateFlow(false)
@@ -150,6 +154,23 @@ class PlayViewModel(
                 .collect { missions ->
                     _uiState.update { uiState ->
                         uiState.copy(missions = missions)
+                    }
+                }
+        }
+        if (isMaster) watchJournal()
+    }
+
+    // The latest entry of the journal, which the game master's screen shows to open it: the rules
+    // refuse the journal to the players
+    private fun watchJournal() {
+        watchingJournal = viewModelScope.launch {
+            watchJournalUseCase(gameId = gameId)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the journal" }
+                }
+                .collect { entries ->
+                    _uiState.update { uiState ->
+                        uiState.copy(lastJournalEntry = entries.firstOrNull(), hasReadJournal = true)
                     }
                 }
         }
@@ -364,6 +385,8 @@ class PlayViewModel(
             watchingChat?.cancelAndJoin()
             watchingMissions?.cancelAndJoin()
             watchingMissions = null
+            watchingJournal?.cancelAndJoin()
+            watchingJournal = null
             try {
                 block()
 
@@ -399,6 +422,9 @@ class PlayViewModel(
         val hasReadChat: Boolean = false,
         // Null until read: every mission for the game master, the unlocked ones for a player
         val missions: List<Mission>? = null,
+        // For the game master: the latest entry of the journal, and whether it was read yet
+        val lastJournalEntry: JournalEntry? = null,
+        val hasReadJournal: Boolean = false,
         // The mission whose answer is being checked
         val answeringMissionId: String? = null,
         // The mission the action under way is about, if any
