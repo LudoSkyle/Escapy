@@ -27,6 +27,8 @@ import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.NotGameMasterException
 import fr.skyle.escapy.domain.exception.RecentSignInRequiredException
 import fr.skyle.escapy.domain.exception.TooManyAnswersException
+import fr.skyle.escapy.domain.exception.TooManyHintsException
+import fr.skyle.escapy.domain.exception.InvalidHintException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
 import fr.skyle.escapy.domain.exception.TooManyMissionsException
@@ -76,6 +78,8 @@ internal fun Throwable.toDomainException(): Throwable =
             "MISSION_NOT_FOUND" -> MissionNotFoundException(cause = this)
             "TOO_MANY_MISSIONS" -> TooManyMissionsException(cause = this)
             "TOO_MANY_ANSWERS" -> TooManyAnswersException(cause = this)
+            "HINT_INVALID" -> InvalidHintException(cause = this)
+            "TOO_MANY_HINTS" -> TooManyHintsException(cause = this)
             else -> AccountUnavailableException(cause = this)
         }
         else -> this
