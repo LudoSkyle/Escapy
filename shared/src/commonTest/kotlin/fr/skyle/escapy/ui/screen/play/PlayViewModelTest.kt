@@ -23,6 +23,9 @@ import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
 import fr.skyle.escapy.fake.FakeDeleteHintUseCase
 import fr.skyle.escapy.fake.FakeHintAlert
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
+import fr.skyle.escapy.fake.FakeSendPreparedHintUseCase
+import fr.skyle.escapy.fake.FakeWatchPreparedHintsUseCase
+import fr.skyle.escapy.fake.preparedHint
 import fr.skyle.escapy.fake.FakeSendImageHintUseCase
 import fr.skyle.escapy.fake.FakeSendHintUseCase
 import fr.skyle.escapy.fake.FakeWatchHintsUseCase
@@ -78,6 +81,8 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val hintAlert = FakeHintAlert()
     private val sendImageHintUseCase = FakeSendImageHintUseCase()
     private val loadHintImageUseCase = FakeLoadHintImageUseCase()
+    private val watchPreparedHintsUseCase = FakeWatchPreparedHintsUseCase()
+    private val sendPreparedHintUseCase = FakeSendPreparedHintUseCase()
 
     // The device clock moves with the virtual time of the test, as delay() does
     private val clock = object : Clock {
@@ -112,6 +117,8 @@ class PlayViewModelTest : MainDispatcherTest() {
             deleteHintUseCase = deleteHintUseCase,
             sendImageHintUseCase = sendImageHintUseCase,
             loadHintImageUseCase = loadHintImageUseCase,
+            watchPreparedHintsUseCase = watchPreparedHintsUseCase,
+            sendPreparedHintUseCase = sendPreparedHintUseCase,
             hintAlert = hintAlert,
             clock = clock,
         ).also { viewModel -> viewModels += viewModel }
@@ -405,7 +412,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `a player never asks for the journal`() = playTest {
+    fun `a player never asks for the journal nor the prepared hints`() = playTest {
         // Given
         viewModel()
 
@@ -414,6 +421,7 @@ class PlayViewModelTest : MainDispatcherTest() {
 
         // Then
         assertTrue(watchJournalUseCase.calls.isEmpty())
+        assertTrue(watchPreparedHintsUseCase.calls.isEmpty())
     }
 
     @Test
@@ -509,6 +517,24 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertEquals(expected = listOf("games/game/hints/photo.jpg", "games/game/hints/photo.jpg"), actual = loadHintImageUseCase.calls)
         assertEquals(expected = setOf("photo"), actual = viewModel.uiState.value.hintImages.keys)
         assertTrue(viewModel.uiState.value.failedHintImageIds.isEmpty())
+    }
+
+    @Test
+    fun `the game master sends a prepared hint in one gesture`() = playTest {
+        // Given
+        val masterViewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = true))
+        watchPreparedHintsUseCase.preparedHints.emit(listOf(preparedHint(id = "carpet"), preparedHint(id = "photo", imagePath = "games/game/hints/photo.jpg")))
+
+        // When
+        masterViewModel.onPreparedHintSendClicked(hintId = "photo")
+
+        // Then
+        assertEquals(expected = listOf("carpet", "photo"), actual = masterViewModel.uiState.value.preparedHints?.map { hint -> hint.id })
+        assertEquals(expected = listOf("photo"), actual = sendPreparedHintUseCase.calls)
+        assertEquals(expected = PlayEvent.ActionFinished, actual = masterViewModel.event.first())
+        assertEquals(expected = listOf("games/game/hints/photo.jpg"), actual = loadHintImageUseCase.calls)
+        assertEquals(expected = listOf("game"), actual = watchPreparedHintsUseCase.calls)
     }
 
     @Test

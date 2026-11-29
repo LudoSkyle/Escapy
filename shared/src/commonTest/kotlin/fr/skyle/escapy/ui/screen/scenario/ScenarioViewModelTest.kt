@@ -2,6 +2,10 @@ package fr.skyle.escapy.ui.screen.scenario
 
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.fake.FakeDeleteScenarioUseCase
+import fr.skyle.escapy.fake.FakeAddScenarioHintUseCase
+import fr.skyle.escapy.fake.FakeDeleteScenarioHintUseCase
+import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
+import fr.skyle.escapy.fake.preparedHint
 import fr.skyle.escapy.fake.FakeSaveScenarioUseCase
 import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
 import fr.skyle.escapy.fake.scenario
@@ -23,6 +27,9 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     private val watchScenarioUseCase = FakeWatchScenarioUseCase()
     private val saveScenarioUseCase = FakeSaveScenarioUseCase()
     private val deleteScenarioUseCase = FakeDeleteScenarioUseCase()
+    private val addScenarioHintUseCase = FakeAddScenarioHintUseCase()
+    private val deleteScenarioHintUseCase = FakeDeleteScenarioHintUseCase()
+    private val loadHintImageUseCase = FakeLoadHintImageUseCase()
 
     private val clock = object : Clock {
         override fun now(): Instant = Instant.fromEpochMilliseconds(1_000_000_000L)
@@ -34,6 +41,9 @@ class ScenarioViewModelTest : MainDispatcherTest() {
             watchScenarioUseCase = watchScenarioUseCase,
             saveScenarioUseCase = saveScenarioUseCase,
             deleteScenarioUseCase = deleteScenarioUseCase,
+            addScenarioHintUseCase = addScenarioHintUseCase,
+            deleteScenarioHintUseCase = deleteScenarioHintUseCase,
+            loadHintImageUseCase = loadHintImageUseCase,
             clock = clock,
         )
 
@@ -87,6 +97,29 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = ScenarioEvent.ShowError(error = GameError.TOO_MANY_SCENARIOS), actual = refusal)
         assertTrue(viewModel.uiState.value.isMissing)
+    }
+
+    @Test
+    fun `a hint is prepared with its picked image then removed and its images read once`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(
+            scenario(id = "manor", hints = listOf(preparedHint(id = "photo", imagePath = "scenarios/manor/hints/photo.jpg"))),
+        )
+        viewModel.onHintImagePicked(jpeg = ByteArray(10))
+
+        // When
+        viewModel.onHintAddClicked(text = "Le tableau")
+        val added = viewModel.event.first()
+        viewModel.onHintRemoveConfirmed(hintId = "photo")
+
+        // Then
+        assertEquals(expected = listOf("manor:Le tableau:10"), actual = addScenarioHintUseCase.calls)
+        assertEquals(expected = ScenarioEvent.HintAdded, actual = added)
+        assertEquals(expected = null, actual = viewModel.uiState.value.hintImage)
+        assertEquals(expected = listOf("manor:photo"), actual = deleteScenarioHintUseCase.calls)
+        assertEquals(expected = listOf("scenarios/manor/hints/photo.jpg"), actual = loadHintImageUseCase.calls)
+        assertEquals(expected = setOf("photo"), actual = viewModel.uiState.value.hintImages.keys)
     }
 
     @Test

@@ -109,6 +109,7 @@ import fr.skyle.escapy.ui.core.game.IntroDialog
 import fr.skyle.escapy.ui.core.hint.HintComposer
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
 import fr.skyle.escapy.ui.core.hint.HintsSection
+import fr.skyle.escapy.ui.core.hint.PreparedHintsSection
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.game.timerText
 import fr.skyle.escapy.ui.core.journal.journalEntryText
@@ -176,6 +177,7 @@ fun PlayScreen(
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
     onHintImageDismissed: () -> Unit,
+    onPreparedHintSendClicked: (hintId: String) -> Unit,
     onPauseClicked: () -> Unit,
     onResumeClicked: () -> Unit,
     onAddTimeClicked: () -> Unit,
@@ -261,6 +263,7 @@ fun PlayScreen(
                             onUnlockClicked = onUnlockClicked,
                             onValidateClicked = onValidateClicked,
                             onSendHintClicked = onSendHintClicked,
+                            onPreparedHintSendClicked = onPreparedHintSendClicked,
                             onDeleteHintClicked = onDeleteHintClicked,
                             onHintImageClicked = onHintImageClicked,
                             onHintImageRetried = onHintImageRetried,
@@ -411,6 +414,7 @@ private fun PlayContent(
     onUnlockClicked: (missionId: String) -> Unit,
     onValidateClicked: (missionId: String) -> Unit,
     onSendHintClicked: () -> Unit,
+    onPreparedHintSendClicked: (hintId: String) -> Unit,
     onDeleteHintClicked: (hintId: String) -> Unit,
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
@@ -492,6 +496,21 @@ private fun PlayContent(
     )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    // A game made from a scenario: its hints prepared, sent in one gesture
+    if (game.isMaster && !uiState.preparedHints.isNullOrEmpty()) {
+        PreparedHintsSection(
+            hints = uiState.preparedHints,
+            hintImages = uiState.hintImages,
+            failedHintImageIds = uiState.failedHintImageIds,
+            actingHintId = uiState.actionHintId.takeIf { uiState.action == PlayAction.SEND_PREPARED_HINT },
+            onImageClicked = onHintImageClicked,
+            onImageRetried = onHintImageRetried,
+            onSendClicked = onPreparedHintSendClicked,
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+    }
 
     HintsSection(
         hints = uiState.hints,
@@ -990,6 +1009,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             onHintImageClicked = {},
             onHintImageRetried = {},
             onHintImageDismissed = {},
+            onPreparedHintSendClicked = {},
             onAnswerChanged = { _, _ -> },
             onAnswerSubmitted = { _, _ -> },
             onAddMissionClicked = {},

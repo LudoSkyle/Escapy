@@ -22,6 +22,7 @@ import fr.skyle.escapy.domain.exception.HintImageFailedException
 import fr.skyle.escapy.domain.exception.InvalidScenarioException
 import fr.skyle.escapy.domain.exception.ScenarioNotFoundException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
+import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.InvalidHintException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
@@ -49,6 +50,7 @@ import fr.skyle.escapy.resources.error_hint_image
 import fr.skyle.escapy.resources.error_scenario_invalid
 import fr.skyle.escapy.resources.error_scenario_not_found
 import fr.skyle.escapy.resources.error_too_many_scenarios
+import fr.skyle.escapy.resources.error_hint_not_found
 import fr.skyle.escapy.resources.error_hint_invalid
 import fr.skyle.escapy.resources.error_too_many_attempts
 import fr.skyle.escapy.resources.error_too_many_games
@@ -81,6 +83,7 @@ enum class GameError {
     SCENARIO_NOT_FOUND,
     INVALID_SCENARIO,
     TOO_MANY_SCENARIOS,
+    HINT_NOT_FOUND,
     MESSAGE_REFUSED,
     // A QR code read by the camera that holds no code of a game: never sent to the server
     NOT_A_GAME_QR_CODE,
@@ -117,6 +120,7 @@ internal fun Throwable.toGameError(): GameError =
         is ScenarioNotFoundException -> GameError.SCENARIO_NOT_FOUND
         is InvalidScenarioException -> GameError.INVALID_SCENARIO
         is TooManyScenariosException -> GameError.TOO_MANY_SCENARIOS
+        is HintNotFoundException -> GameError.HINT_NOT_FOUND
         is MessageRefusedException -> GameError.MESSAGE_REFUSED
         is NetworkUnavailableException -> GameError.NETWORK
         else -> GameError.UNKNOWN
@@ -149,6 +153,7 @@ internal fun GameError.message(): String =
             GameError.SCENARIO_NOT_FOUND -> Res.string.error_scenario_not_found
             GameError.INVALID_SCENARIO -> Res.string.error_scenario_invalid
             GameError.TOO_MANY_SCENARIOS -> Res.string.error_too_many_scenarios
+            GameError.HINT_NOT_FOUND -> Res.string.error_hint_not_found
             GameError.MESSAGE_REFUSED -> Res.string.error_message_refused
             GameError.NOT_A_GAME_QR_CODE -> Res.string.error_not_a_game_qr_code
             GameError.NETWORK -> Res.string.error_network

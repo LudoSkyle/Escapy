@@ -4,6 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import fr.skyle.escapy.domain.model.Mission
+import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
+import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
 import fr.skyle.escapy.domain.model.Scenario
 import fr.skyle.escapy.domain.model.ScenarioDraft
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
@@ -34,6 +38,9 @@ class ScenarioViewModel(
     private val watchScenarioUseCase: WatchScenarioUseCase,
     private val saveScenarioUseCase: SaveScenarioUseCase,
     private val deleteScenarioUseCase: DeleteScenarioUseCase,
+    private val addScenarioHintUseCase: AddScenarioHintUseCase,
+    private val deleteScenarioHintUseCase: DeleteScenarioHintUseCase,
+    private val loadHintImageUseCase: LoadHintImageUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -45,6 +52,9 @@ class ScenarioViewModel(
 
     // The form is filled from the scenario once: later changes, such as a mission saved, do not erase the typing
     private var isFilled = scenarioId == null
+
+    // The images of the hints being read, so that each is read once at a time
+    private val loadingHintImageIds = mutableSetOf<String>()
 
     init {
         if (scenarioId != null) watch(scenarioId = scenarioId)
@@ -63,11 +73,94 @@ class ScenarioViewModel(
                             isLoaded = true,
                             isMissing = scenario == null,
                             missions = scenario?.missions.orEmpty(),
+                            hints = scenario?.hints.orEmpty(),
                             hoursLeft = hoursLeft(expiresAt = scenario?.expiresAt, now = clock.now()),
                         )
                     }
                     if (scenario != null) isFilled = true
+                    loadHintImages()
                 }
+        }
+    }
+
+    // Each image is read once, then kept by the Repository; a failure waits for the user to retry
+    private fun loadHintImages() {
+        val uiState = _uiState.value
+        uiState.hints.forEach { hint ->
+            val path = hint.imagePath ?: return@forEach
+            if (hint.id in uiState.hintImages || hint.id in uiState.failedHintImageIds || !loadingHintImageIds.add(hint.id)) return@forEach
+            viewModelScope.launch {
+                try {
+                    val jpeg = loadHintImageUseCase(imagePath = path)
+                    _uiState.update { current -> current.copy(hintImages = current.hintImages + (hint.id to jpeg)) }
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (exception: Exception) {
+                    Logger.w(throwable = exception) { "Failed to read the image of a prepared hint" }
+                    _uiState.update { current -> current.copy(failedHintImageIds = current.failedHintImageIds + hint.id) }
+                } finally {
+                    loadingHintImageIds.remove(hint.id)
+                }
+            }
+        }
+    }
+
+    fun onHintImageRetried(hintId: String) {
+        _uiState.update { uiState -> uiState.copy(failedHintImageIds = uiState.failedHintImageIds - hintId) }
+        loadHintImages()
+    }
+
+    /** The image picked for the hint being prepared, as a JPEG. */
+    fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg) }
+
+    fun onHintImageRemoved() = _uiState.update { uiState -> uiState.copy(hintImage = null) }
+
+    /** Prepares a hint in the scenario: the picked image with [text] as its caption, or [text] alone. */
+    fun onHintAddClicked(text: String) {
+        val id = scenarioId ?: return
+        val uiState = _uiState.value
+        val image = uiState.hintImage
+        if (uiState.isAddingHint || (image == null && text.isBlank())) return
+        viewModelScope.launch {
+            _uiState.update { current -> current.copy(isAddingHint = true) }
+            try {
+                addScenarioHintUseCase(scenarioId = id, text = text, jpeg = image).collect { progress ->
+                    _uiState.update { current -> current.copy(hintUploadProgress = progress ?: 0f) }
+                }
+                _uiState.update { current -> current.copy(hintImage = null) }
+
+                _event.send(ScenarioEvent.HintAdded)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { "Failed to prepare a hint" }
+
+                _event.send(ScenarioEvent.ShowError(error = exception.toGameError()))
+                _event.send(ScenarioEvent.ActionFinished)
+            } finally {
+                _uiState.update { current -> current.copy(isAddingHint = false, hintUploadProgress = null) }
+            }
+        }
+    }
+
+    /** Removes a prepared hint, and its image. */
+    fun onHintRemoveConfirmed(hintId: String) {
+        val id = scenarioId ?: return
+        if (_uiState.value.removingHintId != null) return
+        viewModelScope.launch {
+            _uiState.update { current -> current.copy(removingHintId = hintId) }
+            try {
+                deleteScenarioHintUseCase(scenarioId = id, hintId = hintId)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { "Failed to remove a prepared hint" }
+
+                _event.send(ScenarioEvent.ShowError(error = exception.toGameError()))
+            } finally {
+                _uiState.update { current -> current.copy(removingHintId = null) }
+                _event.send(ScenarioEvent.ActionFinished)
+            }
         }
     }
 
@@ -137,6 +230,15 @@ class ScenarioViewModel(
         val durationMinutes: Int = GameRules.DURATION_DEFAULT_MINUTES,
         val intro: String = "",
         val missions: List<Mission> = emptyList(),
+        // The hints prepared, their images read, and those that failed
+        val hints: List<PreparedHint> = emptyList(),
+        val hintImages: Map<String, ByteArray> = emptyMap(),
+        val failedHintImageIds: Set<String> = emptySet(),
+        // The image picked for the hint being prepared, the part of it sent, and the hint being removed
+        val hintImage: ByteArray? = null,
+        val hintUploadProgress: Float? = null,
+        val isAddingHint: Boolean = false,
+        val removingHintId: String? = null,
         // The hours it is still kept, by the clock of the device
         val hoursLeft: Int? = null,
         val isSaving: Boolean = false,
@@ -164,9 +266,12 @@ class ScenarioViewModel(
 
         data object Saved : ScenarioEvent
 
+        /** The hint is prepared: its dialog empties and closes. */
+        data object HintAdded : ScenarioEvent
+
         data object Closed : ScenarioEvent
 
-        /** The deletion is over, done or failed: its dialog closes. */
+        /** A deletion is over, done or failed: its dialog closes. */
         data object ActionFinished : ScenarioEvent
 
         data class ShowError(val error: GameError) : ScenarioEvent

@@ -25,6 +25,9 @@ import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
+import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
@@ -90,6 +93,8 @@ class PlayViewModel(
     private val deleteHintUseCase: DeleteHintUseCase,
     private val sendImageHintUseCase: SendImageHintUseCase,
     private val loadHintImageUseCase: LoadHintImageUseCase,
+    private val watchPreparedHintsUseCase: WatchPreparedHintsUseCase,
+    private val sendPreparedHintUseCase: SendPreparedHintUseCase,
     private val hintAlert: HintAlert,
     private val clock: Clock,
 ) : ViewModel() {
@@ -105,6 +110,7 @@ class PlayViewModel(
     private var watchingMissions: Job? = null
     private var watchingJournal: Job? = null
     private var watchingHints: Job? = null
+    private var watchingPreparedHints: Job? = null
 
     // The hints already seen, null until the first read: those of the first read are no news, and a
     // hint seen once never alerts again, even when the observation starts over
@@ -156,7 +162,7 @@ class PlayViewModel(
                         uiState.copy(hints = hints)
                     }
                     onHintsRead(ids = hints.map { hint -> hint.id }.toSet())
-                    loadHintImages(hints = hints)
+                    loadHintImages(images = hints.map { hint -> hint.id to hint.imagePath })
                 }
         }
         watching = viewModelScope.launch {
@@ -191,7 +197,32 @@ class PlayViewModel(
                     }
                 }
         }
-        if (isMaster) watchJournal()
+        if (isMaster) {
+            watchJournal()
+            watchPreparedHints()
+        }
+    }
+
+    // The hints prepared in the scenario of the game, which the game master sends in one gesture: the
+    // rules refuse them to the players
+    private fun watchPreparedHints() {
+        watchingPreparedHints = viewModelScope.launch {
+            watchPreparedHintsUseCase(gameId = gameId)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the prepared hints" }
+                }
+                .collect { preparedHints ->
+                    _uiState.update { uiState -> uiState.copy(preparedHints = preparedHints) }
+                    loadHintImages(images = preparedHints.map { hint -> hint.id to hint.imagePath })
+                }
+        }
+    }
+
+    /** Sends a prepared hint to the players, in one gesture, for the game master. */
+    fun onPreparedHintSendClicked(hintId: String) {
+        runAction(action = PlayAction.SEND_PREPARED_HINT, failureMessage = "Failed to send a prepared hint", hintId = hintId) {
+            sendPreparedHintUseCase(gameId = gameId, hintId = hintId)
+        }
     }
 
     // The latest entry of the journal, which the game master's screen shows to open it: the rules
@@ -222,23 +253,24 @@ class PlayViewModel(
         }
     }
 
-    // Each image is read once, then kept by the Repository; a failure waits for the user to retry
-    private fun loadHintImages(hints: List<Hint>) {
+    // Each image is read once, then kept by the Repository; a failure waits for the user to retry. A
+    // prepared hint keeps its id and its image once sent: one read serves both
+    private fun loadHintImages(images: List<Pair<String, String?>>) {
         val uiState = _uiState.value
-        hints.forEach { hint ->
-            val path = hint.imagePath ?: return@forEach
-            if (hint.id in uiState.hintImages || hint.id in uiState.failedHintImageIds || !loadingHintImageIds.add(hint.id)) return@forEach
+        images.forEach { (hintId, path) ->
+            if (path == null) return@forEach
+            if (hintId in uiState.hintImages || hintId in uiState.failedHintImageIds || !loadingHintImageIds.add(hintId)) return@forEach
             viewModelScope.launch {
                 try {
                     val jpeg = loadHintImageUseCase(imagePath = path)
-                    _uiState.update { current -> current.copy(hintImages = current.hintImages + (hint.id to jpeg)) }
+                    _uiState.update { current -> current.copy(hintImages = current.hintImages + (hintId to jpeg)) }
                 } catch (exception: CancellationException) {
                     throw exception
                 } catch (exception: Exception) {
                     Logger.w(throwable = exception) { "Failed to read the image of a hint" }
-                    _uiState.update { current -> current.copy(failedHintImageIds = current.failedHintImageIds + hint.id) }
+                    _uiState.update { current -> current.copy(failedHintImageIds = current.failedHintImageIds + hintId) }
                 } finally {
-                    loadingHintImageIds.remove(hint.id)
+                    loadingHintImageIds.remove(hintId)
                 }
             }
         }
@@ -247,7 +279,11 @@ class PlayViewModel(
     /** Reads again the image of a hint that failed. */
     fun onHintImageRetried(hintId: String) {
         _uiState.update { uiState -> uiState.copy(failedHintImageIds = uiState.failedHintImageIds - hintId) }
-        _uiState.value.hints?.let { hints -> loadHintImages(hints = hints) }
+        val uiState = _uiState.value
+        loadHintImages(
+            images = uiState.hints.orEmpty().map { hint -> hint.id to hint.imagePath } +
+                uiState.preparedHints.orEmpty().map { hint -> hint.id to hint.imagePath },
+        )
     }
 
     /** The image the game master picked for the hint they write, as a JPEG. */
@@ -505,6 +541,8 @@ class PlayViewModel(
             watchingJournal?.cancelAndJoin()
             watchingJournal = null
             watchingHints?.cancelAndJoin()
+            watchingPreparedHints?.cancelAndJoin()
+            watchingPreparedHints = null
             try {
                 block()
 
@@ -557,6 +595,8 @@ class PlayViewModel(
         // The image picked for the hint being written, and the part of it sent while it is sent
         val hintImage: ByteArray? = null,
         val hintUploadProgress: Float? = null,
+        // For the game master: the hints prepared in the scenario of the game; null until read
+        val preparedHints: List<PreparedHint>? = null,
     )
 
     enum class PlayAction {
@@ -570,6 +610,7 @@ class PlayViewModel(
         UNLOCK,
         VALIDATE,
         SEND_HINT,
+        SEND_PREPARED_HINT,
         DELETE_HINT,
     }
 
