@@ -103,7 +103,9 @@ import fr.skyle.escapy.resources.action_send_hint
 import fr.skyle.escapy.resources.delete_hint_dialog_message
 import fr.skyle.escapy.resources.delete_hint_dialog_title
 import fr.skyle.escapy.resources.send_hint_dialog_message
+import fr.skyle.escapy.resources.action_read_intro
 import fr.skyle.escapy.ui.core.game.GameMemberRow
+import fr.skyle.escapy.ui.core.game.IntroDialog
 import fr.skyle.escapy.ui.core.hint.HintComposer
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
 import fr.skyle.escapy.ui.core.hint.HintsSection
@@ -144,6 +146,10 @@ fun PlayScreen(
     hintImageError: String?,
     // The image of a hint shown full screen, or null
     hintImageToView: ByteArray?,
+    // The intro of the game over the screen, when it has one
+    isIntroShown: Boolean,
+    onReadIntroClicked: () -> Unit,
+    onIntroDismissed: () -> Unit,
     answerDrafts: Map<String, String>,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
@@ -233,6 +239,7 @@ fun PlayScreen(
                             onBackClicked = onBackClicked,
                             onChatClicked = onChatClicked,
                             onJournalClicked = onJournalClicked,
+                            onReadIntroClicked = onReadIntroClicked,
                             onDeleteHintClicked = onDeleteHintClicked,
                             onHintImageClicked = onHintImageClicked,
                             onHintImageRetried = onHintImageRetried,
@@ -246,6 +253,7 @@ fun PlayScreen(
                             answerDrafts = answerDrafts,
                             onChatClicked = onChatClicked,
                             onJournalClicked = onJournalClicked,
+                            onReadIntroClicked = onReadIntroClicked,
                             onAnswerChanged = onAnswerChanged,
                             onAnswerSubmitted = onAnswerSubmitted,
                             onAddMissionClicked = onAddMissionClicked,
@@ -335,6 +343,12 @@ fun PlayScreen(
         HintImageViewer(jpeg = hintImageToView, onDismiss = onHintImageDismissed)
     }
 
+    val introGame = (state as? GameState.Available)?.game
+    val intro = introGame?.intro
+    if (isIntroShown && introGame != null && intro != null) {
+        IntroDialog(title = introGame.title, intro = intro, onDismiss = onIntroDismissed)
+    }
+
     if (hintToDelete != null) {
         ESDialog(
             title = stringResource(Res.string.delete_hint_dialog_title),
@@ -389,6 +403,7 @@ private fun PlayContent(
     answerDrafts: Map<String, String>,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
+    onReadIntroClicked: () -> Unit,
     onAnswerChanged: (missionId: String, answer: String) -> Unit,
     onAnswerSubmitted: (missionId: String, answer: String) -> Unit,
     onAddMissionClicked: () -> Unit,
@@ -407,6 +422,12 @@ private fun PlayContent(
     onLeaveClicked: () -> Unit,
 ) {
     val game = state.game
+
+    game.intro?.let {
+        IntroCard(onClick = onReadIntroClicked)
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+    }
 
     ChatCard(uiState = uiState, onClick = onChatClicked)
 
@@ -560,6 +581,7 @@ private fun EndContent(
     onBackClicked: () -> Unit,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
+    onReadIntroClicked: () -> Unit,
     onDeleteHintClicked: (hintId: String) -> Unit,
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
@@ -615,6 +637,12 @@ private fun EndContent(
         }
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+    }
+
+    game.intro?.let {
+        IntroCard(onClick = onReadIntroClicked)
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
     }
 
     ChatCard(uiState = uiState, onClick = onChatClicked)
@@ -695,6 +723,21 @@ private fun ChatCard(uiState: PlayUIState, onClick: () -> Unit) {
                 uiState.hasReadChat -> stringResource(Res.string.chat_preview_empty)
                 else -> null
             },
+            onClick = onClick,
+            style = ESRowDefaults.Style.STANDARD,
+        )
+    }
+}
+
+/** The intro of the game, read again: every member may. */
+@Composable
+private fun IntroCard(onClick: () -> Unit) {
+    ESCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = ESCardDefaults.Style.STANDARD,
+    ) {
+        ESRow(
+            label = stringResource(Res.string.action_read_intro),
             onClick = onClick,
             style = ESRowDefaults.Style.STANDARD,
         )
@@ -907,6 +950,7 @@ private val previewGame = Game(
     status = GameStatus.RUNNING,
     timer = GameTimer(endsAt = Instant.fromEpochMilliseconds(0), remaining = null, addedMinutes = 0),
     end = null,
+    intro = null,
 )
 
 @Composable
@@ -937,6 +981,9 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             canTakePhoto = true,
             hintImageError = null,
             hintImageToView = null,
+            isIntroShown = false,
+            onReadIntroClicked = {},
+            onIntroDismissed = {},
             onPickImageClicked = {},
             onTakePhotoClicked = {},
             onHintImageRemoved = {},

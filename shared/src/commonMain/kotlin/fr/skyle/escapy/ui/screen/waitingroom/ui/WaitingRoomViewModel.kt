@@ -54,6 +54,9 @@ class WaitingRoomViewModel(
     // The game is told started once: each later change of the game would tell it again
     private var isStartTold = false
 
+    // The game was seen waiting: its start, seen next, is its launch, not a game opened again
+    private var hasSeenWaiting = false
+
     init {
         watch()
     }
@@ -72,9 +75,12 @@ class WaitingRoomViewModel(
                     if (state is GameState.Available && state.game.isMaster && watchingMissions == null) {
                         watchMissions()
                     }
+                    if (state is GameState.Available && state.game.status == GameStatus.WAITING) {
+                        hasSeenWaiting = true
+                    }
                     if (state is GameState.Available && state.game.status != GameStatus.WAITING && !isStartTold) {
                         isStartTold = true
-                        _event.send(WaitingRoomEvent.Started)
+                        _event.send(WaitingRoomEvent.Started(isLaunch = hasSeenWaiting))
                     }
                 }
         }
@@ -211,7 +217,8 @@ class WaitingRoomViewModel(
         data object Closed : WaitingRoomEvent
 
         /** The game started: the screen gives way to the game. */
-        data object Started : WaitingRoomEvent
+        /** The game started: [isLaunch] when it started while the screen showed it waiting. */
+        data class Started(val isLaunch: Boolean) : WaitingRoomEvent
 
         /** An action confirmed in a dialog is over, done or failed: the dialog closes. */
         data object ActionFinished : WaitingRoomEvent

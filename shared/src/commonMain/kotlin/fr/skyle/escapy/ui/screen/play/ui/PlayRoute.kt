@@ -32,6 +32,8 @@ private const val DEFAULT_MINUTES_TO_ADD = 5
 @Composable
 fun PlayRoute(
     gameId: String,
+    // Opened as the game starts: its intro shows full screen
+    isLaunch: Boolean,
     navigateBack: () -> Unit,
     navigateToChat: () -> Unit,
     navigateToJournal: () -> Unit,
@@ -52,6 +54,8 @@ fun PlayRoute(
     var hintIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
     var hintImageFailure by remember { mutableStateOf<ImagePickerFailure?>(null) }
     var hintIdToView by rememberSaveable { mutableStateOf<String?>(null) }
+    // Shown once at the launch, kept closed through a rotation or a return from the chat
+    var isIntroShown by rememberSaveable { mutableStateOf(isLaunch) }
     val imagePicker = rememberImagePicker(
         onImagePicked = { jpeg ->
             hintImageFailure = null
@@ -133,6 +137,9 @@ fun PlayRoute(
             null -> null
         },
         hintImageToView = hintIdToView?.let { hintId -> uiState.hintImages[hintId] },
+        isIntroShown = isIntroShown,
+        onReadIntroClicked = { isIntroShown = true },
+        onIntroDismissed = { isIntroShown = false },
         answerDrafts = answerDrafts,
         snackbarState = snackbarState,
         onBackClicked = navigateBack,

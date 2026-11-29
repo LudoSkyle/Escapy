@@ -4,6 +4,8 @@ import fr.skyle.escapy.domain.exception.InvalidGameTitleException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
 import fr.skyle.escapy.fake.FakeCreateGameUseCase
 import fr.skyle.escapy.test.MainDispatcherTest
+import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
+import fr.skyle.escapy.fake.scenario
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.creategame.ui.CreateGameViewModel
 import fr.skyle.escapy.ui.screen.creategame.ui.CreateGameViewModel.CreateGameEvent
@@ -12,14 +14,19 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.assertNull
 
 class CreateGameViewModelTest : MainDispatcherTest() {
 
     private val createGameUseCase = FakeCreateGameUseCase()
 
+    private val watchScenarioUseCase = FakeWatchScenarioUseCase()
+
     private val viewModel = CreateGameViewModel(
+        scenarioId = null,
         createGameUseCase = createGameUseCase,
+        watchScenarioUseCase = watchScenarioUseCase,
     )
 
     @Test
@@ -98,5 +105,35 @@ class CreateGameViewModelTest : MainDispatcherTest() {
 
         // Then
         assertEquals(expected = CreateGameEvent.ShowError(error = GameError.TOO_MANY_GAMES), actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a game from a scenario offers its title and duration once and is created from it`() = runTest {
+        // Given
+        val fromScenario = CreateGameViewModel(scenarioId = "manor", createGameUseCase = createGameUseCase, watchScenarioUseCase = watchScenarioUseCase)
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor"))
+        val suggested = fromScenario.event.first()
+        fromScenario.onDurationIncreased()
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor"))
+
+        // When
+        fromScenario.onCreateClicked(title = "Le manoir")
+
+        // Then
+        assertEquals(expected = CreateGameEvent.TitleSuggested(title = "Le manoir"), actual = suggested)
+        assertEquals(expected = "Le manoir", actual = fromScenario.uiState.value.scenarioTitle)
+        assertEquals(expected = listOf("Le manoir:50:null:manor"), actual = createGameUseCase.calls)
+    }
+
+    @Test
+    fun `a scenario gone is told and no game is created from it`() = runTest {
+        // Given
+        val fromScenario = CreateGameViewModel(scenarioId = "gone", createGameUseCase = createGameUseCase, watchScenarioUseCase = watchScenarioUseCase)
+
+        // When
+        watchScenarioUseCase.scenario.emit(null)
+
+        // Then
+        assertTrue(fromScenario.uiState.value.isScenarioMissing)
     }
 }

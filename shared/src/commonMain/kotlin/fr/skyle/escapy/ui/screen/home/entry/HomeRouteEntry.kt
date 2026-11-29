@@ -15,7 +15,10 @@ fun EntryProviderScope<Route>.homeRouteEntry(
                 backStack.navigateTo(route = Route.Profile)
             },
             navigateToCreateGame = {
-                backStack.navigateTo(route = Route.CreateGame)
+                backStack.navigateTo(route = Route.CreateGame())
+            },
+            navigateToScenarios = {
+                backStack.navigateTo(route = Route.Scenarios)
             },
             navigateToScanCode = {
                 backStack.navigateTo(route = Route.ScanCode)

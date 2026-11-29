@@ -14,6 +14,8 @@ import fr.skyle.escapy.ui.screen.about.entry.aboutRouteEntry
 import fr.skyle.escapy.ui.screen.changeemail.entry.changeEmailRouteEntry
 import fr.skyle.escapy.ui.screen.changepassword.entry.changePasswordRouteEntry
 import fr.skyle.escapy.ui.screen.chat.entry.chatRouteEntry
+import fr.skyle.escapy.ui.screen.scenario.entry.scenarioRouteEntry
+import fr.skyle.escapy.ui.screen.scenarios.entry.scenariosRouteEntry
 import fr.skyle.escapy.ui.screen.journal.entry.journalRouteEntry
 import fr.skyle.escapy.ui.screen.creategame.entry.createGameRouteEntry
 import fr.skyle.escapy.ui.screen.deleteaccount.entry.deleteAccountRouteEntry
@@ -81,6 +83,8 @@ fun RootNavDisplay(
             homeRouteEntry(backStack = backStack)
 
             createGameRouteEntry(backStack = backStack)
+            scenariosRouteEntry(backStack = backStack)
+            scenarioRouteEntry(backStack = backStack)
 
             scanCodeRouteEntry(backStack = backStack)
 

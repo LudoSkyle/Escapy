@@ -279,6 +279,7 @@ private val previewGame = Game(
     status = GameStatus.RUNNING,
     timer = GameTimer(endsAt = null, remaining = null, addedMinutes = 0),
     end = null,
+    intro = null,
 )
 
 private val previewMessages = listOf(

@@ -9,10 +9,15 @@ import fr.skyle.escapy.ui.screen.chat.ui.ChatViewModel
 import fr.skyle.escapy.ui.screen.creategame.ui.CreateGameViewModel
 import fr.skyle.escapy.ui.screen.deleteaccount.ui.DeleteAccountViewModel
 import fr.skyle.escapy.ui.screen.editavatar.ui.EditAvatarViewModel
+import fr.skyle.escapy.ui.main.navigation.MissionTarget
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel
+import fr.skyle.escapy.ui.screen.editmission.ui.GameMissionStore
+import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
 import fr.skyle.escapy.ui.screen.editusername.ui.EditUsernameViewModel
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
 import fr.skyle.escapy.ui.screen.journal.ui.JournalViewModel
+import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel
+import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel
 import fr.skyle.escapy.ui.screen.linkaccount.ui.LinkAccountViewModel
 import fr.skyle.escapy.ui.screen.profile.ui.ProfileViewModel
 import fr.skyle.escapy.ui.screen.forgotpassword.ui.ForgotPasswordViewModel
@@ -43,7 +48,13 @@ val sharedModule = module {
     viewModelOf(::ChangePasswordViewModel)
     viewModelOf(::DeleteAccountViewModel)
     viewModelOf(::HomeViewModel)
-    viewModelOf(::CreateGameViewModel)
+    viewModel { parameters ->
+        CreateGameViewModel(
+            scenarioId = parameters.values.getOrNull(0) as String?,
+            createGameUseCase = get(),
+            watchScenarioUseCase = get(),
+        )
+    }
     viewModelOf(::ScanCodeViewModel)
     // The game the screen opened, given by its route
     viewModel { parameters ->
@@ -59,12 +70,32 @@ val sharedModule = module {
     }
     viewModel { parameters ->
         EditMissionViewModel(
-            gameId = parameters[0],
-            // By position: getOrNull() looks for the first String, the game id, even for a new mission
+            // By position: getOrNull() looks for the first value of a type, which may be another one
             missionId = parameters.values.getOrNull(1) as String?,
-            watchMissionsUseCase = get(),
-            saveMissionUseCase = get(),
-            deleteMissionUseCase = get(),
+            store = when (val target = parameters.get<MissionTarget>()) {
+                is MissionTarget.Game -> GameMissionStore(
+                    gameId = target.gameId,
+                    watchMissionsUseCase = get(),
+                    saveMissionUseCase = get(),
+                    deleteMissionUseCase = get(),
+                )
+                is MissionTarget.Scenario -> ScenarioMissionStore(
+                    scenarioId = target.scenarioId,
+                    watchScenarioUseCase = get(),
+                    saveScenarioMissionUseCase = get(),
+                    deleteScenarioMissionUseCase = get(),
+                )
+            },
+        )
+    }
+    viewModelOf(::ScenariosViewModel)
+    viewModel { parameters ->
+        ScenarioViewModel(
+            scenarioId = parameters.values.getOrNull(0) as String?,
+            watchScenarioUseCase = get(),
+            saveScenarioUseCase = get(),
+            deleteScenarioUseCase = get(),
+            clock = get(),
         )
     }
     viewModel { parameters ->

@@ -11,6 +11,12 @@ import fr.skyle.escapy.fake.mission
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel
+import fr.skyle.escapy.ui.screen.editmission.ui.GameMissionStore
+import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
+import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
+import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
+import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
+import fr.skyle.escapy.fake.scenario
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel.EditMissionEvent
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -27,12 +33,42 @@ class EditMissionViewModelTest : MainDispatcherTest() {
 
     private fun viewModel(missionId: String?) =
         EditMissionViewModel(
-            gameId = "game",
             missionId = missionId,
-            watchMissionsUseCase = watchMissionsUseCase,
-            saveMissionUseCase = saveMissionUseCase,
-            deleteMissionUseCase = deleteMissionUseCase,
+            store = GameMissionStore(
+                gameId = "game",
+                watchMissionsUseCase = watchMissionsUseCase,
+                saveMissionUseCase = saveMissionUseCase,
+                deleteMissionUseCase = deleteMissionUseCase,
+            ),
         )
+
+    @Test
+    fun `a mission of a scenario is saved into the scenario`() = runTest {
+        // Given
+        val watchScenarioUseCase = FakeWatchScenarioUseCase()
+        val saveScenarioMissionUseCase = FakeSaveScenarioMissionUseCase()
+        val viewModel = EditMissionViewModel(
+            missionId = null,
+            store = ScenarioMissionStore(
+                scenarioId = "manor",
+                watchScenarioUseCase = watchScenarioUseCase,
+                saveScenarioMissionUseCase = saveScenarioMissionUseCase,
+                deleteScenarioMissionUseCase = FakeDeleteScenarioMissionUseCase(),
+            ),
+        )
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor", missionIds = listOf("safe")))
+
+        // When
+        viewModel.onTitleChanged("Le mot")
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+        viewModel.onTriggerChanged(MissionTrigger.AfterMission(missionId = "safe"))
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = listOf("safe"), actual = viewModel.uiState.value.followableMissions.map { mission -> mission.id })
+        assertEquals(expected = listOf("manor:Le mot"), actual = saveScenarioMissionUseCase.calls)
+        assertEquals(expected = EditMissionEvent.Closed, actual = viewModel.event.first())
+    }
 
     @Test
     fun `a mission to change fills the form once and later changes do not erase the typing`() = runTest {

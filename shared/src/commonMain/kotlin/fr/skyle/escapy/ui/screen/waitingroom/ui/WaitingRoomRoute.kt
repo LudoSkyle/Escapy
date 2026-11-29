@@ -18,7 +18,8 @@ import org.koin.core.parameter.parametersOf
 fun WaitingRoomRoute(
     gameId: String,
     navigateBack: () -> Unit,
-    navigateToGame: () -> Unit,
+    // At its launch, the game shows its intro full screen
+    navigateToGame: (isLaunch: Boolean) -> Unit,
     // A mission to change, or null for a new one
     navigateToEditMission: (missionId: String?) -> Unit,
     viewModel: WaitingRoomViewModel = koinViewModel(key = gameId) { parametersOf(gameId) },
@@ -39,11 +40,11 @@ fun WaitingRoomRoute(
                 isCancelDialogShown = false
                 navigateBack()
             }
-            WaitingRoomEvent.Started -> {
+            is WaitingRoomEvent.Started -> {
                 playerIdToKick = null
                 isLeaveDialogShown = false
                 isCancelDialogShown = false
-                navigateToGame()
+                navigateToGame(event.isLaunch)
             }
             WaitingRoomEvent.ActionFinished -> {
                 playerIdToKick = null

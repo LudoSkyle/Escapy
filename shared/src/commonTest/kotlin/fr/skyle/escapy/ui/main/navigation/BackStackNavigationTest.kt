@@ -37,21 +37,21 @@ class BackStackNavigationTest {
         val backStack = NavBackStack<Route>(Route.Home)
 
         // When
-        backStack.navigateTo(route = Route.CreateGame)
-        backStack.navigateTo(route = Route.CreateGame)
+        backStack.navigateTo(route = Route.CreateGame())
+        backStack.navigateTo(route = Route.CreateGame())
 
         // Then
-        assertEquals(expected = listOf<Route>(Route.Home, Route.CreateGame), actual = backStack.toList())
+        assertEquals(expected = listOf<Route>(Route.Home, Route.CreateGame()), actual = backStack.toList())
     }
 
     @Test
     fun `a screen is replaced only while it is the current one`() {
         // Given
-        val backStack = NavBackStack<Route>(Route.Home, Route.CreateGame)
+        val backStack = NavBackStack<Route>(Route.Home, Route.CreateGame())
 
         // When
-        backStack.replace(from = Route.CreateGame, to = Route.WaitingRoom(gameId = "game"))
-        backStack.replace(from = Route.CreateGame, to = Route.WaitingRoom(gameId = "other"))
+        backStack.replace(from = Route.CreateGame(), to = Route.WaitingRoom(gameId = "game"))
+        backStack.replace(from = Route.CreateGame(), to = Route.WaitingRoom(gameId = "other"))
 
         // Then
         assertEquals(expected = listOf(Route.Home, Route.WaitingRoom(gameId = "game")), actual = backStack.toList())

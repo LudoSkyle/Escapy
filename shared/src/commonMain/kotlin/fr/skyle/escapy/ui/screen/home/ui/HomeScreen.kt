@@ -48,6 +48,7 @@ import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_create_game
+import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.resources.action_join
 import fr.skyle.escapy.resources.action_scan_qr_code
 import fr.skyle.escapy.resources.field_join_code
@@ -79,6 +80,7 @@ fun HomeScreen(
     onJoinClicked: () -> Unit,
     onScanClicked: () -> Unit,
     onCreateGameClicked: () -> Unit,
+    onScenariosClicked: () -> Unit,
     onGameClicked: (gameId: String) -> Unit,
 ) {
     val isJoinCodeComplete = GameRules.isJoinCodeComplete(joinCode)
@@ -176,6 +178,16 @@ fun HomeScreen(
                 text = stringResource(Res.string.action_create_game),
                 onClick = onCreateGameClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
+                size = ESButtonDefaults.Size.LARGE,
+            )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+            ESButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.action_my_scenarios),
+                onClick = onScenariosClicked,
+                style = ESButtonDefaults.Style.SECONDARY,
                 size = ESButtonDefaults.Size.LARGE,
             )
 
@@ -300,6 +312,7 @@ private fun PreviewHomeScreen() {
             onJoinClicked = {},
             onScanClicked = {},
             onCreateGameClicked = {},
+            onScenariosClicked = {},
             onGameClicked = {},
         )
     }
@@ -318,6 +331,7 @@ private fun PreviewHomeScreenWithoutGames() {
             onJoinClicked = {},
             onScanClicked = {},
             onCreateGameClicked = {},
+            onScenariosClicked = {},
             onGameClicked = {},
         )
     }
