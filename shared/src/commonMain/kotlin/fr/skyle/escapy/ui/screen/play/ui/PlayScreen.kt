@@ -97,16 +97,15 @@ import fr.skyle.escapy.resources.waiting_room_master
 import fr.skyle.escapy.resources.waiting_room_players
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.validation.HintRules
-import fr.skyle.escapy.designsystem.core.textfield.ESTextField
-import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
 import fr.skyle.escapy.resources.action_delete_hint
 import fr.skyle.escapy.resources.action_send
 import fr.skyle.escapy.resources.action_send_hint
 import fr.skyle.escapy.resources.delete_hint_dialog_message
 import fr.skyle.escapy.resources.delete_hint_dialog_title
-import fr.skyle.escapy.resources.hint_field
 import fr.skyle.escapy.resources.send_hint_dialog_message
 import fr.skyle.escapy.ui.core.game.GameMemberRow
+import fr.skyle.escapy.ui.core.hint.HintComposer
+import fr.skyle.escapy.ui.core.hint.HintImageViewer
 import fr.skyle.escapy.ui.core.hint.HintsSection
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.game.timerText
@@ -140,6 +139,11 @@ fun PlayScreen(
     hintDraft: String?,
     // The hint the removal dialog is about, or null when it is closed
     hintToDelete: Hint?,
+    // Whether the device has a camera for the image of a hint, and why the last image did not come
+    canTakePhoto: Boolean,
+    hintImageError: String?,
+    // The image of a hint shown full screen, or null
+    hintImageToView: ByteArray?,
     answerDrafts: Map<String, String>,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
@@ -160,6 +164,12 @@ fun PlayScreen(
     onDeleteHintClicked: (hintId: String) -> Unit,
     onDeleteHintDismissed: () -> Unit,
     onDeleteHintConfirmed: () -> Unit,
+    onPickImageClicked: () -> Unit,
+    onTakePhotoClicked: () -> Unit,
+    onHintImageRemoved: () -> Unit,
+    onHintImageClicked: (hintId: String) -> Unit,
+    onHintImageRetried: (hintId: String) -> Unit,
+    onHintImageDismissed: () -> Unit,
     onPauseClicked: () -> Unit,
     onResumeClicked: () -> Unit,
     onAddTimeClicked: () -> Unit,
@@ -224,6 +234,8 @@ fun PlayScreen(
                             onChatClicked = onChatClicked,
                             onJournalClicked = onJournalClicked,
                             onDeleteHintClicked = onDeleteHintClicked,
+                            onHintImageClicked = onHintImageClicked,
+                            onHintImageRetried = onHintImageRetried,
                             onLeaveClicked = onLeaveClicked,
                             onDeleteClicked = onDeleteClicked,
                         )
@@ -242,6 +254,8 @@ fun PlayScreen(
                             onValidateClicked = onValidateClicked,
                             onSendHintClicked = onSendHintClicked,
                             onDeleteHintClicked = onDeleteHintClicked,
+                            onHintImageClicked = onHintImageClicked,
+                            onHintImageRetried = onHintImageRetried,
                             onPauseClicked = onPauseClicked,
                             onResumeClicked = onResumeClicked,
                             onAddTimeClicked = onAddTimeClicked,
@@ -289,6 +303,8 @@ fun PlayScreen(
     }
 
     if (hintDraft != null) {
+        val isSending = uiState.action == PlayAction.SEND_HINT
+        val hasImage = uiState.hintImage != null
         ESDialog(
             title = stringResource(Res.string.action_send_hint),
             message = stringResource(Res.string.send_hint_dialog_message),
@@ -297,19 +313,26 @@ fun PlayScreen(
             dismissText = stringResource(Res.string.action_cancel),
             onDismiss = onSendHintDismissed,
             style = ESDialogDefaults.Style.STANDARD,
-            isConfirmLoading = uiState.action == PlayAction.SEND_HINT,
-            isConfirmEnabled = HintRules.isValidText(hintDraft),
+            isConfirmLoading = isSending,
+            isConfirmEnabled = if (hasImage) HintRules.isValidCaption(hintDraft) else HintRules.isValidText(hintDraft),
         ) {
-            ESTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = hintDraft,
-                onValueChange = onHintDraftChanged,
-                label = stringResource(Res.string.hint_field),
-                kind = ESTextFieldDefaults.Kind.MESSAGE,
-                style = ESTextFieldDefaults.Style.STANDARD,
-                isEnabled = uiState.action != PlayAction.SEND_HINT,
+            HintComposer(
+                draft = hintDraft,
+                image = uiState.hintImage,
+                uploadProgress = uiState.hintUploadProgress,
+                isSending = isSending,
+                canTakePhoto = canTakePhoto,
+                error = hintImageError,
+                onDraftChanged = onHintDraftChanged,
+                onPickImageClicked = onPickImageClicked,
+                onTakePhotoClicked = onTakePhotoClicked,
+                onImageRemoved = onHintImageRemoved,
             )
         }
+    }
+
+    if (hintImageToView != null) {
+        HintImageViewer(jpeg = hintImageToView, onDismiss = onHintImageDismissed)
     }
 
     if (hintToDelete != null) {
@@ -374,6 +397,8 @@ private fun PlayContent(
     onValidateClicked: (missionId: String) -> Unit,
     onSendHintClicked: () -> Unit,
     onDeleteHintClicked: (hintId: String) -> Unit,
+    onHintImageClicked: (hintId: String) -> Unit,
+    onHintImageRetried: (hintId: String) -> Unit,
     onPauseClicked: () -> Unit,
     onResumeClicked: () -> Unit,
     onAddTimeClicked: () -> Unit,
@@ -452,8 +477,12 @@ private fun PlayContent(
         isMaster = game.isMaster,
         canSend = true,
         deletingHintId = uiState.actionHintId,
+        hintImages = uiState.hintImages,
+        failedHintImageIds = uiState.failedHintImageIds,
         onSendHintClicked = onSendHintClicked,
         onDeleteHintClicked = onDeleteHintClicked,
+        onHintImageClicked = onHintImageClicked,
+        onHintImageRetried = onHintImageRetried,
     )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -532,6 +561,8 @@ private fun EndContent(
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
     onDeleteHintClicked: (hintId: String) -> Unit,
+    onHintImageClicked: (hintId: String) -> Unit,
+    onHintImageRetried: (hintId: String) -> Unit,
     onLeaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
 ) {
@@ -603,8 +634,12 @@ private fun EndContent(
             isMaster = game.isMaster,
             canSend = false,
             deletingHintId = uiState.actionHintId,
+            hintImages = uiState.hintImages,
+            failedHintImageIds = uiState.failedHintImageIds,
             onSendHintClicked = {},
             onDeleteHintClicked = onDeleteHintClicked,
+            onHintImageClicked = onHintImageClicked,
+            onHintImageRetried = onHintImageRetried,
         )
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -899,6 +934,15 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             onDeleteHintClicked = {},
             onDeleteHintDismissed = {},
             onDeleteHintConfirmed = {},
+            canTakePhoto = true,
+            hintImageError = null,
+            hintImageToView = null,
+            onPickImageClicked = {},
+            onTakePhotoClicked = {},
+            onHintImageRemoved = {},
+            onHintImageClicked = {},
+            onHintImageRetried = {},
+            onHintImageDismissed = {},
             onAnswerChanged = { _, _ -> },
             onAnswerSubmitted = { _, _ -> },
             onAddMissionClicked = {},

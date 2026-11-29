@@ -45,8 +45,13 @@ fun HintsSection(
     canSend: Boolean,
     // The hint being removed, if any
     deletingHintId: String?,
+    // The images read, by hint, and the hints whose image failed
+    hintImages: Map<String, ByteArray>,
+    failedHintImageIds: Set<String>,
     onSendHintClicked: () -> Unit,
     onDeleteHintClicked: (hintId: String) -> Unit,
+    onHintImageClicked: (hintId: String) -> Unit,
+    onHintImageRetried: (hintId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -73,8 +78,12 @@ fun HintsSection(
                 hints.forEach { hint ->
                     HintCard(
                         hint = hint,
+                        image = hintImages[hint.id],
+                        isImageFailed = hint.id in failedHintImageIds,
                         isDeleting = deletingHintId == hint.id,
                         onDeleteClicked = if (isMaster) ({ onDeleteHintClicked(hint.id) }) else null,
+                        onImageClicked = { onHintImageClicked(hint.id) },
+                        onImageRetried = { onHintImageRetried(hint.id) },
                     )
                 }
             }
@@ -95,7 +104,15 @@ fun HintsSection(
 }
 
 @Composable
-private fun HintCard(hint: Hint, isDeleting: Boolean, onDeleteClicked: (() -> Unit)?) {
+private fun HintCard(
+    hint: Hint,
+    image: ByteArray?,
+    isImageFailed: Boolean,
+    isDeleting: Boolean,
+    onDeleteClicked: (() -> Unit)?,
+    onImageClicked: () -> Unit,
+    onImageRetried: () -> Unit,
+) {
     ESCard(
         modifier = Modifier.fillMaxWidth(),
         style = ESCardDefaults.Style.STANDARD,
@@ -114,10 +131,23 @@ private fun HintCard(hint: Hint, isDeleting: Boolean, onDeleteClicked: (() -> Un
                     style = ESTheme.typography.caption,
                     color = ESTheme.colors.textSecondary,
                 )
-                ESText(
-                    text = hint.text,
-                    style = ESTheme.typography.body,
-                )
+                if (hint.imagePath != null) {
+                    HintImage(
+                        modifier = Modifier.padding(top = ESTheme.spacing.xs),
+                        jpeg = image,
+                        isFailed = isImageFailed,
+                        onClick = onImageClicked,
+                        onRetryClicked = onImageRetried,
+                    )
+                }
+                // The caption of an image may be empty
+                if (hint.text.isNotEmpty()) {
+                    ESText(
+                        modifier = Modifier.padding(top = if (hint.imagePath != null) ESTheme.spacing.xs else 0.dp),
+                        text = hint.text,
+                        style = ESTheme.typography.body,
+                    )
+                }
             }
             if (onDeleteClicked != null) {
                 if (isDeleting) {
@@ -145,12 +175,16 @@ private fun HintCard(hint: Hint, isDeleting: Boolean, onDeleteClicked: (() -> Un
 private fun PreviewHintsSectionForTheGameMaster() {
     ESTheme {
         HintsSection(
-            hints = listOf(Hint(id = "carpet", text = "Regardez sous le tapis, côté fenêtre.", sentAtMs = 1_764_000_000_000L)),
+            hints = listOf(Hint(id = "carpet", text = "Regardez sous le tapis, côté fenêtre.", imagePath = null, sentAtMs = 1_764_000_000_000L)),
             isMaster = true,
             canSend = true,
             deletingHintId = null,
+            hintImages = emptyMap(),
+            failedHintImageIds = emptySet(),
             onSendHintClicked = {},
             onDeleteHintClicked = {},
+            onHintImageClicked = {},
+            onHintImageRetried = {},
         )
     }
 }

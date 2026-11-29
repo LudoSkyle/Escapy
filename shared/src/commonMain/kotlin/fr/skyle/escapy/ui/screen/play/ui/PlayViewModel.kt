@@ -24,6 +24,8 @@ import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
 import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
 import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
@@ -86,6 +88,8 @@ class PlayViewModel(
     private val watchHintsUseCase: WatchHintsUseCase,
     private val sendHintUseCase: SendHintUseCase,
     private val deleteHintUseCase: DeleteHintUseCase,
+    private val sendImageHintUseCase: SendImageHintUseCase,
+    private val loadHintImageUseCase: LoadHintImageUseCase,
     private val hintAlert: HintAlert,
     private val clock: Clock,
 ) : ViewModel() {
@@ -105,6 +109,9 @@ class PlayViewModel(
     // The hints already seen, null until the first read: those of the first read are no news, and a
     // hint seen once never alerts again, even when the observation starts over
     private var seenHintIds: Set<String>? = null
+
+    // The images of the hints being read, so that each is read once at a time
+    private val loadingHintImageIds = mutableSetOf<String>()
 
     // Kept apart from the state: observing the state here would count as the screen observing it
     private val isRunning = MutableStateFlow(false)
@@ -149,6 +156,7 @@ class PlayViewModel(
                         uiState.copy(hints = hints)
                     }
                     onHintsRead(ids = hints.map { hint -> hint.id }.toSet())
+                    loadHintImages(hints = hints)
                 }
         }
         watching = viewModelScope.launch {
@@ -214,13 +222,61 @@ class PlayViewModel(
         }
     }
 
-    /** Sends a hint to the players, for the game master; the dialog closes once it is sent. */
-    fun onHintSendClicked(text: String) {
-        if (text.isBlank()) return
-        runAction(action = PlayAction.SEND_HINT, failureMessage = "Failed to send a hint") {
-            sendHintUseCase(gameId = gameId, text = text)
+    // Each image is read once, then kept by the Repository; a failure waits for the user to retry
+    private fun loadHintImages(hints: List<Hint>) {
+        val uiState = _uiState.value
+        hints.forEach { hint ->
+            val path = hint.imagePath ?: return@forEach
+            if (hint.id in uiState.hintImages || hint.id in uiState.failedHintImageIds || !loadingHintImageIds.add(hint.id)) return@forEach
+            viewModelScope.launch {
+                try {
+                    val jpeg = loadHintImageUseCase(imagePath = path)
+                    _uiState.update { current -> current.copy(hintImages = current.hintImages + (hint.id to jpeg)) }
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (exception: Exception) {
+                    Logger.w(throwable = exception) { "Failed to read the image of a hint" }
+                    _uiState.update { current -> current.copy(failedHintImageIds = current.failedHintImageIds + hint.id) }
+                } finally {
+                    loadingHintImageIds.remove(hint.id)
+                }
+            }
+        }
+    }
 
-            _event.send(PlayEvent.HintSent)
+    /** Reads again the image of a hint that failed. */
+    fun onHintImageRetried(hintId: String) {
+        _uiState.update { uiState -> uiState.copy(failedHintImageIds = uiState.failedHintImageIds - hintId) }
+        _uiState.value.hints?.let { hints -> loadHintImages(hints = hints) }
+    }
+
+    /** The image the game master picked for the hint they write, as a JPEG. */
+    fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg) }
+
+    fun onHintImageRemoved() = _uiState.update { uiState -> uiState.copy(hintImage = null) }
+
+    /**
+     * Sends a hint to the players, for the game master: the picked image with [text] as its caption,
+     * or [text] alone. The dialog closes once it is sent.
+     */
+    fun onHintSendClicked(text: String) {
+        val image = _uiState.value.hintImage
+        if (image == null && text.isBlank()) return
+        runAction(action = PlayAction.SEND_HINT, failureMessage = "Failed to send a hint") {
+            try {
+                if (image == null) {
+                    sendHintUseCase(gameId = gameId, text = text)
+                } else {
+                    sendImageHintUseCase(gameId = gameId, caption = text, jpeg = image).collect { progress ->
+                        _uiState.update { uiState -> uiState.copy(hintUploadProgress = progress ?: 0f) }
+                    }
+                    _uiState.update { uiState -> uiState.copy(hintImage = null) }
+                }
+
+                _event.send(PlayEvent.HintSent)
+            } finally {
+                _uiState.update { uiState -> uiState.copy(hintUploadProgress = null) }
+            }
         }
     }
 
@@ -495,6 +551,12 @@ class PlayViewModel(
         val hints: List<Hint>? = null,
         // The hint the action under way is about, if any
         val actionHintId: String? = null,
+        // The images of the hints read, by hint, and those that failed
+        val hintImages: Map<String, ByteArray> = emptyMap(),
+        val failedHintImageIds: Set<String> = emptySet(),
+        // The image picked for the hint being written, and the part of it sent while it is sent
+        val hintImage: ByteArray? = null,
+        val hintUploadProgress: Float? = null,
     )
 
     enum class PlayAction {

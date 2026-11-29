@@ -18,6 +18,7 @@ import fr.skyle.escapy.domain.exception.MissionNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.TooManyAnswersException
 import fr.skyle.escapy.domain.exception.TooManyHintsException
+import fr.skyle.escapy.domain.exception.HintImageFailedException
 import fr.skyle.escapy.domain.exception.InvalidHintException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
@@ -41,6 +42,7 @@ import fr.skyle.escapy.resources.error_network
 import fr.skyle.escapy.resources.error_not_a_game_qr_code
 import fr.skyle.escapy.resources.error_too_many_answers
 import fr.skyle.escapy.resources.error_too_many_hints
+import fr.skyle.escapy.resources.error_hint_image
 import fr.skyle.escapy.resources.error_hint_invalid
 import fr.skyle.escapy.resources.error_too_many_attempts
 import fr.skyle.escapy.resources.error_too_many_games
@@ -69,6 +71,7 @@ enum class GameError {
     TOO_MANY_ANSWERS,
     INVALID_HINT,
     TOO_MANY_HINTS,
+    HINT_IMAGE_FAILED,
     MESSAGE_REFUSED,
     // A QR code read by the camera that holds no code of a game: never sent to the server
     NOT_A_GAME_QR_CODE,
@@ -101,6 +104,7 @@ internal fun Throwable.toGameError(): GameError =
         is TooManyAnswersException -> GameError.TOO_MANY_ANSWERS
         is InvalidHintException -> GameError.INVALID_HINT
         is TooManyHintsException -> GameError.TOO_MANY_HINTS
+        is HintImageFailedException -> GameError.HINT_IMAGE_FAILED
         is MessageRefusedException -> GameError.MESSAGE_REFUSED
         is NetworkUnavailableException -> GameError.NETWORK
         else -> GameError.UNKNOWN
@@ -129,6 +133,7 @@ internal fun GameError.message(): String =
             GameError.TOO_MANY_ANSWERS -> Res.string.error_too_many_answers
             GameError.INVALID_HINT -> Res.string.error_hint_invalid
             GameError.TOO_MANY_HINTS -> Res.string.error_too_many_hints
+            GameError.HINT_IMAGE_FAILED -> Res.string.error_hint_image
             GameError.MESSAGE_REFUSED -> Res.string.error_message_refused
             GameError.NOT_A_GAME_QR_CODE -> Res.string.error_not_a_game_qr_code
             GameError.NETWORK -> Res.string.error_network
