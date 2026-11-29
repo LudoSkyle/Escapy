@@ -92,6 +92,9 @@ kotlin {
             implementation(libs.androidx.credentials.playServicesAuth)
             implementation(libs.googleId)
 
+            // The image of a hint, turned upright by its EXIF orientation
+            implementation(libs.androidx.exifinterface)
+
             // The scan of the QR code of a game
             implementation(libs.camerax.camera2)
             implementation(libs.camerax.lifecycle)

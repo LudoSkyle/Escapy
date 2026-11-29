@@ -12,7 +12,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.error_camera_denied
+import fr.skyle.escapy.resources.error_image_unreadable
 import fr.skyle.escapy.resources.hint_received
+import fr.skyle.escapy.platform.image.ImagePickerFailure
+import fr.skyle.escapy.platform.image.rememberImagePicker
 import fr.skyle.escapy.resources.mission_answer_right
 import fr.skyle.escapy.resources.mission_answer_wrong
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
@@ -46,6 +50,15 @@ fun PlayRoute(
     var isHintDialogShown by rememberSaveable { mutableStateOf(false) }
     var hintDraft by rememberSaveable { mutableStateOf("") }
     var hintIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    var hintImageFailure by remember { mutableStateOf<ImagePickerFailure?>(null) }
+    var hintIdToView by rememberSaveable { mutableStateOf<String?>(null) }
+    val imagePicker = rememberImagePicker(
+        onImagePicked = { jpeg ->
+            hintImageFailure = null
+            viewModel.onHintImagePicked(jpeg = jpeg)
+        },
+        onFailed = { failure -> hintImageFailure = failure },
+    )
     // What each player typed or turned for each mission, until answered right
     val answerDrafts = remember { mutableStateMapOf<String, String>() }
     val rightAnswerMessage = stringResource(Res.string.mission_answer_right)
@@ -113,6 +126,13 @@ fun PlayRoute(
         missionToValidate = missionToValidate,
         hintDraft = if (isHintDialogShown) hintDraft else null,
         hintToDelete = hintToDelete,
+        canTakePhoto = imagePicker.canTakePhoto,
+        hintImageError = when (hintImageFailure) {
+            ImagePickerFailure.UNREADABLE -> stringResource(Res.string.error_image_unreadable)
+            ImagePickerFailure.CAMERA_DENIED -> stringResource(Res.string.error_camera_denied)
+            null -> null
+        },
+        hintImageToView = hintIdToView?.let { hintId -> uiState.hintImages[hintId] },
         answerDrafts = answerDrafts,
         snackbarState = snackbarState,
         onBackClicked = navigateBack,
@@ -126,7 +146,16 @@ fun PlayRoute(
         onValidateClicked = { missionId -> missionIdToValidate = missionId },
         onValidateDismissed = { if (!isActing) missionIdToValidate = null },
         onValidateConfirmed = { missionToValidate?.let { mission -> viewModel.onValidateConfirmed(missionId = mission.id) } },
-        onSendHintClicked = { isHintDialogShown = true },
+        onSendHintClicked = {
+            hintImageFailure = null
+            isHintDialogShown = true
+        },
+        onPickImageClicked = imagePicker::pickFromGallery,
+        onTakePhotoClicked = imagePicker::takePhoto,
+        onHintImageRemoved = viewModel::onHintImageRemoved,
+        onHintImageClicked = { hintId -> hintIdToView = hintId },
+        onHintImageRetried = viewModel::onHintImageRetried,
+        onHintImageDismissed = { hintIdToView = null },
         onHintDraftChanged = { text -> hintDraft = text },
         onSendHintDismissed = { if (!isActing) isHintDialogShown = false },
         onSendHintConfirmed = { viewModel.onHintSendClicked(text = hintDraft) },

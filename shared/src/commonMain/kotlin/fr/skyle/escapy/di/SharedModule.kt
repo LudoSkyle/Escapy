@@ -104,6 +104,8 @@ val sharedModule = module {
             watchHintsUseCase = get(),
             sendHintUseCase = get(),
             deleteHintUseCase = get(),
+            sendImageHintUseCase = get(),
+            loadHintImageUseCase = get(),
             hintAlert = get(),
             clock = get(),
         )

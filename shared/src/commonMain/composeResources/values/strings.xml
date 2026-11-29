@@ -31,11 +31,14 @@
     <string name="action_open_chat">Open the chat</string>
     <string name="action_open_settings">Open the settings</string>
     <string name="action_pause">Pause</string>
+    <string name="action_pick_image">Gallery</string>
     <string name="action_remove_answer">Remove the answer %1$s</string>
     <string name="action_remove_hint">Remove the hint</string>
+    <string name="action_remove_image">Remove the image</string>
     <string name="action_remove_keyword">Remove the keyword %1$s</string>
     <string name="action_resume">Resume</string>
     <string name="action_retry">Retry</string>
+    <string name="action_retry_image">Load the image again</string>
     <string name="action_save">Save</string>
     <string name="action_save_mission">Save the mission</string>
     <string name="action_scan_qr_code">Scan the QR code of a game</string>
@@ -43,6 +46,7 @@
     <string name="action_send_hint">Send a hint</string>
     <string name="action_start_game">Start the game</string>
     <string name="action_submit_answer">Check</string>
+    <string name="action_take_photo">Photo</string>
     <string name="action_unlock">Unlock</string>
     <string name="action_validate">Validate</string>
     <string name="add_time_dialog_message">The players see the timer change at once.</string>
@@ -122,6 +126,7 @@
     <string name="end_game_dialog_title">End the game?</string>
     <string name="error_account_exists_with_password">This email already has an account with a password: sign in with it.</string>
     <string name="error_added_time_invalid">From 1 to 60 minutes at once, 3 hours in all.</string>
+    <string name="error_camera_denied">The camera is not allowed: allow it in the settings of the device.</string>
     <string name="error_email_already_in_use">An account already uses this email.</string>
     <string name="error_excluded_from_game">The game master no longer lets you into this game.</string>
     <string name="error_game_finished">This game is over.</string>
@@ -132,7 +137,9 @@
     <string name="error_game_paused">The game is paused: answers wait for it to go on.</string>
     <string name="error_game_title_invalid">The title has 3 to 40 characters.</string>
     <string name="error_google_account_already_in_use">This Google account already has an account. To use it, sign out, then continue with Google: your guest account will be deleted.</string>
+    <string name="error_hint_image">The image could not be sent or read. Try again.</string>
     <string name="error_hint_invalid">A hint has 1 to 1,000 characters.</string>
+    <string name="error_image_unreadable">This image could not be read.</string>
     <string name="error_invalid_credentials">Wrong email or password.</string>
     <string name="error_invalid_email">This email address is not valid.</string>
     <string name="error_invalid_username">This username is too short, too long or has a forbidden character.</string>
@@ -179,7 +186,10 @@
     <string name="game_status_running">In progress</string>
     <string name="game_summary_master">You run it</string>
     <string name="game_summary_player">Run by %1$s</string>
+    <string name="hint_caption_field">Caption (optional)</string>
     <string name="hint_field">Hint</string>
+    <string name="hint_image">Image of the hint</string>
+    <string name="hint_image_progress">Sending the image… %1$s%</string>
     <string name="hint_received">New hint!</string>
     <string name="hints_empty_master">No hint sent yet.</string>
     <string name="hints_empty_player">No hint yet: the game master sends them during the game.</string>

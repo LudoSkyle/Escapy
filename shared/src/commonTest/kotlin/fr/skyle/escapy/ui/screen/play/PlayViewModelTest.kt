@@ -22,6 +22,8 @@ import fr.skyle.escapy.fake.FakeValidateMissionUseCase
 import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
 import fr.skyle.escapy.fake.FakeDeleteHintUseCase
 import fr.skyle.escapy.fake.FakeHintAlert
+import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
+import fr.skyle.escapy.fake.FakeSendImageHintUseCase
 import fr.skyle.escapy.fake.FakeSendHintUseCase
 import fr.skyle.escapy.fake.FakeWatchHintsUseCase
 import fr.skyle.escapy.fake.FakeWatchJournalUseCase
@@ -74,6 +76,8 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val sendHintUseCase = FakeSendHintUseCase()
     private val deleteHintUseCase = FakeDeleteHintUseCase()
     private val hintAlert = FakeHintAlert()
+    private val sendImageHintUseCase = FakeSendImageHintUseCase()
+    private val loadHintImageUseCase = FakeLoadHintImageUseCase()
 
     // The device clock moves with the virtual time of the test, as delay() does
     private val clock = object : Clock {
@@ -106,6 +110,8 @@ class PlayViewModelTest : MainDispatcherTest() {
             watchHintsUseCase = watchHintsUseCase,
             sendHintUseCase = sendHintUseCase,
             deleteHintUseCase = deleteHintUseCase,
+            sendImageHintUseCase = sendImageHintUseCase,
+            loadHintImageUseCase = loadHintImageUseCase,
             hintAlert = hintAlert,
             clock = clock,
         ).also { viewModel -> viewModels += viewModel }
@@ -460,6 +466,49 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertEquals(expected = listOf(PlayEvent.HintSent, PlayEvent.ActionFinished), actual = afterSend)
         assertEquals(expected = listOf("carpet"), actual = deleteHintUseCase.calls)
         assertEquals(expected = PlayEvent.ActionFinished, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `the game master sends a picked image with its caption and its progress shows meanwhile`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = true))
+        viewModel.onHintImagePicked(jpeg = ByteArray(10))
+        sendImageHintUseCase.halfway = CompletableDeferred()
+
+        // When: an image hint may have no caption
+        viewModel.onHintSendClicked(text = "")
+        val progressHalfway = viewModel.uiState.value.hintUploadProgress
+        sendImageHintUseCase.halfway?.complete(Unit)
+        val sent = viewModel.event.first()
+
+        // Then
+        assertEquals(expected = listOf(":10"), actual = sendImageHintUseCase.calls)
+        assertEquals(expected = PlayEvent.HintSent, actual = sent)
+        assertNull(viewModel.uiState.value.hintImage)
+        assertNull(viewModel.uiState.value.hintUploadProgress)
+        assertEquals(expected = 0.5f, actual = progressHalfway)
+    }
+
+    @Test
+    fun `the image of a hint is read once and one that failed is read again on demand`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+        loadHintImageUseCase.failure = NetworkUnavailableException()
+
+        // When
+        watchHintsUseCase.hints.emit(listOf(hint(id = "photo", text = "", imagePath = "games/game/hints/photo.jpg"), hint(id = "carpet")))
+        val failed = viewModel.uiState.value.failedHintImageIds
+        loadHintImageUseCase.failure = null
+        viewModel.onHintImageRetried(hintId = "photo")
+        watchHintsUseCase.hints.emit(listOf(hint(id = "photo", text = "", imagePath = "games/game/hints/photo.jpg")))
+
+        // Then
+        assertEquals(expected = setOf("photo"), actual = failed)
+        assertEquals(expected = listOf("games/game/hints/photo.jpg", "games/game/hints/photo.jpg"), actual = loadHintImageUseCase.calls)
+        assertEquals(expected = setOf("photo"), actual = viewModel.uiState.value.hintImages.keys)
+        assertTrue(viewModel.uiState.value.failedHintImageIds.isEmpty())
     }
 
     @Test
