@@ -8,7 +8,10 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
 ## Règles
 
 - **Le serveur est la source de vérité** ([ADR-0004](../docs/adr/0004-firestore-et-le-serveur-source-de-verite.md)).
-  Toute écriture passe par une callable (`onCall`), avec le SDK Admin, que les règles n'arrêtent pas.
+  Toute écriture passe par une callable (`onCall`), avec le SDK Admin, que les règles n'arrêtent pas,
+  ou par une fonction déclenchée par une écriture permise (`detectChatKeywords`, sur un message du
+  chat) : elle relit l'état dans sa transaction, car elle tourne un peu après l'écriture, et peut
+  être rappelée pour la même.
   Une callable commence par `requireUid(request)`, lit ses données par `requestData(request)` et
   vérifie tout ce qu'elle reçoit : un client peut envoyer n'importe quoi.
 - **Erreurs** : une callable refuse avec `failure(code, reason, message)` (`src/core/errors.ts`), un
@@ -34,6 +37,9 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   exportée par `src/index.ts`. Ce qui sert à plusieurs domaines vit dans `src/core/` ; ce qui touche
   aux données d'un domaine reste dans ce domaine, et les autres l'importent (`game/gameData.ts`, appelé
   par la suppression du compte et par `updateProfile`).
+- **Une fonction déclenchée se teste par son effet**, attendu un instant après l'écriture (`eventually`
+  de `test/mission.test.ts`) ; une absence d'effet se vérifie après l'effet d'une écriture suivante,
+  sinon le test passerait avant que la fonction ne tourne.
 - **Lancer les tests** : `npm test` vide les émulateurs des ports habituels, ceux de l'app : un téléphone branché
   dessus perd ses comptes et ses parties. `npm run test:aside` lance les mêmes tests sur des
   émulateurs à part (`firebase.aside.json`), à côté de ceux de l'app. Les tests lisent les adresses
@@ -52,7 +58,9 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
 - **Index** : une requête composée (égalité et plage, `array-contains` et tri) demande un index dans
   `firestore.indexes.json`, que l'émulateur n'exige pas ; il se déploie avec les règles
   (`--only firestore`). Une fonction planifiée (`onSchedule`) demande Cloud Scheduler, que le premier
-  déploiement active sur le projet.
+  déploiement active sur le projet ; une fonction déclenchée par Firestore (`onDocumentCreated`)
+  demande Eventarc, activé de même au premier déploiement, qui peut échouer le temps que ses droits
+  se propagent : il se relance quelques minutes plus tard.
 - `firebase-tools` est épinglé (14.26.0) dans les dépendances de développement : l'émulateur
   Firestore de la version suivante peut exiger un Java plus récent que le Java 17 du projet.
 

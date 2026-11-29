@@ -65,9 +65,9 @@ leur code ou leur QR code (6b) et attendent leurs joueurs ; les liens (6c) suive
 cours (lot 7a) se lance, son minuteur est tenu par le serveur (pause, reprise, temps ajouté), et elle
 finit à la main ou sur le temps, avec son récapitulatif ; ses membres discutent dans son chat (7b).
 Les missions (lot 8a), code ou texte, se créent en salle d'attente comme en jeu, se débloquent au
-lancement, après une autre ou à la main, se résolvent sur le serveur et font la victoire ; le
-mot-clé du chat et le journal des tentatives (8b) suivent. La suite arrive dans l'ordre de la
-[feuille de route](./docs/ROADMAP.md).
+lancement, après une autre, à la main ou par un mot-clé qu'un joueur écrit dans le chat (8b), se
+résolvent sur le serveur et font la victoire ; le maître du jeu lit le journal des réponses et des
+déblocages (8b). La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
 

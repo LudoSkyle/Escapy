@@ -129,6 +129,9 @@ joueurs verraient deux temps différents, et des messages dans le désordre.
 - **Le serveur décide de la fin.** À zéro, l'app demande au serveur d'écrire le temps écoulé
   (`expireGame`), qu'il vérifie à sa propre horloge ; tant qu'il répond que la partie continue, l'app
   redemande toutes les 2 s.
+- **Une heure affichée** (l'heure d'une entrée du journal) est l'horodatage du serveur, montré dans
+  le fuseau de l'appareil (`timeOfDay`, kotlinx-datetime) : seul l'affichage dépend de l'appareil,
+  jamais l'ordre ni le calcul. Le fuseau est un paramètre, que les tests fixent.
 - Quand du code a besoin de l'heure locale (une durée d'attente, l'affichage d'une date), il la
   reçoit par un `kotlin.time.Clock` passé au constructeur, jamais par un appel direct : les tests
   passent une heure fixe.
