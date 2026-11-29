@@ -3,6 +3,7 @@ import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { PLAYERS } from "../core/firestore";
 import { ANSWERS_PER_MINUTE, isCorrectAnswer, SUBMITTED_ANSWER_MAX_LENGTH, validateMissionId } from "./mission";
+import { Journal } from "./journal";
 import { answersThisMinute, countedAnswer, masterMissionOf, readMissions, solve } from "./missionData";
 import { onGame, requireStarted } from "./timer";
 
@@ -45,14 +46,18 @@ export const submitAnswer = onCall(async (request): Promise<SubmitAnswerResponse
     }
 
     const counted = countedAnswer(mission.data, nowMs);
-    if (!isCorrectAnswer(mission.data as { type: "CODE" | "TEXT"; answers: string[] }, answer)) {
-      transaction.update(masterMissionOf(game, missionId), counted);
-      return false;
-    }
     const username = player === null
       ? (current.master as { username: string }).username
       : (player.data()?.username as string | undefined) ?? "";
-    solve(transaction, game, current, missions, mission, { userId: uid, username }, nowMs, counted);
+    const user = { userId: uid, username };
+    const correct = isCorrectAnswer(mission.data as { type: "CODE" | "TEXT"; answers: string[] }, answer);
+    const journal = new Journal(transaction, game, nowMs);
+    journal.add({ type: "ANSWER", missionId, missionTitle: mission.data.title, user, answer: answer.trim(), correct });
+    if (!correct) {
+      transaction.update(masterMissionOf(game, missionId), counted);
+      return false;
+    }
+    solve(transaction, game, current, missions, mission, user, nowMs, journal, counted);
     return true;
   });
 

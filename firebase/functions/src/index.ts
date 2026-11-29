@@ -12,6 +12,7 @@ export { cancelGame } from "./game/cancelGame";
 export { createGame } from "./game/createGame";
 export { deleteMission } from "./game/deleteMission";
 export { deleteStaleGames } from "./game/deleteStaleGames";
+export { detectChatKeywords } from "./game/detectChatKeywords";
 export { endGame } from "./game/endGame";
 export { expireGame } from "./game/expireGame";
 export { getServerTime } from "./game/getServerTime";

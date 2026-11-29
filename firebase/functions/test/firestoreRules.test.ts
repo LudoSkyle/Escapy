@@ -260,6 +260,7 @@ describe("missions", () => {
       const firestore = context.firestore();
       await setDoc(doc(firestore, "games/manor/masterMissions/safe"), { title: "Le coffre", answers: ["0427"], state: "ACTIVE" });
       await setDoc(doc(firestore, "games/manor/missions/safe"), { title: "Le coffre", state: "ACTIVE" });
+      await setDoc(doc(firestore, "games/manor/events/first"), { type: "ANSWER", answer: "0427", correct: true });
     });
   });
 
@@ -282,6 +283,19 @@ describe("missions", () => {
     const carol = testEnv.authenticatedContext("carol").firestore();
     await assertFails(getDoc(doc(carol, "games/manor/masterMissions/safe")));
     await assertFails(getDocs(collection(testEnv.unauthenticatedContext().firestore(), "games/manor/masterMissions")));
+  });
+
+  test("only the game master reads the journal, and nobody writes it", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    await assertSucceeds(getDocs(collection(alice, "games/manor/events")));
+    await assertFails(setDoc(doc(alice, "games/manor/events/fake"), { type: "ANSWER", correct: true }));
+    const bob = testEnv.authenticatedContext("bob").firestore();
+    await assertFails(getDocs(collection(bob, "games/manor/events")));
+    await assertFails(getDoc(doc(bob, "games/manor/events/first")));
+    await assertFails(setDoc(doc(bob, "games/manor/events/fake"), { type: "ANSWER", correct: true }));
+    const carol = testEnv.authenticatedContext("carol").firestore();
+    await assertFails(getDocs(collection(carol, "games/manor/events")));
+    await assertFails(getDocs(collection(testEnv.unauthenticatedContext().firestore(), "games/manor/events")));
   });
 
   test("nobody writes a mission, not even the game master", async () => {

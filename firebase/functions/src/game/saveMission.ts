@@ -3,6 +3,7 @@ import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { MISSIONS_PER_GAME_LIMIT, MissionState, validateMission, validateMissionId } from "./mission";
+import { Journal, UnlockCause } from "./journal";
 import { isDue, masterMissionOf, readMissions, visibleMissionData, visibleMissionOf } from "./missionData";
 import { onGame } from "./timer";
 
@@ -17,7 +18,7 @@ export const saveMission = onCall(async (request): Promise<{ missionId: string }
   const data = requestData(request);
   const missionId = validateMissionId(data.missionId);
 
-  const outcome = await onGame(uid, data.gameId, true, async ({ transaction, game, data: current }) => {
+  const outcome = await onGame(uid, data.gameId, true, async ({ transaction, game, data: current, nowMs }) => {
     // Finished, possibly just now on time: nothing more is read nor written
     if (current.status === "FINISHED") return "FINISHED";
     const missions = await readMissions(transaction, game);
@@ -42,6 +43,13 @@ export const saveMission = onCall(async (request): Promise<{ missionId: string }
     }
     if (stored.state !== "LOCKED") {
       transaction.set(visibleMissionOf(game, missionId), visibleMissionData(stored));
+    }
+    if (unlocksNow) {
+      const trigger = definition.trigger;
+      const cause: UnlockCause = trigger.type === "AFTER_MISSION"
+        ? { cause: "AFTER_MISSION", afterMissionTitle: missions.find((mission) => mission.id === trigger.missionId)?.data.title ?? "" }
+        : { cause: "ON_START" };
+      new Journal(transaction, game, nowMs).add({ type: "MISSION_UNLOCKED", missionId, missionTitle: definition.title, ...cause });
     }
     return "SAVED";
   });
