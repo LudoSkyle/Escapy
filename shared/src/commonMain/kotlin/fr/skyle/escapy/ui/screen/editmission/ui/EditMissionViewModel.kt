@@ -100,6 +100,18 @@ class EditMissionViewModel(
 
     fun onTriggerChanged(trigger: MissionTrigger) = _uiState.update { uiState -> uiState.copy(trigger = trigger) }
 
+    fun onKeywordChanged(index: Int, keyword: String) = _uiState.update { uiState ->
+        uiState.copy(keywords = uiState.keywords.mapIndexed { position, current -> if (position == index) keyword else current })
+    }
+
+    fun onKeywordAdded() = _uiState.update { uiState ->
+        if (uiState.keywords.size >= MissionRules.KEYWORDS_MAX) uiState else uiState.copy(keywords = uiState.keywords + "")
+    }
+
+    fun onKeywordRemoved(index: Int) = _uiState.update { uiState ->
+        if (uiState.keywords.size <= 1) uiState else uiState.copy(keywords = uiState.keywords.filterIndexed { position, _ -> position != index })
+    }
+
     fun onFinalChanged(isFinal: Boolean) = _uiState.update { uiState -> uiState.copy(isFinal = isFinal) }
 
     fun onSaveClicked() {
@@ -155,8 +167,10 @@ class EditMissionViewModel(
         val statement: String = "",
         val type: MissionType = MissionType.CODE,
         val answers: List<String> = listOf(""),
-        // A new mission shows at the start: the most usual
+        // A new mission shows at the start: the most usual. A chat trigger takes its words from [keywords]
         val trigger: MissionTrigger = MissionTrigger.OnStart,
+        // The words of a chat trigger, kept while another trigger is chosen
+        val keywords: List<String> = listOf(""),
         val isFinal: Boolean = false,
         val followableMissions: List<Mission> = emptyList(),
         val isSaving: Boolean = false,
@@ -169,7 +183,7 @@ class EditMissionViewModel(
                 statement = statement,
                 type = type,
                 answers = answers,
-                trigger = trigger,
+                trigger = if (trigger is MissionTrigger.ChatKeyword) MissionTrigger.ChatKeyword(keywords = keywords) else trigger,
                 isFinal = isFinal,
             )
 
@@ -183,6 +197,7 @@ class EditMissionViewModel(
                 type = mission.type,
                 answers = mission.answers.ifEmpty { listOf("") },
                 trigger = mission.trigger ?: MissionTrigger.Manual,
+                keywords = (mission.trigger as? MissionTrigger.ChatKeyword)?.keywords?.ifEmpty { null } ?: listOf(""),
                 isFinal = mission.isFinal,
             )
     }

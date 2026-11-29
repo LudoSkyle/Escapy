@@ -44,9 +44,11 @@ import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.domain.validation.MissionRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add_answer
+import fr.skyle.escapy.resources.action_add_keyword
 import fr.skyle.escapy.resources.action_delete_mission
 import fr.skyle.escapy.resources.action_keep_mission
 import fr.skyle.escapy.resources.action_remove_answer
+import fr.skyle.escapy.resources.action_remove_keyword
 import fr.skyle.escapy.resources.action_save_mission
 import fr.skyle.escapy.resources.delete_mission_dialog_message
 import fr.skyle.escapy.resources.delete_mission_dialog_title
@@ -54,6 +56,8 @@ import fr.skyle.escapy.resources.edit_mission_answer
 import fr.skyle.escapy.resources.edit_mission_answers
 import fr.skyle.escapy.resources.edit_mission_code_help
 import fr.skyle.escapy.resources.edit_mission_final
+import fr.skyle.escapy.resources.edit_mission_keyword
+import fr.skyle.escapy.resources.edit_mission_keywords
 import fr.skyle.escapy.resources.edit_mission_final_help
 import fr.skyle.escapy.resources.edit_mission_new_title
 import fr.skyle.escapy.resources.edit_mission_statement
@@ -63,6 +67,8 @@ import fr.skyle.escapy.resources.edit_mission_title_field
 import fr.skyle.escapy.resources.edit_mission_trigger
 import fr.skyle.escapy.resources.edit_mission_trigger_after
 import fr.skyle.escapy.resources.edit_mission_trigger_after_none
+import fr.skyle.escapy.resources.edit_mission_trigger_chat
+import fr.skyle.escapy.resources.edit_mission_trigger_chat_help
 import fr.skyle.escapy.resources.edit_mission_trigger_manual
 import fr.skyle.escapy.resources.edit_mission_trigger_start
 import fr.skyle.escapy.resources.edit_mission_type
@@ -87,6 +93,9 @@ fun EditMissionScreen(
     onAnswerAdded: () -> Unit,
     onAnswerRemoved: (index: Int) -> Unit,
     onTriggerChanged: (MissionTrigger) -> Unit,
+    onKeywordChanged: (index: Int, keyword: String) -> Unit,
+    onKeywordAdded: () -> Unit,
+    onKeywordRemoved: (index: Int) -> Unit,
     onFinalChanged: (Boolean) -> Unit,
     onSaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
@@ -132,6 +141,9 @@ fun EditMissionScreen(
                     onAnswerAdded = onAnswerAdded,
                     onAnswerRemoved = onAnswerRemoved,
                     onTriggerChanged = onTriggerChanged,
+                    onKeywordChanged = onKeywordChanged,
+                    onKeywordAdded = onKeywordAdded,
+                    onKeywordRemoved = onKeywordRemoved,
                     onFinalChanged = onFinalChanged,
                     onSaveClicked = onSaveClicked,
                     onDeleteClicked = onDeleteClicked,
@@ -164,6 +176,9 @@ private fun MissionForm(
     onAnswerAdded: () -> Unit,
     onAnswerRemoved: (index: Int) -> Unit,
     onTriggerChanged: (MissionTrigger) -> Unit,
+    onKeywordChanged: (index: Int, keyword: String) -> Unit,
+    onKeywordAdded: () -> Unit,
+    onKeywordRemoved: (index: Int) -> Unit,
     onFinalChanged: (Boolean) -> Unit,
     onSaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
@@ -217,42 +232,17 @@ private fun MissionForm(
 
     SectionTitle(text = stringResource(Res.string.edit_mission_answers))
 
-    uiState.answers.forEachIndexed { index, answer ->
-        val position = (index + 1).toString()
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ESTextField(
-                modifier = Modifier.weight(1f),
-                value = answer,
-                onValueChange = { text -> onAnswerChanged(index, text) },
-                label = stringResource(Res.string.edit_mission_answer, position),
-                kind = if (uiState.type == MissionType.CODE) ESTextFieldDefaults.Kind.DIGITS else ESTextFieldDefaults.Kind.TEXT,
-                style = ESTextFieldDefaults.Style.STANDARD,
-                imeAction = ImeAction.Next,
-            )
-            if (uiState.answers.size > 1) {
-                Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
-
-                ESIconButton(
-                    icon = painterResource(Res.drawable.ic_close),
-                    contentDescription = stringResource(Res.string.action_remove_answer, position),
-                    onClick = { onAnswerRemoved(index) },
-                    style = ESIconButtonDefaults.Style.STANDARD,
-                    size = ESIconButtonDefaults.Size.MEDIUM,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
-    }
-
-    if (uiState.answers.size < MissionRules.ANSWERS_MAX) {
-        ESButton(
-            text = stringResource(Res.string.action_add_answer),
-            onClick = onAnswerAdded,
-            style = ESButtonDefaults.Style.TEXT,
-            size = ESButtonDefaults.Size.MEDIUM,
-        )
-    }
+    TextList(
+        values = uiState.answers,
+        maxSize = MissionRules.ANSWERS_MAX,
+        label = { position -> stringResource(Res.string.edit_mission_answer, position) },
+        removeDescription = { position -> stringResource(Res.string.action_remove_answer, position) },
+        addText = stringResource(Res.string.action_add_answer),
+        kind = if (uiState.type == MissionType.CODE) ESTextFieldDefaults.Kind.DIGITS else ESTextFieldDefaults.Kind.TEXT,
+        onChanged = onAnswerChanged,
+        onAdded = onAnswerAdded,
+        onRemoved = onAnswerRemoved,
+    )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
@@ -296,7 +286,33 @@ private fun MissionForm(
                     )
                 }
             }
+            ESDivider()
+            ESChoiceRow(
+                label = stringResource(Res.string.edit_mission_trigger_chat),
+                supportingText = stringResource(Res.string.edit_mission_trigger_chat_help),
+                isSelected = uiState.trigger is MissionTrigger.ChatKeyword,
+                onClick = { onTriggerChanged(MissionTrigger.ChatKeyword(keywords = emptyList())) },
+                kind = ESChoiceRowDefaults.Kind.SINGLE,
+            )
         }
+    }
+
+    if (uiState.trigger is MissionTrigger.ChatKeyword) {
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+        SectionTitle(text = stringResource(Res.string.edit_mission_keywords))
+
+        TextList(
+            values = uiState.keywords,
+            maxSize = MissionRules.KEYWORDS_MAX,
+            label = { position -> stringResource(Res.string.edit_mission_keyword, position) },
+            removeDescription = { position -> stringResource(Res.string.action_remove_keyword, position) },
+            addText = stringResource(Res.string.action_add_keyword),
+            kind = ESTextFieldDefaults.Kind.TEXT,
+            onChanged = onKeywordChanged,
+            onAdded = onKeywordAdded,
+            onRemoved = onKeywordRemoved,
+        )
     }
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -336,6 +352,57 @@ private fun MissionForm(
     }
 }
 
+/** Texts typed one per field, each removable while more than one, and one more added up to [maxSize]. */
+@Composable
+private fun TextList(
+    values: List<String>,
+    maxSize: Int,
+    label: @Composable (position: String) -> String,
+    removeDescription: @Composable (position: String) -> String,
+    addText: String,
+    kind: ESTextFieldDefaults.Kind,
+    onChanged: (index: Int, text: String) -> Unit,
+    onAdded: () -> Unit,
+    onRemoved: (index: Int) -> Unit,
+) {
+    values.forEachIndexed { index, value ->
+        val position = (index + 1).toString()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ESTextField(
+                modifier = Modifier.weight(1f),
+                value = value,
+                onValueChange = { text -> onChanged(index, text) },
+                label = label(position),
+                kind = kind,
+                style = ESTextFieldDefaults.Style.STANDARD,
+                imeAction = ImeAction.Next,
+            )
+            if (values.size > 1) {
+                Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+                ESIconButton(
+                    icon = painterResource(Res.drawable.ic_close),
+                    contentDescription = removeDescription(position),
+                    onClick = { onRemoved(index) },
+                    style = ESIconButtonDefaults.Style.STANDARD,
+                    size = ESIconButtonDefaults.Size.MEDIUM,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+    }
+
+    if (values.size < maxSize) {
+        ESButton(
+            text = addText,
+            onClick = onAdded,
+            style = ESButtonDefaults.Style.TEXT,
+            size = ESButtonDefaults.Size.MEDIUM,
+        )
+    }
+}
+
 @Composable
 private fun SectionTitle(text: String) {
     ESText(
@@ -366,6 +433,9 @@ private fun PreviewEditMissionScreen() {
             onAnswerAdded = {},
             onAnswerRemoved = {},
             onTriggerChanged = {},
+            onKeywordChanged = { _, _ -> },
+            onKeywordAdded = {},
+            onKeywordRemoved = {},
             onFinalChanged = {},
             onSaveClicked = {},
             onDeleteClicked = {},

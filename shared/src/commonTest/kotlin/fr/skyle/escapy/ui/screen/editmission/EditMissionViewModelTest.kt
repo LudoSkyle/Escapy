@@ -96,6 +96,47 @@ class EditMissionViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a chat trigger is saved with its keywords and they stay while another trigger is tried`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+        viewModel.onTitleChanged("L'escalier")
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+
+        // When
+        viewModel.onTriggerChanged(MissionTrigger.ChatKeyword(keywords = emptyList()))
+        val canSaveWithoutKeyword = viewModel.uiState.value.canSave
+        viewModel.onKeywordChanged(index = 0, keyword = "escalier")
+        viewModel.onKeywordAdded()
+        viewModel.onKeywordChanged(index = 1, keyword = "marches")
+        viewModel.onTriggerChanged(MissionTrigger.Manual)
+        viewModel.onTriggerChanged(MissionTrigger.ChatKeyword(keywords = emptyList()))
+        viewModel.onSaveClicked()
+
+        // Then
+        assertFalse(canSaveWithoutKeyword)
+        assertEquals(
+            expected = MissionTrigger.ChatKeyword(keywords = listOf("escalier", "marches")),
+            actual = saveMissionUseCase.drafts.single().trigger,
+        )
+    }
+
+    @Test
+    fun `a mission with a chat trigger fills its keywords`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "stairs")
+
+        // When
+        watchMissionsUseCase.missions.emit(
+            listOf(mission(id = "stairs", trigger = MissionTrigger.ChatKeyword(keywords = listOf("escalier")), answers = listOf("0427"))),
+        )
+
+        // Then
+        assertEquals(expected = listOf("escalier"), actual = viewModel.uiState.value.keywords)
+        assertTrue(viewModel.uiState.value.trigger is MissionTrigger.ChatKeyword)
+    }
+
+    @Test
     fun `a refusal of the server is told and keeps the screen`() = runTest {
         // Given
         val viewModel = viewModel(missionId = null)

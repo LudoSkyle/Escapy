@@ -6,6 +6,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="action_add">Ajouter</string>
     <string name="action_add_answer">Ajouter une réponse</string>
+    <string name="action_add_keyword">Ajouter un mot-clé</string>
     <string name="action_add_mission">Ajouter une mission</string>
     <string name="action_add_time">Ajouter du temps</string>
     <string name="action_allow_camera">Autoriser la caméra</string>
@@ -30,6 +31,7 @@
     <string name="action_open_settings">Ouvrir les réglages</string>
     <string name="action_pause">Mettre en pause</string>
     <string name="action_remove_answer">Retirer la réponse %1$s</string>
+    <string name="action_remove_keyword">Retirer le mot-clé %1$s</string>
     <string name="action_resume">Reprendre</string>
     <string name="action_retry">Réessayer</string>
     <string name="action_save">Enregistrer</string>
@@ -91,6 +93,8 @@
     <string name="edit_mission_code_help">De 3 à 8 chiffres ; plusieurs codes ont la même longueur.</string>
     <string name="edit_mission_final">Mission finale</string>
     <string name="edit_mission_final_help">Réussir toutes les missions finales fait gagner la partie.</string>
+    <string name="edit_mission_keyword">Mot-clé %1$s</string>
+    <string name="edit_mission_keywords">Mots-clés</string>
     <string name="edit_mission_new_title">Nouvelle mission</string>
     <string name="edit_mission_statement">Énoncé</string>
     <string name="edit_mission_text_help">Comparée sans casse, sans accents ni espaces en trop.</string>
@@ -99,6 +103,8 @@
     <string name="edit_mission_trigger">Visible par les joueurs</string>
     <string name="edit_mission_trigger_after">Après une autre mission</string>
     <string name="edit_mission_trigger_after_none">Écrivez d’abord une autre mission.</string>
+    <string name="edit_mission_trigger_chat">Quand un joueur l’écrit dans le chat</string>
+    <string name="edit_mission_trigger_chat_help">Un des mots-clés, en mots entiers, pendant que la partie tourne.</string>
     <string name="edit_mission_trigger_manual">Quand vous la débloquez</string>
     <string name="edit_mission_trigger_start">Au lancement de la partie</string>
     <string name="edit_mission_type">Réponse</string>
@@ -172,6 +178,17 @@
     <string name="home_welcome">Bienvenue,\n%1$s !</string>
     <string name="home_welcome_anonymous">Bienvenue !</string>
     <string name="join_code_qr_description">QR code pour rejoindre la partie, code %1$s</string>
+    <string name="journal_answer">%1$s a répondu « %2$s » à %3$s</string>
+    <string name="journal_answer_right">Juste</string>
+    <string name="journal_answer_wrong">Fausse</string>
+    <string name="journal_empty">Rien pour l’instant. Les réponses des joueurs et les missions débloquées s’affichent ici.</string>
+    <string name="journal_preview_empty">Les réponses des joueurs et les missions débloquées.</string>
+    <string name="journal_title">Journal</string>
+    <string name="journal_unlocked_after">%1$s débloquée après %2$s</string>
+    <string name="journal_unlocked_keyword">%1$s débloquée : %2$s a écrit « %3$s »</string>
+    <string name="journal_unlocked_manual">%1$s débloquée à la main</string>
+    <string name="journal_unlocked_start">%1$s débloquée au lancement</string>
+    <string name="journal_validated">%1$s validée par %2$s</string>
     <string name="kick_player_dialog_message">%1$s quitte la partie, et son code ne lui permettra plus d’entrer.</string>
     <string name="kick_player_dialog_title">Exclure %1$s ?</string>
     <string name="leave_game_dialog_message">Vous pourrez la rejoindre à nouveau avec son code tant qu’elle attend des joueurs.</string>

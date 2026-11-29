@@ -73,6 +73,8 @@ import fr.skyle.escapy.resources.delete_game_dialog_title
 import fr.skyle.escapy.resources.end_game_dialog_message
 import fr.skyle.escapy.resources.end_game_dialog_title
 import fr.skyle.escapy.resources.game_status_paused
+import fr.skyle.escapy.resources.journal_preview_empty
+import fr.skyle.escapy.resources.journal_title
 import fr.skyle.escapy.resources.kick_player_dialog_message
 import fr.skyle.escapy.resources.kick_player_dialog_title
 import fr.skyle.escapy.resources.leave_game_dialog_message
@@ -96,6 +98,7 @@ import fr.skyle.escapy.resources.waiting_room_players
 import fr.skyle.escapy.ui.core.game.GameMemberRow
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.game.timerText
+import fr.skyle.escapy.ui.core.journal.journalEntryText
 import fr.skyle.escapy.ui.core.mission.MissionsSection
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayAction
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayUIState
@@ -125,6 +128,7 @@ fun PlayScreen(
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
     onChatClicked: () -> Unit,
+    onJournalClicked: () -> Unit,
     onAnswerChanged: (missionId: String, answer: String) -> Unit,
     onAnswerSubmitted: (missionId: String, answer: String) -> Unit,
     onAddMissionClicked: () -> Unit,
@@ -195,6 +199,7 @@ fun PlayScreen(
                             uiState = uiState,
                             onBackClicked = onBackClicked,
                             onChatClicked = onChatClicked,
+                            onJournalClicked = onJournalClicked,
                             onLeaveClicked = onLeaveClicked,
                             onDeleteClicked = onDeleteClicked,
                         )
@@ -204,6 +209,7 @@ fun PlayScreen(
                             uiState = uiState,
                             answerDrafts = answerDrafts,
                             onChatClicked = onChatClicked,
+                            onJournalClicked = onJournalClicked,
                             onAnswerChanged = onAnswerChanged,
                             onAnswerSubmitted = onAnswerSubmitted,
                             onAddMissionClicked = onAddMissionClicked,
@@ -296,6 +302,7 @@ private fun PlayContent(
     uiState: PlayUIState,
     answerDrafts: Map<String, String>,
     onChatClicked: () -> Unit,
+    onJournalClicked: () -> Unit,
     onAnswerChanged: (missionId: String, answer: String) -> Unit,
     onAnswerSubmitted: (missionId: String, answer: String) -> Unit,
     onAddMissionClicked: () -> Unit,
@@ -312,6 +319,12 @@ private fun PlayContent(
     val game = state.game
 
     ChatCard(uiState = uiState, onClick = onChatClicked)
+
+    if (game.isMaster) {
+        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+        JournalCard(uiState = uiState, onClick = onJournalClicked)
+    }
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
@@ -441,6 +454,7 @@ private fun EndContent(
     uiState: PlayUIState,
     onBackClicked: () -> Unit,
     onChatClicked: () -> Unit,
+    onJournalClicked: () -> Unit,
     onLeaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
 ) {
@@ -497,6 +511,12 @@ private fun EndContent(
 
     ChatCard(uiState = uiState, onClick = onChatClicked)
 
+    if (game.isMaster) {
+        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+        JournalCard(uiState = uiState, onClick = onJournalClicked)
+    }
+
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
     Members(state = state, onKickClicked = null)
@@ -547,6 +567,27 @@ private fun ChatCard(uiState: PlayUIState, onClick: () -> Unit) {
             supportingText = when {
                 lastMessage != null -> stringResource(Res.string.chat_preview_message, lastMessage.authorUsername, lastMessage.text)
                 uiState.hasReadChat -> stringResource(Res.string.chat_preview_empty)
+                else -> null
+            },
+            onClick = onClick,
+            style = ESRowDefaults.Style.STANDARD,
+        )
+    }
+}
+
+/** The latest entry of the journal, which opens it: for the game master only. */
+@Composable
+private fun JournalCard(uiState: PlayUIState, onClick: () -> Unit) {
+    val lastEntry = uiState.lastJournalEntry
+    ESCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = ESCardDefaults.Style.STANDARD,
+    ) {
+        ESRow(
+            label = stringResource(Res.string.journal_title),
+            supportingText = when {
+                lastEntry != null -> journalEntryText(entry = lastEntry)
+                uiState.hasReadJournal -> stringResource(Res.string.journal_preview_empty)
                 else -> null
             },
             onClick = onClick,
@@ -757,6 +798,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
             onChatClicked = {},
+            onJournalClicked = {},
             onAnswerChanged = { _, _ -> },
             onAnswerSubmitted = { _, _ -> },
             onAddMissionClicked = {},
