@@ -37,7 +37,7 @@ Chaque lot est livré par une pull request vers `develop` (voir la section Git d
 - [x] Missions « code » et « mot ou phrase », avec leurs déclencheurs : manuel, dès le début, après
       une autre mission, mot ou phrase écrit dans le chat (voir
       [Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md))
-- [ ] Indices envoyés à tout moment : texte et image (v1), audio (v1.1)
+- [ ] Indices envoyés à tout moment : texte et image (v1), audio (v1.1) ; le texte est fait (lot 9a)
 - [x] Fin de partie : victoire, défaite ou fin manuelle, et son récapitulatif
 - [ ] Scénarios : une partie préparée et réutilisable, gardée un temps limité
 - Plus tard (v1.1 et v2) : notifications push, journal complet côté maître du jeu, indices liés aux
@@ -326,7 +326,31 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
            script : le refus en pause et le refus de la onzième réponse de la minute, affichés
      - [ ] Non vérifié sur iOS (l'éditeur, le journal) : un seul simulateur ou émulateur tourne à la
            fois
-9. **Indices** : texte et image (Storage), avec la progression de l'envoi côté maître du jeu.
+9. **Indices**, en deux pull requests :
+   - 9a, **les indices texte** : le maître du jeu en envoie pendant la partie (en cours ou en pause)
+     et retire celui envoyé par erreur ; les joueurs les lisent sur l'écran de jeu et au
+     récapitulatif, avertis par un bandeau, le son de notification et une vibration.
+     - [x] `sendHint` (identifiant choisi par l'app : renvoyé, un indice n'est envoyé qu'une fois ;
+           1 à 1 000 caractères ; 100 par partie, comptés par `hintCount`), `deleteHint` (même une
+           fois la partie terminée, sans erreur une seconde fois) ; `games/{g}/hints` lu par les
+           membres, aucune écriture ; testés
+     - [x] App : la section Indices de l'écran de jeu et du récapitulatif, le dialogue d'envoi (son
+           action désactivée tant que le texte est vide : `isConfirmEnabled` d'`ESDialog`), le retrait
+           avec confirmation ; un joueur averti une fois des indices qu'il n'avait pas vus, jamais de
+           ceux déjà là à l'ouverture ni d'un retrait, et le maître du jeu jamais ; `HintAlert` (son
+           et vibration) par plateforme, dans `platformSharedModule`
+     - [x] Vérifié contre les émulateurs sur un émulateur Android (API 36), en français : le maître du
+           jeu dans l'app (le dialogue d'envoi au-dessus du clavier, son action désactivée à vide,
+           l'indice listé avec son heure, le retrait confirmé, aucune alerte chez lui) ; le joueur dans
+           l'app face à un maître du jeu joué par un script (l'indice en direct avec le bandeau et
+           l'appel de l'alerte, prouvé par son log ; l'alerte aussi pendant la lecture du chat, le
+           bandeau au retour ; rien au retrait ; rien à la réouverture de l'app pour un indice envoyé
+           pendant qu'elle était fermée, qui est pourtant listé ; les indices au récapitulatif)
+     - [ ] Non vérifié : le son et la vibration entendus et sentis sur un vrai téléphone ; iOS (la
+           section, le dialogue, l'alerte)
+   - 9b, **les indices image** : galerie et appareil photo, compression, envoi sur Storage avec sa
+     progression, affichage, et les fichiers supprimés avec la partie (`recursiveDelete` ne touche
+     pas Storage).
 10. **Scénarios** : éditeur, expiration (TTL), créer une partie depuis un scénario ; l'histoire
     d'intro, affichée au lancement, vient du scénario.
 11. **Finitions v1** : animations, accessibilité, langues, remontée des crashs, publication.
@@ -353,6 +377,9 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   démarrage à froid (1,3 à 2,3 s) se tolère pour les gestes du maître du jeu, et la validation des
   réponses se mesurera sur un vrai téléphone après le déploiement avant de décider. L'option
   s'ajoute en une ligne, fonction par fonction.
+- **Lot 9 découpé en 9a et 9b** (décidé le 2026-11-29) : les indices texte, puis les images
+  (galerie et appareil photo). Un joueur est averti d'un indice par un bandeau, le son de
+  notification et une vibration ; le maître du jeu peut retirer un indice envoyé par erreur.
 - **Lot 8 découpé en 8a et 8b** (décidé le 2026-11-27). Avant les scénarios (lot 10), le maître du
   jeu crée les missions d'une partie en salle d'attente, et peut en ajouter ou en modifier pendant
   la partie.

@@ -79,7 +79,7 @@ Communes (`commonMain`), en place :
 | Textes, polices | Compose Resources |
 | Navigation | Navigation 3 (artefacts multiplateformes), navigationevent |
 | ViewModel, cycle de vie | Lifecycle multiplateforme (`lifecycle-viewmodel`, `-runtime-compose`, `-viewmodel-navigation3`) |
-| Injection de dépendances | Koin (`koin-core`, `koin-compose-viewmodel`, `koin-android` dans les hôtes et `data/androidMain`) |
+| Injection de dépendances | Koin (`koin-core`, `koin-compose-viewmodel`, `koin-android` dans les hôtes, `data/androidMain` et `shared/androidMain`) |
 | Firebase | firebase-kotlin-sdk de GitLive : `firebase-app`, `-auth`, `-firestore`, `-functions`, `-storage`, **dans `data` seulement** ([ADR-0003](../adr/0003-firebase-en-kotlin-commun-avec-gitlive.md)) |
 | Sérialisation | kotlinx-serialization (routes de navigation ; requêtes et réponses des callables, documents Firestore à venir) |
 | Coroutines | kotlinx-coroutines |

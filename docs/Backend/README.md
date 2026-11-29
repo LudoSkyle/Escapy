@@ -32,11 +32,12 @@ Décidés par l'[ADR-0004](../adr/0004-firestore-et-le-serveur-source-de-verite.
 |---|---|---|---|
 | `users/{uid}` | `username`, `avatarId` (1 à 50), `createdAt`, `updatedAt` (horodatages serveur). Ni e-mail ni nom réel | son propriétaire | les fonctions |
 | `users/{uid}/games/{gameId}` | `title`, `isMaster`, `master` (`username`, `avatarId`), `status`, `createdAt` : la liste des parties de l'utilisateur, pour son accueil. Une fiche écrite avant le minuteur n'a pas de `status` : elle est d'une partie en attente | son propriétaire | les fonctions |
-| `games/{gameId}` | `title`, `durationMinutes`, `maxPlayers` (ou `null`), `status` (`WAITING`, `RUNNING`, `PAUSED`, `FINISHED`), `masterId`, `master` (`username`, `avatarId`), `memberIds` (le maître du jeu et les joueurs), `playerCount`, `joinCode`, `createdAt`, `updatedAt` ; une fois lancée : `startedAt`, `runningSince` (l'heure de son lancement ou de sa dernière reprise), `endsAt` (tant qu'elle tourne), `remainingMs` (en pause, et à la fin), `addedMinutes` ; à la fin : `result` (`WON`, `TIME_UP`, `ENDED_BY_MASTER`), `playedMs` (le temps joué, pauses à part), `finishedAt` | ses membres ; une partie qui n'existe pas se lit absente | les fonctions |
+| `games/{gameId}` | `title`, `durationMinutes`, `maxPlayers` (ou `null`), `status` (`WAITING`, `RUNNING`, `PAUSED`, `FINISHED`), `masterId`, `master` (`username`, `avatarId`), `memberIds` (le maître du jeu et les joueurs), `playerCount`, `joinCode`, `createdAt`, `updatedAt` ; une fois lancée : `startedAt`, `runningSince` (l'heure de son lancement ou de sa dernière reprise), `endsAt` (tant qu'elle tourne), `remainingMs` (en pause, et à la fin), `addedMinutes`, `hintCount` (les indices envoyés, retirés compris) ; à la fin : `result` (`WON`, `TIME_UP`, `ENDED_BY_MASTER`), `playedMs` (le temps joué, pauses à part), `finishedAt` | ses membres ; une partie qui n'existe pas se lit absente | les fonctions |
 | `games/{gameId}/messages/{messageId}` | `authorId`, `author` (`username`, `avatarId`, recopiés du profil), `text` (de 1 à 500 unités UTF-16, pas que des espaces), `sentAt` (horodatage serveur) : un message du chat | les membres de la partie | un membre, en son nom, partie en cours ou en pause avant son heure de fin ; jamais modifié ni supprimé |
 | `games/{gameId}/masterMissions/{missionId}` | Une mission telle que le maître du jeu l'a écrite : `title`, `statement`, `type` (`CODE`, `TEXT`), `answers`, `codeLength` (ou `null`), `trigger` (`MANUAL`, `ON_START`, `AFTER_MISSION` et son `missionId`, ou `CHAT_KEYWORD` et ses `keywords`), `isFinal` ; et son état : `state` (`LOCKED`, `ACTIVE`, `SOLVED`), `createdAt`, `unlockedAt`, `solvedAt`, `solvedBy` (`userId`, `username`), `answerWindow` (`startedAt`, `count` : les réponses de la minute en cours) | le maître du jeu | les fonctions |
 | `games/{gameId}/missions/{missionId}` | Ce qu'en voient les joueurs, créé au déblocage : `title`, `statement`, `type`, `codeLength`, `isFinal`, `state`, `createdAt`, `unlockedAt`, `solvedAt`, `solvedBy` ; **jamais une réponse** | les membres de la partie | les fonctions |
 | `games/{gameId}/events/{eventId}` | Le journal : `type` (`ANSWER`, `MISSION_UNLOCKED`, `MISSION_VALIDATED`), `missionId`, `missionTitle`, `at` (heure du serveur) ; une réponse : `user` (`userId`, `username`), `answer`, `correct` ; un déblocage : `cause` (`ON_START`, `AFTER_MISSION` et `afterMissionTitle`, `MANUAL`, `CHAT_KEYWORD` et `user`, `keyword`) ; une validation : `user` | le maître du jeu | les fonctions |
+| `games/{gameId}/hints/{hintId}` | `type` (`TEXT` ; l'image vient au lot 9b, et l'app ignore un type qu'elle ne connaît pas), `text` (1 à 1 000 caractères), `sentAt` (horodatage serveur) : un indice envoyé par le maître du jeu | les membres de la partie | les fonctions |
 | `games/{gameId}/players/{uid}` | `username`, `avatarId`, `joinedAt` : un joueur, le maître du jeu à part | les membres de la partie | les fonctions |
 | `games/{gameId}/private/access` | `excludedIds` : les joueurs exclus, que le code ne laisse plus entrer | personne | les fonctions |
 | `joinCodes/{code}` | `gameId`, `createdAt` : l'index d'unicité des codes de partie | personne | les fonctions |
@@ -107,8 +108,7 @@ crée (voir [ROADMAP.md](../ROADMAP.md)).
 - **Le code** a 6 caractères tirés de `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (ni 0, O, 1, I ni L). Il est
   libéré quand la partie est supprimée.
 
-Storage refuse tout accès client : les fichiers des indices ouvriront leurs chemins au lot des
-indices.
+Storage refuse tout accès client : les images des indices ouvriront leurs chemins au lot 9b.
 
 ### Fonctions
 
@@ -136,6 +136,8 @@ Toutes exigent un utilisateur connecté (sinon `unauthenticated`, raison `UNAUTH
 | `unlockMission` | `{ gameId, missionId }` | `{ unlocked: true }` | Débloque une mission d'une partie lancée, pour le maître du jeu. Sans effet sur une mission déjà débloquée |
 | `validateMission` | `{ gameId, missionId }` | `{ validated: true }` | Résout une mission d'une partie lancée à la place des joueurs, pour le maître du jeu, avec ce qui en découle (déblocages, victoire) |
 | `detectChatKeywords` | (déclenchée par un message du chat) | — | Débloque les missions dont un joueur vient d'écrire un mot-clé, partie en cours (voir plus haut) |
+| `sendHint` | `{ gameId, hintId, text }` | `{ hintId }` | Envoie un indice texte aux joueurs d'une partie lancée, en cours ou en pause, pour le maître du jeu. L'app choisit l'identifiant : un envoi renvoyé n'envoie rien deux fois. 1 à 1 000 caractères, ses lignes gardées ; 100 indices par partie |
+| `deleteHint` | `{ gameId, hintId }` | `{ deleted: true }` | Retire un indice envoyé par erreur, pour le maître du jeu, quel que soit l'état de la partie. Un indice déjà retiré n'est pas une erreur |
 | `submitAnswer` | `{ gameId, missionId, answer }` | `{ correct }` | La réponse d'un membre à une mission débloquée d'une partie qui tourne : juste, elle résout la mission ; fausse, elle compte dans les 10 de la minute. Une mission déjà résolue répond juste. 200 caractères au plus |
 
 Une fonction planifiée, `deleteStaleGames`, supprime toutes les heures les parties encore en attente
@@ -178,17 +180,19 @@ raison en exception typée (voir [ADR-0005](../adr/0005-le-contrat-des-callables
 | `GAME_NOT_JOINABLE` | `failed-precondition` | La partie n'attend plus de joueurs |
 | `GAME_FULL` | `failed-precondition` | La partie a atteint son maximum de joueurs |
 | `PLAYER_EXCLUDED` | `permission-denied` | Le maître du jeu a exclu cet utilisateur de la partie |
-| `NOT_GAME_MASTER` | `permission-denied` | Exclure un joueur, annuler la partie, toucher à son minuteur ou à ses missions, sans en être le maître du jeu |
+| `NOT_GAME_MASTER` | `permission-denied` | Exclure un joueur, annuler la partie, toucher à son minuteur, à ses missions ou à ses indices, sans en être le maître du jeu |
 | `GAME_MASTER_CANNOT_LEAVE` | `failed-precondition` | Le maître du jeu quitte sa partie : il l'annule à la place |
 | `NOT_GAME_MEMBER` | `permission-denied` | `expireGame` ou `submitAnswer` par un utilisateur qui n'est pas membre de la partie (un joueur exclu) |
-| `GAME_NOT_STARTED` | `failed-precondition` | Pause, reprise, temps ajouté, fin, déblocage, validation ou réponse d'une partie pas encore lancée |
-| `GAME_FINISHED` | `failed-precondition` | Temps ajouté, mission ou réponse dans une partie terminée, ou dont le temps vient de s'écouler |
+| `GAME_NOT_STARTED` | `failed-precondition` | Pause, reprise, temps ajouté, fin, déblocage, validation, réponse ou indice d'une partie pas encore lancée |
+| `GAME_FINISHED` | `failed-precondition` | Temps ajouté, mission, réponse ou indice dans une partie terminée, ou dont le temps vient de s'écouler |
 | `ADDED_TIME_INVALID` | `invalid-argument` | Moins de 1 ou plus de 60 minutes à la fois, ou plus de 180 en tout |
 | `GAME_PAUSED` | `failed-precondition` | Une réponse à une mission d'une partie en pause |
 | `MISSION_INVALID` | `invalid-argument` | Une mission mal écrite : titre, énoncé, type, réponses, déclencheur (un cercle ou des mots-clés compris) ou `isFinal` |
 | `MISSION_NOT_FOUND` | `not-found` | Aucune mission n'a cet identifiant ; pour une réponse, aucune mission que voient les joueurs |
 | `TOO_MANY_MISSIONS` | `resource-exhausted` | Une trente et unième mission dans la partie |
 | `TOO_MANY_ANSWERS` | `resource-exhausted` | Plus de 10 réponses en une minute à une mission : les joueurs réessaient plus tard |
+| `HINT_INVALID` | `invalid-argument` | Un indice vide, ou de plus de 1 000 caractères |
+| `TOO_MANY_HINTS` | `resource-exhausted` | Un cent unième indice dans la partie |
 
 ### Émulateur Firebase
 

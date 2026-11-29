@@ -57,7 +57,8 @@ Chercher d'abord l'API commune :
   (`platform/camera/`, `platform/share/`…), dans le source set de sa plateforme. Le fichier d'un
   `actual` est suffixé par sa plateforme : `DataModule.android.kt`, `DataModule.ios.kt`.
 - Le module Koin de plateforme est un `internal expect val platform<Module>Module: Module`, inclus
-  par le module commun ; `platformDataModule` est le seul aujourd'hui.
+  par le module commun : `platformDataModule` (Firebase) et `platformSharedModule` (l'alerte d'un
+  indice).
 
 ### Règles par plateforme
 
@@ -93,11 +94,23 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Permission caméra | ✅ `RequestPermission` | ✅ `AVCaptureDevice.requestAccess` | `expect` composable `rememberCameraPermissionState` | 6 |
 | Ouvrir l'app par le lien d'une partie | App Links | Universal Links | hôtes + route | 6 |
 | Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
-| Vibration à la réception d'un indice | `LocalHapticFeedback` | `LocalHapticFeedback` | Compose | 9 |
+| Son et vibration à la réception d'un indice | Son de notification (`RingtoneManager`, muet si le téléphone l'est) et deux impulsions (`Vibrator`, permission `VIBRATE`), livré ; à entendre et sentir sur un appareil | `AudioServicesPlayAlertSound` (son et vibration, vibration seule en silencieux), livré ; à vérifier sur un appareil | interface `HintAlert` | 9a |
 | Choisir une image pour un indice | Photo Picker | `PHPickerViewController` | `expect` composable | 9 |
 | Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
 | Notifications push | Firebase Messaging | Firebase Messaging, APNs | à décider | 12 |
+
+### L'alerte d'un indice
+
+- `HintAlert` (`platform/alert/`) fait sonner et vibrer le téléphone d'un joueur quand un indice
+  arrive. C'est une interface, appelée par le ViewModel de l'écran de jeu, et non `LocalHapticFeedback`
+  depuis la Route : le ViewModel écoute encore quand le joueur lit le chat, la Route non, et le
+  retour haptique de Compose est un retour au toucher, trop discret pour un téléphone posé sur une
+  table. Le bandeau « Nouvel indice ! » reste à la Route.
+- Un téléphone en silencieux ne sonne pas : Android joue le son comme une notification, que le mode
+  de sonnerie coupe, iOS remplace le son par la vibration.
+- Le son et la vibration ne se voient pas sur une capture : un log (`A hint arrived`) prouve l'appel
+  sur un émulateur, l'effet se vérifie sur un appareil.
 
 ### La caméra du QR code
 

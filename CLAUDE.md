@@ -67,7 +67,9 @@ finit à la main ou sur le temps, avec son récapitulatif ; ses membres discuten
 Les missions (lot 8a), code ou texte, se créent en salle d'attente comme en jeu, se débloquent au
 lancement, après une autre, à la main ou par un mot-clé qu'un joueur écrit dans le chat (8b), se
 résolvent sur le serveur et font la victoire ; le maître du jeu lit le journal des réponses et des
-déblocages (8b). La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
+déblocages (8b). Le maître du jeu envoie des indices texte, que les joueurs reçoivent avec un son et
+une vibration (9a) ; les images suivent (9b). La suite arrive dans l'ordre de la
+[feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
 
