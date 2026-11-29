@@ -35,6 +35,11 @@ class AccessDeniedException(
     cause: Throwable? = null,
 ) : Exception("Firestore refused to read", cause)
 
+/** Storage refused or failed a transfer, for a reason other than the network or the rules. */
+class StorageFailureException(
+    cause: Throwable? = null,
+) : Exception("Storage failed", cause)
+
 /** The server could not be reached. */
 class NetworkUnavailableException(
     cause: Throwable? = null,

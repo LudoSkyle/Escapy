@@ -19,14 +19,20 @@ class WatchHintsUseCaseImplTest {
     @Test
     fun `the hints are read and a kind this version does not know is left out`() = runTest {
         // Given
-        hintRepository.hints = flowOf(listOf(storedHint(id = "photo", type = "IMAGE"), storedHint(id = "carpet")))
+        hintRepository.hints = flowOf(
+            listOf(
+                storedHint(id = "audio", type = "AUDIO"),
+                storedHint(id = "photo", type = "IMAGE", text = "", imagePath = "games/game/hints/photo.jpg"),
+                storedHint(id = "carpet"),
+            ),
+        )
 
         // When
         val hints = watchHintsUseCase(gameId = "game").toList().single()
 
         // Then
-        assertEquals(expected = listOf("carpet"), actual = hints.map { hint -> hint.id })
-        assertEquals(expected = "Regardez sous le tapis", actual = hints.single().text)
+        assertEquals(expected = listOf("photo", "carpet"), actual = hints.map { hint -> hint.id })
+        assertEquals(expected = listOf("games/game/hints/photo.jpg", null), actual = hints.map { hint -> hint.imagePath })
     }
 
     @Test

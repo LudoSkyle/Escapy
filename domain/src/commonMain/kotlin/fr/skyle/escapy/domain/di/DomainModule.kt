@@ -68,7 +68,11 @@ import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
+import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCaseImpl
@@ -149,6 +153,8 @@ val domainModule = module {
     factoryOf(::WatchHintsUseCaseImpl) bind WatchHintsUseCase::class
     factoryOf(::SendHintUseCaseImpl) bind SendHintUseCase::class
     factoryOf(::DeleteHintUseCaseImpl) bind DeleteHintUseCase::class
+    factoryOf(::SendImageHintUseCaseImpl) bind SendImageHintUseCase::class
+    factoryOf(::LoadHintImageUseCaseImpl) bind LoadHintImageUseCase::class
 
     // Chat
     factoryOf(::WatchMessagesUseCaseImpl) bind WatchMessagesUseCase::class

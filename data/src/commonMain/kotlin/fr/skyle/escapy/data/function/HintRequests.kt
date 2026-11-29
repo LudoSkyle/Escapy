@@ -8,6 +8,8 @@ internal data class SendHintRequest(
     val gameId: String,
     val hintId: String,
     val text: String,
+    // The image was sent to Storage under the reserved id of the hint
+    val hasImage: Boolean,
 )
 
 /** The data of deleteHint. */
