@@ -38,7 +38,8 @@ export type FailureReason =
   | "HINT_IMAGE_MISSING"
   | "SCENARIO_INVALID"
   | "SCENARIO_NOT_FOUND"
-  | "TOO_MANY_SCENARIOS";
+  | "TOO_MANY_SCENARIOS"
+  | "HINT_NOT_FOUND";
 
 export function failure(code: FunctionsErrorCode, reason: FailureReason, message: string): HttpsError {
   return new HttpsError(code, message, { reason });

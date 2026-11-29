@@ -14,7 +14,10 @@ import {
 } from "./game";
 import { readMember, setupOf, userGameOf } from "./gameData";
 import { MISSION_STATE_LOCKED, masterMissionOf } from "./missionData";
-import { missionsOf, readOwnedScenario, validateScenarioId } from "../scenario/scenario";
+import { hintsOf, missionsOf, readOwnedScenario, scenarioHintImagePath, validateScenarioId } from "../scenario/scenario";
+import { bucket } from "../core/storage";
+import { hintImagePath, preparedHintOf } from "./hint";
+import { logger } from "firebase-functions/v2";
 
 /** A clash among 31^6 codes is rare: a few tries are plenty. */
 const JOIN_CODE_TRIES = 5;
@@ -51,6 +54,9 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
 
   const master = await readMember(uid);
   const game = db().collection(GAMES).doc();
+  // The prepared hints with an image, copied into the game once it exists: Storage is no part of a
+  // transaction, and a file copied first would stay under a game that may never be created
+  let imageHintIds: string[] = [];
   for (let attempt = 0; attempt < JOIN_CODE_TRIES; attempt++) {
     const joinCode = randomJoinCode();
     const code = db().collection(JOIN_CODES).doc(joinCode);
@@ -83,11 +89,12 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
         updatedAt: FieldValue.serverTimestamp(),
       });
       if (scenario !== null) {
-        copyScenario(transaction, game, scenario);
+        imageHintIds = copyScenario(transaction, game, scenario);
       }
       return true;
     });
     if (created) {
+      if (scenarioId !== null) await copyHintImages(scenarioId, game.id, imageHintIds);
       return { gameId: game.id, joinCode };
     }
   }
@@ -95,19 +102,44 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
 });
 
 /**
- * The missions of a scenario as the locked missions of a game, in their order: each a microsecond
- * after the one before, as the missions of a game are read by their creation time. Its intro waits
- * for the start.
+ * The missions of a scenario as the locked missions of a game, and its hints as the hints the game
+ * master sends in one gesture, all in their order: each a microsecond after the one before, as they
+ * are read by their creation time. Its intro waits for the start. Returns the hints with an image.
  */
-function copyScenario(transaction: FirebaseFirestore.Transaction, game: FirebaseFirestore.DocumentReference, scenario: FirebaseFirestore.DocumentData) {
+function copyScenario(
+  transaction: FirebaseFirestore.Transaction,
+  game: FirebaseFirestore.DocumentReference,
+  scenario: FirebaseFirestore.DocumentData,
+): string[] {
   const nowMs = Date.now();
   const seconds = Math.floor(nowMs / 1000);
+  const timeAt = (index: number) => new Timestamp(seconds, (nowMs - seconds * 1000) * 1_000_000 + index * 1000);
   missionsOf(scenario).forEach(({ id, ...definition }, index) => {
-    const createdAt = new Timestamp(seconds, (nowMs - seconds * 1000) * 1_000_000 + index * 1000);
-    transaction.create(masterMissionOf(game, id), { ...definition, state: MISSION_STATE_LOCKED, createdAt });
+    transaction.create(masterMissionOf(game, id), { ...definition, state: MISSION_STATE_LOCKED, createdAt: timeAt(index) });
+  });
+  const hints = hintsOf(scenario);
+  hints.forEach((hint, index) => {
+    transaction.create(preparedHintOf(game, hint.id), { text: hint.text, hasImage: hint.hasImage, createdAt: timeAt(index), sentAt: null });
   });
   const intro = (scenario.intro as string | undefined) ?? "";
   if (intro.length > 0) {
     transaction.create(setupOf(game), { intro });
   }
+  return hints.filter((hint) => hint.hasImage).map((hint) => hint.id);
+}
+
+/**
+ * The images of the prepared hints, copied where the hints of the game keep theirs: readable by the
+ * players once sent. A copy that fails leaves its hint without image, which sending then refuses.
+ */
+async function copyHintImages(scenarioId: string, gameId: string, hintIds: string[]): Promise<void> {
+  await Promise.all(
+    hintIds.map(async (hintId) => {
+      try {
+        await bucket().file(scenarioHintImagePath(scenarioId, hintId)).copy(bucket().file(hintImagePath(gameId, hintId)));
+      } catch (error) {
+        logger.warn("Failed to copy the image of a prepared hint", { gameId, hintId, error });
+      }
+    }),
+  );
 }

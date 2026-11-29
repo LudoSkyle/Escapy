@@ -16,6 +16,36 @@ export const SCENARIOS_PER_USER = 10;
 
 export const INTRO_MAX_LENGTH = 3000;
 
+/** The hints a scenario prepares at most, reserved images included: each image is a file. */
+export const SCENARIO_HINTS_LIMIT = 20;
+
+/** A hint prepared in a scenario: a text, or an image with a caption that may be empty. */
+export interface ScenarioHint extends DocumentData {
+  id: string;
+  text: string;
+  hasImage: boolean;
+}
+
+/** Where the image of a hint of a scenario is, in Storage: from the ids, never from a client. */
+export function scenarioHintImagePath(scenarioId: string, hintId: string): string {
+  return `scenarios/${scenarioId}/hints/${hintId}.jpg`;
+}
+
+/** Everything a scenario keeps in Storage, its trailing slash included. */
+export function scenarioFilesPrefix(scenarioId: string): string {
+  return `scenarios/${scenarioId}/`;
+}
+
+/** The hints of a scenario, in their order. */
+export function hintsOf(scenario: DocumentData): ScenarioHint[] {
+  return (scenario.hints as ScenarioHint[] | undefined) ?? [];
+}
+
+/** The hints of a scenario whose image its owner may send, reserved by the server. */
+export function pendingHintImagesOf(scenario: DocumentData): string[] {
+  return (scenario.pendingHintImages as string[] | undefined) ?? [];
+}
+
 /** A mission of a scenario, its id kept when a game is created from it: a trigger names it. */
 export interface ScenarioMission extends DocumentData {
   id: string;
