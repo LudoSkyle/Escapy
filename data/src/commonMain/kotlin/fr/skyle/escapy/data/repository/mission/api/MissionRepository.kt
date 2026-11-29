@@ -27,6 +27,8 @@ interface MissionRepository {
         answers: List<String>,
         triggerType: String,
         triggerMissionId: String?,
+        // The words of a CHAT_KEYWORD trigger, empty for the others
+        triggerKeywords: List<String>,
         isFinal: Boolean,
     )
 

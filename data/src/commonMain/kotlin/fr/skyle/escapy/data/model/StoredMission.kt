@@ -15,4 +15,5 @@ data class StoredMission(
     val answers: List<String>,
     val triggerType: String?,
     val triggerMissionId: String?,
+    val triggerKeywords: List<String>,
 )

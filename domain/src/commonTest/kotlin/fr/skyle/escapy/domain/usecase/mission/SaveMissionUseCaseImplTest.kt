@@ -50,6 +50,18 @@ class SaveMissionUseCaseImplTest {
     }
 
     @Test
+    fun `a chat trigger is sent with its keywords cleaned`() = runTest {
+        // When
+        saveMissionUseCase(
+            gameId = "game",
+            draft = draft.copy(missionId = "word", trigger = MissionTrigger.ChatKeyword(keywords = listOf(" escalier ", "", "escalier", "cave"))),
+        )
+
+        // Then
+        assertEquals(expected = listOf("save:word:Le mot:TEXT:Lumière:CHAT_KEYWORD:null:true:escalier|cave"), actual = missionRepository.calls)
+    }
+
+    @Test
     fun `an invalid mission is refused before reaching the server and a game full of missions is told`() = runTest {
         // When Then
         assertFailsWith<InvalidMissionException> { saveMissionUseCase(gameId = "game", draft = draft.copy(title = "")) }

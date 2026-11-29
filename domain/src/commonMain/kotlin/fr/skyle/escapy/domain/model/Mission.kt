@@ -52,6 +52,9 @@ sealed interface MissionTrigger {
 
     // When the mission [missionId] is solved
     data class AfterMission(val missionId: String) : MissionTrigger
+
+    // When a player writes one of [keywords] in the chat, while the game runs
+    data class ChatKeyword(val keywords: List<String>) : MissionTrigger
 }
 
 /** A mission as the game master writes it: [missionId] is null for a new one. */

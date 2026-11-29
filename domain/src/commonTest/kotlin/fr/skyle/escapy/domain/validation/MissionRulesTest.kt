@@ -39,6 +39,15 @@ class MissionRulesTest {
     }
 
     @Test
+    fun `a chat trigger has 1 to 10 keywords of 50 characters at most with a letter or a digit`() {
+        assertTrue(MissionRules.isValid(code.copy(trigger = MissionTrigger.ChatKeyword(keywords = listOf("escalier", " ")))))
+        assertFalse(MissionRules.isValid(code.copy(trigger = MissionTrigger.ChatKeyword(keywords = listOf(" ")))))
+        assertFalse(MissionRules.isValid(code.copy(trigger = MissionTrigger.ChatKeyword(keywords = listOf("?!")))))
+        assertFalse(MissionRules.isValid(code.copy(trigger = MissionTrigger.ChatKeyword(keywords = listOf("x".repeat(51))))))
+        assertFalse(MissionRules.isValid(code.copy(trigger = MissionTrigger.ChatKeyword(keywords = (1..11).map { index -> "mot$index" }))))
+    }
+
+    @Test
     fun `the answers are sent trimmed without the empty ones nor twice the same`() {
         assertEquals(expected = listOf("clé", "Clé"), actual = MissionRules.cleanAnswers(listOf(" clé ", "", "clé", "Clé")))
     }

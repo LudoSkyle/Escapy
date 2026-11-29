@@ -66,6 +66,8 @@ import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCaseImpl
+import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
+import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.profile.EnsureProfileUseCase
@@ -137,6 +139,7 @@ val domainModule = module {
     factoryOf(::UnlockMissionUseCaseImpl) bind UnlockMissionUseCase::class
     factoryOf(::ValidateMissionUseCaseImpl) bind ValidateMissionUseCase::class
     factoryOf(::WatchMissionsUseCaseImpl) bind WatchMissionsUseCase::class
+    factoryOf(::WatchJournalUseCaseImpl) bind WatchJournalUseCase::class
 
     // Chat
     factoryOf(::WatchMessagesUseCaseImpl) bind WatchMessagesUseCase::class

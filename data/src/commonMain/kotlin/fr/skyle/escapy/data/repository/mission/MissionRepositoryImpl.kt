@@ -45,6 +45,7 @@ internal class MissionRepositoryImpl(
                         answers = emptyList(),
                         triggerType = null,
                         triggerMissionId = null,
+                        triggerKeywords = emptyList(),
                     )
                 }
             }
@@ -69,6 +70,7 @@ internal class MissionRepositoryImpl(
                         answers = mission.answers,
                         triggerType = mission.trigger.type,
                         triggerMissionId = mission.trigger.missionId,
+                        triggerKeywords = mission.trigger.keywords,
                     )
                 }
             }
@@ -84,6 +86,7 @@ internal class MissionRepositoryImpl(
         answers: List<String>,
         triggerType: String,
         triggerMissionId: String?,
+        triggerKeywords: List<String>,
         isFinal: Boolean,
     ) {
         val callable = services().functions.httpsCallable(SAVE_MISSION)
@@ -94,7 +97,11 @@ internal class MissionRepositoryImpl(
             statement = statement,
             type = type,
             answers = answers,
-            trigger = TriggerRequest(type = triggerType, missionId = triggerMissionId),
+            trigger = TriggerRequest(
+                type = triggerType,
+                missionId = triggerMissionId,
+                keywords = triggerKeywords.takeIf { keywords -> keywords.isNotEmpty() },
+            ),
             isFinal = isFinal,
         )
         functionCall { callable.invoke(request) }

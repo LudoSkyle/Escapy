@@ -37,8 +37,12 @@ class FakeMissionRepository : MissionRepository {
         answers: List<String>,
         triggerType: String,
         triggerMissionId: String?,
+        triggerKeywords: List<String>,
         isFinal: Boolean,
-    ) = record("save:$missionId:$title:$type:${answers.joinToString("|")}:$triggerType:$triggerMissionId:$isFinal")
+    ) = record(
+        "save:$missionId:$title:$type:${answers.joinToString("|")}:$triggerType:$triggerMissionId:$isFinal" +
+            if (triggerKeywords.isEmpty()) "" else ":${triggerKeywords.joinToString("|")}",
+    )
 
     override suspend fun deleteMission(gameId: String, missionId: String) = record("delete:$missionId")
 
@@ -63,6 +67,7 @@ fun storedMission(
     solverId: String? = null,
     triggerType: String? = null,
     triggerMissionId: String? = null,
+    triggerKeywords: List<String> = emptyList(),
 ): StoredMission =
     StoredMission(
         id = id,
@@ -77,4 +82,5 @@ fun storedMission(
         answers = if (triggerType == null) emptyList() else listOf("0427"),
         triggerType = triggerType,
         triggerMissionId = triggerMissionId,
+        triggerKeywords = triggerKeywords,
     )

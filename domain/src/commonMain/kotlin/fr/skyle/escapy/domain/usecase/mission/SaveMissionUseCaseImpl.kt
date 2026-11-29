@@ -27,8 +27,12 @@ internal class SaveMissionUseCaseImpl(
                     MissionTrigger.Manual -> "MANUAL"
                     MissionTrigger.OnStart -> "ON_START"
                     is MissionTrigger.AfterMission -> "AFTER_MISSION"
+                    is MissionTrigger.ChatKeyword -> "CHAT_KEYWORD"
                 },
                 triggerMissionId = (draft.trigger as? MissionTrigger.AfterMission)?.missionId,
+                triggerKeywords = (draft.trigger as? MissionTrigger.ChatKeyword)
+                    ?.let { trigger -> MissionRules.cleanAnswers(trigger.keywords) }
+                    .orEmpty(),
                 isFinal = draft.isFinal,
             )
         }
