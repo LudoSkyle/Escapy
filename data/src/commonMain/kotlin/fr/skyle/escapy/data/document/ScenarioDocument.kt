@@ -12,8 +12,18 @@ internal data class ScenarioDocument(
     val intro: String = "",
     // In their order
     val missions: List<ScenarioMissionDocument> = emptyList(),
+    // The hints prepared, in their order
+    val hints: List<ScenarioHintDocument> = emptyList(),
     // Pushed back 48 hours by each change; the TTL deletes the scenario some time after
     val expiresAt: Timestamp? = null,
+)
+
+/** A hint prepared in a scenario: a text, or an image (scenarios/{id}/hints/{hintId}.jpg) with a caption. */
+@Serializable
+internal data class ScenarioHintDocument(
+    val id: String = "",
+    val text: String = "",
+    val hasImage: Boolean = false,
 )
 
 /** A mission of a scenario: the mission of a game as written, before any game. */

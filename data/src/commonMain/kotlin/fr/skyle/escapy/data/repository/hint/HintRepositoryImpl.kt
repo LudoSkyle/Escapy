@@ -3,10 +3,13 @@ package fr.skyle.escapy.data.repository.hint
 import dev.gitlive.firebase.firestore.Direction
 import dev.gitlive.firebase.firestore.toMilliseconds
 import dev.gitlive.firebase.storage.Progress
+import dev.gitlive.firebase.storage.StorageReference
 import dev.gitlive.firebase.storage.storageMetadata
 import dev.gitlive.firebase.storage.toByteArray
 import dev.gitlive.firebase.storage.toData
 import fr.skyle.escapy.data.document.HintDocument
+import fr.skyle.escapy.data.document.PreparedHintDocument
+import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.exception.storageExceptionOf
@@ -67,17 +70,30 @@ internal class HintRepositoryImpl(
     }
 
     override fun uploadHintImage(gameId: String, hintId: String, jpeg: ByteArray): Flow<Float?> =
-        flow {
-            emit(null)
-            val reference = services().storage.reference("$GAMES/$gameId/$HINTS/$hintId$JPEG_EXTENSION")
-            reference.putDataResumable(jpeg.toData(), storageMetadata { contentType = JPEG_TYPE }).collect { progress ->
-                val total = progress.totalByteCount.toDouble()
-                if (progress is Progress.Running && total > 0) {
-                    emit((progress.bytesTransferred.toDouble() / total).toFloat().coerceIn(0f, 1f))
+        services().storage.reference("$GAMES/$gameId/$HINTS/$hintId$JPEG_EXTENSION").uploadJpeg(jpeg = jpeg)
+
+    override fun watchPreparedHints(gameId: String): Flow<List<StoredPreparedHint>> =
+        services().firestore.collection(GAMES).document(gameId).collection(PREPARED_HINTS)
+            .orderBy(CREATED_AT)
+            .snapshots
+            .map { snapshot ->
+                snapshot.documents.map { document ->
+                    val hint = document.data<PreparedHintDocument>()
+                    StoredPreparedHint(
+                        id = document.id,
+                        text = hint.text,
+                        imagePath = if (hint.hasImage) "$GAMES/$gameId/$HINTS/${document.id}$JPEG_EXTENSION" else null,
+                        isSent = hint.sentAt != null,
+                    )
                 }
             }
-            emit(1f)
-        }.catch { exception -> throw storageExceptionOf(exception) }
+            .distinctUntilChanged()
+            .withFirestoreErrors()
+
+    override suspend fun sendPreparedHint(gameId: String, hintId: String) {
+        val callable = services().functions.httpsCallable(SEND_PREPARED_HINT)
+        functionCall { callable.invoke(HintRequest(gameId = gameId, hintId = hintId)) }
+    }
 
     override suspend fun readHintImage(imagePath: String): ByteArray {
         imagesLock.withLock { images[imagePath] }?.let { bytes -> return bytes }
@@ -108,10 +124,30 @@ internal class HintRepositoryImpl(
         const val SEND_HINT = "sendHint"
         const val RESERVE_HINT_IMAGE = "reserveHintImage"
         const val DELETE_HINT = "deleteHint"
+        const val SEND_PREPARED_HINT = "sendPreparedHint"
+        const val PREPARED_HINTS = "preparedHints"
+        const val CREATED_AT = "createdAt"
         const val JPEG_EXTENSION = ".jpg"
-        const val JPEG_TYPE = "image/jpeg"
         // As the Storage rules allow
         const val IMAGE_MAX_BYTES = 3L * 1024 * 1024
         const val IMAGES_KEPT = 20
     }
 }
+
+/**
+ * Sends a JPEG to this reference: the part sent, from 0 to 1, or null while the transfer does not
+ * tell; completes once sent.
+ */
+internal fun StorageReference.uploadJpeg(jpeg: ByteArray): Flow<Float?> =
+    flow {
+        emit(null)
+        putDataResumable(jpeg.toData(), storageMetadata { contentType = JPEG_TYPE }).collect { progress ->
+            val total = progress.totalByteCount.toDouble()
+            if (progress is Progress.Running && total > 0) {
+                emit((progress.bytesTransferred.toDouble() / total).toFloat().coerceIn(0f, 1f))
+            }
+        }
+        emit(1f)
+    }.catch { exception -> throw storageExceptionOf(exception) }
+
+private const val JPEG_TYPE = "image/jpeg"

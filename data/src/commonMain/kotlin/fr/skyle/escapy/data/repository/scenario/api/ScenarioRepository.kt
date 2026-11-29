@@ -34,4 +34,15 @@ interface ScenarioRepository {
     )
 
     suspend fun deleteScenarioMission(scenarioId: String, missionId: String)
+
+    /** Reserves the id of an image hint of a scenario, before its image is sent: the server counts it. */
+    suspend fun reserveScenarioHintImage(scenarioId: String, hintId: String)
+
+    /** Sends the image of a reserved hint of a scenario: the part sent, from 0 to 1, or null while unknown. */
+    fun uploadScenarioHintImage(scenarioId: String, hintId: String, jpeg: ByteArray): Flow<Float?>
+
+    /** Adds a hint to a scenario, its image sent first for [hasImage], or changes its text. */
+    suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean)
+
+    suspend fun deleteScenarioHint(scenarioId: String, hintId: String)
 }

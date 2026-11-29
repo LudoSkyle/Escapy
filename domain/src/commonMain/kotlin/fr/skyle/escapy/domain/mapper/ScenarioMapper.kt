@@ -4,6 +4,8 @@ import fr.skyle.escapy.data.model.StoredScenario
 import fr.skyle.escapy.domain.model.MissionDraft
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.Scenario
+import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.domain.validation.MissionRules
 import kotlin.time.Instant
 
@@ -14,6 +16,7 @@ internal fun StoredScenario.toScenario(currentUserId: String): Scenario =
         durationMinutes = durationMinutes,
         intro = intro,
         missions = missions.map { mission -> mission.toMission(currentUserId = currentUserId) },
+        hints = hints.map { hint -> hint.toPreparedHint() },
         expiresAt = expiresAtMs?.let { millis -> Instant.fromEpochMilliseconds(millis) },
     )
 
@@ -31,3 +34,6 @@ internal val MissionDraft.triggerMissionId: String?
 
 internal val MissionDraft.triggerKeywords: List<String>
     get() = (trigger as? MissionTrigger.ChatKeyword)?.let { chat -> MissionRules.cleanAnswers(chat.keywords) }.orEmpty()
+
+internal fun StoredPreparedHint.toPreparedHint(): PreparedHint =
+    PreparedHint(id = id, text = text, imagePath = imagePath, isSent = isSent)

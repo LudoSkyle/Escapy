@@ -1,0 +1,11 @@
+package fr.skyle.escapy.data.model
+
+/** A hint prepared ahead: in a scenario, or in a game made from one, sent in one gesture. */
+data class StoredPreparedHint(
+    val id: String,
+    val text: String,
+    // Where its image is in Storage, for an image hint
+    val imagePath: String?,
+    // In a game: whether the game master sent it
+    val isSent: Boolean,
+)

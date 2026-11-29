@@ -1,6 +1,7 @@
 package fr.skyle.escapy.domain.fake
 
 import fr.skyle.escapy.data.model.StoredHint
+import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.repository.hint.api.HintRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -36,6 +37,12 @@ class FakeHintRepository : HintRepository {
     }
 
     override suspend fun deleteHint(gameId: String, hintId: String) = record("delete:$hintId")
+
+    var preparedHints: Flow<List<StoredPreparedHint>> = emptyFlow()
+
+    override fun watchPreparedHints(gameId: String): Flow<List<StoredPreparedHint>> = preparedHints
+
+    override suspend fun sendPreparedHint(gameId: String, hintId: String) = record("sendPrepared:$hintId")
 
     private fun record(call: String) {
         calls += call
