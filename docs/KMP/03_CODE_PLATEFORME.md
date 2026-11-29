@@ -116,8 +116,9 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 
 - `rememberImagePicker` (`platform/image/`) ouvre la galerie ou l'appareil photo, et rend un JPEG
   redressé, réduit à `HINT_IMAGE_MAX_SIDE` (1 600 px) sur son plus grand côté, encodé à nouveau
-  (`HINT_IMAGE_QUALITY`, 80) : réencodé depuis ses pixels, il ne garde aucune métadonnée, ni le lieu
-  de la photo ni sa date. Un abandon ne dit rien ; une image illisible ou la caméra refusée rendent
+  (`HINT_IMAGE_QUALITY`, 80) : réencodé depuis ses pixels, il ne garde ni le lieu de la photo ni sa
+  date. Android n'écrit aucune métadonnée ; iOS n'écrit que des champs techniques (dimensions,
+  espace colorimétrique, orientation normale). Un abandon ne dit rien ; une image illisible ou la caméra refusée rendent
   un `ImagePickerFailure`, que le dialogue affiche.
 - Android : le Photo Picker ne demande aucune permission. L'appareil photo, si : l'app déclare
   `CAMERA` pour le QR code, et l'application photo du système exige alors la permission accordée.

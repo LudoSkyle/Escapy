@@ -360,9 +360,18 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
            finale comprise (une partie dont l'identifiant commence pareil garde ses fichiers) ; testés
      - [x] App : Galerie (Photo Picker, `PHPickerViewController`) et Photo (appareil photo, avec sa
            permission ; masqué sans caméra) ; l'image redressée, réduite à 1 600 px de côté, encodée
-           à nouveau en JPEG, sans aucune métadonnée (ni lieu, ni date) ; l'aperçu et la progression
+           à nouveau en JPEG, sans le lieu ni la date de la photo ; l'aperçu et la progression
            dans le dialogue d'envoi, une légende facultative ; l'image dans l'indice, en plein écran au
            toucher, un nouvel essai si elle n'a pas pu être lue ; lue par `getData`, gardée en mémoire
+     - [x] Vérifié contre les émulateurs sur un émulateur Android (API 36), en français : une photo de
+           la galerie dont seule l'orientation EXIF la redresse, avec un lieu GPS, envoyée droite en
+           960 × 1 600, sans aucune métadonnée ; une photo prise par l'appareil photo (permission
+           demandée puis accordée) ; la progression, la légende ; chez un joueur, l'image en direct
+           avec l'alerte, en plein écran au toucher ; une partie supprimée emporte ses images, l'autre
+           garde les siennes. Puis sur le simulateur iOS 27.2 : la galerie (`PHPickerViewController`),
+           l'aperçu, l'envoi, l'image droite en 960 × 1 600, sans lieu ni date
+     - [ ] Non vérifié : l'appareil photo sur iOS ; un vrai téléphone ; les règles de Storage qui
+           lisent Firestore sur le vrai projet (au premier déploiement)
      - Décision : l'identifiant réservé avant l'envoi de l'image borne ce qu'un maître du jeu peut
        mettre dans Storage (une image par indice, 100 indices par partie) ; sans lui, rien ne
        limiterait les fichiers envoyés hors de tout indice.

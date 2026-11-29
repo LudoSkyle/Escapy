@@ -29,7 +29,8 @@ interface ImagePicker {
 
 /**
  * The image picker of the platform. The image comes back as a JPEG, turned upright, its longest side
- * at most HINT_IMAGE_MAX_SIDE, without any metadata (no place, no date): re-encoded from its pixels.
+ * at most HINT_IMAGE_MAX_SIDE, re-encoded from its pixels: neither the place nor the date of the photo
+ * stays (iOS writes only technical fields: the size, the color space).
  */
 @Composable
 expect fun rememberImagePicker(
