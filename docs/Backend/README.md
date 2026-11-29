@@ -37,7 +37,8 @@ Décidés par l'[ADR-0004](../adr/0004-firestore-et-le-serveur-source-de-verite.
 | `games/{gameId}/masterMissions/{missionId}` | Une mission telle que le maître du jeu l'a écrite : `title`, `statement`, `type` (`CODE`, `TEXT`), `answers`, `codeLength` (ou `null`), `trigger` (`MANUAL`, `ON_START`, `AFTER_MISSION` et son `missionId`, ou `CHAT_KEYWORD` et ses `keywords`), `isFinal` ; et son état : `state` (`LOCKED`, `ACTIVE`, `SOLVED`), `createdAt`, `unlockedAt`, `solvedAt`, `solvedBy` (`userId`, `username`), `answerWindow` (`startedAt`, `count` : les réponses de la minute en cours) | le maître du jeu | les fonctions |
 | `games/{gameId}/missions/{missionId}` | Ce qu'en voient les joueurs, créé au déblocage : `title`, `statement`, `type`, `codeLength`, `isFinal`, `state`, `createdAt`, `unlockedAt`, `solvedAt`, `solvedBy` ; **jamais une réponse** | les membres de la partie | les fonctions |
 | `games/{gameId}/events/{eventId}` | Le journal : `type` (`ANSWER`, `MISSION_UNLOCKED`, `MISSION_VALIDATED`), `missionId`, `missionTitle`, `at` (heure du serveur) ; une réponse : `user` (`userId`, `username`), `answer`, `correct` ; un déblocage : `cause` (`ON_START`, `AFTER_MISSION` et `afterMissionTitle`, `MANUAL`, `CHAT_KEYWORD` et `user`, `keyword`) ; une validation : `user` | le maître du jeu | les fonctions |
-| `games/{gameId}/hints/{hintId}` | `type` (`TEXT` ; l'image vient au lot 9b, et l'app ignore un type qu'elle ne connaît pas), `text` (1 à 1 000 caractères), `sentAt` (horodatage serveur) : un indice envoyé par le maître du jeu | les membres de la partie | les fonctions |
+| `games/{gameId}/hints/{hintId}` | `type` (`TEXT` ou `IMAGE` ; l'app ignore un type qu'elle ne connaît pas), `text` (1 à 1 000 caractères ; la légende d'une image, qui peut être vide), `imagePath` (le chemin de l'image dans Storage, ou `null`), `sentAt` (horodatage serveur) : un indice envoyé par le maître du jeu | les membres de la partie | les fonctions |
+| `games/{gameId}/hintUploads/{hintId}` | `createdAt` : un indice image réservé, dont le maître du jeu peut envoyer l'image dans Storage ; retiré à l'envoi de l'indice | personne (les règles de Storage le lisent) | les fonctions |
 | `games/{gameId}/players/{uid}` | `username`, `avatarId`, `joinedAt` : un joueur, le maître du jeu à part | les membres de la partie | les fonctions |
 | `games/{gameId}/private/access` | `excludedIds` : les joueurs exclus, que le code ne laisse plus entrer | personne | les fonctions |
 | `joinCodes/{code}` | `gameId`, `createdAt` : l'index d'unicité des codes de partie | personne | les fonctions |
@@ -108,7 +109,23 @@ crée (voir [ROADMAP.md](../ROADMAP.md)).
 - **Le code** a 6 caractères tirés de `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (ni 0, O, 1, I ni L). Il est
   libéré quand la partie est supprimée.
 
-Storage refuse tout accès client : les images des indices ouvriront leurs chemins au lot 9b.
+Storage n'ouvre qu'un chemin, `games/{gameId}/hints/{hintId}.jpg`, l'image d'un indice : écrite une
+fois par le maître du jeu, un JPEG de 3 Mo au plus, quand l'indice est réservé
+(`hintUploads/{hintId}`) et pas encore envoyé ; lue par les membres ; supprimée par les fonctions
+seules. Les règles lisent la partie dans Firestore (`firestore.get`, `firestore.exists`). Un envoi
+par-dessus une image déjà là se lit comme une création : la règle exige `resource == null`. Tout
+autre chemin est refusé.
+
+- **Pourquoi une réservation** : les règles de Storage ne savent pas compter. Sans elle, un maître du
+  jeu (un invité qui crée une partie) pourrait envoyer autant de fichiers qu'il veut hors de tout
+  indice. Réservé par le serveur et compté dans les 100 indices, un identifiant permet une image, une
+  seule fois.
+- **Les images partent avec leur indice et leur partie** : `deleteHint` supprime le document, puis
+  l'image (un fichier déjà absent n'est pas une erreur) ; la suppression d'une partie retire tout
+  ce qui commence par `games/{gameId}/`, barre finale comprise, après `recursiveDelete`. Relancée,
+  elle reprend où elle s'était arrêtée.
+- **Sur les émulateurs**, le bucket par défaut est `demo-escapy.appspot.com`, pour les fonctions comme
+  pour l'app.
 
 ### Fonctions
 
@@ -136,8 +153,9 @@ Toutes exigent un utilisateur connecté (sinon `unauthenticated`, raison `UNAUTH
 | `unlockMission` | `{ gameId, missionId }` | `{ unlocked: true }` | Débloque une mission d'une partie lancée, pour le maître du jeu. Sans effet sur une mission déjà débloquée |
 | `validateMission` | `{ gameId, missionId }` | `{ validated: true }` | Résout une mission d'une partie lancée à la place des joueurs, pour le maître du jeu, avec ce qui en découle (déblocages, victoire) |
 | `detectChatKeywords` | (déclenchée par un message du chat) | — | Débloque les missions dont un joueur vient d'écrire un mot-clé, partie en cours (voir plus haut) |
-| `sendHint` | `{ gameId, hintId, text }` | `{ hintId }` | Envoie un indice texte aux joueurs d'une partie lancée, en cours ou en pause, pour le maître du jeu. L'app choisit l'identifiant : un envoi renvoyé n'envoie rien deux fois. 1 à 1 000 caractères, ses lignes gardées ; 100 indices par partie |
-| `deleteHint` | `{ gameId, hintId }` | `{ deleted: true }` | Retire un indice envoyé par erreur, pour le maître du jeu, quel que soit l'état de la partie. Un indice déjà retiré n'est pas une erreur |
+| `reserveHintImage` | `{ gameId, hintId }` | `{ hintId }` | Réserve l'identifiant d'un indice image, pour le maître du jeu d'une partie lancée, avant l'envoi de son image dans Storage ; compté dans les 100 indices. Rappelée, la réservation reste |
+| `sendHint` | `{ gameId, hintId, text, hasImage }` | `{ hintId }` | Envoie un indice aux joueurs d'une partie lancée, en cours ou en pause, pour le maître du jeu : un texte de 1 à 1 000 caractères, ses lignes gardées, ou (`hasImage`) l'image déjà envoyée sous son identifiant réservé, avec une légende qui peut être vide. Le chemin de l'image vient des identifiants, jamais du client ; l'image doit être dans Storage, un JPEG de 3 Mo au plus. L'app choisit l'identifiant : un envoi renvoyé n'envoie rien deux fois. 100 indices par partie |
+| `deleteHint` | `{ gameId, hintId }` | `{ deleted: true }` | Retire un indice envoyé par erreur, et son image, pour le maître du jeu, quel que soit l'état de la partie. Un indice déjà retiré n'est pas une erreur |
 | `submitAnswer` | `{ gameId, missionId, answer }` | `{ correct }` | La réponse d'un membre à une mission débloquée d'une partie qui tourne : juste, elle résout la mission ; fausse, elle compte dans les 10 de la minute. Une mission déjà résolue répond juste. 200 caractères au plus |
 
 Une fonction planifiée, `deleteStaleGames`, supprime toutes les heures les parties encore en attente
@@ -192,7 +210,8 @@ raison en exception typée (voir [ADR-0005](../adr/0005-le-contrat-des-callables
 | `TOO_MANY_MISSIONS` | `resource-exhausted` | Une trente et unième mission dans la partie |
 | `TOO_MANY_ANSWERS` | `resource-exhausted` | Plus de 10 réponses en une minute à une mission : les joueurs réessaient plus tard |
 | `HINT_INVALID` | `invalid-argument` | Un indice vide, ou de plus de 1 000 caractères |
-| `TOO_MANY_HINTS` | `resource-exhausted` | Un cent unième indice dans la partie |
+| `TOO_MANY_HINTS` | `resource-exhausted` | Un cent unième indice dans la partie, réservé ou envoyé |
+| `HINT_IMAGE_MISSING` | `failed-precondition` | Un indice image envoyé sans réservation, ou dont l'image n'est pas dans Storage (absente, trop lourde, pas un JPEG) |
 
 ### Émulateur Firebase
 

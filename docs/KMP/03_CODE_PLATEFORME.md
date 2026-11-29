@@ -95,7 +95,7 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Ouvrir l'app par le lien d'une partie | App Links | Universal Links | hôtes + route | 6 |
 | Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
 | Son et vibration à la réception d'un indice | Son de notification (`RingtoneManager`, muet si le téléphone l'est) et deux impulsions (`Vibrator`, permission `VIBRATE`), livré ; à entendre et sentir sur un appareil | `AudioServicesPlayAlertSound` (son et vibration, vibration seule en silencieux), livré ; à vérifier sur un appareil | interface `HintAlert` | 9a |
-| Choisir une image pour un indice | Photo Picker | `PHPickerViewController` | `expect` composable | 9 |
+| Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
 | Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
 | Notifications push | Firebase Messaging | Firebase Messaging, APNs | à décider | 12 |
@@ -111,6 +111,27 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
   de sonnerie coupe, iOS remplace le son par la vibration.
 - Le son et la vibration ne se voient pas sur une capture : un log (`A hint arrived`) prouve l'appel
   sur un émulateur, l'effet se vérifie sur un appareil.
+
+### L'image d'un indice
+
+- `rememberImagePicker` (`platform/image/`) ouvre la galerie ou l'appareil photo, et rend un JPEG
+  redressé, réduit à `HINT_IMAGE_MAX_SIDE` (1 600 px) sur son plus grand côté, encodé à nouveau
+  (`HINT_IMAGE_QUALITY`, 80) : réencodé depuis ses pixels, il ne garde aucune métadonnée, ni le lieu
+  de la photo ni sa date. Un abandon ne dit rien ; une image illisible ou la caméra refusée rendent
+  un `ImagePickerFailure`, que le dialogue affiche.
+- Android : le Photo Picker ne demande aucune permission. L'appareil photo, si : l'app déclare
+  `CAMERA` pour le QR code, et l'application photo du système exige alors la permission accordée.
+  La photo s'écrit dans le cache (`hint_photos/`), partagée par un `FileProvider` dont l'autorité
+  suit l'identifiant de l'app (`${applicationId}.hintphotos`) : le build debug a le sien. L'image se
+  décode d'abord à une taille proche de la cible (`inSampleSize`), puis se redresse selon son
+  orientation EXIF.
+- iOS : `PHPickerViewController` ne demande aucune autorisation ; l'image se charge par ses données
+  (`public.image`, HEIC compris). `UIImagePickerController` prend la photo, après la permission de la
+  caméra (`NSCameraUsageDescription`, qui mentionne aussi la photo d'un indice). Leurs délégués sont
+  gardés par le sélecteur tant qu'ils s'affichent : UIKit ne les tient que faiblement. L'image se
+  redessine à sa taille (`UIGraphicsImageRenderer`), ce qui la redresse.
+- Les octets choisis restent dans le ViewModel, jamais dans l'état sauvegardé de la Route
+  (`rememberSaveable`), dont la taille est limitée.
 
 ### La caméra du QR code
 
