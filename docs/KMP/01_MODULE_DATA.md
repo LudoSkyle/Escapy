@@ -147,7 +147,8 @@ internal expect val platformDataModule: Module
   JavaScript, lui, les publie). D'où trois règles : l'accueil n'observe que lorsqu'il est affiché
   (`SharingStarted.WhileSubscribed()`), et relit en revenant ; un écran qui fait partir
   l'utilisateur (quitter, annuler) arrête d'abord ses écoutes de la partie ; une liste se lit dans
-  des documents que l'utilisateur garde le droit de lire.
+  des documents que l'utilisateur garde le droit de lire. Ce que seul le maître du jeu lit (les
+  missions complètes, le journal) n'est écouté que par son app, une fois son rôle connu.
 
 ### Cloud Functions
 

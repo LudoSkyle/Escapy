@@ -1,8 +1,7 @@
 ## Missions
 
 Une mission est une épreuve que les joueurs résolvent dans l'app. Ce document fixe ses règles. Tout
-est codé depuis le lot 8a, sauf le déclencheur par mot-clé du chat et le journal des tentatives,
-qui arrivent au lot 8b (voir [../ROADMAP.md](../ROADMAP.md)). Le contrat des fonctions est dans
+est codé (lots 8a et 8b, voir [../ROADMAP.md](../ROADMAP.md)). Le contrat des fonctions est dans
 [../Backend/README.md](../Backend/README.md).
 
 **Toute la logique d'une mission vit sur le serveur** (voir
@@ -32,7 +31,7 @@ modifié ne peut donc ni lire une réponse ni voir une mission avant l'heure.
 | `MANUAL` | quand le MJ la débloque |
 | `ON_START` | au lancement de la partie |
 | `AFTER_MISSION(missionId)` | quand la mission ciblée est réussie |
-| `CHAT_KEYWORD(mots)` | quand un des mots ou une des phrases est écrit dans le chat (même normalisation que `TEXT`) |
+| `CHAT_KEYWORD(mots)` | quand un joueur écrit un des mots ou une des phrases dans le chat, partie en cours |
 
 Le MJ peut toujours débloquer une mission à la main, quel que soit son déclencheur, et la valider à
 la place des joueurs s'ils ont trouvé « en vrai ».
@@ -44,6 +43,13 @@ la place des joueurs s'ils ont trouvé « en vrai ».
   déjà passé (au lancement, ou après une mission déjà réussie).
 - Supprimer une mission fait passer celles qui la suivaient en déblocage manuel.
 - 30 missions par partie au plus.
+- **Un mot-clé du chat** se trouve en mots entiers, normalisé comme une réponse `TEXT`, apostrophes
+  et traits d'union comptés comme des espaces : « l'escalier » contient « escalier », « peu importe »
+  ne contient pas « porte », une phrase se trouve dans l'ordre où elle est écrite. Seuls les
+  messages des joueurs comptent : un indice du MJ qui cite le mot ne débloque rien par accident. Un
+  message écrit pendant une pause ne débloque rien, comme une réponse y est refusée. Une mission a de
+  1 à 10 mots-clés, de 50 caractères au plus. Un mot-clé déjà écrit avant que la mission ne soit
+  créée ne compte pas : seul un nouveau message la débloque.
 
 ### États
 
@@ -60,8 +66,15 @@ sur le temps ou à la main.
 ### Anti-force brute
 
 10 réponses par minute et par mission au plus, tous joueurs confondus, côté serveur : une réponse
-fausse compte. Une partie en pause refuse les réponses. Les tentatives apparaîtront dans le journal
-du MJ (lot 8b).
+fausse compte. Une partie en pause refuse les réponses.
+
+### Journal du MJ
+
+Le MJ lit le journal de la partie, dans un écran à part ouvert depuis son écran de jeu : chaque
+réponse envoyée (qui, le texte, juste ou fausse), chaque mission débloquée et pourquoi (au lancement,
+après une autre, à la main, par un mot-clé et qui l'a écrit), chaque validation, avec l'heure. Les
+joueurs ne le lisent pas : il contient les réponses tentées. Le journal complet de la partie (indices,
+temps ajouté, fin) viendra en v1.1.
 
 ### Latence
 

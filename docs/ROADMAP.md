@@ -34,9 +34,9 @@ Chaque lot est livré par une pull request vers `develop` (voir la section Git d
 - [x] Minuteur tenu par le serveur, le même chez tous : pause, reprise, ajout de temps
 - [x] Chat écrit entre le maître du jeu et les joueurs
 - [ ] Écran d'histoire d'intro, au lancement, tiré du scénario (lot 10)
-- [ ] Missions « code » et « mot ou phrase », avec leurs déclencheurs : manuel, dès le début, après
+- [x] Missions « code » et « mot ou phrase », avec leurs déclencheurs : manuel, dès le début, après
       une autre mission, mot ou phrase écrit dans le chat (voir
-      [Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md)) ; tout sauf le mot-clé du chat (lot 8b)
+      [Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md))
 - [ ] Indices envoyés à tout moment : texte et image (v1), audio (v1.1)
 - [x] Fin de partie : victoire, défaite ou fin manuelle, et son récapitulatif
 - [ ] Scénarios : une partie préparée et réutilisable, gardée un temps limité
@@ -301,6 +301,30 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
            tourne à la fois
    - 8b, **le chat et le journal** : le déclencheur par mot-clé du chat, et le journal des tentatives
      côté maître du jeu.
+     - [x] `detectChatKeywords`, déclenchée par chaque message du chat : un mot-clé d'une mission
+           verrouillée, écrit par un joueur pendant que la partie tourne, la débloque ; en mots
+           entiers, sans casse ni accents, apostrophes et traits d'union à part (« l'escalier »
+           contient « escalier », « importe » ne contient pas « porte ») ; ni le maître du jeu, ni un
+           message écrit en pause (`runningSince`, l'heure de la dernière reprise) ; 1 à 10 mots-clés
+           de 50 caractères par mission
+     - [x] Le journal (`games/{g}/events`, lu par le maître du jeu seul) : chaque réponse (qui, le
+           texte, juste ou fausse), chaque mission débloquée et pourquoi (au lancement, après une
+           autre, à la main, par un mot-clé et qui l'a écrit), chaque validation ; à l'heure du
+           serveur, une microseconde entre deux entrées d'une même transaction pour garder leur ordre
+     - [x] App : « Quand un joueur l'écrit dans le chat » et ses mots-clés dans l'écran Mission ;
+           écran Journal, ouvert par une carte de l'écran de jeu du maître du jeu (en jeu et au
+           récapitulatif) qui montre la dernière entrée ; l'heure de chaque entrée, à l'heure de
+           l'appareil (kotlinx-datetime)
+     - [x] Vérifié contre les émulateurs sur un émulateur Android (API 36), en français : le maître
+           du jeu dans l'app face à un joueur joué par un script (une mission à deux mots-clés créée,
+           rouverte et changée, une autre supprimée ; « escalier » écrit en pause ne débloque rien,
+           même traité après la reprise, une réponse en pause refusée ; « peu importe » ne débloque
+           rien, « Regardez sous l'Escalier ! » débloque ; la carte du journal en direct, une réponse
+           fausse puis juste, la victoire, l'écran Journal avec ses heures) ; une mission ajoutée en
+           jeu, aussitôt en cours ; puis le joueur dans l'app face à un maître du jeu joué par un
+           script : le refus en pause et le refus de la onzième réponse de la minute, affichés
+     - [ ] Non vérifié sur iOS (l'éditeur, le journal) : un seul simulateur ou émulateur tourne à la
+           fois
 9. **Indices** : texte et image (Storage), avec la progression de l'envoi côté maître du jeu.
 10. **Scénarios** : éditeur, expiration (TTL), créer une partie depuis un scénario ; l'histoire
     d'intro, affichée au lancement, vient du scénario.

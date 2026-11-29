@@ -84,6 +84,7 @@ Communes (`commonMain`), en place :
 | Sérialisation | kotlinx-serialization (routes de navigation ; requêtes et réponses des callables, documents Firestore à venir) |
 | Coroutines | kotlinx-coroutines |
 | QR code affiché | qrose |
+| Heure du jour affichée | kotlinx-datetime (fuseau de l'appareil), dans `shared` ; les durées et les instants viennent de `kotlin.time` |
 | Logs | Kermit (`Logger`). Sur Android, `EscapyApplication` n'écrit dans logcat qu'en debug, et rien en release tant que la remontée des crashs n'est pas branchée ; sur iOS, l'écrivain par défaut de Kermit |
 
 Android (`androidApp`) : `activity-compose`, `core-splashscreen`, le plugin Google Services (appliqué
@@ -98,7 +99,6 @@ Prévues, ajoutées avec le lot qui en a besoin (et retirées du catalogue si el
 | Besoin | Bibliothèque envisagée | Lot |
 |---|---|---|
 | Préférences locales | DataStore Preferences (multiplateforme) | quand un réglage local apparaît |
-| Dates, durées | kotlinx-datetime, `kotlin.time` | 6, 7 |
 | Images (avatars, indices) | Coil 3 | 5, 9 |
 | Appel d'une API HTTP (le dépôt GitHub de l'À propos) | Ktor | 5 |
 | Remontée des crashs | Crashlytics, branché sur Kermit | 11 |
