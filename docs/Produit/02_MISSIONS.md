@@ -43,8 +43,9 @@ la place des joueurs s'ils ont trouvé « en vrai ».
   déjà passé (au lancement, ou après une mission déjà réussie).
 - Supprimer une mission fait passer celles qui la suivaient en déblocage manuel.
 - 30 missions par partie au plus.
-- **Un mot-clé du chat** se trouve en mots entiers, normalisé comme une réponse `TEXT`, apostrophes
-  et traits d'union comptés comme des espaces : « l'escalier » contient « escalier », « peu importe »
+- **Un mot-clé du chat** se trouve en mots entiers, normalisé comme une réponse `TEXT`, tout ce qui
+  n'est ni lettre ni chiffre compté comme un espace (apostrophes, traits d'union, points de
+  suspension, guillemets, barres) : « l'escalier » et « escalier… » contiennent « escalier », « peu importe »
   ne contient pas « porte », une phrase se trouve dans l'ordre où elle est écrite. Seuls les
   messages des joueurs comptent : un indice du MJ qui cite le mot ne débloque rien par accident. Un
   message écrit pendant une pause ne débloque rien, comme une réponse y est refusée. Une mission a de

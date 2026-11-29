@@ -303,8 +303,8 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
      côté maître du jeu.
      - [x] `detectChatKeywords`, déclenchée par chaque message du chat : un mot-clé d'une mission
            verrouillée, écrit par un joueur pendant que la partie tourne, la débloque ; en mots
-           entiers, sans casse ni accents, apostrophes et traits d'union à part (« l'escalier »
-           contient « escalier », « importe » ne contient pas « porte ») ; ni le maître du jeu, ni un
+           entiers, sans casse ni accents, tout ce qui n'est ni lettre ni chiffre à part (« l'escalier »
+           et « escalier… » contiennent « escalier », « importe » ne contient pas « porte ») ; ni le maître du jeu, ni un
            message écrit en pause (`runningSince`, l'heure de la dernière reprise) ; 1 à 10 mots-clés
            de 50 caractères par mission
      - [x] Le journal (`games/{g}/events`, lu par le maître du jeu seul) : chaque réponse (qui, le
@@ -317,8 +317,9 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
            l'appareil (kotlinx-datetime)
      - [x] Vérifié contre les émulateurs sur un émulateur Android (API 36), en français : le maître
            du jeu dans l'app face à un joueur joué par un script (une mission à deux mots-clés créée,
-           rouverte et changée, une autre supprimée ; « escalier » écrit en pause ne débloque rien,
-           même traité après la reprise, une réponse en pause refusée ; « peu importe » ne débloque
+           rouverte et changée, une autre supprimée ; « escalier » écrit en pause ne débloque rien
+           (traité après la reprise, il reste sans effet : vérifié par les tests du backend), une
+           réponse en pause refusée ; « peu importe » ne débloque
            rien, « Regardez sous l'Escalier ! » débloque ; la carte du journal en direct, une réponse
            fausse puis juste, la victoire, l'écran Journal avec ses heures) ; une mission ajoutée en
            jeu, aussitôt en cours ; puis le joueur dans l'app face à un maître du jeu joué par un
