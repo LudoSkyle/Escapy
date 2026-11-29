@@ -7,8 +7,11 @@ export const HINTS = "hints";
 /** What a hint holds: a text, or an image with a text that may be empty. An app ignores a kind it does not know. */
 export type HintType = "TEXT" | "IMAGE";
 
-/** The hints whose image the game master may send, reserved by the server: the Storage rules read them. */
-export const HINT_UPLOADS = "hintUploads";
+/**
+ * The field of a game listing the hints whose image the game master may send, reserved by the server:
+ * the Storage rules read it in the game itself, for they read two documents at most.
+ */
+export const PENDING_HINT_IMAGES = "pendingHintImages";
 
 /** The largest image of a hint, as the Storage rules allow it: the app sends it compressed, far smaller. */
 export const HINT_IMAGE_MAX_BYTES = 3 * 1024 * 1024;
@@ -30,10 +33,6 @@ export function hintImagePath(gameId: string, hintId: string): string {
 /** Everything a game keeps in Storage, its trailing slash included: no other game shares it. */
 export function gameFilesPrefix(gameId: string): string {
   return `games/${gameId}/`;
-}
-
-export function hintUploadOf(game: DocumentReference, hintId: string): DocumentReference {
-  return game.collection(HINT_UPLOADS).doc(hintId);
 }
 
 /** The id of a hint, chosen by the app so that a hint sent again is sent once. */

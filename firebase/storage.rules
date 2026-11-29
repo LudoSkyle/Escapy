@@ -1,6 +1,7 @@
 rules_version = '2';
 
-// The images of the hints only; everything else is refused.
+// The images of the hints, of a game and of a scenario; everything else is refused. A rule reads two
+// Firestore documents at most, as Storage allows: what it checks lives in the game or the scenario.
 // Tested in functions/test/storageRules.test.ts.
 service firebase.storage {
   match /b/{bucket}/o {
@@ -8,21 +9,50 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/games/$(gameId)).data;
     }
 
-    // games/{gameId}/hints/{hintId}.jpg: the image of a hint. The game master sends it once the
-    // server reserved its id (reserveHintImage, counted with the hints of the game), and before the
-    // hint is sent: an image sent is never replaced. The members read it; the functions delete it.
-    match /games/{gameId}/hints/{fileName} {
-      allow read: if request.auth != null && request.auth.uid in game(gameId).memberIds;
-      // Never over an image already there: an overwrite reads as a creation
-      allow create: if request.auth != null
-        && resource == null
-        && fileName.matches('[A-Za-z0-9_-]{1,64}[.]jpg')
-        && request.auth.uid == game(gameId).masterId
-        && firestore.exists(/databases/(default)/documents/games/$(gameId)/hintUploads/$(fileName.split('[.]')[0]))
-        && !firestore.exists(/databases/(default)/documents/games/$(gameId)/hints/$(fileName.split('[.]')[0]))
+    function scenario(scenarioId) {
+      return firestore.get(/databases/(default)/documents/scenarios/$(scenarioId)).data;
+    }
+
+    function hintIdOf(fileName) {
+      return fileName.split('[.]')[0];
+    }
+
+    function isHintImage(fileName) {
+      return fileName.matches('[A-Za-z0-9_-]{1,64}[.]jpg')
         && request.resource.size <= 3 * 1024 * 1024
         && request.resource.contentType == 'image/jpeg';
-      allow update, delete: if false;
+    }
+
+    // games/{gameId}/hints/{hintId}.jpg: the image of a hint. The game master sends it once the
+    // server reserved its id (reserveHintImage, listed in the game until the hint is sent), never
+    // over another (an overwrite reads as a creation); an image prepared in a scenario is copied here
+    // by the functions. A member reads it once its hint is sent, the game master always; nobody lists
+    // the folder, where images wait unsent. The functions delete it.
+    match /games/{gameId}/hints/{fileName} {
+      allow get: if request.auth != null
+        && (request.auth.uid == game(gameId).masterId
+          || (request.auth.uid in game(gameId).memberIds
+            && firestore.exists(/databases/(default)/documents/games/$(gameId)/hints/$(hintIdOf(fileName)))));
+      allow create: if request.auth != null
+        && resource == null
+        && isHintImage(fileName)
+        && request.auth.uid == game(gameId).masterId
+        && hintIdOf(fileName) in game(gameId).get('pendingHintImages', []);
+      allow list, update, delete: if false;
+    }
+
+    // scenarios/{scenarioId}/hints/{hintId}.jpg: the image of a hint prepared in a scenario, sent by
+    // its owner once the server reserved it, before the scenario expires; read by its owner only. The
+    // functions delete it, and copy it into the games made from the scenario.
+    match /scenarios/{scenarioId}/hints/{fileName} {
+      allow get: if request.auth != null && request.auth.uid == scenario(scenarioId).ownerId;
+      allow create: if request.auth != null
+        && resource == null
+        && isHintImage(fileName)
+        && request.auth.uid == scenario(scenarioId).ownerId
+        && scenario(scenarioId).expiresAt > request.time
+        && hintIdOf(fileName) in scenario(scenarioId).get('pendingHintImages', []);
+      allow list, update, delete: if false;
     }
 
     match /{allPaths=**} {

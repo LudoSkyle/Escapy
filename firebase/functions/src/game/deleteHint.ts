@@ -2,7 +2,8 @@ import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { deleteFile } from "../core/storage";
 import { validateGameId } from "./game";
-import { hintImagePath, hintOf, hintUploadOf, validateHintId } from "./hint";
+import { FieldValue } from "firebase-admin/firestore";
+import { hintImagePath, hintOf, PENDING_HINT_IMAGES, validateHintId } from "./hint";
 import { onGame } from "./timer";
 
 /**
@@ -18,7 +19,7 @@ export const deleteHint = onCall(async (request): Promise<{ deleted: true }> => 
 
   await onGame(uid, gameId, true, ({ transaction, game }) => {
     transaction.delete(hintOf(game, hintId));
-    transaction.delete(hintUploadOf(game, hintId));
+    transaction.update(game, { [PENDING_HINT_IMAGES]: FieldValue.arrayRemove(hintId) });
   });
   // The document first: the players stop seeing the hint before its image goes
   await deleteFile(hintImagePath(gameId, hintId));
