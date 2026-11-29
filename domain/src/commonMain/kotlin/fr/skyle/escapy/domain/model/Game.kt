@@ -19,6 +19,8 @@ data class Game(
     val timer: GameTimer,
     // Once the game is over
     val end: GameEnd?,
+    // The intro of the scenario the game was made from, once it started
+    val intro: String?,
 ) {
     val isMaster: Boolean
         get() = master.isCurrentUser

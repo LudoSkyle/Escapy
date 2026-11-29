@@ -39,6 +39,7 @@ internal fun StoredGame.toGame(currentUserId: String): Game =
         end = result?.toGameResult()?.let { gameResult ->
             GameEnd(result = gameResult, played = (playedMs ?: 0L).milliseconds)
         },
+        intro = intro,
     )
 
 internal fun StoredMember.toGameMember(currentUserId: String): GameMember =

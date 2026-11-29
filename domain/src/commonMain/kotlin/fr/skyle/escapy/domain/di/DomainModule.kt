@@ -78,6 +78,18 @@ import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
 import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.WatchScenariosUseCase
+import fr.skyle.escapy.domain.usecase.scenario.WatchScenariosUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.profile.EnsureProfileUseCase
@@ -150,6 +162,12 @@ val domainModule = module {
     factoryOf(::ValidateMissionUseCaseImpl) bind ValidateMissionUseCase::class
     factoryOf(::WatchMissionsUseCaseImpl) bind WatchMissionsUseCase::class
     factoryOf(::WatchJournalUseCaseImpl) bind WatchJournalUseCase::class
+    factoryOf(::WatchScenariosUseCaseImpl) bind WatchScenariosUseCase::class
+    factoryOf(::WatchScenarioUseCaseImpl) bind WatchScenarioUseCase::class
+    factoryOf(::SaveScenarioUseCaseImpl) bind SaveScenarioUseCase::class
+    factoryOf(::DeleteScenarioUseCaseImpl) bind DeleteScenarioUseCase::class
+    factoryOf(::SaveScenarioMissionUseCaseImpl) bind SaveScenarioMissionUseCase::class
+    factoryOf(::DeleteScenarioMissionUseCaseImpl) bind DeleteScenarioMissionUseCase::class
     factoryOf(::WatchHintsUseCaseImpl) bind WatchHintsUseCase::class
     factoryOf(::SendHintUseCaseImpl) bind SendHintUseCase::class
     factoryOf(::DeleteHintUseCaseImpl) bind DeleteHintUseCase::class

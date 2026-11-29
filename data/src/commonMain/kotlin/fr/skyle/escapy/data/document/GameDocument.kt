@@ -20,6 +20,8 @@ internal data class GameDocument(
     val addedMinutes: Int = 0,
     // Once the game is over
     val result: String? = null,
+    // The intro of the scenario the game was made from, once the game started
+    val intro: String? = null,
     val playedMs: Long? = null,
 )
 

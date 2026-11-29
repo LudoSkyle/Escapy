@@ -17,6 +17,8 @@ import fr.skyle.escapy.data.repository.journal.api.JournalRepository
 import fr.skyle.escapy.data.repository.mission.MissionRepositoryImpl
 import fr.skyle.escapy.data.repository.mission.api.MissionRepository
 import fr.skyle.escapy.data.repository.profile.ProfileRepositoryImpl
+import fr.skyle.escapy.data.repository.scenario.ScenarioRepositoryImpl
+import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
 import fr.skyle.escapy.data.repository.profile.api.ProfileRepository
 import fr.skyle.escapy.data.repository.session.SessionRepositoryImpl
 import fr.skyle.escapy.data.repository.session.api.SessionRepository
@@ -38,6 +40,7 @@ val dataModule = module {
     singleOf(::MissionRepositoryImpl) bind MissionRepository::class
     singleOf(::JournalRepositoryImpl) bind JournalRepository::class
     singleOf(::HintRepositoryImpl) bind HintRepository::class
+    singleOf(::ScenarioRepositoryImpl) bind ScenarioRepository::class
 }
 
 // What each platform answers differently, such as which Firebase app to call

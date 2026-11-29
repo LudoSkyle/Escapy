@@ -19,6 +19,8 @@ data class StoredGame(
     val addedMinutes: Int,
     val result: String?,
     val playedMs: Long?,
+    // The intro of the scenario of the game, shown once it started; null otherwise
+    val intro: String?,
 )
 
 /** A member of a game: their id, and the name and avatar copied from their profile. */
