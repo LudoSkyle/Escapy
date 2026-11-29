@@ -34,7 +34,8 @@ export type FailureReason =
   | "TOO_MANY_MISSIONS"
   | "TOO_MANY_ANSWERS"
   | "HINT_INVALID"
-  | "TOO_MANY_HINTS";
+  | "TOO_MANY_HINTS"
+  | "HINT_IMAGE_MISSING";
 
 export function failure(code: FunctionsErrorCode, reason: FailureReason, message: string): HttpsError {
   return new HttpsError(code, message, { reason });

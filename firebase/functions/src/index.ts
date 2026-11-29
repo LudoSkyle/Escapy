@@ -21,6 +21,7 @@ export { joinGame } from "./game/joinGame";
 export { kickPlayer } from "./game/kickPlayer";
 export { leaveGame } from "./game/leaveGame";
 export { pauseGame } from "./game/pauseGame";
+export { reserveHintImage } from "./game/reserveHintImage";
 export { resumeGame } from "./game/resumeGame";
 export { saveMission } from "./game/saveMission";
 export { sendHint } from "./game/sendHint";

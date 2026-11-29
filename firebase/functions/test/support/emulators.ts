@@ -3,10 +3,14 @@ import { Auth, connectAuthEmulator, getAuth } from "firebase/auth";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
 import { getApps as getAdminApps, initializeApp as initializeAdminApp } from "firebase-admin/app";
 import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
+import { getStorage as getAdminStorage } from "firebase-admin/storage";
+import { connectStorageEmulator, FirebaseStorage, getStorage } from "firebase/storage";
 
 /** The demo project of the emulators: it needs no credentials and can never reach the real one. */
 export const PROJECT_ID = "demo-escapy";
 export const REGION = "europe-west1";
+/** The default bucket of the demo project, the one the functions use on the emulators. */
+export const BUCKET = `${PROJECT_ID}.appspot.com`;
 
 /**
  * The port of an emulator, from the host emulators:exec gives the tests, or the port of
@@ -26,6 +30,7 @@ export const FUNCTIONS_PORT = Number(process.env.ESCAPY_FUNCTIONS_EMULATOR_PORT 
 export interface TestClient {
   app: FirebaseApp;
   auth: Auth;
+  storage: FirebaseStorage;
   call<T = unknown>(name: string, data?: unknown): Promise<T>;
   close(): Promise<void>;
 }
@@ -33,14 +38,17 @@ export interface TestClient {
 let clientCount = 0;
 
 export function newClient(): TestClient {
-  const app = initializeApp({ projectId: PROJECT_ID, apiKey: "demo-api-key" }, `client-${clientCount++}`);
+  const app = initializeApp({ projectId: PROJECT_ID, apiKey: "demo-api-key", storageBucket: BUCKET }, `client-${clientCount++}`);
   const auth = getAuth(app);
   connectAuthEmulator(auth, `http://127.0.0.1:${AUTH_PORT}`, { disableWarnings: true });
   const functions = getFunctions(app, REGION);
   connectFunctionsEmulator(functions, "127.0.0.1", FUNCTIONS_PORT);
+  const storage = getStorage(app);
+  connectStorageEmulator(storage, "127.0.0.1", STORAGE_PORT);
   return {
     app,
     auth,
+    storage,
     async call<T>(name: string, data?: unknown): Promise<T> {
       const result = await httpsCallable(functions, name)(data);
       return result.data as T;
@@ -51,10 +59,20 @@ export function newClient(): TestClient {
 
 /** The Admin SDK on the emulators (their hosts are set by emulators:exec), to check what was written. */
 export function adminFirestore() {
-  if (getAdminApps().length === 0) {
-    initializeAdminApp({ projectId: PROJECT_ID });
-  }
+  initializeAdmin();
   return getAdminFirestore();
+}
+
+/** The bucket of the emulators, through the Admin SDK, to check what was stored. */
+export function adminBucket() {
+  initializeAdmin();
+  return getAdminStorage().bucket(BUCKET);
+}
+
+function initializeAdmin() {
+  if (getAdminApps().length === 0) {
+    initializeAdminApp({ projectId: PROJECT_ID, storageBucket: BUCKET });
+  }
 }
 
 /** Deletes every document and every account of the emulators, between two tests. */
