@@ -52,6 +52,12 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // The hints the game master sent: read by every member, written by the functions only
+      match /hints/{hintId} {
+        allow read: if request.auth != null && request.auth.uid in game(gameId).data.memberIds;
+        allow write: if false;
+      }
+
       // The missions as the game master wrote them, answers and locked ones included: for the game
       // master only. The app opens this observation for them only, a refusal elsewhere would leave
       // the Android SDK late on the other observations (see docs/KMP/01_MODULE_DATA.md)

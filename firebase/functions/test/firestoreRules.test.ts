@@ -261,6 +261,7 @@ describe("missions", () => {
       await setDoc(doc(firestore, "games/manor/masterMissions/safe"), { title: "Le coffre", answers: ["0427"], state: "ACTIVE" });
       await setDoc(doc(firestore, "games/manor/missions/safe"), { title: "Le coffre", state: "ACTIVE" });
       await setDoc(doc(firestore, "games/manor/events/first"), { type: "ANSWER", answer: "0427", correct: true });
+      await setDoc(doc(firestore, "games/manor/hints/first"), { type: "TEXT", text: "Regardez sous le tapis" });
     });
   });
 
@@ -283,6 +284,21 @@ describe("missions", () => {
     const carol = testEnv.authenticatedContext("carol").firestore();
     await assertFails(getDoc(doc(carol, "games/manor/masterMissions/safe")));
     await assertFails(getDocs(collection(testEnv.unauthenticatedContext().firestore(), "games/manor/masterMissions")));
+  });
+
+  test("the members read the hints, and nobody writes one, not even the game master", async () => {
+    const bob = testEnv.authenticatedContext("bob").firestore();
+    await assertSucceeds(getDocs(collection(bob, "games/manor/hints")));
+    await assertSucceeds(getDoc(doc(bob, "games/manor/hints/first")));
+    await assertFails(setDoc(doc(bob, "games/manor/hints/fake"), { type: "TEXT", text: "Hack" }));
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    await assertSucceeds(getDocs(collection(alice, "games/manor/hints")));
+    await assertFails(setDoc(doc(alice, "games/manor/hints/fake"), { type: "TEXT", text: "Hack" }));
+    await assertFails(deleteDoc(doc(alice, "games/manor/hints/first")));
+    const carol = testEnv.authenticatedContext("carol").firestore();
+    await assertFails(getDocs(collection(carol, "games/manor/hints")));
+    await assertFails(getDocs(collection(testEnv.authenticatedContext("dave").firestore(), "games/manor/hints")));
+    await assertFails(getDocs(collection(testEnv.unauthenticatedContext().firestore(), "games/manor/hints")));
   });
 
   test("only the game master reads the journal, and nobody writes it", async () => {
