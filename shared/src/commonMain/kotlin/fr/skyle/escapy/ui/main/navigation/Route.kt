@@ -24,8 +24,17 @@ sealed interface Route : NavKey {
     @Serializable
     data object Home : Route
 
+    /** A new game, from scratch or from a scenario of the user. */
     @Serializable
-    data object CreateGame : Route
+    data class CreateGame(val scenarioId: String? = null) : Route
+
+    /** The scenarios of the user, opened from home. */
+    @Serializable
+    data object Scenarios : Route
+
+    /** A scenario of the user to write: [scenarioId] is null for a new one. */
+    @Serializable
+    data class Scenario(val scenarioId: String?) : Route
 
     /** The camera, to join a game by its QR code. */
     @Serializable
@@ -35,13 +44,16 @@ sealed interface Route : NavKey {
     @Serializable
     data class WaitingRoom(val gameId: String) : Route
 
-    /** A started game, then its end: the timer, and the recap once it is over. */
+    /**
+     * A started game, then its end: the timer, and the recap once it is over. [isLaunch] when opened
+     * as the game starts, from the waiting room: its intro shows full screen then, not when reopened.
+     */
     @Serializable
-    data class Play(val gameId: String) : Route
+    data class Play(val gameId: String, val isLaunch: Boolean = false) : Route
 
-    /** A mission of a game to write, for its game master: [missionId] is null for a new one. */
+    /** A mission of a game or of a scenario to write: [missionId] is null for a new one. */
     @Serializable
-    data class EditMission(val gameId: String, val missionId: String?) : Route
+    data class EditMission(val target: MissionTarget, val missionId: String?) : Route
 
     /** The chat of a game, opened from the game screen. */
     @Serializable

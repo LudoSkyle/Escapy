@@ -22,6 +22,7 @@ import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructureDefaul
 import fr.skyle.escapy.designsystem.core.snackbar.ESSnackbarState
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.designsystem.core.stepper.ESStepper
+import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.core.stepper.ESStepperDefaults
 import fr.skyle.escapy.designsystem.core.textfield.ESTextField
 import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
@@ -32,6 +33,8 @@ import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_create
 import fr.skyle.escapy.resources.action_create_game
 import fr.skyle.escapy.resources.create_game_duration
+import fr.skyle.escapy.resources.create_game_from_scenario
+import fr.skyle.escapy.resources.error_scenario_not_found
 import fr.skyle.escapy.resources.create_game_fewer_players
 import fr.skyle.escapy.resources.create_game_longer
 import fr.skyle.escapy.resources.create_game_max_players
@@ -76,6 +79,20 @@ fun CreateGameScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(ESTheme.spacing.l),
         ) {
+            if (uiState.isFromScenario) {
+                ESText(
+                    text = when {
+                        uiState.isScenarioMissing -> stringResource(Res.string.error_scenario_not_found)
+                        uiState.scenarioTitle != null -> stringResource(Res.string.create_game_from_scenario, uiState.scenarioTitle)
+                        else -> ""
+                    },
+                    style = ESTheme.typography.body,
+                    color = if (uiState.isScenarioMissing) ESTheme.colors.error else ESTheme.colors.textSecondary,
+                )
+
+                Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+            }
+
             ESTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = title,
@@ -133,7 +150,7 @@ fun CreateGameScreen(
                 onClick = onCreateClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = title.trim().length >= GameRules.TITLE_MIN_LENGTH || uiState.isCreating,
+                isEnabled = (title.trim().length >= GameRules.TITLE_MIN_LENGTH && !uiState.isScenarioMissing) || uiState.isCreating,
                 isLoading = uiState.isCreating,
             )
         }

@@ -151,17 +151,27 @@ class WaitingRoomViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = listOf("game"), actual = startGameUseCase.calls)
         assertFalse(viewModel.uiState.value.isStarting)
-        assertEquals(expected = WaitingRoomEvent.Started, actual = viewModel.event.first())
+        assertEquals(expected = WaitingRoomEvent.Started(isLaunch = true), actual = viewModel.event.first())
         assertNull(withTimeoutOrNull(1_000) { viewModel.event.first() })
     }
 
     @Test
-    fun `a player sees the game start`() = runTest {
+    fun `a player sees the game start as its launch`() = runTest {
+        // When
+        watchGameUseCase.states.emit(GameState.Available(game = game(isMaster = false), players = listOf(player)))
+        watchGameUseCase.states.emit(GameState.Available(game = game(isMaster = false, status = GameStatus.RUNNING), players = listOf(player)))
+
+        // Then
+        assertEquals(expected = WaitingRoomEvent.Started(isLaunch = true), actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a game opened once started is no launch`() = runTest {
         // When
         watchGameUseCase.states.emit(GameState.Available(game = game(isMaster = false, status = GameStatus.RUNNING), players = listOf(player)))
 
         // Then
-        assertEquals(expected = WaitingRoomEvent.Started, actual = viewModel.event.first())
+        assertEquals(expected = WaitingRoomEvent.Started(isLaunch = false), actual = viewModel.event.first())
     }
 
     @Test

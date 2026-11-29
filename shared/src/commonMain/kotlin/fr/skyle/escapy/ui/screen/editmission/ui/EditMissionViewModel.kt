@@ -7,9 +7,6 @@ import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.model.MissionDraft
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
-import fr.skyle.escapy.domain.usecase.mission.DeleteMissionUseCase
-import fr.skyle.escapy.domain.usecase.mission.SaveMissionUseCase
-import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.domain.validation.MissionRules
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
@@ -24,15 +21,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * A mission of a game as its game master writes it, new ([missionId] null) or to change, before the
- * game starts or while it is played. The other missions of the game are the ones it may follow.
+ * A mission as its game master writes it, new ([missionId] null) or to change: of a game, before it
+ * starts or while it is played, or of a scenario, before any game ([store]). The other missions are
+ * the ones it may follow.
  */
 class EditMissionViewModel(
-    private val gameId: String,
     private val missionId: String?,
-    private val watchMissionsUseCase: WatchMissionsUseCase,
-    private val saveMissionUseCase: SaveMissionUseCase,
-    private val deleteMissionUseCase: DeleteMissionUseCase,
+    private val store: MissionStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditMissionUIState(isNew = missionId == null))
@@ -46,7 +41,7 @@ class EditMissionViewModel(
 
     init {
         viewModelScope.launch {
-            watchMissionsUseCase(gameId = gameId, isMaster = true)
+            store.watchMissions()
                 .catch { exception ->
                     Logger.e(throwable = exception) { "Failed to read the missions" }
                 }
@@ -120,7 +115,7 @@ class EditMissionViewModel(
         viewModelScope.launch {
             _uiState.update { current -> current.copy(isSaving = true) }
             try {
-                saveMissionUseCase(gameId = gameId, draft = uiState.draft(missionId = missionId))
+                store.saveMission(draft = uiState.draft(missionId = missionId))
 
                 _event.send(EditMissionEvent.Closed)
             } catch (exception: CancellationException) {
@@ -141,7 +136,7 @@ class EditMissionViewModel(
         viewModelScope.launch {
             _uiState.update { current -> current.copy(isDeleting = true) }
             try {
-                deleteMissionUseCase(gameId = gameId, missionId = id)
+                store.deleteMission(missionId = id)
 
                 _event.send(EditMissionEvent.Closed)
             } catch (exception: CancellationException) {

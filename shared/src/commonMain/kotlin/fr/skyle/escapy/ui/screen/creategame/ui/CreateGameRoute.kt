@@ -12,12 +12,14 @@ import fr.skyle.escapy.ui.core.error.gameErrorMessages
 import fr.skyle.escapy.ui.core.event.ObserveEvents
 import fr.skyle.escapy.ui.screen.creategame.ui.CreateGameViewModel.CreateGameEvent
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun CreateGameRoute(
     navigateBack: () -> Unit,
     navigateToGame: (gameId: String) -> Unit,
-    viewModel: CreateGameViewModel = koinViewModel(),
+    scenarioId: String?,
+    viewModel: CreateGameViewModel = koinViewModel(key = "create/$scenarioId") { parametersOf(scenarioId) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var title by rememberSaveable { mutableStateOf("") }
@@ -27,6 +29,8 @@ fun CreateGameRoute(
     ObserveEvents(viewModel.event) { event ->
         when (event) {
             is CreateGameEvent.Created -> navigateToGame(event.gameId)
+            // Offered once, unless the user already wrote a title
+            is CreateGameEvent.TitleSuggested -> if (title.isBlank()) title = event.title.take(GameRules.TITLE_MAX_LENGTH)
             is CreateGameEvent.ShowError -> snackbarState.show(message = errorMessages.getValue(event.error))
         }
     }

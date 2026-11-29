@@ -9,16 +9,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
 import fr.skyle.escapy.ui.core.event.ObserveEvents
+import fr.skyle.escapy.ui.main.navigation.MissionTarget
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel.EditMissionEvent
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
 fun EditMissionRoute(
-    gameId: String,
+    target: MissionTarget,
     missionId: String?,
     navigateBack: () -> Unit,
-    viewModel: EditMissionViewModel = koinViewModel(key = "$gameId/$missionId") { parametersOf(gameId, missionId) },
+    viewModel: EditMissionViewModel = koinViewModel(key = "$target/$missionId") { parametersOf(target, missionId) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var isDeleteDialogShown by rememberSaveable { mutableStateOf(false) }

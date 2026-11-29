@@ -11,7 +11,7 @@ fun EntryProviderScope<Route>.editMissionRouteEntry(
 ) {
     entry<Route.EditMission> { route ->
         EditMissionRoute(
-            gameId = route.gameId,
+            target = route.target,
             missionId = route.missionId,
             navigateBack = {
                 backStack.navigateBackFrom(from = route)

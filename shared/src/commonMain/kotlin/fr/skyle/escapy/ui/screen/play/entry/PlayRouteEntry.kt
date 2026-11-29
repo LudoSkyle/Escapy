@@ -2,6 +2,7 @@ package fr.skyle.escapy.ui.screen.play.entry
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
+import fr.skyle.escapy.ui.main.navigation.MissionTarget
 import fr.skyle.escapy.ui.main.navigation.Route
 import fr.skyle.escapy.ui.main.navigation.navigateBackFrom
 import fr.skyle.escapy.ui.main.navigation.navigateTo
@@ -13,6 +14,7 @@ fun EntryProviderScope<Route>.playRouteEntry(
     entry<Route.Play> { route ->
         PlayRoute(
             gameId = route.gameId,
+            isLaunch = route.isLaunch,
             navigateBack = {
                 backStack.navigateBackFrom(from = route)
             },
@@ -23,7 +25,7 @@ fun EntryProviderScope<Route>.playRouteEntry(
                 backStack.navigateTo(route = Route.Journal(gameId = route.gameId))
             },
             navigateToEditMission = { missionId ->
-                backStack.navigateTo(route = Route.EditMission(gameId = route.gameId, missionId = missionId))
+                backStack.navigateTo(route = Route.EditMission(target = MissionTarget.Game(gameId = route.gameId), missionId = missionId))
             },
         )
     }

@@ -12,6 +12,7 @@ fun EntryProviderScope<Route>.createGameRouteEntry(
 ) {
     entry<Route.CreateGame> { route ->
         CreateGameRoute(
+            scenarioId = route.scenarioId,
             navigateBack = {
                 backStack.navigateBackFrom(from = route)
             },

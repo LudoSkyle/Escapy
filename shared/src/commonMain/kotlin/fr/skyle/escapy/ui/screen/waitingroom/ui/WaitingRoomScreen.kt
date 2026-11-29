@@ -432,6 +432,7 @@ private val previewGame = Game(
     status = GameStatus.WAITING,
     timer = GameTimer(endsAt = null, remaining = null, addedMinutes = 0),
     end = null,
+    intro = null,
 )
 
 @Preview
