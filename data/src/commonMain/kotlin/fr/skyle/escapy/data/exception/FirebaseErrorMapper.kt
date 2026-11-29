@@ -7,6 +7,7 @@ import dev.gitlive.firebase.firestore.FirebaseFirestoreException
 import dev.gitlive.firebase.firestore.FirestoreExceptionCode
 import dev.gitlive.firebase.functions.FirebaseFunctionsException
 import dev.gitlive.firebase.functions.FunctionsExceptionCode
+import dev.gitlive.firebase.storage.FirebaseStorageException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -93,4 +94,19 @@ internal suspend fun <T> firestoreWrite(block: suspend () -> T): T =
         }
     } catch (exception: FirebaseNetworkException) {
         throw NetworkUnavailableException(cause = exception)
+    }
+
+/**
+ * A Storage error as an exception of this module: a refusal of its rules is AccessDeniedException, a
+ * transfer that gave up retrying is NetworkUnavailableException.
+ */
+internal fun storageExceptionOf(exception: Throwable): Throwable =
+    when {
+        exception is CancellationException -> exception
+        exception is FirebaseNetworkException -> NetworkUnavailableException(cause = exception)
+        exception !is FirebaseStorageException -> exception
+        exception.errorCode == FirebaseStorageException.ERROR_NOT_AUTHORIZED ||
+            exception.errorCode == FirebaseStorageException.ERROR_NOT_AUTHENTICATED -> AccessDeniedException(cause = exception)
+        exception.errorCode == FirebaseStorageException.ERROR_RETRY_LIMIT_EXCEEDED -> NetworkUnavailableException(cause = exception)
+        else -> StorageFailureException(cause = exception)
     }

@@ -23,7 +23,7 @@ class SendHintUseCaseImplTest {
 
         // Then
         assertTrue(hintId.matches(Regex("[A-Za-z0-9]{20}")))
-        assertEquals(expected = listOf("send:$hintId:Regardez sous le tapis"), actual = hintRepository.calls)
+        assertEquals(expected = listOf("send:$hintId:Regardez sous le tapis:false"), actual = hintRepository.calls)
     }
 
     @Test

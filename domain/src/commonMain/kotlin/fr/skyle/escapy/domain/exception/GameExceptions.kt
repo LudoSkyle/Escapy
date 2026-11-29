@@ -57,5 +57,8 @@ class TooManyAnswersException(cause: Throwable? = null) : Exception("Too many an
 /** The hint written breaks a rule of HintRules. */
 class InvalidHintException(cause: Throwable? = null) : Exception("Invalid hint", cause)
 
+/** The image of a hint could not be sent or read, for a reason other than the network. */
+class HintImageFailedException(cause: Throwable? = null) : Exception("Hint image failed", cause)
+
 /** The game has as many hints as it may. */
 class TooManyHintsException(cause: Throwable? = null) : Exception("Too many hints", cause)

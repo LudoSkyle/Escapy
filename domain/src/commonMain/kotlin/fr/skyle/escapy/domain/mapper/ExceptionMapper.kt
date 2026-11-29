@@ -28,6 +28,8 @@ import fr.skyle.escapy.domain.exception.NotGameMasterException
 import fr.skyle.escapy.domain.exception.RecentSignInRequiredException
 import fr.skyle.escapy.domain.exception.TooManyAnswersException
 import fr.skyle.escapy.domain.exception.TooManyHintsException
+import fr.skyle.escapy.domain.exception.HintImageFailedException
+import fr.skyle.escapy.data.exception.StorageFailureException
 import fr.skyle.escapy.domain.exception.InvalidHintException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
@@ -55,6 +57,7 @@ internal fun Throwable.toDomainException(): Throwable =
             AuthFailure.UNKNOWN -> AccountUnavailableException(cause = this)
         }
         is DataNetworkUnavailableException -> NetworkUnavailableException(cause = this)
+        is StorageFailureException -> HintImageFailedException(cause = this)
         is FirebaseUnavailableException -> AccountUnavailableException(cause = this)
         is FunctionFailureException -> when (reason) {
             "USERNAME_INVALID" -> InvalidUsernameException(cause = this)
@@ -80,6 +83,8 @@ internal fun Throwable.toDomainException(): Throwable =
             "TOO_MANY_ANSWERS" -> TooManyAnswersException(cause = this)
             "HINT_INVALID" -> InvalidHintException(cause = this)
             "TOO_MANY_HINTS" -> TooManyHintsException(cause = this)
+            // The image did not reach Storage before the hint was sent
+            "HINT_IMAGE_MISSING" -> HintImageFailedException(cause = this)
             else -> AccountUnavailableException(cause = this)
         }
         else -> this

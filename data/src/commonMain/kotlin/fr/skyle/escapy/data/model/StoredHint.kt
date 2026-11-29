@@ -5,6 +5,8 @@ data class StoredHint(
     val id: String,
     val type: String,
     val text: String,
+    // Where the image is in Storage, for an image hint
+    val imagePath: String?,
     // The time of the server
     val sentAtMs: Long?,
 )

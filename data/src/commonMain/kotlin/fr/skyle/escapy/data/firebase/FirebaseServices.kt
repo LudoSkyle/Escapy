@@ -9,6 +9,8 @@ import dev.gitlive.firebase.firestore.FirebaseFirestore
 import dev.gitlive.firebase.firestore.firestore
 import dev.gitlive.firebase.functions.FirebaseFunctions
 import dev.gitlive.firebase.functions.functions
+import dev.gitlive.firebase.storage.FirebaseStorage
+import dev.gitlive.firebase.storage.storage
 
 /** The region of the Cloud Functions, next to the Firestore database. */
 internal const val FUNCTIONS_REGION = "europe-west1"
@@ -18,6 +20,7 @@ internal class FirebaseServices(
     val auth: FirebaseAuth,
     val firestore: FirebaseFirestore,
     val functions: FirebaseFunctions,
+    val storage: FirebaseStorage,
 )
 
 /**
@@ -34,6 +37,7 @@ internal fun defaultServices(): FirebaseServices =
         auth = Firebase.auth,
         firestore = Firebase.firestore,
         functions = Firebase.functions(region = FUNCTIONS_REGION),
+        storage = Firebase.storage,
     )
 
 /**
@@ -52,6 +56,8 @@ internal object FirebaseEmulator {
     // characters from AIza): a fake key, of no project. An Android device reaches the Mac through adb reverse
     private const val API_KEY = "AIzaSyDemoKeyOfTheEscapyFirebaseEmulato"
     private const val HOST = "localhost"
+    // The default bucket of the demo project: the one the functions use on the emulators
+    private const val BUCKET = "gs://$PROJECT_ID.appspot.com"
 
     fun services(existingApps: List<FirebaseApp>, initialize: (FirebaseOptions, String) -> FirebaseApp, applicationId: String): FirebaseServices {
         val app = existingApps.firstOrNull { app -> app.name == APP_NAME }
@@ -63,10 +69,12 @@ internal object FirebaseEmulator {
             auth = Firebase.auth(app),
             firestore = Firebase.firestore(app),
             functions = Firebase.functions(app, FUNCTIONS_REGION),
+            storage = Firebase.storage(app, BUCKET),
         )
         services.auth.useEmulator(host = HOST, port = 9099)
         services.firestore.useEmulator(host = HOST, port = 8080)
         services.functions.useEmulator(host = HOST, port = 5001)
+        services.storage.useEmulator(host = HOST, port = 9199)
         return services
     }
 }
