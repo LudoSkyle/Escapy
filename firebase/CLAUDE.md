@@ -59,8 +59,9 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   `firestore.indexes.json`, que l'émulateur n'exige pas ; il se déploie avec les règles
   (`--only firestore`). Une fonction planifiée (`onSchedule`) demande Cloud Scheduler, que le premier
   déploiement active sur le projet ; une fonction déclenchée par Firestore (`onDocumentCreated`)
-  demande Eventarc, activé de même au premier déploiement, qui peut échouer le temps que ses droits
-  se propagent : il se relance quelques minutes plus tard.
+  demande Eventarc, sans doute activé de même au premier déploiement, qui pourrait échouer le temps
+  que ses droits se propagent et se relancer quelques minutes plus tard : à vérifier au premier
+  déploiement, et à corriger ici.
 - `firebase-tools` est épinglé (14.26.0) dans les dépendances de développement : l'émulateur
   Firestore de la version suivante peut exiger un Java plus récent que le Java 17 du projet.
 

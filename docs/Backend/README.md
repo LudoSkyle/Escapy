@@ -78,7 +78,8 @@ crée (voir [ROADMAP.md](../ROADMAP.md)).
   mot-clé est dans le message. Seuls comptent les messages des joueurs, partie en cours : elle tourne
   un peu après le message, et ignore celui écrit avant `runningSince` (en pause, traité après la
   reprise) comme celui traité une fois la partie remise en pause. Un mot-clé se trouve en mots
-  entiers, normalisé comme une réponse, apostrophes et traits d'union comptés comme des espaces. La
+  entiers, normalisé comme une réponse, tout ce qui n'est ni lettre ni chiffre compté comme un espace
+  (ce qu'un clavier de téléphone met autour d'un mot : `’`, `…`, `“ ”`, `—`, `/`). La
   plupart des messages n'en contiennent aucun : une requête sur les missions verrouillées à mot-clé
   précède la transaction, qui n'est ouverte que pour un message qui en contient un. Rappelée pour le
   même message, elle trouve les missions déjà débloquées et n'écrit rien.

@@ -83,7 +83,8 @@ lisible et ne casse pas au premier refactor.
 
 - Nom de test en backticks, descriptif et en anglais :
   ``fun `an anonymous user is a guest`()``. Sans virgule : Kotlin/Native la refuse dans un nom, et
-  un test commun tourne aussi sur le simulateur iOS.
+  un test commun tourne aussi sur le simulateur iOS. Les tests JVM la laissent passer : seule la
+  compilation iOS (`compileTestKotlinIosSimulatorArm64`, dans `allTests`) la refuse.
 - Corps en trois temps, séparés par une ligne vide et marqués `// Given`, `// When`, `// Then`.
 - Les arguments d'une assertion sont nommés, comme tout appel à plusieurs paramètres
   (`expected = …`, `actual = …`).
