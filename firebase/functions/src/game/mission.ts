@@ -190,6 +190,12 @@ export function keywordFound(message: string, keywords: string[]): string | null
   }) ?? null;
 }
 
+/** Whether [trigger] makes its mission follow [missionId]: deleting that one frees it, to be unlocked by hand. */
+export function follows(trigger: unknown, missionId: string): boolean {
+  const value = trigger as { type?: unknown; missionId?: unknown } | null | undefined;
+  return value?.type === "AFTER_MISSION" && value.missionId === missionId;
+}
+
 /** The id of a mission, chosen by the app so that a creation sent again creates nothing twice. */
 export function validateMissionId(raw: unknown): string {
   if (typeof raw !== "string" || !/^[A-Za-z0-9_-]{1,64}$/u.test(raw)) {

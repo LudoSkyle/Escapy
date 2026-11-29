@@ -8,6 +8,9 @@ export const MASTER_MISSIONS = "masterMissions";
 /** The missions the players see, created when unlocked: never an answer. */
 export const MISSIONS = "missions";
 
+/** The state of a mission the players do not see yet. */
+export const MISSION_STATE_LOCKED: MissionState = "LOCKED";
+
 /** A mission of a game, read in a transaction: its definition and its state, which it holds. */
 export interface StoredMission {
   id: string;
