@@ -95,6 +95,7 @@ internal fun StoredMission.toMission(currentUserId: String): Mission =
             null -> null
             "ON_START" -> MissionTrigger.OnStart
             "AFTER_MISSION" -> triggerMissionId?.let { missionId -> MissionTrigger.AfterMission(missionId = missionId) } ?: MissionTrigger.Manual
+            "CHAT_KEYWORD" -> MissionTrigger.ChatKeyword(keywords = triggerKeywords)
             else -> MissionTrigger.Manual
         },
     )

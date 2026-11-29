@@ -38,9 +38,13 @@ internal data class SolverDocument(
     val username: String = "",
 )
 
-/** What makes a mission visible: MANUAL, ON_START, or AFTER_MISSION with the mission it follows. */
+/**
+ * What makes a mission visible: MANUAL, ON_START, AFTER_MISSION with the mission it follows, or
+ * CHAT_KEYWORD with the words a player writes in the chat.
+ */
 @Serializable
 internal data class TriggerDocument(
     val type: String = "MANUAL",
     val missionId: String? = null,
+    val keywords: List<String> = emptyList(),
 )

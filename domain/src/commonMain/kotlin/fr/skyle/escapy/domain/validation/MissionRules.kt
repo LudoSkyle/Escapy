@@ -1,6 +1,7 @@
 package fr.skyle.escapy.domain.validation
 
 import fr.skyle.escapy.domain.model.MissionDraft
+import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
 
 /**
@@ -16,6 +17,8 @@ object MissionRules {
     const val CODE_LENGTH_MIN = 3
     const val CODE_LENGTH_MAX = 8
     const val MISSIONS_PER_GAME_LIMIT = 30
+    const val KEYWORDS_MAX = 10
+    const val KEYWORD_MAX_LENGTH = 50
 
     fun isValidTitle(title: String): Boolean = title.trim().length in 1..TITLE_MAX_LENGTH
 
@@ -25,14 +28,25 @@ object MissionRules {
     fun isValidTextAnswer(answer: String): Boolean =
         answer.trim().length in 1..TEXT_ANSWER_MAX_LENGTH && answer.any { character -> character.isLetterOrDigit() }
 
+    fun isValidKeyword(keyword: String): Boolean =
+        keyword.trim().length in 1..KEYWORD_MAX_LENGTH && keyword.any { character -> character.isLetterOrDigit() }
+
     /** The answers as sent: trimmed, without the empty ones nor the same one twice. */
     fun cleanAnswers(answers: List<String>): List<String> =
         answers.map { answer -> answer.trim() }.filter { answer -> answer.isNotEmpty() }.distinct()
 
-    /** Whether the server would take [draft]: a title, 1 to 10 answers, codes of one length. */
+    /**
+     * Whether the server would take [draft]: a title, 1 to 10 answers, codes of one length, and 1 to
+     * 10 keywords for a chat trigger. The keywords are cleaned as the answers are.
+     */
     fun isValid(draft: MissionDraft): Boolean {
         val answers = cleanAnswers(draft.answers)
         if (!isValidTitle(draft.title) || draft.statement.trim().length > STATEMENT_MAX_LENGTH) return false
+        val trigger = draft.trigger
+        if (trigger is MissionTrigger.ChatKeyword) {
+            val keywords = cleanAnswers(trigger.keywords)
+            if (keywords.isEmpty() || keywords.size > KEYWORDS_MAX || !keywords.all(::isValidKeyword)) return false
+        }
         if (answers.isEmpty() || answers.size > ANSWERS_MAX) return false
         return when (draft.type) {
             MissionType.CODE -> answers.all(::isValidCode) && answers.map { answer -> answer.length }.distinct().size == 1

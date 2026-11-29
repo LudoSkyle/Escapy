@@ -48,7 +48,10 @@ class WatchMissionsUseCaseImplTest {
     fun `the game master reads every mission with its trigger`() = runTest {
         // Given
         missionRepository.masterMissions = flowOf(
-            listOf(storedMission(id = "next", state = "LOCKED", triggerType = "AFTER_MISSION", triggerMissionId = "safe")),
+            listOf(
+                storedMission(id = "next", state = "LOCKED", triggerType = "AFTER_MISSION", triggerMissionId = "safe"),
+                storedMission(id = "stairs", state = "LOCKED", triggerType = "CHAT_KEYWORD", triggerKeywords = listOf("escalier")),
+            ),
         )
 
         // When
@@ -56,8 +59,11 @@ class WatchMissionsUseCaseImplTest {
 
         // Then
         assertEquals(expected = listOf("watchMasterMissions"), actual = missionRepository.calls)
-        assertEquals(expected = MissionTrigger.AfterMission(missionId = "safe"), actual = missions.single().trigger)
-        assertEquals(expected = listOf("0427"), actual = missions.single().answers)
+        assertEquals(
+            expected = listOf(MissionTrigger.AfterMission(missionId = "safe"), MissionTrigger.ChatKeyword(keywords = listOf("escalier"))),
+            actual = missions.map { mission -> mission.trigger },
+        )
+        assertEquals(expected = listOf("0427"), actual = missions.first().answers)
     }
 
     @Test

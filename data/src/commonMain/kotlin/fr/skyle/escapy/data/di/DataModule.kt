@@ -10,6 +10,8 @@ import fr.skyle.escapy.data.repository.clock.ServerClockRepositoryImpl
 import fr.skyle.escapy.data.repository.clock.api.ServerClockRepository
 import fr.skyle.escapy.data.repository.game.GameRepositoryImpl
 import fr.skyle.escapy.data.repository.game.api.GameRepository
+import fr.skyle.escapy.data.repository.journal.JournalRepositoryImpl
+import fr.skyle.escapy.data.repository.journal.api.JournalRepository
 import fr.skyle.escapy.data.repository.mission.MissionRepositoryImpl
 import fr.skyle.escapy.data.repository.mission.api.MissionRepository
 import fr.skyle.escapy.data.repository.profile.ProfileRepositoryImpl
@@ -32,6 +34,7 @@ val dataModule = module {
     singleOf(::ServerClockRepositoryImpl) bind ServerClockRepository::class
     singleOf(::ChatRepositoryImpl) bind ChatRepository::class
     singleOf(::MissionRepositoryImpl) bind MissionRepository::class
+    singleOf(::JournalRepositoryImpl) bind JournalRepository::class
 }
 
 // What each platform answers differently, such as which Firebase app to call

@@ -19,6 +19,7 @@ internal data class SaveMissionRequest(
 internal data class TriggerRequest(
     val type: String,
     val missionId: String? = null,
+    val keywords: List<String>? = null,
 )
 
 /** The data of the callables about one mission: deleteMission, unlockMission, validateMission. */
