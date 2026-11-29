@@ -170,11 +170,12 @@ export function isCorrectAnswer(mission: Pick<MissionDefinition, "type" | "answe
 }
 
 /**
- * A text as words, for the keywords of the chat: normalized as an answer, apostrophes and hyphens
- * apart, so that "l'escalier" holds the word "escalier".
+ * A text as words, for the keywords of the chat: normalized as an answer, then anything neither a
+ * letter nor a digit apart, so that "l'escalier", "escalier…" and "escalier/cave" hold the word
+ * "escalier", whatever the keyboard put around it.
  */
 function keywordWords(text: string): string {
-  return normalizeText(text).replace(/['-]/gu, " ").replace(/\s+/gu, " ").trim();
+  return normalizeText(text).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
 /**

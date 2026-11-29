@@ -442,6 +442,10 @@ describe("mission values", () => {
     expect(keywordFound("la porte-fenêtre", ["fenêtre"])).toBe("fenêtre");
     expect(keywordFound("on a trouvé la clé rouillée", ["clé rouillée", "clé"])).toBe("clé rouillée");
     expect(keywordFound("rouillée la clé", ["clé rouillée"])).toBeNull();
+    // What phone keyboards put around a word
+    for (const message of ["escalier…", "“escalier”", "escalier — vite", "escalier/cave", "escalier#1", "l’escalier"]) {
+      expect(keywordFound(message, ["escalier"])).toBe("escalier");
+    }
   });
 
   test("a chat trigger has 1 to 10 keywords, each with a letter or a digit, kept once", () => {
