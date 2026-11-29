@@ -22,7 +22,7 @@
 		<string>fr</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Escapy uses the camera to read the QR code of a game.</string>
+	<string>Escapy uses the camera to read the QR code of a game, and to take the photo of a hint.</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
