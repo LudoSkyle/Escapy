@@ -84,6 +84,9 @@ kotlin {
         }
 
         androidMain.dependencies {
+            // The Context of the platform module
+            implementation(libs.koin.android)
+
             // Google sign-in
             implementation(libs.androidx.credentials)
             implementation(libs.androidx.credentials.playServicesAuth)
