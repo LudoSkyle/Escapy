@@ -51,7 +51,7 @@ class WatchMyGamesUseCaseImplTest {
     }
 
     @Test
-    fun `a game tells its duration and its players, unknown in an older entry`() = runTest {
+    fun `a game tells its duration and its players unknown in an older entry`() = runTest {
         // Given
         sessionRepository.sessions = flowOf(signedIn(userId = "master"))
         gameRepository.gamesOf = flowOf(
