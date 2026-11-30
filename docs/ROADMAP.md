@@ -462,6 +462,14 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           les émulateurs Firebase, et sur le simulateur iOS pour le démarrage et l'aperçu du chat du
           maître du jeu ; l'erreur de lecture de l'accueil, que les émulateurs ne provoquent pas, par
           les tests seulement
+    - [x] 11b, l'écran du maître du jeu et la salle d'attente (2026-11-30) : la pause et le temps
+          ajouté rejoignent le minuteur ; la discussion, le journal et les indices viennent ensuite,
+          l'envoi d'un indice étant l'action principale ; « Terminer la partie » passe en bas, en
+          texte rouge ; le minuteur se réduit à une ligne quand le contenu défile, et le contenu
+          s'efface sous lui. En salle d'attente, « Lancer la partie » reste fixé en bas, et
+          « Annuler la partie » passe en texte rouge à la fin. Vérifié sur l'émulateur Android
+          (API 36), à 100 % et 200 % de taille de texte, et sur le simulateur iOS, contre les
+          émulateurs Firebase
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
@@ -490,6 +498,12 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   démarrage à froid (1,3 à 2,3 s) se tolère pour les gestes du maître du jeu, et la validation des
   réponses se mesurera sur un vrai téléphone après le déploiement avant de décider. L'option
   s'ajoute en une ligne, fonction par fonction.
+- **La retouche visuelle du lot 11b suit une direction validée** (le 2026-11-30) : le compagnon
+  d'un escape game à la maison, joué debout, souvent dans la pénombre, téléphone à une main ;
+  théâtral, complice, net. L'ambre ne sert qu'au temps qui reste, au cadenas qu'on tente d'ouvrir
+  et à l'action principale. Le trou de serrure est la seule forme de signature. L'écran de jeu du
+  maître du jeu est réorganisé autour des indices et du chat ; l'ajout d'un indice passe dans une
+  feuille du bas.
 - **Lot 11 découpé en 11a, 11b et 11c** (décidé le 2026-11-30) : les crashs, puis l'accessibilité,
   les animations et le soin visuel, puis les langues et la publication. **Crashlytics collecte en
   release, sans réglage** pour l'utilisateur ; aucun identifiant d'utilisateur ne lui est donné.
