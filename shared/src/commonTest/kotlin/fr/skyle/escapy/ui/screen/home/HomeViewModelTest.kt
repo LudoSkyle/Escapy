@@ -72,7 +72,7 @@ class HomeViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `a failed read of the games is told, not shown as no game`() = runTest {
+    fun `a failed read of the games is told and not shown as no game`() = runTest {
         // Given
         watchMyGamesUseCase.failure = IllegalStateException("Denied")
 
