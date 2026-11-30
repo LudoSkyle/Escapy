@@ -481,10 +481,12 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           d'un indice et l'image en plein écran, contre les émulateurs Firebase ; les vibrations, sur un vrai téléphone
           seulement, ne sont pas vérifiées, ni TalkBack et VoiceOver à l'écoute (les descriptions
           lues par le lecteur d'écran sont vérifiées dans l'arbre d'accessibilité)
-    - [ ] 11b, ce qui reste : le cadenas qui s'ouvre quand une mission est résolue (la signature du
-          trou de serrure) ; un relevé des cibles tactiles ; TalkBack et VoiceOver à l'écoute ; la
-          secousse d'une mauvaise réponse quand iOS réduit les animations (le texte sous la mission
-          porte déjà le sens) ; « Supprimer le scénario » en texte rouge, comme la fin d'une partie
+    - [x] 11b, la fin (2026-11-30) : le trou de serrure s'ouvre quand une mission est résolue sous
+          les yeux du joueur ; la secousse d'une mauvaise réponse se tait quand iOS réduit les
+          animations ; « Supprimer » une mission, un scénario ou une partie terminée en texte rouge ;
+          le pseudo du profil, seule cible tactile sous 48 dp relevée, agrandi. Vérifié sur
+          l'émulateur Android contre les émulateurs Firebase
+    - [ ] 11b, ce qui reste : TalkBack et VoiceOver à l'écoute, sur un appareil
     - [x] Retouches après un essai sur deux téléphones en prod (2026-11-30) : la connexion garde son
           écran, bouton en cours, pendant la création du profil, comme la première version ; un fondu
           d'un côté à l'autre de la session ; « Retour à l'accueil » ramène à l'accueil même depuis un
