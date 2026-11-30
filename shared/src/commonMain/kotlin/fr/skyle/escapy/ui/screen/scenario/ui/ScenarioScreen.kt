@@ -339,8 +339,8 @@ private fun ScenarioForm(
         modifier = Modifier.fillMaxWidth(),
         text = stringResource(Res.string.action_delete_scenario),
         onClick = onDeleteClicked,
-        style = ESButtonDefaults.Style.DESTRUCTIVE,
-        size = ESButtonDefaults.Size.LARGE,
+        style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
+        size = ESButtonDefaults.Size.MEDIUM,
     )
 }
 
