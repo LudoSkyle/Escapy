@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
 /**
  * The state of the whole app. A session opens the screens of a signed-in user once its profile
  * exists: read from the cache of Firestore, or created by the server the first time. A profile
- * that disappears once read is never created again: its account is being deleted.
+ * that disappears once read is never created again: its account is being deleted. A sign-in keeps
+ * its screen meanwhile, its button in progress, rather than a screen of its own.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(
@@ -47,7 +48,11 @@ class MainViewModel(
                 .flatMapLatest { session ->
                     when (session) {
                         Session.SignedOut -> flowOf(MainUIState.SignedOut)
-                        is Session.SignedIn -> profileState(userId = session.userId)
+                        // Signing in: the screen of the sign-in stays while the profile is read or created
+                        is Session.SignedIn -> profileState(
+                            userId = session.userId,
+                            waiting = if (_uiState.value == MainUIState.SignedOut) MainUIState.SignedOut else MainUIState.Loading,
+                        )
                     }
                 }
                 // A session that cannot be read is no session: the user signs in again
@@ -62,9 +67,11 @@ class MainViewModel(
         }
     }
 
-    private fun profileState(userId: String): Flow<MainUIState> =
+    // [waiting] shows until the profile is there: the launch screen at the start, the sign-in screen
+    // after a sign-in
+    private fun profileState(userId: String, waiting: MainUIState): Flow<MainUIState> =
         channelFlow {
-            send(MainUIState.Loading)
+            send(waiting)
             var isEnsureRequested = false
             var isProfileRead = false
             try {

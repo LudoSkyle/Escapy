@@ -74,6 +74,24 @@ class MainViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a sign-in keeps its screen while the profile is created`() = runTest {
+        // Given
+        watchSessionUseCase.sessions.emit(Session.SignedOut)
+
+        // When
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "user", isGuest = true))
+        val creating = viewModel.uiState.value
+        watchProfileUseCase.profiles.emit(null)
+        val stillCreating = viewModel.uiState.value
+        watchProfileUseCase.profiles.emit(profile)
+
+        // Then
+        assertEquals(expected = MainUIState.SignedOut, actual = creating)
+        assertEquals(expected = MainUIState.SignedOut, actual = stillCreating)
+        assertEquals(expected = MainUIState.SignedIn, actual = viewModel.uiState.value)
+    }
+
+    @Test
     fun `a missing profile is created once then the app is signed in`() = runTest {
         // Given
         watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "user", isGuest = true))
