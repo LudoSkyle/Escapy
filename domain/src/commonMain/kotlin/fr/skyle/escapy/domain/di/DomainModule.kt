@@ -108,6 +108,8 @@ import fr.skyle.escapy.domain.usecase.profile.UpdateUsernameUseCase
 import fr.skyle.escapy.domain.usecase.profile.UpdateUsernameUseCaseImpl
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCaseImpl
+import fr.skyle.escapy.domain.usecase.session.IsSessionRevokedUseCase
+import fr.skyle.escapy.domain.usecase.session.IsSessionRevokedUseCaseImpl
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCaseImpl
 import org.koin.core.module.dsl.factoryOf
@@ -125,6 +127,7 @@ val domainModule = module {
 
     // Session
     factoryOf(::WatchSessionUseCaseImpl) bind WatchSessionUseCase::class
+    factoryOf(::IsSessionRevokedUseCaseImpl) bind IsSessionRevokedUseCase::class
 
     // Authentication
     factoryOf(::SignInWithEmailUseCaseImpl) bind SignInWithEmailUseCase::class

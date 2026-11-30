@@ -325,6 +325,7 @@
     <string name="scenarios_empty">Aucun scénario pour l’instant.</string>
     <string name="scenarios_help">Un scénario prépare une partie à l’avance : son intro, ses missions et ses indices. Il est gardé 48 h après sa dernière modification.</string>
     <string name="send_hint_dialog_message">Tous les joueurs le lisent aussitôt.</string>
+    <string name="session_expired">Votre session a expiré. Reconnectez-vous.</string>
     <string name="sign_in_action">Se connecter</string>
     <string name="sign_in_forgot_password">Mot de passe oublié ?</string>
     <string name="sign_in_title">Connexion</string>

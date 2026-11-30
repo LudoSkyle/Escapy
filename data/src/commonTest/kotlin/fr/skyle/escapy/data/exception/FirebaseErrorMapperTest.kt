@@ -2,7 +2,9 @@ package fr.skyle.escapy.data.exception
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class FirebaseErrorMapperTest {
 
@@ -47,5 +49,18 @@ class FirebaseErrorMapperTest {
         assertNull(functionReasonOf(null))
         assertNull(functionReasonOf("AVATAR_INVALID"))
         assertNull(functionReasonOf(mapOf("other" to "value")))
+    }
+
+    @Test
+    fun `an account gone or a token refused ends the session and nothing else does`() {
+        // Firebase Auth's codes, the same on both platforms
+        assertTrue(isRevokedSession(errorCode = "ERROR_USER_NOT_FOUND", message = null))
+        assertTrue(isRevokedSession(errorCode = "ERROR_USER_DISABLED", message = null))
+        assertTrue(isRevokedSession(errorCode = "ERROR_USER_TOKEN_EXPIRED", message = null))
+        assertTrue(isRevokedSession(errorCode = "ERROR_INVALID_USER_TOKEN", message = null))
+        // Android's internal error when the server refuses the refresh token, an emulator restarted
+        assertTrue(isRevokedSession(errorCode = null, message = "An internal error has occurred. [ INVALID_REFRESH_TOKEN ]"))
+        assertFalse(isRevokedSession(errorCode = "ERROR_NETWORK_REQUEST_FAILED", message = "A network error"))
+        assertFalse(isRevokedSession(errorCode = null, message = null))
     }
 }

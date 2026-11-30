@@ -28,6 +28,23 @@ internal fun authFailureOf(errorCode: String?): AuthFailure =
         else -> AuthFailure.UNKNOWN
     }
 
+/**
+ * Whether a failure to refresh the token of the user means their session is over: the account was
+ * deleted or disabled, or the server refuses the token. Android tells a refused refresh token as an
+ * internal error, its code in the message. A lost network is no end of the session.
+ */
+internal fun isRevokedSession(errorCode: String?, message: String?): Boolean =
+    errorCode in REVOKED_SESSION_CODES || REVOKED_SESSION_MESSAGES.any { reason -> message?.contains(reason) == true }
+
+private val REVOKED_SESSION_CODES = setOf(
+    "ERROR_USER_NOT_FOUND",
+    "ERROR_USER_DISABLED",
+    "ERROR_USER_TOKEN_EXPIRED",
+    "ERROR_INVALID_USER_TOKEN",
+)
+
+private val REVOKED_SESSION_MESSAGES = listOf("INVALID_REFRESH_TOKEN", "USER_NOT_FOUND", "USER_DISABLED", "TOKEN_EXPIRED")
+
 /** The reason a Cloud Function sent in the details of its refusal. */
 internal fun functionReasonOf(details: Any?): String? =
     (details as? Map<*, *>)?.get("reason") as? String

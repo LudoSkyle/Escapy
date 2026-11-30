@@ -7,6 +7,7 @@ import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.domain.usecase.auth.SignOutUseCase
 import fr.skyle.escapy.domain.usecase.profile.EnsureProfileUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
+import fr.skyle.escapy.domain.usecase.session.IsSessionRevokedUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,6 +34,7 @@ class MainViewModel(
     private val watchProfileUseCase: WatchProfileUseCase,
     private val ensureProfileUseCase: EnsureProfileUseCase,
     private val signOutUseCase: SignOutUseCase,
+    private val isSessionRevokedUseCase: IsSessionRevokedUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MainUIState>(MainUIState.Loading)
@@ -41,18 +43,31 @@ class MainViewModel(
     // Incremented to read the profile again after a failure
     private val attempt = MutableStateFlow(0)
 
+    // A session the server refused at the launch, ended: the welcome screen tells it once
+    private val _isSessionExpired = MutableStateFlow(false)
+    val isSessionExpired: StateFlow<Boolean> = _isSessionExpired.asStateFlow()
+
+    // The session kept on the device is checked once, at the launch: a sign-in made here is fresh
+    private var isLaunchSessionChecked = false
+
     init {
         viewModelScope.launch {
             attempt
                 .flatMapLatest { watchSessionUseCase() }
                 .flatMapLatest { session ->
                     when (session) {
-                        Session.SignedOut -> flowOf(MainUIState.SignedOut)
+                        Session.SignedOut -> {
+                            isLaunchSessionChecked = true
+                            flowOf(MainUIState.SignedOut)
+                        }
                         // Signing in: the screen of the sign-in stays while the profile is read or created
-                        is Session.SignedIn -> profileState(
-                            userId = session.userId,
-                            waiting = if (_uiState.value == MainUIState.SignedOut) MainUIState.SignedOut else MainUIState.Loading,
-                        )
+                        is Session.SignedIn -> {
+                            checkLaunchSession()
+                            profileState(
+                                userId = session.userId,
+                                waiting = if (_uiState.value == MainUIState.SignedOut) MainUIState.SignedOut else MainUIState.Loading,
+                            )
+                        }
                     }
                 }
                 // A session that cannot be read is no session: the user signs in again
@@ -98,6 +113,27 @@ class MainViewModel(
                 send(MainUIState.ProfileUnavailable)
             }
         }
+
+    /**
+     * The session kept on the device, at the launch: the account may have been deleted or disabled
+     * elsewhere, or its token refused (an emulator restarted). Firebase does not always end it then,
+     * and the app would show what its cache holds, every action failing. It is ended, and told.
+     */
+    private fun checkLaunchSession() {
+        if (isLaunchSessionChecked) return
+        isLaunchSessionChecked = true
+        viewModelScope.launch {
+            if (isSessionRevokedUseCase()) {
+                Logger.w { "The session kept on the device is refused: signed out" }
+                _isSessionExpired.value = true
+                onSignOutClicked()
+            }
+        }
+    }
+
+    fun onSessionExpiredShown() {
+        _isSessionExpired.value = false
+    }
 
     fun onRetryClicked() {
         attempt.update { value -> value + 1 }

@@ -23,13 +23,18 @@ Firebase Auth, décide de la racine du back stack :
 
 - tant que la première session n'est pas lue, puis, connecté, tant que son profil n'est pas là (les
   deux viennent des caches locaux de Firebase ; le profil est créé par le serveur la première fois),
-  `EscapyApp` montre un `ESScreenStructure` vide ;
+  `EscapyApp` montre `StartupScreen`, le trou de serrure de l'écran de démarrage à sa place. Après
+  une connexion, l'écran de connexion reste, son bouton en cours, jusqu'à l'accueil ;
+- la session gardée sur l'appareil est vérifiée une fois, au lancement : refusée par le serveur
+  (compte supprimé ou désactivé ailleurs, jeton refusé), elle se termine, et l'accueil des
+  déconnectés le dit dans un message ;
 - un profil qui ne se lit ni ne se crée (hors ligne à la première connexion) ouvre
   `ProfileUnavailableScreen`, hors navigation : réessayer, ou se déconnecter ;
 - ensuite, `RootNavDisplay(isSignedIn = …)` part de `Route.Home` ou de `Route.Welcome`
   (`rootRoute(isSignedIn)`) ;
-- une connexion ou une déconnexion **remplace tout le back stack** par la nouvelle racine : le
-  retour ne ramène jamais à un écran de l'autre côté. Un écran de connexion ne navigue donc pas vers
+- une connexion ou une déconnexion **remplace tout le back stack** par la nouvelle racine, dans un
+  fondu : les deux côtés sont un seul `RootNavDisplay`. Le retour ne ramène jamais à un écran de
+  l'autre côté. Un écran de connexion ne navigue donc pas vers
   l'accueil : il connecte l'utilisateur, et la navigation suit la session ;
 - une session qui ne se lit pas compte comme aucune session : l'utilisateur se reconnecte.
 

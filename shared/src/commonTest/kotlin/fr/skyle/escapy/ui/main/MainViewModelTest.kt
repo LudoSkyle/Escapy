@@ -1,5 +1,8 @@
 package fr.skyle.escapy.ui.main
 
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
+import fr.skyle.escapy.fake.FakeIsSessionRevokedUseCase
 import fr.skyle.escapy.domain.model.Profile
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.fake.FakeEnsureProfileUseCase
@@ -18,12 +21,14 @@ class MainViewModelTest : MainDispatcherTest() {
     private val watchProfileUseCase = FakeWatchProfileUseCase()
     private val ensureProfileUseCase = FakeEnsureProfileUseCase()
     private val signOutUseCase = FakeSignOutUseCase()
+    private val isSessionRevokedUseCase = FakeIsSessionRevokedUseCase()
 
     private val viewModel = MainViewModel(
         watchSessionUseCase = watchSessionUseCase,
         watchProfileUseCase = watchProfileUseCase,
         ensureProfileUseCase = ensureProfileUseCase,
         signOutUseCase = signOutUseCase,
+        isSessionRevokedUseCase = isSessionRevokedUseCase,
     )
 
     private val profile = Profile(
@@ -71,6 +76,34 @@ class MainViewModelTest : MainDispatcherTest() {
             expected = emptyList(),
             actual = ensureProfileUseCase.calls,
         )
+    }
+
+    @Test
+    fun `a session the server refuses at the launch ends and is told`() = runTest {
+        // Given
+        isSessionRevokedUseCase.isRevoked = true
+
+        // When
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "user", isGuest = true))
+
+        // Then
+        assertEquals(expected = listOf("signOut"), actual = signOutUseCase.calls)
+        assertTrue(viewModel.isSessionExpired.value)
+        viewModel.onSessionExpiredShown()
+        assertFalse(viewModel.isSessionExpired.value)
+    }
+
+    @Test
+    fun `a session the server accepts at the launch stays and a sign-in is not checked`() = runTest {
+        // When: the launch, then a sign-out and a sign-in
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "user", isGuest = true))
+        watchSessionUseCase.sessions.emit(Session.SignedOut)
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "other", isGuest = true))
+
+        // Then
+        assertEquals(expected = 1, actual = isSessionRevokedUseCase.checks)
+        assertEquals(expected = emptyList(), actual = signOutUseCase.calls)
+        assertFalse(viewModel.isSessionExpired.value)
     }
 
     @Test
@@ -173,6 +206,7 @@ class MainViewModelTest : MainDispatcherTest() {
             watchProfileUseCase = watchProfileUseCase,
             ensureProfileUseCase = ensureProfileUseCase,
             signOutUseCase = signOutUseCase,
+            isSessionRevokedUseCase = isSessionRevokedUseCase,
         )
 
         // Then

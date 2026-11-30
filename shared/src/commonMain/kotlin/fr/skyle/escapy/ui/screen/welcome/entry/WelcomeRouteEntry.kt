@@ -9,6 +9,8 @@ import fr.skyle.escapy.ui.screen.welcome.ui.WelcomeRoute
 
 fun EntryProviderScope<Route>.welcomeRouteEntry(
     backStack: NavBackStack<Route>,
+    isSessionExpired: Boolean,
+    onSessionExpiredShown: () -> Unit,
 ) {
     entry<Route.Welcome>(metadata = SIGNED_OUT_SCREEN) {
         WelcomeRoute(
@@ -18,6 +20,8 @@ fun EntryProviderScope<Route>.welcomeRouteEntry(
             navigateToSignUp = {
                 backStack.navigateTo(route = Route.SignUp)
             },
+            isSessionExpired = isSessionExpired,
+            onSessionExpiredShown = onSessionExpiredShown,
         )
     }
 }
