@@ -15,7 +15,7 @@ object MissionRules {
     const val ANSWERS_MAX = 10
     const val TEXT_ANSWER_MAX_LENGTH = 100
     const val CODE_LENGTH_MIN = 3
-    const val CODE_LENGTH_MAX = 8
+    const val CODE_LENGTH_MAX = 6
     const val MISSIONS_PER_GAME_LIMIT = 30
     const val KEYWORDS_MAX = 10
     const val KEYWORD_MAX_LENGTH = 50
