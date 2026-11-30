@@ -213,6 +213,7 @@
     <string name="hints_empty_master">Aucun indice envoyé pour l’instant.</string>
     <string name="hints_empty_player">Aucun indice pour l’instant : le maître du jeu les envoie pendant la partie.</string>
     <string name="hints_title">Indices</string>
+    <string name="home_games_failed">Vos parties n’ont pas pu être lues.</string>
     <string name="home_join_code_help">6 caractères, donnés par le maître du jeu</string>
     <string name="home_join_title">Rejoindre une partie</string>
     <string name="home_my_games">Mes parties</string>

@@ -13,6 +13,7 @@ import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeEvent
+import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeGames
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -63,8 +64,43 @@ class HomeViewModelTest : MainDispatcherTest() {
         watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = true)))
 
         // Then
-        assertNull(loading)
-        assertEquals(expected = listOf(gameSummary(isMaster = true)), actual = viewModel.uiState.value.games)
+        assertEquals(expected = HomeGames.Loading, actual = loading)
+        assertEquals(
+            expected = HomeGames.Loaded(games = listOf(gameSummary(isMaster = true))),
+            actual = viewModel.uiState.value.games,
+        )
+    }
+
+    @Test
+    fun `a failed read of the games is told, not shown as no game`() = runTest {
+        // Given
+        watchMyGamesUseCase.failure = IllegalStateException("Denied")
+
+        // When
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        // Then
+        assertEquals(expected = HomeGames.Failed, actual = viewModel.uiState.value.games)
+    }
+
+    @Test
+    fun `the games are read again on a retry`() = runTest {
+        // Given
+        watchMyGamesUseCase.failure = IllegalStateException("Denied")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchMyGamesUseCase.failure = null
+
+        // When
+        viewModel.onGamesRetryClicked()
+        val whileReading = viewModel.uiState.value.games
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = false)))
+
+        // Then
+        assertEquals(expected = HomeGames.Loading, actual = whileReading)
+        assertEquals(
+            expected = HomeGames.Loaded(games = listOf(gameSummary(isMaster = false))),
+            actual = viewModel.uiState.value.games,
+        )
     }
 
     @Test
