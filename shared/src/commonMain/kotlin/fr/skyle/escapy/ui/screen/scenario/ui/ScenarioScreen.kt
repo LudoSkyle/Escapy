@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
+import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheet
+import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheetDefaults
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
@@ -178,14 +180,15 @@ fun ScenarioScreen(
 
     if (hintDraft != null) {
         val hasImage = uiState.hintImage != null
-        ESDialog(
+        // From the bottom, over the keyboard: a short task with a text to type
+        ESBottomSheet(
             title = stringResource(Res.string.action_add_prepared_hint),
             message = stringResource(Res.string.add_prepared_hint_dialog_message),
             confirmText = stringResource(Res.string.action_add_prepared_hint),
             onConfirm = onAddHintConfirmed,
             dismissText = stringResource(Res.string.action_cancel),
             onDismiss = onAddHintDismissed,
-            style = ESDialogDefaults.Style.STANDARD,
+            style = ESBottomSheetDefaults.Style.STANDARD,
             isConfirmLoading = uiState.isAddingHint,
             isConfirmEnabled = if (hasImage) HintRules.isValidCaption(hintDraft) else HintRules.isValidText(hintDraft),
         ) {

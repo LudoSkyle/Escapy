@@ -17,6 +17,8 @@ data class ESShapes(
     val medium: Shape,
     // A card, a dialog
     val large: Shape,
+    // A sheet from the bottom of the screen: the radius of large, at the top only
+    val largeTop: Shape,
     // An icon button
     val full: Shape,
 )
@@ -25,6 +27,7 @@ internal val escapyShapes = ESShapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(28.dp),
+    largeTop = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     full = CircleShape,
 )
 
@@ -33,6 +36,7 @@ internal val LocalShapes = staticCompositionLocalOf {
         small = RectangleShape,
         medium = RectangleShape,
         large = RectangleShape,
+        largeTop = RectangleShape,
         full = RectangleShape,
     )
 }

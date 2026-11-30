@@ -36,6 +36,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheet
+import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheetDefaults
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
@@ -361,14 +363,15 @@ fun PlayScreen(
     if (hintDraft != null) {
         val isSending = uiState.action == PlayAction.SEND_HINT
         val hasImage = uiState.hintImage != null
-        ESDialog(
+        // From the bottom, over the keyboard: a short task with a text to type
+        ESBottomSheet(
             title = stringResource(Res.string.action_send_hint),
             message = stringResource(Res.string.send_hint_dialog_message),
             confirmText = stringResource(Res.string.action_send),
             onConfirm = onSendHintConfirmed,
             dismissText = stringResource(Res.string.action_cancel),
             onDismiss = onSendHintDismissed,
-            style = ESDialogDefaults.Style.STANDARD,
+            style = ESBottomSheetDefaults.Style.STANDARD,
             isConfirmLoading = isSending,
             isConfirmEnabled = if (hasImage) HintRules.isValidCaption(hintDraft) else HintRules.isValidText(hintDraft),
         ) {

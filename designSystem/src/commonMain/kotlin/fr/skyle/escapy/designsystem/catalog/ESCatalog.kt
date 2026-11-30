@@ -26,6 +26,8 @@ import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
 import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
+import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheet
+import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheetDefaults
 import fr.skyle.escapy.designsystem.core.dialog.ESDialog
 import fr.skyle.escapy.designsystem.core.dialog.ESDialogDefaults
 import fr.skyle.escapy.designsystem.core.divider.ESDivider
@@ -61,6 +63,7 @@ fun ESCatalog() {
     var email by remember { mutableStateOf("player@escapy.app") }
     var password by remember { mutableStateOf("Escapy-2026") }
     var isDialogShown by remember { mutableStateOf(false) }
+    var sheetText by remember { mutableStateOf<String?>(null) }
     var minutes by remember { mutableStateOf(60) }
     var code by remember { mutableStateOf("") }
 
@@ -139,6 +142,16 @@ fun ESCatalog() {
                 style = ESButtonDefaults.Style.SECONDARY,
                 size = ESButtonDefaults.Size.MEDIUM,
                 leadingIcon = painterResource(Res.drawable.ic_visibility),
+            )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+            ESButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = "Open the sheet",
+                onClick = { sheetText = "" },
+                style = ESButtonDefaults.Style.SECONDARY,
+                size = ESButtonDefaults.Size.MEDIUM,
             )
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -258,6 +271,28 @@ fun ESCatalog() {
             onDismiss = { isDialogShown = false },
             style = ESDialogDefaults.Style.DESTRUCTIVE,
         )
+    }
+
+    sheetText?.let { text ->
+        ESBottomSheet(
+            title = "Send a hint",
+            message = "The players receive it at once.",
+            confirmText = "Send",
+            onConfirm = { sheetText = null },
+            dismissText = "Cancel",
+            onDismiss = { sheetText = null },
+            style = ESBottomSheetDefaults.Style.STANDARD,
+            isConfirmEnabled = text.isNotBlank(),
+        ) {
+            ESTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = text,
+                onValueChange = { typed -> sheetText = typed },
+                label = "Hint",
+                kind = ESTextFieldDefaults.Kind.MESSAGE,
+                style = ESTextFieldDefaults.Style.STANDARD,
+            )
+        }
     }
 }
 

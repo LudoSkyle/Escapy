@@ -14,7 +14,7 @@ On y trouve :
 - le thème : `ESColors`, `ESTypography`, `ESShapes`, `ESSpacing`, `ESTheme` ;
 - les composants génériques : `ESScreenStructure` (fond, insets, barre du haut, barre fixée en bas,
   messages), `ESTopAppBar`, `ESIconButton`, `ESButton`, `ESText`, `ESTextField`, `ESDialog`,
-  `ESCard`, `ESDivider`, `ESProgressIndicator`, `ESStepper`, `ESSnackbarState` ;
+  `ESBottomSheet`, `ESCard`, `ESDivider`, `ESProgressIndicator`, `ESStepper`, `ESSnackbarState` ;
 - le catalogue `ESCatalog`, tous les composants sur un écran ;
 - les polices (Exo 2), les icônes des composants et leurs textes, dans Compose Resources.
 
@@ -35,7 +35,8 @@ designSystem/
     │   │   └── ESTypography.kt    (ESTypography, LocalTypography, famille Exo 2)
     │   ├── catalog/               (ESCatalog : tous les composants, pour un build debug)
     │   └── core/
-    │       ├── button/            (ESButton, ESButtonDefaults)
+    │       ├── bottomsheet/       (ESBottomSheet : une tâche courte avec une saisie, du bas de l'écran)
+│       ├── button/            (ESButton, ESButtonDefaults)
     │       ├── card/              (ESCard : un bloc détaché du fond, par sa couleur et son bord)
     │       ├── dialog/            (ESDialog : une question avant une action)
     │       ├── divider/           (ESDivider : une ligne décorative entre deux rangées)
@@ -87,7 +88,8 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   Compose Resources, ce qui ne se fait que dans un composable : `escapyTypography()` est
   `@Composable`.
 - **Formes** (`ESShapes`) : `small` (12 dp, un message), `medium` (20 dp, un bouton, un champ),
-  `large` (28 dp, une carte, un dialogue), `full` (un bouton icône).
+  `large` (28 dp, une carte, un dialogue), `largeTop` (28 dp en haut seulement, une feuille du bas),
+  `full` (un bouton icône).
 - **Espacements** (`ESSpacing`) : `xxs` 4, `xs` 8, `s` 12, `m` 16, `l` 24, `xl` 32, `xxl` 48 dp.
   Un écran n'écrit pas de `dp` pour un espace : il prend celui du thème.
 - Le fond de démarrage des deux hôtes suit `background` (`escapy_background` sur Android,
@@ -151,6 +153,11 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   facultatif, sous le message, porte ce que l'utilisateur règle avant de confirmer (les minutes à
   ajouter à une partie, le texte d'un indice) ; `isConfirmEnabled` faux désactive l'action tant que
   ce contenu ne peut pas être confirmé (un texte vide).
+- **`ESBottomSheet`** : une tâche courte avec une saisie (écrire un indice), qui monte du bas de
+  l'écran, au-dessus du clavier, ouverte en entier d'un coup : un titre, un message facultatif, le
+  contenu à saisir, l'action et une sortie, comme `ESDialog`. On la ferme en la glissant vers le bas
+  ou en touchant à côté, sauf pendant `isConfirmLoading`. Une question avant une action reste un
+  `ESDialog`.
 - **`ESScreenStructure`** : le cadre de chaque écran, qui garde son contenu hors des barres
   système et du clavier (`safeDrawing`) et lui passe ces marges (`PaddingValues`). Un toucher hors
   d'un champ et d'un bouton retire le focus, ce qui ferme le clavier : iOS le garde sinon, sur les
@@ -171,7 +178,7 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   a fait une exception assumée : il a construit d'avance les composants des écrans du compte
   (lot 5), pour les poser avant eux. Les composants des écrans de jeu (minuteur en chiffres
   tabulaires, saisie de code façon cadenas, carte d'un indice, victoire et défaite) arrivent avec
-  leur lot, comme une feuille du bas.
+  leur lot.
 - **`ESStepper`** : un libellé, la valeur écrite par l'écran, et un bouton de chaque côté, désactivé
   au bout de la plage. La valeur est relue par le lecteur d'écran à chaque changement. Il sert la
   durée et le maximum de joueurs d'une partie.
