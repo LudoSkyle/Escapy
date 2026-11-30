@@ -494,6 +494,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           compte les messages non lus ; la carte d'une partie sur l'accueil (avatar du maître du jeu,
           statut en pastille, durée, joueurs, gardés à jour par les fonctions) ; les avatars de la
           grille ont leur clé. Vérifié sur l'émulateur Android (API 36) contre les émulateurs Firebase
+    - [x] Une session refusée par le serveur se termine (2026-11-30) : vérifiée au lancement, elle
+          se termine si le compte n'existe plus ou si son jeton est refusé, et l'accueil des
+          déconnectés le dit. Avant, l'app restait connectée sur son cache, et chaque action
+          échouait sans rien dire. Vérifié sur l'émulateur Android, émulateurs Firebase relancés
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
