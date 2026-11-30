@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -29,7 +32,9 @@ fun ESScreenStructure(
     style: ESScreenStructureDefaults.Style,
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    // Fixed at the bottom, over the bottom insets, on the background of the screen: the content
+    // scrolls above it
+    bottomBar: (@Composable () -> Unit)? = null,
     snackbarState: ESSnackbarState? = null,
     background: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit,
@@ -52,7 +57,17 @@ fun ESScreenStructure(
                 }
             },
             topBar = topBar,
-            bottomBar = bottomBar,
+            bottomBar = {
+                if (bottomBar != null) {
+                    Box(
+                        modifier = Modifier
+                            .background(style.backgroundColor)
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+                    ) {
+                        bottomBar()
+                    }
+                }
+            },
             snackbarHost = {
                 if (snackbarState != null) {
                     ESSnackbarHost(state = snackbarState)
