@@ -297,5 +297,7 @@ tests (vitest, `functions/test/`) et arrête les émulateurs. `npm run test:asid
 
 ### Déploiement
 
-Jamais depuis la CI, jamais sans la demande de l'utilisateur, et seulement avec `--project prod`
-(voir [firebase/CLAUDE.md](../../firebase/CLAUDE.md)).
+Jamais depuis la CI, et seulement avec `--project prod`. Tant que l'app n'est pas publiée, le
+backend se déploie librement depuis `develop` à jour ; après la publication, seulement à la demande
+de l'utilisateur (voir [firebase/CLAUDE.md](../../firebase/CLAUDE.md)). Dernier déploiement : le
+2026-11-30, tout le backend des lots 1 à 10.

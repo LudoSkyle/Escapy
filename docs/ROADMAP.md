@@ -488,7 +488,8 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
-      confidentialité complète, déploiement du backend sur demande.
+      confidentialité complète ; après la publication, le backend ne se déploie plus que sur
+      demande.
     - [x] Retouches après un premier essai sur un téléphone (2026-11-27) : les transitions de la
           première version (glissements, fondu entre les deux côtés de la session) ; l'accueil qui
           souhaite la bienvenue par le pseudo, avec les anneaux de la première version en fond ; la
@@ -513,6 +514,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   démarrage à froid (1,3 à 2,3 s) se tolère pour les gestes du maître du jeu, et la validation des
   réponses se mesurera sur un vrai téléphone après le déploiement avant de décider. L'option
   s'ajoute en une ligne, fonction par fonction.
+- **Le backend se déploie librement tant que l'app n'est pas publiée** (décidé le 2026-11-30) :
+  personne ne l'utilise encore. Tout le backend des lots 1 à 10 est déployé ce jour-là (35 fonctions,
+  règles Firestore et Storage, index, TTL des scénarios), pour essayer l'app de prod sur deux
+  téléphones.
 - **La retouche visuelle du lot 11b suit une direction validée** (le 2026-11-30) : le compagnon
   d'un escape game à la maison, joué debout, souvent dans la pénombre, téléphone à une main ;
   théâtral, complice, net. L'ambre ne sert qu'au temps qui reste, au cadenas qu'on tente d'ouvrir
