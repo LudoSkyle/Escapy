@@ -51,7 +51,9 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
 - **L'émulateur tourne sur le projet `demo-escapy`** : un projet de démonstration, qui n'a besoin
   d'aucun identifiant et ne peut pas atteindre le vrai projet. Ni la CI ni les tests ne voient jamais
   le vrai projet.
-- **Déploiement** : jamais depuis la CI, jamais sans la demande de l'utilisateur.
+- **Déploiement** : jamais depuis la CI. Tant que l'app n'est pas publiée et que personne ne
+  l'utilise, le backend se déploie librement, depuis `develop` à jour, une fois fusionné un lot qui
+  touche `firebase/` ; dès la publication (lot 11c), seulement à la demande de l'utilisateur.
   `.firebaserc` n'a pas d'alias `default` : un `firebase deploy` sans `--project prod` échoue. Une
   fonction se supprime par `firebase functions:delete <nom> --project prod`, explicitement, jamais
   par `--force`.
