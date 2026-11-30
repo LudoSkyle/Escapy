@@ -155,6 +155,50 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
 - Un second workflow, `jekyll-gh-pages.yml`, publie le site public de `docs/` à chaque push sur
   `main` ; `docs/_config.yml` en exclut la documentation interne.
 
+### Publication (fastlane)
+
+- [fastlane](https://fastlane.tools) construit et publie l'app Android, par des lanes
+  (`fastlane/Fastfile`) lancées par des workflows manuels de l'onglet Actions, depuis `main`. iOS
+  viendra avec le compte Apple Developer (voir la [feuille de route](../ROADMAP.md)).
+
+| Workflow | Lane | Ce qu'elle fait |
+|---|---|---|
+| Distribute Android | `android distribute` | L'app signée, release ou debug, aux testeurs de Firebase App Distribution (groupes par leur alias, `testers` par défaut ; notes de version) |
+| Release and Publish Android | `android release_and_publish` | Le bundle signé et la fiche au Play Store (piste et état au choix, `internal` par défaut), puis le bundle et l'APK dans la release GitHub `vX.Y` |
+| Update Store Listing Android | `android store_listing` | La fiche du Play Store seule, sans nouveau build |
+| Promote Android | `android promote` | La release de la version, d'une piste à une autre (interne vers production par défaut), à tous ou à une part des utilisateurs, sans nouveau build |
+
+- **La fiche du Play Store est dans le dépôt** : `fastlane/metadata/android/<langue>` (titre,
+  descriptions, notes « Nouveautés » par `versionCode`, `changelogs/20000.txt`), en douze langues ;
+  l'icône 512 px, l'image de présentation et les captures sont dans `en-US/images` (et des captures
+  françaises dans `fr-FR/images`), que le Play Store montre aux autres langues. Chaque publication
+  l'envoie avec l'app ; elle se change par une pull request. Les notes d'une release GitHub sont
+  `fastlane/release_notes/X.Y.md` ; celles des testeurs, `fastlane/release_notes/X.Y-testers.txt`, en
+  français, prises quand le workflow n'en donne pas.
+- **Une version suit toujours le même chemin** : Release and Publish la publie en test interne, puis
+  Promote la passe en production, sans rien reconstruire : ce qui sort est ce qui a été testé.
+- **La toute première version d'une app** ne passe pas par l'API du Play Store : son premier bundle
+  s'envoie à la main dans la Play Console (Test interne > Créer une release), après la création de la
+  fiche. Les workflows prennent le relais ensuite.
+- La release GitHub porte les fichiers mêmes envoyés au store : créée sur le commit publié, ou
+  complétée si elle existe (`gh`).
+- Les secrets des workflows (Settings > Secrets and variables > Actions) :
+  - `PRIVATE_SUBMODULE_SSH_KEY` : la clé de déploiement, en lecture seule, du dépôt privé (les clés
+    de signature et les fichiers Firebase) ;
+  - `PLAY_SERVICE_ACCOUNT_JSON` : un compte de service de Google Cloud, invité dans la Play Console
+    (Utilisateurs et autorisations) avec le droit de publier, l'API « Google Play Android Developer »
+    activée dans son projet ;
+  - `FIREBASE_SERVICE_ACCOUNT_JSON` : un compte de service du projet Firebase avec le rôle
+    « Administrateur Firebase App Distribution ». Le groupe de testeurs (`testers`) se crée dans la
+    console Firebase, App Distribution.
+- Les fichiers de compte de service sont écrits dans le dossier temporaire du runner, jamais dans le
+  dépôt. Une release construite par un workflow envoie son mapping R8 à Crashlytics, comme un
+  `assembleRelease` local.
+- En local : Ruby récente (`brew install ruby`), puis `bundle install` (les gems vont dans
+  `vendor/bundle`, ignoré par git) et `bundle exec fastlane android <lane>`.
+- Un workflow lancé à la main n'apparaît dans l'onglet Actions qu'une fois sur la branche par défaut,
+  `main`.
+
 ### Commandes utiles
 
 ```bash
