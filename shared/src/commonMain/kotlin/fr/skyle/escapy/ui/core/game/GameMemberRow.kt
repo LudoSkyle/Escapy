@@ -37,7 +37,8 @@ fun GameMemberRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .padding(horizontal = ESTheme.spacing.m, vertical = ESTheme.spacing.xs),
+            // On the background, aligned with the titles and the texts around it
+            .padding(vertical = ESTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The name next to it tells who it is
