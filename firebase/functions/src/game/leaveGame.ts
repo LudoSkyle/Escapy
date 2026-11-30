@@ -22,7 +22,7 @@ export const leaveGame = onCall(async (request): Promise<{ left: true }> => {
     if (data.masterId === uid) {
       throw failure("failed-precondition", "GAME_MASTER_CANNOT_LEAVE", "The game master cancels the game instead");
     }
-    removePlayer(transaction, game, data.memberIds as string[], uid);
+    removePlayer(transaction, game, data, uid);
   });
 
   return { left: true };

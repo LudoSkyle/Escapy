@@ -94,7 +94,13 @@ fun storedGame(
         intro = intro,
     )
 
-fun storedGameEntry(gameId: String, isMaster: Boolean, status: String = "WAITING"): StoredGameEntry =
+fun storedGameEntry(
+    gameId: String,
+    isMaster: Boolean,
+    status: String = "WAITING",
+    durationMinutes: Int? = null,
+    playerCount: Int? = null,
+): StoredGameEntry =
     StoredGameEntry(
         gameId = gameId,
         title = "Le manoir",
@@ -102,4 +108,6 @@ fun storedGameEntry(gameId: String, isMaster: Boolean, status: String = "WAITING
         masterUsername = "Maître",
         masterAvatarId = 3,
         status = status,
+        durationMinutes = durationMinutes,
+        playerCount = playerCount,
     )

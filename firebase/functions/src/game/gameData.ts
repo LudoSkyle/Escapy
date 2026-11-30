@@ -27,15 +27,32 @@ export function userGameOf(uid: string, gameId: string): DocumentReference {
   return db().collection(USERS).doc(uid).collection(USER_GAMES).doc(gameId);
 }
 
-/** The entry of a game for one of its members, from the game as stored. */
-export function userGameData(game: DocumentData, isMaster: boolean): DocumentData {
+/**
+ * The entry of a game for one of its members, from the game as stored, with [playerCount] players:
+ * the home screen shows how many, kept up to date by whoever changes the count.
+ */
+export function userGameData(game: DocumentData, isMaster: boolean, playerCount: number): DocumentData {
   return {
     title: game.title,
     isMaster,
     master: game.master,
     status: game.status,
+    durationMinutes: game.durationMinutes,
+    playerCount,
     createdAt: game.createdAt,
   };
+}
+
+/** Writes the count of players into the entry of each of [memberIds]. */
+export function setEntriesPlayerCount(
+  transaction: Transaction,
+  gameId: string,
+  memberIds: string[],
+  playerCount: number,
+): void {
+  for (const memberId of memberIds) {
+    transaction.set(userGameOf(memberId, gameId), { playerCount }, { merge: true });
+  }
 }
 
 /** The name and avatar of a user, copied into the games they join. */
@@ -50,20 +67,28 @@ export async function readMember(uid: string, transaction?: Transaction): Promis
 }
 
 /**
- * Takes a player out of a game, in a transaction that already read the game: their document, their
- * place in memberIds, and the count. Nothing happens to a user who is not in the game.
+ * Takes a player out of a game, in a transaction that already read the game ([data]): their
+ * document, their entry, their place in memberIds, and the count, in the entries of the others too.
+ * Nothing happens to a user who is not in the game.
  */
 export function removePlayer(
   transaction: Transaction,
   game: DocumentReference,
-  memberIds: string[],
+  data: DocumentData,
   playerId: string,
 ): void {
+  const memberIds = data.memberIds as string[];
   if (!memberIds.includes(playerId)) {
     return;
   }
   transaction.delete(game.collection(PLAYERS).doc(playerId));
   transaction.delete(userGameOf(playerId, game.id));
+  setEntriesPlayerCount(
+    transaction,
+    game.id,
+    memberIds.filter((memberId) => memberId !== playerId),
+    Math.max(0, (data.playerCount as number) - 1),
+  );
   transaction.update(game, {
     memberIds: FieldValue.arrayRemove(playerId),
     playerCount: FieldValue.increment(-1),
@@ -109,7 +134,7 @@ export async function removeUserFromGames(uid: string): Promise<void> {
       await db().runTransaction(async (transaction) => {
         const current = await transaction.get(game.ref);
         if (current.exists) {
-          removePlayer(transaction, game.ref, current.data()!.memberIds as string[], uid);
+          removePlayer(transaction, game.ref, current.data()!, uid);
         }
       });
     }

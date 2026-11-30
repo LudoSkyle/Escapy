@@ -58,6 +58,8 @@ internal fun StoredGameEntry.toGameSummary(): GameSummary =
         masterUsername = masterUsername,
         masterAvatarId = masterAvatarId,
         status = status.toGameStatus(),
+        durationMinutes = durationMinutes,
+        playerCount = playerCount,
     )
 
 // A status this version does not know, from a newer server, reads as a game not started

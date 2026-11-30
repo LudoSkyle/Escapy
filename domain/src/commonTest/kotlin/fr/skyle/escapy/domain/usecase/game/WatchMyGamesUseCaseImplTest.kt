@@ -51,6 +51,26 @@ class WatchMyGamesUseCaseImplTest {
     }
 
     @Test
+    fun `a game tells its duration and its players, unknown in an older entry`() = runTest {
+        // Given
+        sessionRepository.sessions = flowOf(signedIn(userId = "master"))
+        gameRepository.gamesOf = flowOf(
+            listOf(
+                storedGameEntry(gameId = "new", isMaster = true, durationMinutes = 60, playerCount = 3),
+                storedGameEntry(gameId = "old", isMaster = false),
+            ),
+        )
+
+        // When
+        val games = watchMyGamesUseCase().first()
+
+        // Then
+        assertEquals(expected = 60, actual = games[0].durationMinutes)
+        assertEquals(expected = 3, actual = games[0].playerCount)
+        assertEquals(expected = null, actual = games[1].playerCount)
+    }
+
+    @Test
     fun `a signed-out user has no game`() = runTest {
         // Given
         sessionRepository.sessions = flowOf(StoredSession.SignedOut)

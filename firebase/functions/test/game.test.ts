@@ -85,6 +85,8 @@ describe("games", () => {
         title: "Le manoir",
         isMaster: true,
         master: { username: profile.username, avatarId: profile.avatarId },
+        durationMinutes: NEW_GAME.durationMinutes,
+        playerCount: 0,
       });
     });
 
@@ -179,8 +181,10 @@ describe("games", () => {
       expect(playerDocument).toMatchObject({ username: profile.username, avatarId: profile.avatarId });
       expect(playerDocument?.joinedAt).toBeInstanceOf(Timestamp);
       const entry = await userGame(player.uid, created.gameId);
-      expect(entry).toMatchObject({ title: "Le manoir", isMaster: false, master: stored.master });
+      expect(entry).toMatchObject({ title: "Le manoir", isMaster: false, master: stored.master, playerCount: 1 });
       expect(entry?.createdAt).toEqual(stored.createdAt);
+      // The game master's home screen counts the player too
+      expect((await userGame(master.uid, created.gameId))?.playerCount).toBe(1);
     });
 
     test("changes nothing for a member who joins again, nor for the game master", async () => {
@@ -275,6 +279,7 @@ describe("games", () => {
       expect((await game(created.gameId).get()).data()).toMatchObject({ memberIds: [master.uid], playerCount: 0 });
       expect((await game(created.gameId).collection("players").doc(player.uid).get()).exists).toBe(false);
       expect(await userGame(player.uid, created.gameId)).toBeUndefined();
+      expect((await userGame(master.uid, created.gameId))?.playerCount).toBe(0);
     });
 
     test("is no error for a game already left, or deleted", async () => {

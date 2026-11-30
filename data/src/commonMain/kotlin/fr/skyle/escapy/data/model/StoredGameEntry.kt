@@ -8,4 +8,7 @@ data class StoredGameEntry(
     val masterUsername: String,
     val masterAvatarId: Int,
     val status: String,
+    // Null in an entry written before the home screen showed them
+    val durationMinutes: Int? = null,
+    val playerCount: Int? = null,
 )

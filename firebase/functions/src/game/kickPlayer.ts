@@ -29,7 +29,7 @@ export const kickPlayer = onCall(async (request): Promise<{ kicked: true }> => {
       throw failure("permission-denied", "NOT_GAME_MASTER", "Only the game master excludes a player");
     }
     transaction.set(accessOf(game), { excludedIds: FieldValue.arrayUnion(playerId) }, { merge: true });
-    removePlayer(transaction, game, current.memberIds as string[], playerId);
+    removePlayer(transaction, game, current, playerId);
   });
 
   return { kicked: true };

@@ -10,4 +10,7 @@ internal data class UserGameDocument(
     val master: MemberDocument = MemberDocument(),
     // Written since the timer came: an older entry is of a waiting game
     val status: String = "WAITING",
+    // Written since the home screen shows them: null in an older entry
+    val durationMinutes: Int? = null,
+    val playerCount: Int? = null,
 )
