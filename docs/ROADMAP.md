@@ -470,6 +470,17 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           « Annuler la partie » passe en texte rouge à la fin. Vérifié sur l'émulateur Android
           (API 36), à 100 % et 200 % de taille de texte, et sur le simulateur iOS, contre les
           émulateurs Firebase
+    - [x] 11b, les retours et la lisibilité (2026-11-30) : un indice s'écrit dans une feuille du bas,
+          clavier ouvert, en jeu comme dans un scénario ; une mauvaise réponse secoue le cadenas, fait
+          vibrer le téléphone et se dit sous sa mission, une bonne réponse vibre aussi ; le maître du
+          jeu se distingue dans le chat, dont le bouton d'envoi s'allume quand un message est écrit ;
+          les membres d'une partie en simples rangées, sans carte ; l'intro s'ouvre sur le trou de
+          serrure, en plein écran ; le lecteur d'écran dit le minuteur comme une durée ; le libellé
+          d'un sélecteur pas à pas reste lisible à 200 %. Vérifié sur l'émulateur Android (API 36),
+          à 100 % et 200 %, et sur le simulateur iOS pour l'intro et la mauvaise réponse, contre les
+          émulateurs Firebase ; les vibrations, sur un vrai téléphone
+          seulement, ne sont pas vérifiées, ni TalkBack et VoiceOver à l'écoute (les descriptions
+          lues par le lecteur d'écran sont vérifiées dans l'arbre d'accessibilité)
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
