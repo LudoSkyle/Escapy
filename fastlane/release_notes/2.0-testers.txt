@@ -1,0 +1,8 @@
+Escapy 2.0 : l'app entièrement réécrite, en 12 langues.
+
+À essayer, à deux téléphones au moins :
+• Créer une partie, la rejoindre par son code ou son QR code, la lancer.
+• Côté maître du jeu : missions, indices texte et photo, pause, temps ajouté, journal.
+• Côté joueur : l'intro, le cadenas, une mauvaise puis une bonne réponse, les indices reçus (son et vibration).
+• Le chat, son son et sa pastille de messages non lus.
+• Un scénario préparé, puis une partie créée depuis lui.
