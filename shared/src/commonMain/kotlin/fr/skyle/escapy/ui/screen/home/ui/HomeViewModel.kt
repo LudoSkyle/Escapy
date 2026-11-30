@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -40,17 +41,26 @@ class HomeViewModel(
     // What the user does here; the games come from their own observation
     private val _uiState = MutableStateFlow(HomeUIState())
 
+    // Raised by a retry, after a failed read: the games are observed again
+    private val gamesReadAttempt = MutableStateFlow(0)
+
     /**
      * The games are observed only while the screen is shown, and read again when it shows again: the
      * Android SDK may leave a game the user just lost access to in an observation that stays open
-     * meanwhile, until its next change (see docs/KMP/01_MODULE_DATA.md).
+     * meanwhile, until its next change (see docs/KMP/01_MODULE_DATA.md). A failed read is told, not
+     * shown as no game.
      */
-    private val games: StateFlow<List<GameSummary>?> = watchMyGamesUseCase()
-        .catch { exception ->
-            Logger.e(throwable = exception) { "Failed to read the games" }
-            emit(emptyList())
+    private val games: StateFlow<HomeGames> = gamesReadAttempt
+        .flatMapLatest {
+            watchMyGamesUseCase()
+                .map<List<GameSummary>, HomeGames> { games -> HomeGames.Loaded(games = games) }
+                .onStart { emit(HomeGames.Loading) }
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the games" }
+                    emit(HomeGames.Failed)
+                }
         }
-        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = null)
+        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = HomeGames.Loading)
 
     // The name the screen welcomes the user by
     private val username: StateFlow<String?> = watchSessionUseCase()
@@ -73,6 +83,10 @@ class HomeViewModel(
 
     private val _event = Channel<HomeEvent>(Channel.BUFFERED)
     val event = _event.receiveAsFlow()
+
+    fun onGamesRetryClicked() {
+        gamesReadAttempt.update { attempt -> attempt + 1 }
+    }
 
     fun onJoinCodeEdited() {
         _uiState.update { uiState ->
@@ -114,13 +128,18 @@ class HomeViewModel(
     }
 
     data class HomeUIState(
-        // Null until the first read
-        val games: List<GameSummary>? = null,
+        val games: HomeGames = HomeGames.Loading,
         // Null until the profile is read
         val username: String? = null,
         val joinCodeError: GameError? = null,
         val isJoining: Boolean = false,
     )
+
+    sealed interface HomeGames {
+        data object Loading : HomeGames
+        data class Loaded(val games: List<GameSummary>) : HomeGames
+        data object Failed : HomeGames
+    }
 
     sealed interface HomeEvent {
         data class OpenGame(val gameId: String) : HomeEvent

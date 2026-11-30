@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -47,6 +48,7 @@ import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.action_retry
 import fr.skyle.escapy.resources.action_create_game
 import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.resources.action_join
@@ -57,6 +59,7 @@ import fr.skyle.escapy.resources.game_summary_player
 import fr.skyle.escapy.resources.home_background
 import fr.skyle.escapy.resources.home_join_code_help
 import fr.skyle.escapy.resources.home_join_title
+import fr.skyle.escapy.resources.home_games_failed
 import fr.skyle.escapy.resources.home_my_games
 import fr.skyle.escapy.resources.home_no_games
 import fr.skyle.escapy.resources.home_welcome
@@ -66,6 +69,7 @@ import fr.skyle.escapy.resources.ic_qr_code_scanner
 import fr.skyle.escapy.resources.profile_title
 import fr.skyle.escapy.ui.core.error.message
 import fr.skyle.escapy.ui.core.game.gameStatusText
+import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeGames
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeUIState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -82,6 +86,7 @@ fun HomeScreen(
     onCreateGameClicked: () -> Unit,
     onScenariosClicked: () -> Unit,
     onGameClicked: (gameId: String) -> Unit,
+    onGamesRetryClicked: () -> Unit,
 ) {
     val isJoinCodeComplete = GameRules.isJoinCodeComplete(joinCode)
 
@@ -203,6 +208,7 @@ fun HomeScreen(
             HomeGames(
                 games = uiState.games,
                 onGameClicked = onGameClicked,
+                onRetryClicked = onGamesRetryClicked,
             )
         }
     }
@@ -246,11 +252,12 @@ private fun HomeBackground() {
 
 @Composable
 private fun HomeGames(
-    games: List<GameSummary>?,
+    games: HomeGames,
     onGameClicked: (gameId: String) -> Unit,
+    onRetryClicked: () -> Unit,
 ) {
     when {
-        games == null -> Box(
+        games == HomeGames.Loading -> Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(ESTheme.spacing.l),
@@ -262,17 +269,38 @@ private fun HomeGames(
             )
         }
 
-        games.isEmpty() -> ESText(
+        // The games could not be read: saying there is none would make the user believe them lost
+        games == HomeGames.Failed -> Column(modifier = Modifier.fillMaxWidth()) {
+            ESText(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.home_games_failed),
+                style = ESTheme.typography.body,
+                color = ESTheme.colors.textSecondary,
+            )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+            ESButton(
+                modifier = Modifier.wrapContentWidth(),
+                text = stringResource(Res.string.action_retry),
+                onClick = onRetryClicked,
+                style = ESButtonDefaults.Style.SECONDARY,
+                size = ESButtonDefaults.Size.MEDIUM,
+            )
+        }
+
+        games is HomeGames.Loaded && games.games.isEmpty() -> ESText(
+            modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.home_no_games),
             style = ESTheme.typography.body,
             color = ESTheme.colors.textSecondary,
         )
 
-        else -> ESCard(
+        games is HomeGames.Loaded -> ESCard(
             modifier = Modifier.fillMaxWidth(),
             style = ESCardDefaults.Style.STANDARD,
         ) {
-            games.forEachIndexed { index, game ->
+            games.games.forEachIndexed { index, game ->
                 if (index > 0) {
                     ESDivider()
                 }
@@ -301,9 +329,11 @@ private fun PreviewHomeScreen() {
         HomeScreen(
             joinCode = "ABC2",
             uiState = HomeUIState(
-                games = listOf(
-                    previewGame(id = "manor", title = "Le manoir", isMaster = true),
-                    previewGame(id = "cellar", title = "La cave", isMaster = false, status = GameStatus.RUNNING),
+                games = HomeGames.Loaded(
+                    games = listOf(
+                        previewGame(id = "manor", title = "Le manoir", isMaster = true),
+                        previewGame(id = "cellar", title = "La cave", isMaster = false, status = GameStatus.RUNNING),
+                    ),
                 ),
             ),
             snackbarState = rememberESSnackbarState(),
@@ -314,6 +344,7 @@ private fun PreviewHomeScreen() {
             onCreateGameClicked = {},
             onScenariosClicked = {},
             onGameClicked = {},
+            onGamesRetryClicked = {},
         )
     }
 }
@@ -324,7 +355,7 @@ private fun PreviewHomeScreenWithoutGames() {
     ESTheme {
         HomeScreen(
             joinCode = "",
-            uiState = HomeUIState(games = emptyList()),
+            uiState = HomeUIState(games = HomeGames.Loaded(games = emptyList())),
             snackbarState = rememberESSnackbarState(),
             onProfileClicked = {},
             onJoinCodeChanged = {},
@@ -333,6 +364,27 @@ private fun PreviewHomeScreenWithoutGames() {
             onCreateGameClicked = {},
             onScenariosClicked = {},
             onGameClicked = {},
+            onGamesRetryClicked = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewHomeScreenWhenTheGamesFailed() {
+    ESTheme {
+        HomeScreen(
+            joinCode = "",
+            uiState = HomeUIState(games = HomeGames.Failed),
+            snackbarState = rememberESSnackbarState(),
+            onProfileClicked = {},
+            onJoinCodeChanged = {},
+            onJoinClicked = {},
+            onScanClicked = {},
+            onCreateGameClicked = {},
+            onScenariosClicked = {},
+            onGameClicked = {},
+            onGamesRetryClicked = {},
         )
     }
 }

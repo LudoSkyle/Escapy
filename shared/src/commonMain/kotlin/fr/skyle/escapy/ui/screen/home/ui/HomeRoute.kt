@@ -53,6 +53,7 @@ fun HomeRoute(
         onCreateGameClicked = navigateToCreateGame,
         onScenariosClicked = navigateToScenarios,
         onGameClicked = navigateToGame,
+        onGamesRetryClicked = viewModel::onGamesRetryClicked,
     )
 }
 

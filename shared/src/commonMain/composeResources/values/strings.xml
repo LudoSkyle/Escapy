@@ -214,6 +214,7 @@
     <string name="hints_empty_master">No hint sent yet.</string>
     <string name="hints_empty_player">No hint yet: the game master sends them during the game.</string>
     <string name="hints_title">Hints</string>
+    <string name="home_games_failed">Your games could not be read.</string>
     <string name="home_join_code_help">6 characters, given by the game master</string>
     <string name="home_join_title">Join a game</string>
     <string name="home_my_games">My games</string>

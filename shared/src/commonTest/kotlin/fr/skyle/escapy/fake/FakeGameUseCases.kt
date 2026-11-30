@@ -44,7 +44,13 @@ class FakeWatchMyGamesUseCase : WatchMyGamesUseCase {
 
     val games = MutableSharedFlow<List<GameSummary>>()
 
-    override fun invoke(): Flow<List<GameSummary>> = games
+    // The read fails at once while set
+    var failure: Exception? = null
+
+    override fun invoke(): Flow<List<GameSummary>> {
+        val failure = failure ?: return games
+        return flow { throw failure }
+    }
 }
 
 class FakeWatchGameUseCase : WatchGameUseCase {
