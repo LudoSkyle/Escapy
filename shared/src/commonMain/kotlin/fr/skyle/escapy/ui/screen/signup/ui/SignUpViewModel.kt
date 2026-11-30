@@ -43,9 +43,11 @@ class SignUpViewModel(
                 uiState.copy(isSigningUp = true)
             }
 
+            var isSignedIn = false
             try {
                 // The session changes: the app opens the home screen
                 signUpWithEmailUseCase(email = email, password = password)
+                isSignedIn = true
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: EmailAlreadyInUseException) {
@@ -61,8 +63,11 @@ class SignUpViewModel(
 
                 _event.send(SignUpEvent.ShowError(error = exception.toAccountError()))
             } finally {
-                _uiState.update { uiState ->
-                    uiState.copy(isSigningUp = false)
+                // Signed in, the button keeps its progress until the home screen replaces this one
+                if (!isSignedIn) {
+                    _uiState.update { uiState ->
+                        uiState.copy(isSigningUp = false)
+                    }
                 }
             }
         }

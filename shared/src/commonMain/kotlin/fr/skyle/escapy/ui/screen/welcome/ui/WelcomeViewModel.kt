@@ -36,9 +36,11 @@ class WelcomeViewModel(
                 uiState.copy(isSigningInWithGoogle = true)
             }
 
+            var isSignedIn = false
             try {
                 // The session changes: the app opens the home screen, or creates the profile first
                 signInWithGoogleUseCase(tokens = tokens)
+                isSignedIn = true
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -46,8 +48,11 @@ class WelcomeViewModel(
 
                 _event.send(WelcomeEvent.ShowError(error = exception.toAccountError()))
             } finally {
-                _uiState.update { uiState ->
-                    uiState.copy(isSigningInWithGoogle = false)
+                // Signed in, the button keeps its progress until the home screen replaces this one
+                if (!isSignedIn) {
+                    _uiState.update { uiState ->
+                        uiState.copy(isSigningInWithGoogle = false)
+                    }
                 }
             }
         }
@@ -68,9 +73,11 @@ class WelcomeViewModel(
                 uiState.copy(isSigningInAsGuest = true)
             }
 
+            var isSignedIn = false
             try {
                 // The session changes: the app opens the home screen
                 signInAsGuestUseCase()
+                isSignedIn = true
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -78,8 +85,11 @@ class WelcomeViewModel(
 
                 _event.send(WelcomeEvent.ShowError(error = exception.toAccountError()))
             } finally {
-                _uiState.update { uiState ->
-                    uiState.copy(isSigningInAsGuest = false)
+                // Signed in, the button keeps its progress until the home screen replaces this one
+                if (!isSignedIn) {
+                    _uiState.update { uiState ->
+                        uiState.copy(isSigningInAsGuest = false)
+                    }
                 }
             }
         }
