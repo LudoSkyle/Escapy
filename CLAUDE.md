@@ -61,18 +61,19 @@ design system v2 (lot 4) est en place : tokens, composants des écrans du compte
 Le compte (lot 5) est en place : connexion par e-mail ou Google, inscription, invité, mot de passe
 oublié, profil (pseudo, avatar), liaison d'un invité à un e-mail ou à Google, changement d'e-mail et
 de mot de passe, suppression du compte, à propos. Les parties (lot 6a) se créent, se rejoignent par
-leur code ou leur QR code (6b) et attendent leurs joueurs ; les liens (6c) suivent. La partie en
-cours (lot 7a) se lance, son minuteur est tenu par le serveur (pause, reprise, temps ajouté), et elle
-finit à la main ou sur le temps, avec son récapitulatif ; ses membres discutent dans son chat (7b).
-Les missions (lot 8a), code ou texte, se créent en salle d'attente comme en jeu, se débloquent au
-lancement, après une autre, à la main ou par un mot-clé qu'un joueur écrit dans le chat (8b), se
-résolvent sur le serveur et font la victoire ; le maître du jeu lit le journal des réponses et des
-déblocages (8b). Le maître du jeu envoie des indices texte, que les joueurs reçoivent avec un son et
-une vibration (9a), ou des images de la galerie ou de l'appareil photo, envoyées sur Storage (9b).
-Le maître du jeu
-prépare des scénarios (titre, durée, intro, missions), gardés 48 h après leur dernière modification, et
-crée une partie depuis l'un d'eux, dont l'intro s'affiche au lancement (10a) ; il y prépare des
-indices, texte ou image, qu'il envoie en un geste pendant la partie (10b). La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
+leur code ou leur QR code (6b) et attendent leurs joueurs ; les liens qui ouvrent l'app (6c)
+viendront en v1.1. La partie en cours (lot 7a) se lance, son minuteur est tenu par le serveur
+(pause, reprise, temps ajouté), et elle finit à la main ou sur le temps, avec son récapitulatif ;
+ses membres discutent dans son chat (7b). Les missions (lot 8a), code ou texte, se créent en salle
+d'attente comme en jeu, se débloquent au lancement, après une autre, à la main ou par un mot-clé
+qu'un joueur écrit dans le chat (8b), se résolvent sur le serveur et font la victoire ; le maître du
+jeu lit le journal des réponses et des déblocages (8b). Le maître du jeu envoie des indices texte,
+que les joueurs reçoivent avec un son et une vibration (9a), ou des images de la galerie ou de
+l'appareil photo, envoyées sur Storage (9b). Le maître du jeu prépare des scénarios (titre, durée,
+intro, missions), gardés 48 h après leur dernière modification, et crée une partie depuis l'un
+d'eux, dont l'intro s'affiche au lancement (10a) ; il y prépare des indices, texte ou image, qu'il
+envoie en un geste pendant la partie (10b). Les crashs d'une release remontent à Crashlytics (11a).
+La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
 

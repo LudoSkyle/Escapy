@@ -221,7 +221,7 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
      - [ ] À vérifier sur un appareil : la lecture d'un vrai QR code sur Android, et sur iOS tout le
            chemin de la caméra (session, aperçu, lecture), que le simulateur ne peut pas exécuter
    - 6c, **les liens qui ouvrent l'app** (App Links, liens universels) : demande un domaine, et sur
-     iOS un compte Apple payant (Associated Domains).
+     iOS un compte Apple payant (Associated Domains). Reporté en v1.1 (décidé le 2026-11-30).
 7. **Partie en cours**, en deux pull requests :
    - 7a, **lancer, minuteur, fin** : le maître du jeu lance la partie ; minuteur tenu par le serveur
      (pause, reprise, ajout de temps), affiché d'après l'écart estimé entre l'horloge de l'appareil
@@ -430,13 +430,37 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
       - [ ] Non vérifié : l'appareil photo et iOS pour ce lot (le code natif est celui du 9b) ; la
             réception chez un joueur dans l'app (celle du 9a et du 9b) ; les règles de Storage sur le
             vrai projet, où la limite de deux documents s'applique
-11. **Finitions v1** : animations, accessibilité, langues, remontée des crashs, publication.
+11. **Finitions v1**, en trois pull requests :
+    - 11a, **la remontée des crashs** : Crashlytics sur Android et iOS, branché sur Kermit, en
+      release seulement, sans réglage.
+      - [x] Le module `firebase-crashlytics` de GitLive apporte le SDK (Maven sur Android,
+            FirebaseCrashlytics dans le paquet de liaison sur iOS, sans Analytics) ;
+            `kermit-crashlytics` y envoie les logs (un `Logger.w` joint au rapport suivant, un
+            `Logger.e` signalé à lui seul) et, sur iOS, les crashs de Kotlin avec leur pile Kotlin ;
+            un build debug ne collecte rien (manifest, `Info.plist`) ; le mapping de R8 et le dSYM
+            (lignes Kotlin comprises) envoyés par les builds release ; les logs relus : aucun ne porte
+            de donnée de l'utilisateur ou de la partie ; la politique de confidentialité le dit
+      - [x] Vérifié : les tests des modules, le paquet de liaison régénéré (FirebaseCrashlytics seul
+            en plus), l'app iOS construite comme en CI puis lancée en Debug sur le simulateur, la clé
+            de collecte à `NO` dans l'app construite ; l'app Android debug lancée sur un émulateur
+            (Crashlytics démarre, sans collecter), la release construite avec R8 sans envoyer son
+            mapping, la valeur du manifest à `true` en release et `false` en debug
+      - [ ] Non vérifié : un rapport reçu dans la console de Crashlytics (une release sur un vrai
+            appareil, après un crash provoqué), l'envoi du mapping et du dSYM au vrai projet
+    - 11b, **l'accessibilité, les animations et le soin visuel** : lecteurs d'écran, grandes polices,
+      cibles tactiles ; une revue de l'UX de chaque écran, dont la direction se valide avant de
+      toucher au code.
+    - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
+      français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
+      russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
+      confidentialité complète, déploiement du backend sur demande.
     - [x] Retouches après un premier essai sur un téléphone (2026-11-27) : les transitions de la
           première version (glissements, fondu entre les deux côtés de la session) ; l'accueil qui
           souhaite la bienvenue par le pseudo, avec les anneaux de la première version en fond ; la
           politique de confidentialité dans « À propos » seulement. Vérifié sur un Galaxy S21 FE
           (Android) contre les émulateurs
-12. **v1.1 et au-delà** : indices audio, notifications push, journal, indices liés aux missions.
+12. **v1.1 et au-delà** : indices audio, notifications push, indices liés aux missions, les liens qui
+    ouvrent l'app (6c).
 
 ## Décisions prises
 
@@ -454,6 +478,11 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   démarrage à froid (1,3 à 2,3 s) se tolère pour les gestes du maître du jeu, et la validation des
   réponses se mesurera sur un vrai téléphone après le déploiement avant de décider. L'option
   s'ajoute en une ligne, fonction par fonction.
+- **Lot 11 découpé en 11a, 11b et 11c** (décidé le 2026-11-30) : les crashs, puis l'accessibilité,
+  les animations et le soin visuel, puis les langues et la publication. **Crashlytics collecte en
+  release, sans réglage** pour l'utilisateur ; aucun identifiant d'utilisateur ne lui est donné.
+  **Douze langues en v1** (voir 11c). **Les liens qui ouvrent l'app (6c) passent en v1.1** : le code
+  et le QR code d'une partie suffisent à la v1.
 - **Lot 10 découpé en 10a et 10b** (décidé le 2026-11-29) : les scénarios, puis leurs indices
   préparés. **Un scénario est gardé 48 h après sa dernière modification** (à vie pour les premiums,
   plus tard) : le TTL de Firestore le supprime ensuite, en général dans les 24 h, et le code le tient
@@ -490,9 +519,6 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
 
 - **Présence en ligne** (« joueur connecté ») : Firestore ne la fournit pas. La Realtime Database
   pourrait servir à elle seule, si on la veut en v1.
-- **Remontée des crashs** : Crashlytics n'est pas encore branché. Sur iOS, il passera par le code
-  Kotlin et le paquet de liaison, jamais par un paquet SwiftPM ajouté à la main (voir
-  [iosApp/CLAUDE.md](../iosApp/CLAUDE.md)).
 - **Mesure sur appareils réels** : un vrai téléphone en 4G avant la mise en production ; un vrai
   iPhone avec le premier build TestFlight.
 - **Données de l'ancienne version** : Firebase Auth reste le même ; ce qui doit être repris d'autre
