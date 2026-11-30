@@ -41,6 +41,8 @@ fun PlayRoute(
     // Opened as the game starts: its intro shows full screen
     isLaunch: Boolean,
     navigateBack: () -> Unit,
+    // Home, whatever led to the game (a scenario, for one): once it is over or gone
+    navigateHome: () -> Unit,
     navigateToChat: () -> Unit,
     navigateToJournal: () -> Unit,
     // A mission to change, or null for a new one
@@ -105,7 +107,7 @@ fun PlayRoute(
             PlayEvent.Closed -> {
                 // Closed first: a dialog is a window of its own, which would stay during the transition
                 closeDialogs()
-                navigateBack()
+                navigateHome()
             }
             PlayEvent.ActionFinished -> closeDialogs()
             is PlayEvent.ShowError -> scope.launch { snackbarState.show(message = errorMessages.getValue(event.error)) }
@@ -167,6 +169,7 @@ fun PlayRoute(
         hintsBringIntoViewRequester = hintsBringIntoViewRequester,
         snackbarState = snackbarState,
         onBackClicked = navigateBack,
+        onHomeClicked = navigateHome,
         onChatClicked = navigateToChat,
         onJournalClicked = navigateToJournal,
         onAnswerChanged = { missionId, answer ->

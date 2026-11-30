@@ -28,3 +28,12 @@ fun NavBackStack<Route>.replace(from: Route, to: Route) {
         set(lastIndex, to)
     }
 }
+
+/** Goes back to the root (home) from [from], if it is still the current screen, whatever led there. */
+fun NavBackStack<Route>.navigateHomeFrom(from: Route) {
+    if (size > 1 && lastOrNull() == from) {
+        while (size > 1) {
+            removeAt(lastIndex)
+        }
+    }
+}

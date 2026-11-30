@@ -175,6 +175,7 @@ fun PlayScreen(
     hintsBringIntoViewRequester: BringIntoViewRequester,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
+    onHomeClicked: () -> Unit,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
     onAnswerChanged: (missionId: String, answer: String) -> Unit,
@@ -273,7 +274,7 @@ fun PlayScreen(
                             EndContent(
                                 state = state,
                                 uiState = uiState,
-                                onBackClicked = onBackClicked,
+                                onHomeClicked = onHomeClicked,
                                 onChatClicked = onChatClicked,
                                 onJournalClicked = onJournalClicked,
                                 onReadIntroClicked = onReadIntroClicked,
@@ -324,7 +325,7 @@ fun PlayScreen(
                             ESButton(
                                 modifier = Modifier.fillMaxWidth(),
                                 text = stringResource(Res.string.action_back_to_home),
-                                onClick = onBackClicked,
+                                onClick = onHomeClicked,
                                 style = ESButtonDefaults.Style.PRIMARY,
                                 size = ESButtonDefaults.Size.LARGE,
                             )
@@ -765,7 +766,7 @@ private const val LARGE_FONT_SCALE = 1.5f
 private fun EndContent(
     state: GameState.Available,
     uiState: PlayUIState,
-    onBackClicked: () -> Unit,
+    onHomeClicked: () -> Unit,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
     onReadIntroClicked: () -> Unit,
@@ -867,7 +868,7 @@ private fun EndContent(
     ESButton(
         modifier = Modifier.fillMaxWidth(),
         text = stringResource(Res.string.action_back_to_home),
-        onClick = onBackClicked,
+        onClick = onHomeClicked,
         style = ESButtonDefaults.Style.PRIMARY,
         size = ESButtonDefaults.Size.LARGE,
     )
@@ -1114,6 +1115,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             hintsBringIntoViewRequester = remember { BringIntoViewRequester() },
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
+            onHomeClicked = {},
             onChatClicked = {},
             onJournalClicked = {},
             hintDraft = null,
