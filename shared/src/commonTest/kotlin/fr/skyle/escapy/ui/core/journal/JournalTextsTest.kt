@@ -16,7 +16,7 @@ class JournalTextsTest {
     }
 
     @Test
-    fun `a hint reads to the minute, as a clock does`() {
+    fun `a hint reads to the minute as a clock does`() {
         // 2026-12-01T20:04:07.5Z
         val atMs = 1_796_155_447_500L
 
