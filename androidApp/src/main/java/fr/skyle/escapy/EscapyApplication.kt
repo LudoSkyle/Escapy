@@ -1,6 +1,7 @@
 package fr.skyle.escapy
 
 import android.app.Application
+import co.touchlab.crashkios.crashlytics.enableCrashlytics
 import co.touchlab.kermit.ExperimentalKermitApi
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
@@ -32,14 +33,19 @@ class EscapyApplication : Application() {
     private fun logWriters(): List<LogWriter> =
         when {
             BuildConfig.DEBUG -> listOf(platformLogWriter())
-            FirebaseApp.getApps(this).isNotEmpty() -> listOf(
-                CrashlyticsLogWriter(
-                    // The warnings go with the next report, as its last steps; an error is reported
-                    // on its own. The expected failures (offline, a wrong password) are warnings
-                    minSeverity = Severity.Warn,
-                    minCrashSeverity = Severity.Error,
-                ),
-            )
+            FirebaseApp.getApps(this).isNotEmpty() -> {
+                // Without it, the writer below sends nothing: CrashKiOS starts with empty calls
+                enableCrashlytics()
+                listOf(
+                    CrashlyticsLogWriter(
+                        // The warnings go with the next report, as its last steps; an error is
+                        // reported on its own. The expected failures (offline, a wrong password)
+                        // are warnings
+                        minSeverity = Severity.Warn,
+                        minCrashSeverity = Severity.Error,
+                    ),
+                )
+            }
             else -> emptyList()
         }
 }
