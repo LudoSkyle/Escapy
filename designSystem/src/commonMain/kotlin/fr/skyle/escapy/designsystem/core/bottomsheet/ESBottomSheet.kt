@@ -1,0 +1,153 @@
+package fr.skyle.escapy.designsystem.core.bottomsheet
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import fr.skyle.escapy.designsystem.core.button.ESButton
+import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
+import fr.skyle.escapy.designsystem.core.text.ESText
+import fr.skyle.escapy.designsystem.theme.ESTheme
+
+/**
+ * A short task with a text to type, from the bottom of the screen, over the keyboard: a [title], an
+ * optional [message], what the user writes ([content]), the action and a way out. Swiping it down or
+ * touching outside dismisses it, except while the action runs.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ESBottomSheet(
+    title: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    dismissText: String,
+    onDismiss: () -> Unit,
+    style: ESBottomSheetDefaults.Style,
+    modifier: Modifier = Modifier,
+    message: String? = null,
+    isConfirmLoading: Boolean = false,
+    // False while what the content holds cannot be confirmed (an empty text)
+    isConfirmEnabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    // Fully open at once: a half-open sheet would leave the field under the keyboard
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        // Kept open while the action runs, as a dialog is
+        confirmValueChange = { !isConfirmLoading },
+    )
+    ModalBottomSheet(
+        modifier = modifier,
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = ESTheme.shapes.largeTop,
+        containerColor = style.containerColor,
+        contentColor = ESTheme.colors.textPrimary,
+        scrimColor = ESTheme.colors.scrim,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = ESTheme.colors.outline) },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(start = ESTheme.spacing.l, end = ESTheme.spacing.l, bottom = ESTheme.spacing.m),
+        ) {
+            ESText(
+                modifier = Modifier.fillMaxWidth(),
+                text = title,
+                style = ESTheme.typography.title,
+            )
+
+            if (message != null) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+                ESText(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = message,
+                    style = ESTheme.typography.body,
+                    color = ESTheme.colors.textSecondary,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+            content()
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
+
+                ESButton(
+                    text = dismissText,
+                    onClick = onDismiss,
+                    style = ESButtonDefaults.Style.TEXT,
+                    size = ESButtonDefaults.Size.MEDIUM,
+                    isEnabled = !isConfirmLoading,
+                )
+
+                Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+                ESButton(
+                    text = confirmText,
+                    onClick = onConfirm,
+                    style = ESButtonDefaults.Style.PRIMARY,
+                    size = ESButtonDefaults.Size.MEDIUM,
+                    isEnabled = isConfirmEnabled || isConfirmLoading,
+                    isLoading = isConfirmLoading,
+                )
+            }
+        }
+    }
+}
+
+object ESBottomSheetDefaults {
+
+    enum class Style {
+        STANDARD;
+
+        internal val containerColor: Color
+            @Composable
+            get() = when (this) {
+                STANDARD -> ESTheme.colors.surface
+            }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewESBottomSheet() {
+    ESTheme {
+        ESBottomSheet(
+            title = "Send a hint",
+            message = "The players receive it at once.",
+            confirmText = "Send",
+            onConfirm = {},
+            dismissText = "Cancel",
+            onDismiss = {},
+            style = ESBottomSheetDefaults.Style.STANDARD,
+        ) {
+            ESText(
+                text = "A field goes here",
+                style = ESTheme.typography.body,
+            )
+        }
+    }
+}
