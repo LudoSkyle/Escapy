@@ -14,6 +14,7 @@ import fr.skyle.escapy.resources.game_players_of_max
 import fr.skyle.escapy.resources.game_status_finished
 import fr.skyle.escapy.resources.game_status_paused
 import fr.skyle.escapy.resources.game_status_running
+import fr.skyle.escapy.resources.game_status_waiting
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -40,11 +41,11 @@ fun playersText(playerCount: Int, maxPlayers: Int?): String =
         pluralStringResource(Res.plurals.game_players_of_max, playerCount, playerCount, maxPlayers)
     }
 
-/** Where a started game is, for a list; null for a game still waiting, which needs no word. */
+/** Where a game is, for a list: waiting for its players, running, paused or over. */
 @Composable
-fun gameStatusText(status: GameStatus): String? =
+fun gameStatusText(status: GameStatus): String =
     when (status) {
-        GameStatus.WAITING -> null
+        GameStatus.WAITING -> stringResource(Res.string.game_status_waiting)
         GameStatus.RUNNING -> stringResource(Res.string.game_status_running)
         GameStatus.PAUSED -> stringResource(Res.string.game_status_paused)
         GameStatus.FINISHED -> stringResource(Res.string.game_status_finished)

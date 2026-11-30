@@ -1,6 +1,7 @@
 package fr.skyle.escapy.ui.screen.home.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,8 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -28,13 +31,11 @@ import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
 import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
-import fr.skyle.escapy.designsystem.core.divider.ESDivider
 import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButton
 import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButtonDefaults
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
 import fr.skyle.escapy.designsystem.core.row.ESRow
-import fr.skyle.escapy.designsystem.core.row.ESRowDefaults
 import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructure
 import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructureDefaults
 import fr.skyle.escapy.designsystem.core.snackbar.ESSnackbarState
@@ -48,18 +49,19 @@ import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.resources.Res
-import fr.skyle.escapy.resources.action_retry
 import fr.skyle.escapy.resources.action_create_game
-import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.resources.action_join
+import fr.skyle.escapy.resources.action_my_scenarios
+import fr.skyle.escapy.resources.action_retry
 import fr.skyle.escapy.resources.action_scan_qr_code
 import fr.skyle.escapy.resources.field_join_code
+import fr.skyle.escapy.resources.game_players
 import fr.skyle.escapy.resources.game_summary_master
 import fr.skyle.escapy.resources.game_summary_player
 import fr.skyle.escapy.resources.home_background
+import fr.skyle.escapy.resources.home_games_failed
 import fr.skyle.escapy.resources.home_join_code_help
 import fr.skyle.escapy.resources.home_join_title
-import fr.skyle.escapy.resources.home_games_failed
 import fr.skyle.escapy.resources.home_my_games
 import fr.skyle.escapy.resources.home_no_games
 import fr.skyle.escapy.resources.home_welcome
@@ -67,11 +69,14 @@ import fr.skyle.escapy.resources.home_welcome_anonymous
 import fr.skyle.escapy.resources.ic_person
 import fr.skyle.escapy.resources.ic_qr_code_scanner
 import fr.skyle.escapy.resources.profile_title
+import fr.skyle.escapy.ui.core.avatar.AvatarImage
 import fr.skyle.escapy.ui.core.error.message
-import fr.skyle.escapy.ui.core.game.gameStatusText
+import fr.skyle.escapy.ui.core.game.GameStatusChip
+import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeGames
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeUIState
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -296,31 +301,96 @@ private fun HomeGames(
             color = ESTheme.colors.textSecondary,
         )
 
-        games is HomeGames.Loaded -> ESCard(
-            modifier = Modifier.fillMaxWidth(),
-            style = ESCardDefaults.Style.STANDARD,
-        ) {
+        games is HomeGames.Loaded -> Column(modifier = Modifier.fillMaxWidth()) {
             games.games.forEachIndexed { index, game ->
                 if (index > 0) {
-                    ESDivider()
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.s))
                 }
 
-                val role = if (game.isMaster) {
-                    stringResource(Res.string.game_summary_master)
-                } else {
-                    stringResource(Res.string.game_summary_player, game.masterUsername)
-                }
-                val status = gameStatusText(status = game.status)
-                ESRow(
-                    label = game.title,
-                    supportingText = if (status == null) role else "$status · $role",
+                GameCell(
+                    game = game,
                     onClick = { onGameClicked(game.gameId) },
-                    style = ESRowDefaults.Style.STANDARD,
                 )
             }
         }
     }
 }
+
+/**
+ * A game of the user: who leads it, its title and where it is at a glance, then the user's role, its
+ * duration and its players. The whole card opens the game, and reads as one button.
+ */
+@Composable
+private fun GameCell(game: GameSummary, onClick: () -> Unit) {
+    ESCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ESTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
+        style = ESCardDefaults.Style.STANDARD,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(ESTheme.spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The name under the title tells who leads it
+            AvatarImage(
+                avatarId = game.masterAvatarId,
+                size = GAME_CELL_AVATAR_SIZE,
+                contentDescription = null,
+            )
+
+            Spacer(modifier = Modifier.width(ESTheme.spacing.s))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ESText(
+                        modifier = Modifier.weight(1f),
+                        text = game.title,
+                        style = ESTheme.typography.subtitle,
+                    )
+
+                    Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+                    GameStatusChip(status = game.status)
+                }
+
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
+
+                ESText(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = if (game.isMaster) {
+                        stringResource(Res.string.game_summary_master)
+                    } else {
+                        stringResource(Res.string.game_summary_player, game.masterUsername)
+                    },
+                    style = ESTheme.typography.bodySmall,
+                    color = ESTheme.colors.textSecondary,
+                )
+
+                // Unknown for a game listed before the home screen showed them
+                val details = listOfNotNull(
+                    game.durationMinutes?.let { minutes -> durationText(minutes = minutes) },
+                    game.playerCount?.let { count -> pluralStringResource(Res.plurals.game_players, count, count) },
+                )
+                if (details.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
+
+                    ESText(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = details.joinToString(" · "),
+                        style = ESTheme.typography.caption,
+                        color = ESTheme.colors.textSecondary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val GAME_CELL_AVATAR_SIZE = 48.dp
 
 @Preview
 @Composable
@@ -397,4 +467,6 @@ private fun previewGame(id: String, title: String, isMaster: Boolean, status: Ga
         masterUsername = "Maître",
         masterAvatarId = 3,
         status = status,
+        durationMinutes = 60,
+        playerCount = 3,
     )
