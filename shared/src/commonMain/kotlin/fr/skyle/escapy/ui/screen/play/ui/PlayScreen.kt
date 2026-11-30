@@ -124,9 +124,7 @@ import fr.skyle.escapy.resources.validate_mission_dialog_message
 import fr.skyle.escapy.resources.validate_mission_dialog_title
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
-import fr.skyle.escapy.resources.waiting_room_master
-import fr.skyle.escapy.resources.waiting_room_players
-import fr.skyle.escapy.ui.core.game.GameMemberRow
+import fr.skyle.escapy.ui.core.game.GameMembers
 import fr.skyle.escapy.ui.core.game.IntroDialog
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.game.timerText
@@ -546,7 +544,7 @@ private fun PlayContent(
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
-        Members(state = state, onKickClicked = onKickClicked)
+        GameMembers(master = game.master, players = state.players, noPlayersText = null, onKickClicked = onKickClicked)
 
         game.intro?.let {
             Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -582,7 +580,7 @@ private fun PlayContent(
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
-        Members(state = state, onKickClicked = null)
+        GameMembers(master = game.master, players = state.players, noPlayersText = null)
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
@@ -884,7 +882,7 @@ private fun EndContent(
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
     }
 
-    Members(state = state, onKickClicked = null)
+    GameMembers(master = game.master, players = state.players, noPlayersText = null)
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
@@ -996,50 +994,6 @@ private fun RecapRow(label: String, value: String) {
             style = ESTheme.typography.subtitle,
             color = ESTheme.colors.primary,
         )
-    }
-}
-
-@Composable
-private fun Members(state: GameState.Available, onKickClicked: ((GameMember) -> Unit)?) {
-    ESText(
-        text = stringResource(Res.string.waiting_room_master),
-        style = ESTheme.typography.subtitle,
-    )
-
-    Spacer(modifier = Modifier.height(ESTheme.spacing.s))
-
-    ESCard(
-        modifier = Modifier.fillMaxWidth(),
-        style = ESCardDefaults.Style.STANDARD,
-    ) {
-        GameMemberRow(member = state.game.master)
-    }
-
-    if (state.players.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-
-        ESText(
-            text = stringResource(Res.string.waiting_room_players),
-            style = ESTheme.typography.subtitle,
-        )
-
-        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
-
-        ESCard(
-            modifier = Modifier.fillMaxWidth(),
-            style = ESCardDefaults.Style.STANDARD,
-        ) {
-            state.players.forEachIndexed { index, player ->
-                if (index > 0) {
-                    ESDivider()
-                }
-
-                GameMemberRow(
-                    member = player,
-                    onKickClicked = onKickClicked?.let { kick -> { kick(player) } },
-                )
-            }
-        }
     }
 }
 
