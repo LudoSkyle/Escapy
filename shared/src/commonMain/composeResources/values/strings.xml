@@ -149,7 +149,7 @@
     <string name="edit_mission_trigger_chat_help">One of the keywords, as whole words, while the game runs.</string>
     <string name="edit_mission_trigger_manual">When you unlock it</string>
     <string name="edit_mission_trigger_start">When the game starts</string>
-    <string name="edit_mission_type">Answer</string>
+    <string name="edit_mission_type">Answer type</string>
     <string name="edit_mission_type_code">A code</string>
     <string name="edit_mission_type_text">A word or a sentence</string>
     <string name="edit_username_rules">From 3 to 20 characters: letters, digits, spaces, _ - .</string>
