@@ -108,20 +108,20 @@ fun PlayRoute(
                 navigateBack()
             }
             PlayEvent.ActionFinished -> closeDialogs()
-            is PlayEvent.ShowError -> snackbarState.show(message = errorMessages.getValue(event.error))
+            is PlayEvent.ShowError -> scope.launch { snackbarState.show(message = errorMessages.getValue(event.error)) }
             is PlayEvent.AnswerChecked -> if (event.isCorrect) {
                 // A right answer is done with: its mission shows solved
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
                 answerDrafts.remove(event.missionId)
                 if (wrongAnswer?.missionId == event.missionId) wrongAnswer = null
-                snackbarState.show(message = rightAnswerMessage)
+                scope.launch { snackbarState.show(message = rightAnswerMessage) }
             } else {
                 // A wrong answer stays, to be corrected, and is told under its mission
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.Reject)
                 wrongAnswer = WrongAnswer(missionId = event.missionId, attempt = (wrongAnswer?.attempt ?: 0) + 1)
             }
             // The phone already rang and vibrated, from the ViewModel. The message stays longer, for its
-            // action: shown apart, so that the events after it are not held meanwhile
+            // action. No message is awaited here: the events after it would wait for it to go
             PlayEvent.HintReceived -> scope.launch {
                 if (snackbarState.show(message = hintReceivedMessage, actionLabel = seeHintLabel)) {
                     hintsBringIntoViewRequester.bringIntoView()
