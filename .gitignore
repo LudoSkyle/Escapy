@@ -36,3 +36,10 @@ google-services.json
 
 # Kotlin
 .kotlin/
+
+# fastlane: the files of a release, the gems of Bundler
+release/
+.bundle/
+vendor/bundle/
+fastlane/report.xml
+fastlane/README.md
