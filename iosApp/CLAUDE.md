@@ -78,7 +78,8 @@ paquet de liaison SwiftPM qui apporte Firebase. Ne couvre ni les écrans (dans `
   s'arrête sans elle) ; `UIUserInterfaceStyle` à `Dark`, l'app étant sombre seulement ;
   `FirebaseCrashlyticsCollectionEnabled` vaut `CRASHLYTICS_COLLECTION_ENABLED`, `NO` en Debug et `YES`
   en Release (`configs` de la cible dans `project.yml`) : un build debug, qui tourne sur le vrai
-  projet, n'envoie aucun rapport ; `CFBundleLocalizations` liste les langues de l'app (`en`, `fr`). Toute API qui demande une
+  projet, n'envoie aucun rapport ; `CFBundleLocalizations` liste les douze langues de l'app (voir
+  [../docs/Common/02_CONVENTIONS.md](../docs/Common/02_CONVENTIONS.md)). Toute API qui demande une
   autorisation déclare sa clé d'usage ici, traduite dans chaque langue
   (`iosApp/<langue>.lproj/InfoPlist.strings`, un groupe de variantes du projet) : la caméra, pour le
   QR code d'une partie (`NSCameraUsageDescription`) ; plus tard le micro et les photos.

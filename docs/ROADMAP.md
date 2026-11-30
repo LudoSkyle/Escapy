@@ -505,6 +505,11 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
       confidentialité complète ; après la publication, le backend ne se déploie plus que sur
       demande.
+      - [x] 11c-1, les langues (2026-11-30) : l'app en douze langues, sur Android et iOS, la
+            phrase de la caméra comprise ; la langue de l'app se choisit seule dans les réglages
+            d'Android 13 et plus. Traduite par l'agent, sans relecture humaine encore. Vérifiée par
+            script (clés, variables, pluriels) et à l'écran en allemand, japonais et russe sur
+            l'émulateur Android
     - [x] Retouches après un premier essai sur un téléphone (2026-11-27) : les transitions de la
           première version (glissements, fondu entre les deux côtés de la session) ; l'accueil qui
           souhaite la bienvenue par le pseudo, avec les anneaux de la première version en fond ; la
