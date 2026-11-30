@@ -88,6 +88,8 @@ Lecture :
   revérifie les deux plateformes (connexion, callable, écoute, Storage, release minifiée).
 - Une API que GitLive n'expose pas se cherche dans l'objet natif qu'il enveloppe, dans le source set
   de la plateforme de `data`, derrière la même interface.
-- Restent à vérifier : un vrai iPhone, un vrai téléphone Android en 4G, Crashlytics.
+- Restent à vérifier : un vrai iPhone, un vrai téléphone Android en 4G, un rapport de Crashlytics
+  reçu dans la console (le module `firebase-crashlytics` de GitLive se lie aux deux plateformes depuis
+  le lot 11a).
 - Le jeton de connexion Google reste natif (Credential Manager, GoogleSignIn), derrière une interface
   commune, si la connexion Google est retenue.

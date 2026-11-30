@@ -38,8 +38,8 @@ paquet de liaison SwiftPM qui apporte Firebase. Ne couvre ni les écrans (dans `
   `project.yml` (`packages:` et `dependencies:` de la cible). **Ne jamais redéclarer Firebase dans
   `project.yml`** : ses symboles seraient liés deux fois. Un produit Firebase de plus (Crashlytics,
   par exemple) passe par le code Kotlin, jamais par un paquet ajouté à la main.
-  - Il ne lie que FirebaseAuth, FirebaseCore, FirebaseFirestore, FirebaseFunctions et
-    FirebaseStorage. La résolution télécharge tout le graphe de `firebase-ios-sdk`, Analytics
+  - Il ne lie que FirebaseAuth, FirebaseCore, FirebaseCrashlytics, FirebaseFirestore,
+    FirebaseFunctions et FirebaseStorage. La résolution télécharge tout le graphe de `firebase-ios-sdk`, Analytics
     compris, mais Analytics n'est pas lié à l'app. **Il ne s'ajoute jamais sans une décision
     explicite** : il apporterait l'identifiant publicitaire, et ce qu'il implique pour la
     confidentialité et les stores.
@@ -65,13 +65,20 @@ paquet de liaison SwiftPM qui apporte Firebase. Ne couvre ni les écrans (dans `
 - **Signature** : aucune équipe Apple dans le dépôt (`CODE_SIGN_STYLE: Automatic`). Pour un iPhone,
   l'équipe (`DEVELOPMENT_TEAM = ...`, un Apple ID gratuit suffit) se déclare dans
   `Configuration/Local.xcconfig`, ignoré par git, inclus par `Configuration/Escapy.xcconfig`.
+- **Symboles pour Crashlytics** : la phase « Upload the symbols to Crashlytics » envoie le dSYM d'un
+  build Release qui a le fichier Firebase, par le script `Crashlytics/run` de `firebase-ios-sdk`, que
+  le paquet de liaison extrait dans `SourcePackages/checkouts/`. Le framework `Shared` de Release est
+  compilé avec `-Xadd-light-debug=enable` : le dSYM porte les lignes du code Kotlin. Un build Release
+  local avec le fichier Firebase envoie donc ses symboles au vrai projet.
 - `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` de `project.yml` suivent `versionName` et
   `versionCode` de `androidApp` (2.0 et 20000 aujourd'hui).
 - Bundle ID `fr.skyle.escapy`, nom affiché « Escapy ». Cible minimale : **iOS 18.5**.
 - iPhone seulement (`TARGETED_DEVICE_FAMILY: "1"`), en portrait, comme l'app Android.
 - `Info.plist` : `CADisableMinimumFrameDurationOnPhone` reste à `true` (Compose Multiplatform
   s'arrête sans elle) ; `UIUserInterfaceStyle` à `Dark`, l'app étant sombre seulement ;
-  `CFBundleLocalizations` liste les langues de l'app (`en`, `fr`). Toute API qui demande une
+  `FirebaseCrashlyticsCollectionEnabled` vaut `CRASHLYTICS_COLLECTION_ENABLED`, `NO` en Debug et `YES`
+  en Release (`configs` de la cible dans `project.yml`) : un build debug, qui tourne sur le vrai
+  projet, n'envoie aucun rapport ; `CFBundleLocalizations` liste les langues de l'app (`en`, `fr`). Toute API qui demande une
   autorisation déclare sa clé d'usage ici, traduite dans chaque langue
   (`iosApp/<langue>.lproj/InfoPlist.strings`, un groupe de variantes du projet) : la caméra, pour le
   QR code d'une partie (`NSCameraUsageDescription`) ; plus tard le micro et les photos.

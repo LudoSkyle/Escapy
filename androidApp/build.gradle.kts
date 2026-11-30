@@ -28,6 +28,8 @@ if (hasKeystore) {
 val hasFirebase = rootProject.file("private/firebase/google-services.json").exists()
 if (hasFirebase) {
     apply(plugin = "com.google.gms.google-services")
+    // The R8 mapping of a release build, sent to Crashlytics to read its crashes
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 android {
@@ -60,6 +62,8 @@ android {
         debug {
             versionNameSuffix = "-debug"
             applicationIdSuffix = ".debug"
+            // No crash report from a debug build: it runs with the real project, emulators or not
+            manifestPlaceholders["crashlyticsCollectionEnabled"] = "false"
             // The Firebase emulators of the Mac, on demand: -Pescapy.firebaseEmulator=true
             buildConfigField(
                 "boolean",
@@ -69,6 +73,7 @@ android {
         }
         release {
             buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
+            manifestPlaceholders["crashlyticsCollectionEnabled"] = "true"
             isMinifyEnabled = true
             isShrinkResources = true
 
@@ -119,6 +124,8 @@ dependencies {
     // Koin
     implementation(libs.koin.android)
 
-    // Logs
+    // Logs, and the crash reports of a release build
     implementation(libs.kermit)
+    implementation(libs.kermit.crashlytics)
+    implementation(libs.gitlive.firebase.crashlytics)
 }

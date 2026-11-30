@@ -12,7 +12,7 @@ document dit où et comment écrire ce qui ne peut pas l'être.
 | Firebase a-t-il démarré ? | `platformDataModule` : `Firebase.apps(context).isNotEmpty()` | `platformDataModule` : `Firebase.apps().isNotEmpty()` |
 | Démarrage de Koin | `EscapyApplication`, avec `androidContext(...)` | `initKoin()` (`shared/iosMain/.../di/KoinInitializer.kt`), appelé `doInitKoin()` depuis Swift |
 | Affichage de `EscapyApp` | `MainActivity.setContent` | `MainViewController()` (`ComposeUIViewController`), dans `ContentView.swift` |
-| Logs | Logcat en debug, rien en release | Écrivain par défaut de Kermit |
+| Logs et crashs | `EscapyApplication` : logcat en debug ; en release, `CrashlyticsLogWriter` de Kermit, si Firebase a démarré | `startFirebase()` : la console en debug ; en release, `CrashlyticsLogWriter` et `setCrashlyticsUnhandledExceptionHook()` de Kermit (un crash de Kotlin arrive avec sa pile Kotlin), si Firebase a démarré |
 | Jetons de connexion Google | `rememberGoogleSignInLauncher()` : Credential Manager, qui ne donne que le jeton d'identité, avec le client web `default_web_client_id` écrit par le plugin Google Services (gardé de la réduction des ressources par `androidApp/src/main/res/raw/keep.xml`) | `rememberGoogleSignInLauncher()` : `GIDSignIn`, avec `CLIENT_ID` du fichier Firebase, qui donne aussi le jeton d'accès ; l'app transmet ses URL par `handleGoogleSignInUrl` |
 | SDK Firebase natif | Dépendances Maven de GitLive | Paquet de liaison SwiftPM (voir [iosApp/CLAUDE.md](../../iosApp/CLAUDE.md)) |
 

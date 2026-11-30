@@ -18,6 +18,7 @@ let package = Package(
     .package(path: "subpackages/_shared"),
     .package(path: "subpackages/dev_gitlive_firebase_app_3_0_0_beta1"),
     .package(path: "subpackages/dev_gitlive_firebase_auth_3_0_0_beta1"),
+    .package(path: "subpackages/dev_gitlive_firebase_crashlytics_3_0_0_beta1"),
     .package(path: "subpackages/dev_gitlive_firebase_firestore_3_0_0_beta1"),
     .package(path: "subpackages/dev_gitlive_firebase_functions_3_0_0_beta1"),
     .package(path: "subpackages/dev_gitlive_firebase_storage_3_0_0_beta1")
@@ -31,6 +32,7 @@ let package = Package(
         .product(name: "_shared", package: "_shared"),
         .product(name: "dev_gitlive_firebase_app_3_0_0_beta1", package: "dev_gitlive_firebase_app_3_0_0_beta1"),
         .product(name: "dev_gitlive_firebase_auth_3_0_0_beta1", package: "dev_gitlive_firebase_auth_3_0_0_beta1"),
+        .product(name: "dev_gitlive_firebase_crashlytics_3_0_0_beta1", package: "dev_gitlive_firebase_crashlytics_3_0_0_beta1"),
         .product(name: "dev_gitlive_firebase_firestore_3_0_0_beta1", package: "dev_gitlive_firebase_firestore_3_0_0_beta1"),
         .product(name: "dev_gitlive_firebase_functions_3_0_0_beta1", package: "dev_gitlive_firebase_functions_3_0_0_beta1"),
         .product(name: "dev_gitlive_firebase_storage_3_0_0_beta1", package: "dev_gitlive_firebase_storage_3_0_0_beta1")
