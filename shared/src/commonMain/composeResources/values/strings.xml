@@ -85,6 +85,10 @@
     <string name="chat_preview_empty">Nobody wrote yet. Write to the game master or to the players.</string>
     <string name="chat_preview_empty_master">Nobody wrote yet. Write to the players.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
+    <plurals name="chat_unread">
+        <item quantity="one">%1$d new message</item>
+        <item quantity="other">%1$d new messages</item>
+    </plurals>
     <string name="chat_title">Chat</string>
     <string name="code_lock_digit">Digit %1$s of the code: %2$s</string>
     <string name="code_lock_next">Next digit for %1$s</string>

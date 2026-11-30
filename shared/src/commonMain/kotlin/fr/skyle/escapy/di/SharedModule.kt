@@ -142,7 +142,7 @@ val sharedModule = module {
             loadHintImageUseCase = get(),
             watchPreparedHintsUseCase = get(),
             sendPreparedHintUseCase = get(),
-            hintAlert = get(),
+            gameAlert = get(),
             clock = get(),
         )
     }

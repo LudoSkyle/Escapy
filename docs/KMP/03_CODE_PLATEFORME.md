@@ -94,19 +94,22 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Permission caméra | ✅ `RequestPermission` | ✅ `AVCaptureDevice.requestAccess` | `expect` composable `rememberCameraPermissionState` | 6 |
 | Ouvrir l'app par le lien d'une partie | App Links | Universal Links | hôtes + route | 6 |
 | Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
-| Son et vibration à la réception d'un indice | Son de notification (`RingtoneManager`, muet si le téléphone l'est) et deux impulsions (`Vibrator`, permission `VIBRATE`), livré ; à entendre et sentir sur un appareil | `AudioServicesPlayAlertSound` (son et vibration, vibration seule en silencieux), livré ; à vérifier sur un appareil | interface `HintAlert` | 9a |
+| Son et vibration à la réception d'un indice, son d'un message du chat | Son de notification (`RingtoneManager`, muet si le téléphone l'est) ; un indice ajoute deux impulsions (`Vibrator`, permission `VIBRATE`), livré | `AudioServicesPlayAlertSound` pour un indice (son et vibration, vibration seule en silencieux), `AudioServicesPlaySystemSound` pour un message, livré ; à vérifier sur un appareil | interface `GameAlert` | 9a |
 | Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
 | Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
 | Notifications push | Firebase Messaging | Firebase Messaging, APNs | à décider | 12 |
 
-### L'alerte d'un indice
+### L'alerte d'un indice ou d'un message
 
-- `HintAlert` (`platform/alert/`) fait sonner et vibrer le téléphone d'un joueur quand un indice
-  arrive. C'est une interface, appelée par le ViewModel de l'écran de jeu, et non `LocalHapticFeedback`
-  depuis la Route : le ViewModel écoute encore quand le joueur lit le chat, la Route non, et le
-  retour haptique de Compose est un retour au toucher, trop discret pour un téléphone posé sur une
-  table. Le bandeau « Nouvel indice ! » reste à la Route.
+- `GameAlert` (`platform/alert/`) fait sonner et vibrer le téléphone d'un joueur quand un indice
+  arrive (`hintReceived`), et sonner celui d'un membre quand un autre écrit dans le chat
+  (`messageReceived`), sauf quand le chat est ouvert. C'est une interface, appelée par le ViewModel
+  de l'écran de jeu, et non `LocalHapticFeedback` depuis la Route : le ViewModel écoute encore quand
+  le joueur lit le chat, la Route non, et le retour haptique de Compose est un retour au toucher,
+  trop discret pour un téléphone posé sur une table. Le bandeau « Nouvel indice » reste à la Route.
+- Les messages non lus se comptent en mémoire, depuis l'ouverture de l'écran de jeu : ceux déjà là
+  à la première lecture sont lus. L'app ne garde pas, d'une ouverture à l'autre, ce qui a été lu.
 - Un téléphone en silencieux ne sonne pas : Android joue le son comme une notification, que le mode
   de sonnerie coupe, iOS remplace le son par la vibration.
 - Le son et la vibration ne se voient pas sur une capture : un log (`A hint arrived`) prouve l'appel

@@ -9,7 +9,7 @@ import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
-import fr.skyle.escapy.platform.alert.HintAlert
+import fr.skyle.escapy.platform.alert.GameAlert
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -81,12 +81,17 @@ fun preparedHint(id: String, isSent: Boolean = false, imagePath: String? = null)
     PreparedHint(id = id, text = "Sous le tapis", imagePath = imagePath, isSent = isSent)
 
 /** Counts the alerts instead of ringing. */
-class FakeHintAlert : HintAlert {
+class FakeGameAlert : GameAlert {
 
     var alerts = 0
+    var messageAlerts = 0
 
-    override fun alert() {
+    override fun hintReceived() {
         alerts += 1
+    }
+
+    override fun messageReceived() {
+        messageAlerts += 1
     }
 }
 

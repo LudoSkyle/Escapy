@@ -1,5 +1,6 @@
 package fr.skyle.escapy.designsystem.core.row
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,11 +9,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.skyle.escapy.designsystem.core.card.ESCard
@@ -27,7 +32,9 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * A row of a list, in a card, that opens something: a [label], an optional [supportingText] under
- * it, and a chevron. The whole row is the target of the touch, and reads as one button.
+ * it, and a chevron. The whole row is the target of the touch, and reads as one button. A [badge]
+ * (a count of what waits there, unread messages) shows before the chevron, in the accent color, and
+ * is read as its [badgeContentDescription].
  */
 @Composable
 fun ESRow(
@@ -36,6 +43,8 @@ fun ESRow(
     style: ESRowDefaults.Style,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
+    badge: String? = null,
+    badgeContentDescription: String? = null,
 ) {
     Row(
         modifier = modifier
@@ -61,6 +70,22 @@ fun ESRow(
             }
         }
 
+        if (badge != null) {
+            Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+            ESText(
+                modifier = Modifier
+                    .semantics { badgeContentDescription?.let { description -> contentDescription = description } }
+                    .widthIn(min = BADGE_MIN_SIZE)
+                    .background(color = ESTheme.colors.primary, shape = ESTheme.shapes.full)
+                    .padding(horizontal = ESTheme.spacing.xs, vertical = ESTheme.spacing.xxs),
+                text = badge,
+                style = ESTheme.typography.caption,
+                color = ESTheme.colors.onPrimary,
+                textAlign = TextAlign.Center,
+            )
+        }
+
         Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
 
         ESIcon(
@@ -71,6 +96,9 @@ fun ESRow(
         )
     }
 }
+
+// A one-digit count stays a circle
+private val BADGE_MIN_SIZE = 24.dp
 
 object ESRowDefaults {
 

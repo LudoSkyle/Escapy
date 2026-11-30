@@ -10,19 +10,27 @@ import co.touchlab.kermit.Logger
 
 /**
  * The notification sound, played as a notification: the ringer mode decides, so a silenced phone
- * stays silent. Then two short pulses, which need the VIBRATE permission.
+ * stays silent. A hint adds two short pulses, which need the VIBRATE permission.
  */
-internal class AndroidHintAlert(private val context: Context) : HintAlert {
+internal class AndroidGameAlert(private val context: Context) : GameAlert {
 
-    override fun alert() {
+    override fun hintReceived() {
         Logger.i { "A hint arrived: sound and vibration" }
+        playNotificationSound()
+        vibrator()?.vibrate(VibrationEffect.createWaveform(PULSES, NO_REPEAT))
+    }
+
+    override fun messageReceived() {
+        playNotificationSound()
+    }
+
+    private fun playNotificationSound() {
         try {
             val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             RingtoneManager.getRingtone(context, sound)?.play()
         } catch (exception: RuntimeException) {
-            Logger.w(throwable = exception) { "Failed to play the sound of a hint" }
+            Logger.w(throwable = exception) { "Failed to play the notification sound" }
         }
-        vibrator()?.vibrate(VibrationEffect.createWaveform(PULSES, NO_REPEAT))
     }
 
     private fun vibrator(): Vibrator? =
