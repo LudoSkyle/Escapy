@@ -421,7 +421,7 @@ private fun PreviewEditMissionScreen() {
                 isNew = true,
                 isLoaded = true,
                 title = "Le coffre",
-                answers = listOf("0427"),
+                codeAnswers = listOf("0427"),
             ),
             isDeleteDialogShown = false,
             snackbarState = rememberESSnackbarState(),

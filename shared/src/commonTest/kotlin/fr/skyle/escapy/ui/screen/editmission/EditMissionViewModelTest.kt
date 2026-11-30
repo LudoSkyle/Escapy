@@ -132,6 +132,41 @@ class EditMissionViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `the answers of each type stay while the other type is tried and the chosen one is saved`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+        viewModel.onTitleChanged("Le coffre")
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+
+        // When
+        viewModel.onTypeChanged(MissionType.TEXT)
+        viewModel.onAnswerChanged(index = 0, answer = "Lumière")
+        val textAnswers = viewModel.uiState.value.answers
+        viewModel.onTypeChanged(MissionType.CODE)
+        val codeAnswers = viewModel.uiState.value.answers
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = listOf("Lumière"), actual = textAnswers)
+        assertEquals(expected = listOf("0427"), actual = codeAnswers)
+        assertEquals(expected = listOf("0427"), actual = saveMissionUseCase.drafts.single().answers)
+    }
+
+    @Test
+    fun `a code keeps its digits only and no more than the longest code`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+
+        // When
+        viewModel.onAnswerChanged(index = 0, answer = "12a34567")
+
+        // Then
+        assertEquals(expected = listOf("123456"), actual = viewModel.uiState.value.answers)
+    }
+
+    @Test
     fun `a chat trigger is saved with its keywords and they stay while another trigger is tried`() = runTest {
         // Given
         val viewModel = viewModel(missionId = null)

@@ -81,16 +81,22 @@ class EditMissionViewModel(
 
     fun onTypeChanged(type: MissionType) = _uiState.update { uiState -> uiState.copy(type = type) }
 
+    // A code keeps its digits only, no more than the longest code: the field cannot go past it
     fun onAnswerChanged(index: Int, answer: String) = _uiState.update { uiState ->
-        uiState.copy(answers = uiState.answers.mapIndexed { position, current -> if (position == index) answer else current })
+        val cleaned = if (uiState.type == MissionType.CODE) {
+            answer.filter { character -> character in '0'..'9' }.take(MissionRules.CODE_LENGTH_MAX)
+        } else {
+            answer
+        }
+        uiState.withAnswers(uiState.answers.mapIndexed { position, current -> if (position == index) cleaned else current })
     }
 
     fun onAnswerAdded() = _uiState.update { uiState ->
-        if (uiState.answers.size >= MissionRules.ANSWERS_MAX) uiState else uiState.copy(answers = uiState.answers + "")
+        if (uiState.answers.size >= MissionRules.ANSWERS_MAX) uiState else uiState.withAnswers(uiState.answers + "")
     }
 
     fun onAnswerRemoved(index: Int) = _uiState.update { uiState ->
-        if (uiState.answers.size <= 1) uiState else uiState.copy(answers = uiState.answers.filterIndexed { position, _ -> position != index })
+        if (uiState.answers.size <= 1) uiState else uiState.withAnswers(uiState.answers.filterIndexed { position, _ -> position != index })
     }
 
     fun onTriggerChanged(trigger: MissionTrigger) = _uiState.update { uiState -> uiState.copy(trigger = trigger) }
@@ -161,7 +167,9 @@ class EditMissionViewModel(
         val title: String = "",
         val statement: String = "",
         val type: MissionType = MissionType.CODE,
-        val answers: List<String> = listOf(""),
+        // The answers of each type, kept while the other type is tried: the chosen type's are saved
+        val codeAnswers: List<String> = listOf(""),
+        val textAnswers: List<String> = listOf(""),
         // A new mission shows at the start: the most usual. A chat trigger takes its words from [keywords]
         val trigger: MissionTrigger = MissionTrigger.OnStart,
         // The words of a chat trigger, kept while another trigger is chosen
@@ -171,6 +179,13 @@ class EditMissionViewModel(
         val isSaving: Boolean = false,
         val isDeleting: Boolean = false,
     ) {
+        // The answers of the chosen type, the ones shown and saved
+        val answers: List<String>
+            get() = if (type == MissionType.CODE) codeAnswers else textAnswers
+
+        fun withAnswers(answers: List<String>): EditMissionUIState =
+            if (type == MissionType.CODE) copy(codeAnswers = answers) else copy(textAnswers = answers)
+
         fun draft(missionId: String?): MissionDraft =
             MissionDraft(
                 missionId = missionId,
@@ -190,7 +205,8 @@ class EditMissionViewModel(
                 title = mission.title,
                 statement = mission.statement,
                 type = mission.type,
-                answers = mission.answers.ifEmpty { listOf("") },
+                codeAnswers = if (mission.type == MissionType.CODE) mission.answers.ifEmpty { listOf("") } else listOf(""),
+                textAnswers = if (mission.type == MissionType.TEXT) mission.answers.ifEmpty { listOf("") } else listOf(""),
                 trigger = mission.trigger ?: MissionTrigger.Manual,
                 keywords = (mission.trigger as? MissionTrigger.ChatKeyword)?.keywords?.ifEmpty { null } ?: listOf(""),
                 isFinal = mission.isFinal,
