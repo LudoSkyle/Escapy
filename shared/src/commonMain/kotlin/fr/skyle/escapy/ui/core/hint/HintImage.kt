@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -20,13 +21,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import co.touchlab.kermit.Logger
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
 import fr.skyle.escapy.designsystem.theme.ESTheme
+import fr.skyle.escapy.platform.window.fullScreenDialogProperties
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_retry_image
 import fr.skyle.escapy.resources.hint_image
@@ -121,13 +122,14 @@ fun HintImageViewer(jpeg: ByteArray, onDismiss: () -> Unit) {
     val image = rememberDecodedImage(jpeg = jpeg)
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = fullScreenDialogProperties(),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(ESTheme.colors.background)
                 .clickable(onClick = onDismiss)
+                .safeDrawingPadding()
                 .padding(ESTheme.spacing.s),
             contentAlignment = Alignment.Center,
         ) {
