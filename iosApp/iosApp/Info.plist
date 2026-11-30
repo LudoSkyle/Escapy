@@ -16,6 +16,9 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<!-- Crashlytics collects in a release build only (CRASHLYTICS_COLLECTION_ENABLED, project.yml) -->
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<string>$(CRASHLYTICS_COLLECTION_ENABLED)</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

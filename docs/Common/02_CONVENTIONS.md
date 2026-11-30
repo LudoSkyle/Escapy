@@ -99,6 +99,13 @@ Conventions transverses à tous les modules. Pour l'UI, voir en complément
 - Une erreur de programmation (argument invalide, état impossible) se signale par `require` /
   `check`, pas par un silence.
 - Un log d'erreur passe par Kermit (`Logger.e`), jamais par `println`.
+- **Un log quitte l'appareil** : en release, Kermit l'envoie à Crashlytics. Son message est une
+  phrase fixe, en anglais, sans aucune donnée de l'utilisateur ni de la partie (e-mail, pseudo, code
+  ou titre d'une partie, message du chat, texte d'un indice, réponse) ; l'exception jointe porte le
+  reste. **Le niveau dit ce qui arrive au log** : un `Logger.w` est un échec attendu (hors ligne, mot
+  de passe faux, refus du serveur), joint au rapport suivant comme l'une de ses dernières étapes ; un
+  `Logger.e` est un échec qui ne devrait pas arriver (une observation qui casse), signalé à lui seul.
+  Aucun identifiant d'utilisateur n'est donné à Crashlytics.
 - **Ne jamais s'appuyer sur `::class.simpleName`** (ni sur `qualifiedName`) pour une valeur qui
   compte : un nom de log, une clé, un type écrit en base. R8 obfusque les noms de classes en release
   (`Timestamp` y devient `ac2`). Une valeur stable s'écrit en dur, ou vient d'un `@SerialName`.

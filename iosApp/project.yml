@@ -48,6 +48,13 @@ targets:
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/Frameworks"
+      # FirebaseCrashlyticsCollectionEnabled of the Info.plist: no crash report from a debug build,
+      # which runs with the real project, emulators or not
+      configs:
+        Debug:
+          CRASHLYTICS_COLLECTION_ENABLED: "NO"
+        Release:
+          CRASHLYTICS_COLLECTION_ENABLED: "YES"
     preBuildScripts:
       - name: Compile Kotlin Framework
         basedOnDependencyAnalysis: false
@@ -83,4 +90,19 @@ targets:
             /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$plist"
             /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$plist"
             /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string $scheme" "$plist"
+          fi
+    postBuildScripts:
+      # The symbols of a release build, Kotlin included, for Crashlytics to read its crashes. The
+      # script comes with firebase-ios-sdk, which the linkage package checks out
+      - name: Upload the symbols to Crashlytics
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+          - $(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
+        script: |
+          if [ "$CONFIGURATION" = "Release" ] && [ -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist" ]; then
+            "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
           fi

@@ -58,6 +58,7 @@ androidxComposeUi = "1.12.1"
 # Plugins
 agp = "9.5.2"
 googleServices = "4.6.0"
+firebaseCrashlyticsPlugin = "3.0.8"
 
 [libraries]
 # Compose Multiplatform
@@ -107,9 +108,13 @@ gitlive-firebase-auth = { module = "dev.gitlive:firebase-auth", version.ref = "g
 gitlive-firebase-firestore = { module = "dev.gitlive:firebase-firestore", version.ref = "gitliveFirebase" }
 gitlive-firebase-functions = { module = "dev.gitlive:firebase-functions", version.ref = "gitliveFirebase" }
 gitlive-firebase-storage = { module = "dev.gitlive:firebase-storage", version.ref = "gitliveFirebase" }
+# The crash reports: FirebaseCrashlytics in the linkage package on iOS, and the Android SDK at the version of the BoM
+gitlive-firebase-crashlytics = { module = "dev.gitlive:firebase-crashlytics", version.ref = "gitliveFirebase" }
 
 # Logs
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
+# The logs and the crashes of Kotlin to Crashlytics, with their Kotlin stack on iOS
+kermit-crashlytics = { module = "co.touchlab:kermit-crashlytics", version.ref = "kermit" }
 
 # Tests
 test-kotlin = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -128,3 +133,4 @@ plugin-kotlinSerialization = { module = "org.jetbrains.kotlin:kotlin-serializati
 plugin-composeCompiler = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 plugin-composeMultiplatform = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "composeMultiplatform" }
 plugin-googleServices = { module = "com.google.gms:google-services", version.ref = "googleServices" }
+plugin-firebaseCrashlytics = { module = "com.google.firebase:firebase-crashlytics-gradle", version.ref = "firebaseCrashlyticsPlugin" }

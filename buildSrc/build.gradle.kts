@@ -16,4 +16,5 @@ dependencies {
 
     // Firebase
     implementation(libs.plugin.googleServices)
+    implementation(libs.plugin.firebaseCrashlytics)
 }

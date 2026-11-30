@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
+
 plugins {
     id("escapy-compose-library")
     id("org.jetbrains.kotlin.plugin.serialization")
@@ -27,6 +29,11 @@ kotlin {
             baseName = "Shared"
             // Static: the Firebase iOS SDK is linked once, by the app, through Swift Package Manager
             isStatic = true
+            // The lines of the Kotlin code in the symbols of a release build, for Crashlytics to
+            // read its crashes
+            if (buildType == NativeBuildType.RELEASE) {
+                freeCompilerArgs += "-Xadd-light-debug=enable"
+            }
         }
     }
 
@@ -105,6 +112,10 @@ kotlin {
         iosMain.dependencies {
             // Firebase is started by the app of iosApp, through startFirebase()
             implementation(libs.gitlive.firebase.app)
+            // Then the crash reports: FirebaseCrashlytics comes into the linkage package through the
+            // module of GitLive, and Kermit sends the logs and the crashes of Kotlin to it
+            implementation(libs.gitlive.firebase.crashlytics)
+            implementation(libs.kermit.crashlytics)
         }
 
         getByName("androidHostTest").dependencies {

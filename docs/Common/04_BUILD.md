@@ -35,7 +35,7 @@ La configuration commune des modules KMP passe par deux plugins de convention de
 
 | Module | Plugins |
 |---|---|
-| `androidApp` | `com.android.application`, `org.jetbrains.kotlin.plugin.compose`, `com.google.gms.google-services` (seulement avec le fichier Firebase) |
+| `androidApp` | `com.android.application`, `org.jetbrains.kotlin.plugin.compose`, `com.google.gms.google-services` et `com.google.firebase.crashlytics` (seulement avec le fichier Firebase) |
 | `shared` | `escapy-compose-library`, `org.jetbrains.kotlin.plugin.serialization` |
 | `designSystem` | `escapy-compose-library` |
 | `domain` | `escapy-kmp-library` |
@@ -94,6 +94,11 @@ Avec le sous-module :
   `default_web_client_id`, le client web de la connexion Google, une fois le fournisseur Google
   activé : `shared` la cherche par son nom, et `androidApp/src/main/res/raw/keep.xml` la garde de la
   réduction des ressources de la release ;
+- le plugin Crashlytics s'applique aussi : **un `assembleRelease` local envoie le mapping de R8 au
+  vrai projet** (`uploadCrashlyticsMappingFileRelease`), pour que Crashlytics lise ses crashs. Pour
+  vérifier qu'une release se construit sans rien envoyer : `-x uploadCrashlyticsMappingFileRelease`.
+  Seule la release collecte (`crashlyticsCollectionEnabled`, une valeur du manifest par type de
+  build) : la debug tourne sur le vrai projet, émulateurs ou non ;
 - sur iOS, une phase de build copie `GoogleService-Info.plist` dans l'app, et une autre ajoute son
   `REVERSED_CLIENT_ID` comme schéma d'URL, pour la connexion Google (voir
   [iosApp/CLAUDE.md](../../iosApp/CLAUDE.md)).
@@ -101,9 +106,10 @@ Avec le sous-module :
 Sans le sous-module (un fork, la CI) :
 
 - le debug est signé avec la clé Android par défaut, la release n'est pas signée ;
-- Google Services ne s'applique pas, aucun fichier Firebase n'est copié : **Firebase est absent**,
-  le bouton Google n'est pas affiché, et l'app démarre déconnectée. `FirebaseProvider` (`data`) le
-  constate, et `SessionRepository` rend `SignedOut` sans appeler Firebase ;
+- Google Services et Crashlytics ne s'appliquent pas, aucun fichier Firebase n'est copié :
+  **Firebase est absent**, le bouton Google n'est pas affiché, et l'app démarre déconnectée.
+  `FirebaseProvider` (`data`) le constate, et `SessionRepository` rend `SignedOut` sans appeler
+  Firebase ;
 - le build se configure, se teste et produit les deux apps quand même.
 
 ### iOS (`iosApp`)

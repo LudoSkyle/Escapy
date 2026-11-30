@@ -85,10 +85,11 @@ Communes (`commonMain`), en place :
 | Coroutines | kotlinx-coroutines |
 | QR code affiché | qrose |
 | Heure du jour affichée | kotlinx-datetime (fuseau de l'appareil), dans `shared` ; les durées et les instants viennent de `kotlin.time` |
-| Logs | Kermit (`Logger`). Sur Android, `EscapyApplication` n'écrit dans logcat qu'en debug, et rien en release tant que la remontée des crashs n'est pas branchée ; sur iOS, l'écrivain par défaut de Kermit |
+| Logs | Kermit (`Logger`) : la console en debug ; en release, Crashlytics, par `kermit-crashlytics` (voir la remontée des crashs ci-dessous) |
+| Remontée des crashs | Crashlytics, en release seulement, sans réglage : le module `firebase-crashlytics` de GitLive apporte le SDK natif (Maven sur Android, le paquet de liaison sur iOS), `kermit-crashlytics` y envoie les logs et, sur iOS, les crashs de Kotlin avec leur pile Kotlin. Un build debug ne collecte rien (`firebase_crashlytics_collection_enabled` du manifest, `FirebaseCrashlyticsCollectionEnabled` de l'`Info.plist`) |
 
-Android (`androidApp`) : `activity-compose`, `core-splashscreen`, le plugin Google Services (appliqué
-seulement avec le fichier Firebase).
+Android (`androidApp`) : `activity-compose`, `core-splashscreen`, les plugins Google Services et
+Crashlytics (appliqués seulement avec le fichier Firebase).
 
 Android, dans `shared/androidMain` : ExifInterface (`androidx.exifinterface`), pour redresser l'image
 d'un indice selon son orientation ; CameraX (`camera2`, `lifecycle`, `compose`) et ML Kit Barcode
@@ -102,7 +103,6 @@ Prévues, ajoutées avec le lot qui en a besoin (et retirées du catalogue si el
 | Préférences locales | DataStore Preferences (multiplateforme) | quand un réglage local apparaît |
 | Images chargées par une URL | Coil 3 | quand une image viendra d'une URL : celles des indices se lisent par Storage (`getData`) et se décodent par Compose Resources (`decodeToImageBitmap`) |
 | Appel d'une API HTTP (le dépôt GitHub de l'À propos) | Ktor | 5 |
-| Remontée des crashs | Crashlytics, branché sur Kermit | 11 |
 
 ### Ce qu'on n'utilise pas
 
