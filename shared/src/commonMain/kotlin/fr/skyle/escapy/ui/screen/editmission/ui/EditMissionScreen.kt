@@ -375,7 +375,8 @@ private fun TextList(
                 label = label(position),
                 kind = kind,
                 style = ESTextFieldDefaults.Style.STANDARD,
-                imeAction = ImeAction.Next,
+                // The last one closes the keyboard: Next would go back up to the first field of the screen
+                imeAction = if (index == values.lastIndex) ImeAction.Done else ImeAction.Next,
             )
             if (values.size > 1) {
                 Spacer(modifier = Modifier.width(ESTheme.spacing.xs))

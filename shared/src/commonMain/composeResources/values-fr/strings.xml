@@ -148,7 +148,7 @@
     <string name="edit_mission_trigger_chat_help">Un des mots-clés, en mots entiers, pendant que la partie tourne.</string>
     <string name="edit_mission_trigger_manual">Quand vous la débloquez</string>
     <string name="edit_mission_trigger_start">Au lancement de la partie</string>
-    <string name="edit_mission_type">Réponse</string>
+    <string name="edit_mission_type">Type de réponse</string>
     <string name="edit_mission_type_code">Un code</string>
     <string name="edit_mission_type_text">Un mot ou une phrase</string>
     <string name="edit_username_rules">De 3 à 20 caractères : lettres, chiffres, espaces, _ - .</string>
