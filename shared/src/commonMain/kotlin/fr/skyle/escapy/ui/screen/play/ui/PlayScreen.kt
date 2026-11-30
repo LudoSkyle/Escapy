@@ -882,8 +882,8 @@ private fun EndContent(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.action_delete_game),
             onClick = onDeleteClicked,
-            style = ESButtonDefaults.Style.DESTRUCTIVE,
-            size = ESButtonDefaults.Size.LARGE,
+            style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
+            size = ESButtonDefaults.Size.MEDIUM,
             isLoading = uiState.action == PlayAction.DELETE,
         )
     } else {
