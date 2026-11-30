@@ -38,6 +38,7 @@ import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.MissionType
+import fr.skyle.escapy.platform.motion.isReduceMotionRequested
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add_mission
 import fr.skyle.escapy.resources.action_submit_answer
@@ -219,11 +220,12 @@ private fun PlayerMissionCard(
     // A code shows its wheels at 0 until turned: that is the answer then
     val shownAnswer = if (mission.type == MissionType.CODE) answer.padEnd(mission.codeLength ?: 0, '0') else answer
     // The lock, or the field, shakes its head at a wrong answer; the text under the button says it
-    // when the animations are off
+    // when the animations are off, or less motion is asked
     val shake = remember { Animatable(0f) }
     val shakeDistance = with(LocalDensity.current) { ESTheme.spacing.xs.toPx() }
     LaunchedEffect(wrongAttempt) {
-        if (wrongAttempt != null) {
+        // Less motion asked on iOS: the text under the button says it alone
+        if (wrongAttempt != null && !isReduceMotionRequested()) {
             shake.snapTo(0f)
             shake.animateTo(targetValue = 0f, animationSpec = wrongAnswerShake(distance = shakeDistance))
         }
