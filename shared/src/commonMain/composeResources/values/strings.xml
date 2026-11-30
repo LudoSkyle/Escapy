@@ -117,6 +117,18 @@
     <string name="duration_hours">%1$d h</string>
     <string name="duration_hours_minutes">%1$d h %2$s</string>
     <string name="duration_minutes">%1$d min</string>
+    <plurals name="duration_spoken_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="duration_spoken_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="duration_spoken_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
     <string name="edit_avatar_title">Choose an avatar</string>
     <string name="edit_mission_answer">Answer %1$s</string>
     <string name="edit_mission_answers">Answers</string>

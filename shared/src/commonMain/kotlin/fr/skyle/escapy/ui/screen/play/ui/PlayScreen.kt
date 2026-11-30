@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -127,6 +128,7 @@ import fr.skyle.escapy.resources.waiting_room_excluded
 import fr.skyle.escapy.ui.core.game.GameMembers
 import fr.skyle.escapy.ui.core.game.IntroDialog
 import fr.skyle.escapy.ui.core.game.durationText
+import fr.skyle.escapy.ui.core.game.timerSpokenText
 import fr.skyle.escapy.ui.core.game.timerText
 import fr.skyle.escapy.ui.core.hint.HintComposer
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
@@ -634,7 +636,9 @@ private fun TimerCard(
                 )
 
                 if (remaining != null) {
+                    val spoken = timerSpokenText(duration = remaining)
                     ESText(
+                        modifier = Modifier.semantics { contentDescription = spoken },
                         text = timerText(duration = remaining),
                         style = ESTheme.typography.title,
                         color = timeColor,
@@ -663,7 +667,10 @@ private fun TimerCard(
                         size = ESProgressIndicatorDefaults.Size.LARGE,
                     )
                 } else {
+                    val spoken = timerSpokenText(duration = remaining)
                     ESText(
+                        // Said as a duration; not a live region, which would speak every second
+                        modifier = Modifier.semantics { contentDescription = spoken },
                         text = timerText(duration = remaining),
                         style = ESTheme.typography.display,
                         color = timeColor,

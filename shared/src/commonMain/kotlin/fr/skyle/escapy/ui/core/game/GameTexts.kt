@@ -6,6 +6,9 @@ import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.duration_hours
 import fr.skyle.escapy.resources.duration_hours_minutes
 import fr.skyle.escapy.resources.duration_minutes
+import fr.skyle.escapy.resources.duration_spoken_hours
+import fr.skyle.escapy.resources.duration_spoken_minutes
+import fr.skyle.escapy.resources.duration_spoken_seconds
 import fr.skyle.escapy.resources.game_players
 import fr.skyle.escapy.resources.game_players_of_max
 import fr.skyle.escapy.resources.game_status_finished
@@ -49,10 +52,29 @@ fun gameStatusText(status: GameStatus): String? =
 
 /** A timer as a clock shows it: "04:59", "1:02:03". A part of a second counts as a whole one. */
 fun timerText(duration: Duration): String {
-    val totalSeconds = (duration.inWholeMilliseconds + 999).coerceAtLeast(0) / 1000
-    val hours = totalSeconds / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
+    val (hours, minutes, seconds) = timerParts(duration = duration)
     val minutesAndSeconds = "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
     return if (hours > 0) "$hours:$minutesAndSeconds" else minutesAndSeconds
+}
+
+/**
+ * A timer as a screen reader says it, "4 minutes 59 seconds", rather than "4 colon 59". The parts at
+ * zero are left out, except the seconds of a timer at zero.
+ */
+@Composable
+fun timerSpokenText(duration: Duration): String {
+    val (hours, minutes, seconds) = timerParts(duration = duration)
+    return buildList {
+        if (hours > 0) add(pluralStringResource(Res.plurals.duration_spoken_hours, hours.toInt(), hours.toInt()))
+        if (minutes > 0) add(pluralStringResource(Res.plurals.duration_spoken_minutes, minutes.toInt(), minutes.toInt()))
+        if (seconds > 0 || (hours == 0L && minutes == 0L)) {
+            add(pluralStringResource(Res.plurals.duration_spoken_seconds, seconds.toInt(), seconds.toInt()))
+        }
+    }.joinToString(" ")
+}
+
+// The hours, minutes and seconds of a timer; a part of a second counts as a whole one
+private fun timerParts(duration: Duration): Triple<Long, Long, Long> {
+    val totalSeconds = (duration.inWholeMilliseconds + 999).coerceAtLeast(0) / 1000
+    return Triple(totalSeconds / 3600, (totalSeconds % 3600) / 60, totalSeconds % 60)
 }
