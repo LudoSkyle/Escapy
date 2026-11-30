@@ -18,6 +18,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun EscapyApp() {
     val viewModel = koinViewModel<MainViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isSessionExpired by viewModel.isSessionExpired.collectAsStateWithLifecycle()
 
     ESTheme {
         // The launch, the screens and an unavailable profile fade into each other. Signed in or out,
@@ -28,7 +29,11 @@ fun EscapyApp() {
         ) { screen ->
             when (screen) {
                 AppScreen.STARTUP -> StartupScreen()
-                AppScreen.NAVIGATION -> RootNavDisplay(isSignedIn = uiState == MainUIState.SignedIn)
+                AppScreen.NAVIGATION -> RootNavDisplay(
+                    isSignedIn = uiState == MainUIState.SignedIn,
+                    isSessionExpired = isSessionExpired,
+                    onSessionExpiredShown = viewModel::onSessionExpiredShown,
+                )
                 AppScreen.PROFILE_UNAVAILABLE -> ProfileUnavailableScreen(
                     onRetryClicked = viewModel::onRetryClicked,
                     onSignOutClicked = viewModel::onSignOutClicked,

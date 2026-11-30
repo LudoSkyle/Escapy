@@ -326,6 +326,7 @@
     <string name="scenarios_empty">No scenario yet.</string>
     <string name="scenarios_help">A scenario prepares a game ahead: its intro, its missions and its hints. It is kept 48 hours after its last change.</string>
     <string name="send_hint_dialog_message">Every player reads it at once.</string>
+    <string name="session_expired">Your session expired. Sign in again.</string>
     <string name="sign_in_action">Sign in</string>
     <string name="sign_in_forgot_password">Forgot your password?</string>
     <string name="sign_in_title">Sign in</string>

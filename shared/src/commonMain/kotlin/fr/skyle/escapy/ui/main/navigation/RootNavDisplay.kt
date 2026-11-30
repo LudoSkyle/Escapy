@@ -40,6 +40,9 @@ import fr.skyle.escapy.ui.screen.welcome.entry.welcomeRouteEntry
 @Composable
 fun RootNavDisplay(
     isSignedIn: Boolean,
+    // A session refused at the launch and ended, which the welcome screen tells once
+    isSessionExpired: Boolean,
+    onSessionExpiredShown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val root = rootRoute(isSignedIn = isSignedIn)
@@ -72,7 +75,11 @@ fun RootNavDisplay(
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
-            welcomeRouteEntry(backStack = backStack)
+            welcomeRouteEntry(
+                backStack = backStack,
+                isSessionExpired = isSessionExpired,
+                onSessionExpiredShown = onSessionExpiredShown,
+            )
 
             signInRouteEntry(backStack = backStack)
 

@@ -10,4 +10,8 @@ class FakeSessionRepository : SessionRepository {
     var sessions: Flow<StoredSession> = emptyFlow()
 
     override fun watchSession(): Flow<StoredSession> = sessions
+
+    var isRevoked = false
+
+    override suspend fun isSessionRevoked(): Boolean = isRevoked
 }

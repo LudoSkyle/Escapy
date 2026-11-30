@@ -72,6 +72,10 @@ data/src/
   (voir [ADR-0004](../adr/0004-firestore-et-le-serveur-source-de-verite.md)).
 - **La session suit `idTokenChanged`**, pas `authStateChanged` : le jeton change aussi quand un
   invité lie un e-mail, alors que l'utilisateur reste le même.
+- **`isSessionRevoked()` rafraîchit le jeton** pour savoir si le serveur refuse la session gardée :
+  compte supprimé ou désactivé, jeton refusé. Firebase ne la termine pas toujours de lui-même (un
+  émulateur relancé, que le SDK Android dit par une erreur interne `INVALID_REFRESH_TOKEN`) : l'app
+  montrerait son cache, et chaque action échouerait. Hors ligne, la session reste.
 
 `repository/session/api/SessionRepository.kt`
 
