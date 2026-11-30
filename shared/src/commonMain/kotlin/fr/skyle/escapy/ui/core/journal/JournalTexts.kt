@@ -36,8 +36,12 @@ fun journalEntryText(entry: JournalEntry): String =
 private fun userName(user: JournalUser): String =
     if (user.isCurrentUser) stringResource(Res.string.waiting_room_you, user.username) else user.username
 
-/** The time of day of a server time, on the clock of the device: 21:04:37. */
-fun timeOfDay(atMs: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): String {
+/**
+ * The time of day of a server time, on the clock of the device: 21:04:37 in the journal, where the
+ * order of the answers counts, 21:04 for a hint, as a clock shows it.
+ */
+fun timeOfDay(atMs: Long, timeZone: TimeZone = TimeZone.currentSystemDefault(), withSeconds: Boolean = true): String {
     val time = Instant.fromEpochMilliseconds(atMs).toLocalDateTime(timeZone).time
-    return listOf(time.hour, time.minute, time.second).joinToString(":") { part -> part.toString().padStart(2, '0') }
+    val parts = if (withSeconds) listOf(time.hour, time.minute, time.second) else listOf(time.hour, time.minute)
+    return parts.joinToString(":") { part -> part.toString().padStart(2, '0') }
 }
