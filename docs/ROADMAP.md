@@ -485,6 +485,15 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           trou de serrure) ; un relevé des cibles tactiles ; TalkBack et VoiceOver à l'écoute ; la
           secousse d'une mauvaise réponse quand iOS réduit les animations (le texte sous la mission
           porte déjà le sens) ; « Supprimer le scénario » en texte rouge, comme la fin d'une partie
+    - [x] Retouches après un essai sur deux téléphones en prod (2026-11-30) : la connexion garde son
+          écran, bouton en cours, pendant la création du profil, comme la première version ; un fondu
+          d'un côté à l'autre de la session ; « Retour à l'accueil » ramène à l'accueil même depuis un
+          scénario ; le QR code au maître du jeu seulement ; un code de mission de 3 à 6 chiffres,
+          dans l'app et sur le serveur ; chaque type de réponse garde ses réponses ; la dernière
+          réponse ou le dernier mot-clé ferme le clavier ; un message du chat sonne, et sa carte
+          compte les messages non lus ; la carte d'une partie sur l'accueil (avatar du maître du jeu,
+          statut en pastille, durée, joueurs, gardés à jour par les fonctions) ; les avatars de la
+          grille ont leur clé. Vérifié sur l'émulateur Android (API 36) contre les émulateurs Firebase
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
