@@ -136,6 +136,7 @@ import fr.skyle.escapy.ui.core.hint.HintsSection
 import fr.skyle.escapy.ui.core.hint.PreparedHintsSection
 import fr.skyle.escapy.ui.core.journal.journalEntryText
 import fr.skyle.escapy.ui.core.mission.MissionsSection
+import fr.skyle.escapy.ui.core.mission.WrongAnswer
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayAction
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayUIState
 import kotlin.time.Duration.Companion.minutes
@@ -174,6 +175,8 @@ fun PlayScreen(
     onReadIntroClicked: () -> Unit,
     onIntroDismissed: () -> Unit,
     answerDrafts: Map<String, String>,
+    // The last wrong answer of the player, told under its mission
+    wrongAnswer: WrongAnswer?,
     // Brings the hints into sight, from the message that tells one arrived
     hintsBringIntoViewRequester: BringIntoViewRequester,
     snackbarState: ESSnackbarState,
@@ -291,6 +294,7 @@ fun PlayScreen(
                                 state = state,
                                 uiState = uiState,
                                 answerDrafts = answerDrafts,
+                                wrongAnswer = wrongAnswer,
                                 hintsBringIntoViewRequester = hintsBringIntoViewRequester,
                                 onChatClicked = onChatClicked,
                                 onJournalClicked = onJournalClicked,
@@ -452,6 +456,7 @@ private fun PlayContent(
     state: GameState.Available,
     uiState: PlayUIState,
     answerDrafts: Map<String, String>,
+    wrongAnswer: WrongAnswer?,
     hintsBringIntoViewRequester: BringIntoViewRequester,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
@@ -487,6 +492,7 @@ private fun PlayContent(
             onMissionClicked = onMissionClicked,
             onUnlockClicked = onUnlockClicked,
             onValidateClicked = onValidateClicked,
+            wrongAnswer = wrongAnswer,
         )
     }
 
@@ -1172,6 +1178,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             isDeleteDialogShown = false,
             missionToValidate = null,
             answerDrafts = emptyMap(),
+            wrongAnswer = null,
             hintsBringIntoViewRequester = remember { BringIntoViewRequester() },
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
