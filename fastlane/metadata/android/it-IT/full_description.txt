@@ -1,0 +1,20 @@
+Trasforma casa tua in una escape room. Escapy accompagna la partita che organizzi tu: la conduci dal tuo telefono, i tuoi giocatori risolvono gli enigmi dal loro.
+
+IL GAME MASTER
+• Crea una partita in pochi secondi e condividi il suo codice o il QR code.
+• Scrivi le missioni: un codice da trovare su un lucchetto a combinazione, oppure una parola o una frase.
+• Sbloccale all’avvio, dopo un’altra missione, a mano o quando un giocatore scrive una parola chiave in chat.
+• Invia indizi in qualsiasi momento, testo o foto, e segui ogni risposta nel diario.
+• Metti in pausa il timer, aggiungi tempo, termina la partita quando vuoi.
+• Prepara gli scenari in anticipo: intro, missioni e indizi, pronti da giocare.
+
+I GIOCATORI
+• Entra con il codice o scansionando il QR code.
+• Leggi l’intro, gira le rotelle del lucchetto, prova le tue risposte.
+• Ricevi gli indizi del game master, con un suono e una vibrazione.
+• Chatta con il game master e con gli altri giocatori.
+
+IL TIMER
+Il tempo rimasto è uguale per tutti ed è gestito dal server: nessuno può barare cambiando l’ora del proprio telefono.
+
+Escapy è gratuito e senza pubblicità. Gioca come ospite o con un account, in italiano, inglese e altre dieci lingue.

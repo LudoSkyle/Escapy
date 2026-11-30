@@ -1,0 +1,20 @@
+Evinizi bir kaçış odasına dönüştürün. Escapy, kendi düzenlediğiniz oyunun yol arkadaşıdır: oyunu kendi telefonunuzdan yönetirsiniz, oyuncularınız bulmacaları kendi telefonlarından çözer.
+
+OYUN USTASI
+• Saniyeler içinde bir oyun oluşturun, kodunu veya QR code'unu paylaşın.
+• Görevleri yazın: şifreli bir kilitte bulunacak bir kod ya da bir kelime veya cümle.
+• Görevlerin kilidini başlangıçta, başka bir görevden sonra, elle ya da bir oyuncu sohbete bir anahtar kelime yazdığında açın.
+• İstediğiniz an metin veya fotoğraf olarak ipucu gönderin, her cevabı günlükten takip edin.
+• Sayacı duraklatın, süre ekleyin, oyunu istediğiniz zaman bitirin.
+• Senaryoları önceden hazırlayın: giriş, görevler ve ipuçları oynanmaya hazır.
+
+OYUNCULAR
+• Kodla ya da QR code'u tarayarak katılın.
+• Girişi okuyun, kilidin çarklarını çevirin, cevaplarınızı deneyin.
+• Oyun ustasının ipuçlarını sesli ve titreşimli bildirimle alın.
+• Oyun ustası ve diğer oyuncularla sohbet edin.
+
+SAYAÇ
+Kalan süre herkes için aynıdır ve sunucu tarafından tutulur: kimse telefonunun saatini değiştirerek hile yapamaz.
+
+Escapy ücretsizdir ve reklam içermez. Misafir olarak ya da bir hesapla oynayın. Türkçe, İngilizce ve on dilde daha kullanılabilir.
