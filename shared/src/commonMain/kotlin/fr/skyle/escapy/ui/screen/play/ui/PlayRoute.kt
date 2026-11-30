@@ -1,10 +1,12 @@
 package fr.skyle.escapy.ui.screen.play.ui
 
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -12,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.action_see_hint
 import fr.skyle.escapy.resources.error_camera_denied
 import fr.skyle.escapy.resources.error_image_unreadable
 import fr.skyle.escapy.resources.hint_received
@@ -25,6 +28,7 @@ import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayEvent
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlinx.coroutines.launch
 
 /** The minutes the add-time dialog offers first. */
 private const val DEFAULT_MINUTES_TO_ADD = 5
@@ -68,6 +72,10 @@ fun PlayRoute(
     val rightAnswerMessage = stringResource(Res.string.mission_answer_right)
     val wrongAnswerMessage = stringResource(Res.string.mission_answer_wrong)
     val hintReceivedMessage = stringResource(Res.string.hint_received)
+    val seeHintLabel = stringResource(Res.string.action_see_hint)
+    // The hints, brought into sight from the message that tells one arrived
+    val hintsBringIntoViewRequester = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
     val snackbarState = rememberESSnackbarState()
     val errorMessages = gameErrorMessages()
 
@@ -102,8 +110,13 @@ fun PlayRoute(
                 if (event.isCorrect) answerDrafts.remove(event.missionId)
                 snackbarState.show(message = if (event.isCorrect) rightAnswerMessage else wrongAnswerMessage)
             }
-            // The phone already rang and vibrated, from the ViewModel
-            PlayEvent.HintReceived -> snackbarState.show(message = hintReceivedMessage)
+            // The phone already rang and vibrated, from the ViewModel. The message stays longer, for its
+            // action: shown apart, so that the events after it are not held meanwhile
+            PlayEvent.HintReceived -> scope.launch {
+                if (snackbarState.show(message = hintReceivedMessage, actionLabel = seeHintLabel)) {
+                    hintsBringIntoViewRequester.bringIntoView()
+                }
+            }
             PlayEvent.HintSent -> hintDraft = ""
         }
     }
@@ -141,6 +154,7 @@ fun PlayRoute(
         onReadIntroClicked = { isIntroShown = true },
         onIntroDismissed = { isIntroShown = false },
         answerDrafts = answerDrafts,
+        hintsBringIntoViewRequester = hintsBringIntoViewRequester,
         snackbarState = snackbarState,
         onBackClicked = navigateBack,
         onChatClicked = navigateToChat,
