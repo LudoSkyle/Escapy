@@ -9,9 +9,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import fr.skyle.escapy.designsystem.core.button.ESButton
@@ -54,6 +58,12 @@ fun HintComposer(
     onTakePhotoClicked: () -> Unit,
     onImageRemoved: () -> Unit,
 ) {
+    // The text is what is written here: the keyboard opens with the sheet
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusRequester) {
+        focusRequester.requestFocus()
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(ESTheme.spacing.s)) {
         if (image != null) {
             val decoded = rememberDecodedImage(jpeg = image)
@@ -110,7 +120,9 @@ fun HintComposer(
         }
 
         ESTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
             value = draft,
             onValueChange = onDraftChanged,
             label = stringResource(if (image != null) Res.string.hint_caption_field else Res.string.hint_field),

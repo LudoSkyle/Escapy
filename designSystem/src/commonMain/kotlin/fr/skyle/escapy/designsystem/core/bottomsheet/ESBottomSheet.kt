@@ -1,15 +1,17 @@
 package fr.skyle.escapy.designsystem.core.bottomsheet
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -18,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.text.ESText
@@ -58,7 +61,15 @@ fun ESBottomSheet(
         containerColor = style.containerColor,
         contentColor = ESTheme.colors.textPrimary,
         scrimColor = ESTheme.colors.scrim,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = ESTheme.colors.outline) },
+        dragHandle = {
+            // The handle alone, without the box Material draws around it
+            Box(
+                modifier = Modifier
+                    .padding(vertical = ESTheme.spacing.s)
+                    .size(width = DRAG_HANDLE_WIDTH, height = DRAG_HANDLE_HEIGHT)
+                    .background(color = ESTheme.colors.outline, shape = ESTheme.shapes.full),
+            )
+        },
     ) {
         Column(
             modifier = Modifier
@@ -117,6 +128,9 @@ fun ESBottomSheet(
         }
     }
 }
+
+private val DRAG_HANDLE_WIDTH = 32.dp
+private val DRAG_HANDLE_HEIGHT = 4.dp
 
 object ESBottomSheetDefaults {
 
