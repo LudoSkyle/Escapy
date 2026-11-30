@@ -126,6 +126,9 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
 - Un composant qui affiche une icône la reçoit en `Painter`. **Un bouton qui n'affiche qu'une icône
   prend un `contentDescription` obligatoire** et non nullable ; le bouton retour d'`ESTopAppBar` a le
   sien, traduit, dans le module.
+- **`ESRow`** : une ligne d'une liste, dans une carte, qui ouvre quelque chose : un libellé, une
+  précision facultative et un chevron. Un `badge` facultatif (un compte de ce qui attend là, des
+  messages non lus) se montre avant le chevron, en ambre, et se lit par sa description.
 - **`ESIconButton`** : `STANDARD` (sur le fond, dans une barre), `FILLED` (détaché de sa surface),
   `PRIMARY` (l'action principale de sa place, en ambre : envoyer un message, grisé tant que le
   message est vide).

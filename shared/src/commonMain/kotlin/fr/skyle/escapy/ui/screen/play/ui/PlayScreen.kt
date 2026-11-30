@@ -90,6 +90,7 @@ import fr.skyle.escapy.resources.add_time_more
 import fr.skyle.escapy.resources.chat_preview_empty
 import fr.skyle.escapy.resources.chat_preview_empty_master
 import fr.skyle.escapy.resources.chat_preview_message
+import fr.skyle.escapy.resources.chat_unread
 import fr.skyle.escapy.resources.chat_title
 import fr.skyle.escapy.resources.delete_game_dialog_message
 import fr.skyle.escapy.resources.delete_game_dialog_title
@@ -136,6 +137,7 @@ import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayUIState
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The minutes the game master may add at once, one step of the stepper each. */
@@ -915,9 +917,17 @@ private fun ChatCard(uiState: PlayUIState, isMaster: Boolean, onClick: () -> Uni
             },
             onClick = onClick,
             style = ESRowDefaults.Style.STANDARD,
+            // The messages of the others arrived since the game screen opened, not read yet
+            badge = uiState.unreadMessages.takeIf { count -> count > 0 }?.let { count ->
+                if (count > UNREAD_MESSAGES_SHOWN_MAX) "$UNREAD_MESSAGES_SHOWN_MAX+" else count.toString()
+            },
+            badgeContentDescription = pluralStringResource(Res.plurals.chat_unread, uiState.unreadMessages, uiState.unreadMessages),
         )
     }
 }
+
+// Beyond, the badge says "9+": how many exactly matters less than that there are some
+private const val UNREAD_MESSAGES_SHOWN_MAX = 9
 
 /** The intro of the game, read again: every member may. */
 @Composable

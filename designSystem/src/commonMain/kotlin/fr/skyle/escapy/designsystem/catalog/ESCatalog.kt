@@ -217,6 +217,15 @@ fun ESCatalog() {
                     )
 
                     ESRow(
+                        label = "Chat",
+                        supportingText = "Master: Look under the lamp",
+                        onClick = {},
+                        style = ESRowDefaults.Style.STANDARD,
+                        badge = "2",
+                        badgeContentDescription = "2 new messages",
+                    )
+
+                    ESRow(
                         label = "Delete the account",
                         onClick = {},
                         style = ESRowDefaults.Style.DESTRUCTIVE,

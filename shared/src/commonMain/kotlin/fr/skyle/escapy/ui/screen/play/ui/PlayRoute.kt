@@ -2,6 +2,7 @@ package fr.skyle.escapy.ui.screen.play.ui
 
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -84,6 +85,11 @@ fun PlayRoute(
     val scope = rememberCoroutineScope()
     val snackbarState = rememberESSnackbarState()
     val errorMessages = gameErrorMessages()
+
+    // Shown again, the chat closed over it: its messages were read there
+    LaunchedEffect(viewModel) {
+        viewModel.onShown()
+    }
 
     // Back from the background, the clock of the device may have moved: the offset is estimated again
     LifecycleResumeEffect(viewModel) {
@@ -170,7 +176,10 @@ fun PlayRoute(
         snackbarState = snackbarState,
         onBackClicked = navigateBack,
         onHomeClicked = navigateHome,
-        onChatClicked = navigateToChat,
+        onChatClicked = {
+            viewModel.onChatOpened()
+            navigateToChat()
+        },
         onJournalClicked = navigateToJournal,
         onAnswerChanged = { missionId, answer ->
             answerDrafts[missionId] = answer

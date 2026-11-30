@@ -10,6 +10,7 @@ import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.model.JournalEntry
 import fr.skyle.escapy.domain.model.Mission
+import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
 import fr.skyle.escapy.domain.usecase.game.AddTimeUseCase
@@ -21,22 +22,26 @@ import fr.skyle.escapy.domain.usecase.game.LeaveGameUseCase
 import fr.skyle.escapy.domain.usecase.game.PauseGameUseCase
 import fr.skyle.escapy.domain.usecase.game.ResumeGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
-import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
-import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
-import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
-import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
-import fr.skyle.escapy.domain.model.PreparedHint
-import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
 import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
-import fr.skyle.escapy.platform.alert.HintAlert
+import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
+import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
+import fr.skyle.escapy.platform.alert.GameAlert
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -53,11 +58,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 
 /**
  * A started game, live, then its recap. The timer shows the time left by the clock of the server,
@@ -95,7 +95,7 @@ class PlayViewModel(
     private val loadHintImageUseCase: LoadHintImageUseCase,
     private val watchPreparedHintsUseCase: WatchPreparedHintsUseCase,
     private val sendPreparedHintUseCase: SendPreparedHintUseCase,
-    private val hintAlert: HintAlert,
+    private val gameAlert: GameAlert,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -115,6 +115,11 @@ class PlayViewModel(
     // The hints already seen, null until the first read: those of the first read are no news, and a
     // hint seen once never alerts again, even when the observation starts over
     private var seenHintIds: Set<String>? = null
+
+    // The messages of the other members seen so far, the same way; and whether the chat is open over
+    // the game screen, where they are read
+    private var seenMessageIds: Set<String>? = null
+    private var isChatOpen = false
 
     // The images of the hints being read, so that each is read once at a time
     private val loadingHintImageIds = mutableSetOf<String>()
@@ -147,6 +152,7 @@ class PlayViewModel(
                     Logger.e(throwable = exception) { "Failed to read the chat" }
                 }
                 .collect { messages ->
+                    onMessagesRead(messages = messages)
                     _uiState.update { uiState ->
                         uiState.copy(lastMessage = messages.lastOrNull(), hasReadChat = true)
                     }
@@ -241,6 +247,33 @@ class PlayViewModel(
         }
     }
 
+    // The messages of the other members that arrive while the game is open ring and wait to be read,
+    // unless the chat is open, where they are read; those already there at the first read are read
+    private fun onMessagesRead(messages: List<ChatMessage>) {
+        val ids = messages.filterNot { message -> message.isMine }.map { message -> message.id }.toSet()
+        val seen = seenMessageIds
+        seenMessageIds = (seen ?: emptySet()) + ids
+        if (seen == null) return
+        val arrived = (ids - seen).size
+        if (arrived == 0 || isChatOpen) return
+        gameAlert.messageReceived()
+        _uiState.update { uiState -> uiState.copy(unreadMessages = uiState.unreadMessages + arrived) }
+    }
+
+    /** The chat opens over the game screen: its messages are read there. */
+    fun onChatOpened() {
+        isChatOpen = true
+        _uiState.update { uiState -> uiState.copy(unreadMessages = 0) }
+    }
+
+    /** The game screen shows again, the chat closed if it was open. */
+    fun onShown() {
+        if (isChatOpen) {
+            isChatOpen = false
+            _uiState.update { uiState -> uiState.copy(unreadMessages = 0) }
+        }
+    }
+
     // A player is told of the hints they had not seen yet, once however many arrive; the game master
     // sent them
     private suspend fun onHintsRead(ids: Set<String>) {
@@ -248,7 +281,7 @@ class PlayViewModel(
         seenHintIds = (seen ?: emptySet()) + ids
         if (seen == null || (ids - seen).isEmpty()) return
         if (availableGame()?.isMaster == false) {
-            hintAlert.alert()
+            gameAlert.hintReceived()
             _event.send(PlayEvent.HintReceived)
         }
     }
@@ -576,6 +609,8 @@ class PlayViewModel(
         // The latest message of the chat, and whether the chat was read yet
         val lastMessage: ChatMessage? = null,
         val hasReadChat: Boolean = false,
+        // The messages of the other members not read yet, since the game screen opened
+        val unreadMessages: Int = 0,
         // Null until read: every mission for the game master, the unlocked ones for a player
         val missions: List<Mission>? = null,
         // For the game master: the latest entry of the journal, and whether it was read yet

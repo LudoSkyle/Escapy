@@ -21,7 +21,7 @@ import fr.skyle.escapy.fake.FakeUnlockMissionUseCase
 import fr.skyle.escapy.fake.FakeValidateMissionUseCase
 import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
 import fr.skyle.escapy.fake.FakeDeleteHintUseCase
-import fr.skyle.escapy.fake.FakeHintAlert
+import fr.skyle.escapy.fake.FakeGameAlert
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
 import fr.skyle.escapy.fake.FakeSendPreparedHintUseCase
 import fr.skyle.escapy.fake.FakeWatchPreparedHintsUseCase
@@ -78,7 +78,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val watchHintsUseCase = FakeWatchHintsUseCase()
     private val sendHintUseCase = FakeSendHintUseCase()
     private val deleteHintUseCase = FakeDeleteHintUseCase()
-    private val hintAlert = FakeHintAlert()
+    private val gameAlert = FakeGameAlert()
     private val sendImageHintUseCase = FakeSendImageHintUseCase()
     private val loadHintImageUseCase = FakeLoadHintImageUseCase()
     private val watchPreparedHintsUseCase = FakeWatchPreparedHintsUseCase()
@@ -119,7 +119,7 @@ class PlayViewModelTest : MainDispatcherTest() {
             loadHintImageUseCase = loadHintImageUseCase,
             watchPreparedHintsUseCase = watchPreparedHintsUseCase,
             sendPreparedHintUseCase = sendPreparedHintUseCase,
-            hintAlert = hintAlert,
+            gameAlert = gameAlert,
             clock = clock,
         ).also { viewModel -> viewModels += viewModel }
 
@@ -425,6 +425,44 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a message of another member rings and waits to be read and never those already there`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchMessagesUseCase.messages.emit(listOf(chatMessage(id = "old")))
+        val atFirstRead = viewModel.uiState.value.unreadMessages
+
+        // When: one of mine, then one of another member
+        watchMessagesUseCase.messages.emit(listOf(chatMessage(id = "old"), chatMessage(id = "mine", isMine = true)))
+        watchMessagesUseCase.messages.emit(
+            listOf(chatMessage(id = "old"), chatMessage(id = "mine", isMine = true), chatMessage(id = "new")),
+        )
+
+        // Then
+        assertEquals(expected = 0, actual = atFirstRead)
+        assertEquals(expected = 1, actual = viewModel.uiState.value.unreadMessages)
+        assertEquals(expected = 1, actual = gameAlert.messageAlerts)
+    }
+
+    @Test
+    fun `the chat open reads its messages without ringing`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchMessagesUseCase.messages.emit(listOf(chatMessage(id = "old")))
+        watchMessagesUseCase.messages.emit(listOf(chatMessage(id = "old"), chatMessage(id = "new")))
+
+        // When: the chat opens, a message arrives in it, then the game screen shows again
+        viewModel.onChatOpened()
+        val unreadInChat = viewModel.uiState.value.unreadMessages
+        watchMessagesUseCase.messages.emit(listOf(chatMessage(id = "old"), chatMessage(id = "new"), chatMessage(id = "later")))
+        viewModel.onShown()
+
+        // Then
+        assertEquals(expected = 0, actual = unreadInChat)
+        assertEquals(expected = 0, actual = viewModel.uiState.value.unreadMessages)
+        assertEquals(expected = 1, actual = gameAlert.messageAlerts)
+    }
+
+    @Test
     fun `a player is alerted once of the hints they had not seen and never of those already there`() = playTest {
         // Given
         val viewModel = viewModel()
@@ -432,13 +470,13 @@ class PlayViewModelTest : MainDispatcherTest() {
 
         // When: one already there, then two at once, then one removed
         watchHintsUseCase.hints.emit(listOf(hint(id = "old")))
-        val alertsAtFirstRead = hintAlert.alerts
+        val alertsAtFirstRead = gameAlert.alerts
         watchHintsUseCase.hints.emit(listOf(hint(id = "b"), hint(id = "a"), hint(id = "old")))
         watchHintsUseCase.hints.emit(listOf(hint(id = "b"), hint(id = "old")))
 
         // Then
         assertEquals(expected = 0, actual = alertsAtFirstRead)
-        assertEquals(expected = 1, actual = hintAlert.alerts)
+        assertEquals(expected = 1, actual = gameAlert.alerts)
         assertEquals(expected = PlayEvent.HintReceived, actual = viewModel.event.first())
         assertEquals(expected = listOf("b", "old"), actual = viewModel.uiState.value.hints?.map { hint -> hint.id })
     }
@@ -454,7 +492,7 @@ class PlayViewModelTest : MainDispatcherTest() {
         watchHintsUseCase.hints.emit(listOf(hint(id = "carpet")))
 
         // Then
-        assertEquals(expected = 0, actual = hintAlert.alerts)
+        assertEquals(expected = 0, actual = gameAlert.alerts)
     }
 
     @Test
