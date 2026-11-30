@@ -125,8 +125,11 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   prend un `contentDescription` obligatoire** et non nullable ; le bouton retour d'`ESTopAppBar` a le
   sien, traduit, dans le module.
 - **`ESButton`** : `PRIMARY` (l'action principale, une par écran), `SECONDARY` (cerné), `TEXT`
-  (léger, dans un dialogue ou sous un formulaire), `DESTRUCTIVE` (ce qui supprime ou fait perdre) ;
-  `MEDIUM` et `LARGE`. **Pendant `isLoading`, il garde sa taille et ses couleurs, montre sa
+  (léger, dans un dialogue ou sous un formulaire), `DESTRUCTIVE` (ce qui supprime ou fait perdre),
+  `DESTRUCTIVE_TEXT` (la même chose en texte seul, en bas d'un écran, loin des gestes fréquents : la
+  fin d'une partie, l'annulation d'une partie qui attend) ; `MEDIUM` et `LARGE`. L'ambre ne sert qu'à
+  ce qu'on regarde pendant une partie (le minuteur, le cadenas) et à l'action principale : plusieurs
+  actions de même rang (envoyer chacun des indices préparés) sont `SECONDARY`. **Pendant `isLoading`, il garde sa taille et ses couleurs, montre sa
   progression à la place du texte, ignore le toucher et se lit comme désactivé** : une action n'est
   jamais envoyée deux fois. Un écran désactive aussi la touche du clavier qui enverrait le formulaire.
 - **`ESTextField`** : son `kind` (`TEXT`, `USERNAME`, `EMAIL`, `PASSWORD`, `NEW_PASSWORD`, `CODE`,
@@ -151,7 +154,9 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
 - **`ESScreenStructure`** : le cadre de chaque écran, qui garde son contenu hors des barres
   système et du clavier (`safeDrawing`) et lui passe ces marges (`PaddingValues`). Un toucher hors
   d'un champ et d'un bouton retire le focus, ce qui ferme le clavier : iOS le garde sinon, sur les
-  boutons qu'il cache. Un `background` facultatif dessine sur le fond de l'écran, sous les barres
+  boutons qu'il cache. Une `bottomBar` facultative (le lancement d'une partie, en salle d'attente) reste fixée en bas,
+  au-dessus des barres système, sur le fond de l'écran : le contenu défile au-dessus d'elle, et
+  l'écran ne gère pas ses insets. Un `background` facultatif dessine sur le fond de l'écran, sous les barres
   et le contenu (les anneaux de l'accueil) : la barre du haut (`ESTopAppBar`) est transparente, et
   le fond se voit au travers. Un écran affiche
   un message court par un `ESSnackbarState` (`rememberESSnackbarState()`) donné à

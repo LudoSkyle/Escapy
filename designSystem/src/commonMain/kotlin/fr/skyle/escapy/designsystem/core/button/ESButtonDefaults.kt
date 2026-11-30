@@ -18,13 +18,16 @@ object ESButtonDefaults {
         // A light action, a text only (in a dialog, under a form)
         TEXT,
         // An action that deletes or loses something
-        DESTRUCTIVE;
+        DESTRUCTIVE,
+        // The same, a text only, out of the way of the frequent actions (the end of a game, at the
+        // bottom of its screen)
+        DESTRUCTIVE_TEXT;
 
         val containerColor: Color
             @Composable
             get() = when (this) {
                 PRIMARY -> ESTheme.colors.primary
-                SECONDARY, TEXT -> Color.Transparent
+                SECONDARY, TEXT, DESTRUCTIVE_TEXT -> Color.Transparent
                 DESTRUCTIVE -> ESTheme.colors.error
             }
 
@@ -35,20 +38,21 @@ object ESButtonDefaults {
                 SECONDARY -> ESTheme.colors.textPrimary
                 TEXT -> ESTheme.colors.primary
                 DESTRUCTIVE -> ESTheme.colors.onError
+                DESTRUCTIVE_TEXT -> ESTheme.colors.error
             }
 
         val disabledContainerColor: Color
             @Composable
             get() = when (this) {
                 PRIMARY, DESTRUCTIVE -> ESTheme.colors.disabledContainer
-                SECONDARY, TEXT -> Color.Transparent
+                SECONDARY, TEXT, DESTRUCTIVE_TEXT -> Color.Transparent
             }
 
         val border: BorderStroke?
             @Composable
             get() = when (this) {
                 SECONDARY -> BorderStroke(width = 1.dp, color = ESTheme.colors.outline)
-                PRIMARY, TEXT, DESTRUCTIVE -> null
+                PRIMARY, TEXT, DESTRUCTIVE, DESTRUCTIVE_TEXT -> null
             }
     }
 
