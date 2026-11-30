@@ -115,7 +115,7 @@
     <string name="delete_hint_dialog_title">Remove this hint?</string>
     <string name="delete_mission_dialog_message">The players no longer see it, and the missions after it will be unlocked by hand.</string>
     <string name="delete_mission_dialog_title">Delete this mission?</string>
-    <string name="delete_prepared_hint_dialog_message">The games created from the scenario afterwards won\'t have it.</string>
+    <string name="delete_prepared_hint_dialog_message">The games created from the scenario afterwards won't have it.</string>
     <string name="delete_scenario_dialog_message">The games created from it keep their copy.</string>
     <string name="delete_scenario_dialog_title">Delete this scenario?</string>
     <string name="duration_hours">%1$d h</string>
