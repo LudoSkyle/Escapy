@@ -223,6 +223,7 @@
     <string name="game_status_finished">Terminée</string>
     <string name="game_status_paused">En pause</string>
     <string name="game_status_running">En cours</string>
+    <string name="game_status_waiting">En attente</string>
     <string name="game_summary_master">Vous la menez</string>
     <string name="game_summary_player">Menée par %1$s</string>
     <string name="hint_caption_field">Légende (facultative)</string>

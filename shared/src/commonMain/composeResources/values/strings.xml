@@ -224,6 +224,7 @@
     <string name="game_status_finished">Over</string>
     <string name="game_status_paused">Paused</string>
     <string name="game_status_running">In progress</string>
+    <string name="game_status_waiting">Waiting</string>
     <string name="game_summary_master">You run it</string>
     <string name="game_summary_player">Run by %1$s</string>
     <string name="hint_caption_field">Caption (optional)</string>
