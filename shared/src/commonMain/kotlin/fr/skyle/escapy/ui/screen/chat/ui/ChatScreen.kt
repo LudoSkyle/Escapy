@@ -47,6 +47,7 @@ import fr.skyle.escapy.domain.validation.ChatRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_back_to_home
 import fr.skyle.escapy.resources.action_send
+import fr.skyle.escapy.resources.chat_author_master
 import fr.skyle.escapy.resources.chat_closed_over
 import fr.skyle.escapy.resources.chat_empty
 import fr.skyle.escapy.resources.chat_message_field
@@ -111,6 +112,7 @@ fun ChatScreen(
                     Messages(
                         modifier = Modifier.weight(1f),
                         messages = uiState.messages,
+                        masterId = (state as? GameState.Available)?.game?.master?.userId,
                     )
 
                     when {
@@ -139,7 +141,12 @@ fun ChatScreen(
 
 /** The messages, the latest at the bottom: the list starts there and follows each new one. */
 @Composable
-private fun Messages(messages: List<ChatMessage>?, modifier: Modifier = Modifier) {
+private fun Messages(
+    messages: List<ChatMessage>?,
+    // Who leads the game, whose messages are told apart
+    masterId: String?,
+    modifier: Modifier = Modifier,
+) {
     when {
         messages == null -> Box(
             modifier = modifier.fillMaxWidth(),
@@ -173,14 +180,14 @@ private fun Messages(messages: List<ChatMessage>?, modifier: Modifier = Modifier
             verticalArrangement = Arrangement.spacedBy(ESTheme.spacing.s, Alignment.Bottom),
         ) {
             items(items = messages.asReversed(), key = { message -> message.id }) { message ->
-                MessageBubble(message = message)
+                MessageBubble(message = message, isFromMaster = message.authorId == masterId)
             }
         }
     }
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage) {
+private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (message.isMine) Arrangement.End else Arrangement.Start,
@@ -203,9 +210,14 @@ private fun MessageBubble(message: ChatMessage) {
         ) {
             if (!message.isMine) {
                 ESText(
-                    text = message.authorUsername,
+                    // The game master is told apart from the players: what they write leads the game
+                    text = if (isFromMaster) {
+                        stringResource(Res.string.chat_author_master, message.authorUsername)
+                    } else {
+                        message.authorUsername
+                    },
                     style = ESTheme.typography.caption,
-                    color = ESTheme.colors.textSecondary,
+                    color = if (isFromMaster) ESTheme.colors.textPrimary else ESTheme.colors.textSecondary,
                 )
 
                 Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
@@ -214,7 +226,13 @@ private fun MessageBubble(message: ChatMessage) {
             ESText(
                 modifier = Modifier
                     .clip(ESTheme.shapes.small)
-                    .background(if (message.isMine) ESTheme.colors.primary else ESTheme.colors.surfaceHigh)
+                    .background(
+                        when {
+                            message.isMine -> ESTheme.colors.primary
+                            isFromMaster -> ESTheme.colors.surfaceHighest
+                            else -> ESTheme.colors.surfaceHigh
+                        },
+                    )
                     .padding(horizontal = ESTheme.spacing.s, vertical = ESTheme.spacing.xs),
                 text = message.text,
                 style = ESTheme.typography.body,
@@ -261,7 +279,7 @@ private fun MessageField(
             icon = painterResource(Res.drawable.ic_send),
             contentDescription = stringResource(Res.string.action_send),
             onClick = onSendClicked,
-            style = ESIconButtonDefaults.Style.FILLED,
+            style = ESIconButtonDefaults.Style.PRIMARY,
             size = ESIconButtonDefaults.Size.MEDIUM,
             isEnabled = ChatRules.isValidMessage(draft),
         )

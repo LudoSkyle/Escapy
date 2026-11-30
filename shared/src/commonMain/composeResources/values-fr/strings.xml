@@ -76,6 +76,7 @@
     <string name="change_password_action">Changer le mot de passe</string>
     <string name="change_password_done">Votre mot de passe a été changé.</string>
     <string name="change_password_title">Changer de mot de passe</string>
+    <string name="chat_author_master">%1$s · Maître du jeu</string>
     <string name="chat_closed_over">La partie est terminée : la discussion se lit seulement.</string>
     <string name="chat_empty">Aucun message pour l’instant.</string>
     <string name="chat_message_field">Message</string>

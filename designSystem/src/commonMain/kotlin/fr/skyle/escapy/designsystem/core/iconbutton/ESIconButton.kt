@@ -37,7 +37,7 @@ fun ESIconButton(
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = style.containerColor,
             contentColor = style.contentColor,
-            disabledContainerColor = style.containerColor,
+            disabledContainerColor = style.disabledContainerColor,
             disabledContentColor = ESTheme.colors.disabledContent,
         ),
     ) {
@@ -55,19 +55,31 @@ object ESIconButtonDefaults {
         // On the background, in a top bar
         STANDARD,
         // Detached from its surface
-        FILLED;
+        FILLED,
+        // The main action of its place, in the accent color (sending a message)
+        PRIMARY;
 
         val containerColor: Color
             @Composable
             get() = when (this) {
                 STANDARD -> Color.Transparent
                 FILLED -> ESTheme.colors.surfaceHigh
+                PRIMARY -> ESTheme.colors.primary
             }
 
         val contentColor: Color
             @Composable
             get() = when (this) {
                 STANDARD, FILLED -> ESTheme.colors.textPrimary
+                PRIMARY -> ESTheme.colors.onPrimary
+            }
+
+        val disabledContainerColor: Color
+            @Composable
+            get() = when (this) {
+                STANDARD -> Color.Transparent
+                FILLED -> ESTheme.colors.surfaceHigh
+                PRIMARY -> ESTheme.colors.disabledContainer
             }
     }
 

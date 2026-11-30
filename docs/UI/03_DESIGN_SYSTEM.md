@@ -126,6 +126,9 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
 - Un composant qui affiche une icône la reçoit en `Painter`. **Un bouton qui n'affiche qu'une icône
   prend un `contentDescription` obligatoire** et non nullable ; le bouton retour d'`ESTopAppBar` a le
   sien, traduit, dans le module.
+- **`ESIconButton`** : `STANDARD` (sur le fond, dans une barre), `FILLED` (détaché de sa surface),
+  `PRIMARY` (l'action principale de sa place, en ambre : envoyer un message, grisé tant que le
+  message est vide).
 - **`ESButton`** : `PRIMARY` (l'action principale, une par écran), `SECONDARY` (cerné), `TEXT`
   (léger, dans un dialogue ou sous un formulaire), `DESTRUCTIVE` (ce qui supprime ou fait perdre),
   `DESTRUCTIVE_TEXT` (la même chose en texte seul, en bas d'un écran, loin des gestes fréquents : la
