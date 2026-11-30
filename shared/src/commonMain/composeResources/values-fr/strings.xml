@@ -79,6 +79,7 @@
     <string name="chat_message_field">Message</string>
     <string name="chat_pending">Envoi…</string>
     <string name="chat_preview_empty">Personne n’a encore écrit. Écrivez au maître du jeu ou aux joueurs.</string>
+    <string name="chat_preview_empty_master">Personne n’a encore écrit. Écrivez aux joueurs.</string>
     <string name="chat_preview_message">%1$s : %2$s</string>
     <string name="chat_title">Discussion</string>
     <string name="code_lock_digit">Chiffre %1$s du code : %2$s</string>
@@ -315,6 +316,7 @@
     <string name="validate_mission_dialog_message">Comme si les joueurs l’avaient trouvée : les missions qui la suivent se débloquent.</string>
     <string name="validate_mission_dialog_title">Valider à la place des joueurs ?</string>
     <string name="waiting_room_code_help">Donnez ce code aux joueurs, ou laissez-les scanner le QR code depuis leur accueil.</string>
+    <string name="waiting_room_code_help_player">D’autres joueurs rejoignent la partie avec ce code, ou en scannant le QR code depuis leur accueil.</string>
     <string name="waiting_room_deleted">Le maître du jeu a annulé cette partie.</string>
     <string name="waiting_room_excluded">Le maître du jeu a mis fin à votre participation à cette partie.</string>
     <string name="waiting_room_master">Maître du jeu</string>

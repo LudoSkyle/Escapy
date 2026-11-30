@@ -66,6 +66,7 @@ import fr.skyle.escapy.resources.add_time_fewer
 import fr.skyle.escapy.resources.add_time_minutes
 import fr.skyle.escapy.resources.add_time_more
 import fr.skyle.escapy.resources.chat_preview_empty
+import fr.skyle.escapy.resources.chat_preview_empty_master
 import fr.skyle.escapy.resources.chat_preview_message
 import fr.skyle.escapy.resources.chat_title
 import fr.skyle.escapy.resources.delete_game_dialog_message
@@ -433,7 +434,7 @@ private fun PlayContent(
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
     }
 
-    ChatCard(uiState = uiState, onClick = onChatClicked)
+    ChatCard(uiState = uiState, isMaster = game.isMaster, onClick = onChatClicked)
 
     if (game.isMaster) {
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
@@ -664,7 +665,7 @@ private fun EndContent(
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
     }
 
-    ChatCard(uiState = uiState, onClick = onChatClicked)
+    ChatCard(uiState = uiState, isMaster = game.isMaster, onClick = onChatClicked)
 
     if (game.isMaster) {
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
@@ -729,7 +730,7 @@ private fun EndContent(
 
 /** The latest message of the chat, which opens it. */
 @Composable
-private fun ChatCard(uiState: PlayUIState, onClick: () -> Unit) {
+private fun ChatCard(uiState: PlayUIState, isMaster: Boolean, onClick: () -> Unit) {
     val lastMessage = uiState.lastMessage
     ESCard(
         modifier = Modifier.fillMaxWidth(),
@@ -739,7 +740,9 @@ private fun ChatCard(uiState: PlayUIState, onClick: () -> Unit) {
             label = stringResource(Res.string.chat_title),
             supportingText = when {
                 lastMessage != null -> stringResource(Res.string.chat_preview_message, lastMessage.authorUsername, lastMessage.text)
-                uiState.hasReadChat -> stringResource(Res.string.chat_preview_empty)
+                uiState.hasReadChat -> stringResource(
+                    if (isMaster) Res.string.chat_preview_empty_master else Res.string.chat_preview_empty,
+                )
                 else -> null
             },
             onClick = onClick,
