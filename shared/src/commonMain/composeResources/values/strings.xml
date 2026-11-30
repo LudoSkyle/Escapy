@@ -80,6 +80,7 @@
     <string name="chat_message_field">Message</string>
     <string name="chat_pending">Sending…</string>
     <string name="chat_preview_empty">Nobody wrote yet. Write to the game master or to the players.</string>
+    <string name="chat_preview_empty_master">Nobody wrote yet. Write to the players.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
     <string name="chat_title">Chat</string>
     <string name="code_lock_digit">Digit %1$s of the code: %2$s</string>
@@ -316,6 +317,7 @@
     <string name="validate_mission_dialog_message">As if the players had found it: the missions after it unlock.</string>
     <string name="validate_mission_dialog_title">Validate in the place of the players?</string>
     <string name="waiting_room_code_help">Give this code to the players, or let them scan the QR code from their home screen.</string>
+    <string name="waiting_room_code_help_player">Other players join with this code, or by scanning the QR code from their home screen.</string>
     <string name="waiting_room_deleted">The game master cancelled this game.</string>
     <string name="waiting_room_excluded">The game master excluded you from this game.</string>
     <string name="waiting_room_master">Game master</string>

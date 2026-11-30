@@ -55,6 +55,7 @@ import fr.skyle.escapy.resources.kick_player_dialog_title
 import fr.skyle.escapy.resources.leave_game_dialog_message
 import fr.skyle.escapy.resources.leave_game_dialog_title
 import fr.skyle.escapy.resources.waiting_room_code_help
+import fr.skyle.escapy.resources.waiting_room_code_help_player
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
 import fr.skyle.escapy.resources.waiting_room_master
@@ -358,7 +359,9 @@ private fun JoinCodeCard(game: Game) {
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
             ESText(
-                text = stringResource(Res.string.waiting_room_code_help),
+                text = stringResource(
+                    if (game.isMaster) Res.string.waiting_room_code_help else Res.string.waiting_room_code_help_player,
+                ),
                 style = ESTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
             )
