@@ -1,0 +1,20 @@
+Mach dein Zuhause zum Escape Room. Escapy begleitet das Spiel, das du selbst organisierst: Du leitest es von deinem Handy aus, deine Spieler lösen die Rätsel auf ihrem eigenen.
+
+DIE SPIELLEITUNG
+• Erstelle in Sekunden ein Spiel und teile seinen Code oder QR-Code.
+• Schreibe Missionen: Gesucht wird ein Code für ein Zahlenschloss, ein Wort oder ein Satz.
+• Schalte sie zum Start frei, nach einer anderen Mission, von Hand oder wenn ein Spieler ein Schlüsselwort in den Chat schreibt.
+• Sende jederzeit Hinweise als Text oder Foto und verfolge jede Antwort im Logbuch.
+• Pausiere den Timer, gib Zeit dazu und beende das Spiel, wann du willst.
+• Bereite Szenarien im Voraus vor: Intro, Missionen und Hinweise, startklar.
+
+DIE SPIELER
+• Tritt mit dem Code bei oder scanne den QR-Code.
+• Lies das Intro, dreh an den Rädchen des Schlosses, probiere deine Antworten aus.
+• Erhalte die Hinweise der Spielleitung mit Ton und Vibration.
+• Chatte mit der Spielleitung und den anderen Spielern.
+
+DER TIMER
+Die Restzeit ist für alle gleich und wird vom Server geführt: Niemand kann schummeln, indem er die Uhr seines Handys verstellt.
+
+Escapy ist kostenlos und werbefrei. Spiel als Gast oder mit Konto, auf Deutsch, Englisch und in zehn weiteren Sprachen.

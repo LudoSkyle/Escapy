@@ -1,0 +1,20 @@
+Maak van je huis een escape room. Escapy ondersteunt het spel dat je zelf organiseert: jij leidt het vanaf je telefoon, je spelers lossen de puzzels op met hun eigen telefoon.
+
+DE SPELLEIDER
+• Maak in een paar seconden een spel aan en deel de code of de QR code.
+• Schrijf missies: een code die op een cijferslot past, of een woord of een zin.
+• Ontgrendel ze bij de start, na een andere missie, handmatig of als een speler een trefwoord in de chat typt.
+• Stuur op elk moment hints, als tekst of foto, en volg elk antwoord in het logboek.
+• Pauzeer de timer, voeg tijd toe en beëindig het spel wanneer je wilt.
+• Bereid scenario's vooraf voor: intro, missies en hints, klaar om te spelen.
+
+DE SPELERS
+• Doe mee met de code of door de QR code te scannen.
+• Lees de intro, draai aan de wieltjes van het slot, probeer je antwoorden.
+• Ontvang de hints van de spelleider, met een geluid en een trilling.
+• Chat met de spelleider en de andere spelers.
+
+DE TIMER
+De resterende tijd is voor iedereen gelijk en wordt door de server bijgehouden: niemand kan valsspelen door de klok van zijn telefoon te verzetten.
+
+Escapy is gratis en zonder advertenties. Speel als gast of met een account, in het Nederlands, Engels en tien andere talen.

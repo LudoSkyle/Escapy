@@ -1,0 +1,20 @@
+Turn your home into an escape room. Escapy is the companion of a game you run yourself: you lead the game from your phone, your players solve the puzzles from theirs.
+
+THE GAME MASTER
+• Create a game in seconds and share its code or QR code.
+• Write missions: a code to find on a combination lock, or a word or a sentence.
+• Unlock them at the start, after another mission, by hand, or when a player writes a keyword in the chat.
+• Send hints at any moment, text or photo, and follow every answer in the journal.
+• Pause the timer, add time, end the game when you want.
+• Prepare scenarios ahead of time: intro, missions and hints, ready to play.
+
+THE PLAYERS
+• Join with the code or by scanning the QR code.
+• Read the intro, turn the wheels of the lock, try your answers.
+• Receive the hints of the game master, with a sound and a vibration.
+• Chat with the game master and the other players.
+
+THE TIMER
+The time left is shared by everyone, kept by the server: nobody can cheat by changing the clock of their phone.
+
+Escapy is free, without ads. Play as a guest or with an account, in English, French and ten more languages.
