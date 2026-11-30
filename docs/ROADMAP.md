@@ -510,6 +510,13 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             d'Android 13 et plus. Traduite par l'agent, sans relecture humaine encore. Vérifiée par
             script (clés, variables, pluriels) et à l'écran en allemand, japonais et russe sur
             l'émulateur Android
+      - [x] 11c-2, la chaîne de publication Android (2026-11-30) : fastlane et quatre workflows
+            manuels (Distribute, Release and Publish, Update Store Listing, Promote) ; la fiche du
+            Play Store en douze langues, icône, image de présentation et sept captures en anglais et
+            en français ; la politique de confidentialité complète. Pas encore lancée : les secrets
+            sont à ajouter, et le premier bundle s'envoie à la main dans la Play Console
+      - [ ] 11c-3, la première sortie : `develop` vers `main`, les secrets, le premier bundle en test
+            interne, une vraie partie, puis la production
     - [x] Retouches après un premier essai sur un téléphone (2026-11-27) : les transitions de la
           première version (glissements, fondu entre les deux côtés de la session) ; l'accueil qui
           souhaite la bienvenue par le pseudo, avec les anneaux de la première version en fond ; la
