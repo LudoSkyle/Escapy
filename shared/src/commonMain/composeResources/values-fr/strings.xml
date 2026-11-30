@@ -10,6 +10,7 @@
     <string name="action_add_mission">Ajouter une mission</string>
     <string name="action_add_prepared_hint">Ajouter un indice</string>
     <string name="action_add_time">Ajouter du temps</string>
+    <string name="action_add_time_short">Rallonger</string>
     <string name="action_allow_camera">Autoriser la caméra</string>
     <string name="action_back_to_home">Retour à l’accueil</string>
     <string name="action_back_to_profile">Retour au profil</string>
@@ -37,7 +38,7 @@
     <string name="action_new_scenario">Nouveau scénario</string>
     <string name="action_open_chat">Ouvrir la discussion</string>
     <string name="action_open_settings">Ouvrir les réglages</string>
-    <string name="action_pause">Mettre en pause</string>
+    <string name="action_pause">Pause</string>
     <string name="action_pick_image">Galerie</string>
     <string name="action_read_intro">Relire l’intro</string>
     <string name="action_remove_answer">Retirer la réponse %1$s</string>

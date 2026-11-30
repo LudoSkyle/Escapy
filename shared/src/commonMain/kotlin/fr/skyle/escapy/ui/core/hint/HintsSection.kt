@@ -62,6 +62,20 @@ fun HintsSection(
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
 
+        // Above the hints sent, which pile up: the main action of the game master while the game is
+        // played
+        if (isMaster && canSend) {
+            ESButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.action_send_hint),
+                onClick = onSendHintClicked,
+                style = ESButtonDefaults.Style.PRIMARY,
+                size = ESButtonDefaults.Size.LARGE,
+            )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+        }
+
         when {
             hints == null -> ESProgressIndicator(
                 style = ESProgressIndicatorDefaults.Style.PRIMARY,
@@ -89,17 +103,6 @@ fun HintsSection(
             }
         }
 
-        if (isMaster && canSend) {
-            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
-
-            ESButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.action_send_hint),
-                onClick = onSendHintClicked,
-                style = ESButtonDefaults.Style.SECONDARY,
-                size = ESButtonDefaults.Size.LARGE,
-            )
-        }
     }
 }
 

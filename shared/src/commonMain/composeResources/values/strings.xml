@@ -10,6 +10,7 @@
     <string name="action_add_mission">Add a mission</string>
     <string name="action_add_prepared_hint">Add a hint</string>
     <string name="action_add_time">Add time</string>
+    <string name="action_add_time_short">Add time</string>
     <string name="action_allow_camera">Allow the camera</string>
     <string name="action_back_to_home">Back to home</string>
     <string name="action_back_to_profile">Back to the profile</string>

@@ -1,5 +1,8 @@
 package fr.skyle.escapy.ui.screen.play.ui
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,14 +11,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -48,13 +63,17 @@ import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
+import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.model.Mission
+import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add
 import fr.skyle.escapy.resources.action_add_time
+import fr.skyle.escapy.resources.action_add_time_short
 import fr.skyle.escapy.resources.action_back_to_home
 import fr.skyle.escapy.resources.action_cancel
 import fr.skyle.escapy.resources.action_delete_game
+import fr.skyle.escapy.resources.action_delete_hint
 import fr.skyle.escapy.resources.action_end_game
 import fr.skyle.escapy.resources.action_keep_game
 import fr.skyle.escapy.resources.action_keep_playing
@@ -62,7 +81,10 @@ import fr.skyle.escapy.resources.action_kick
 import fr.skyle.escapy.resources.action_leave
 import fr.skyle.escapy.resources.action_leave_game
 import fr.skyle.escapy.resources.action_pause
+import fr.skyle.escapy.resources.action_read_intro
 import fr.skyle.escapy.resources.action_resume
+import fr.skyle.escapy.resources.action_send
+import fr.skyle.escapy.resources.action_send_hint
 import fr.skyle.escapy.resources.action_validate
 import fr.skyle.escapy.resources.add_time_dialog_message
 import fr.skyle.escapy.resources.add_time_fewer
@@ -74,6 +96,8 @@ import fr.skyle.escapy.resources.chat_preview_message
 import fr.skyle.escapy.resources.chat_title
 import fr.skyle.escapy.resources.delete_game_dialog_message
 import fr.skyle.escapy.resources.delete_game_dialog_title
+import fr.skyle.escapy.resources.delete_hint_dialog_message
+import fr.skyle.escapy.resources.delete_hint_dialog_title
 import fr.skyle.escapy.resources.end_game_dialog_message
 import fr.skyle.escapy.resources.end_game_dialog_title
 import fr.skyle.escapy.resources.game_status_paused
@@ -93,29 +117,21 @@ import fr.skyle.escapy.resources.play_time_up_message
 import fr.skyle.escapy.resources.play_time_up_title
 import fr.skyle.escapy.resources.play_won_message
 import fr.skyle.escapy.resources.play_won_title
+import fr.skyle.escapy.resources.send_hint_dialog_message
 import fr.skyle.escapy.resources.validate_mission_dialog_message
 import fr.skyle.escapy.resources.validate_mission_dialog_title
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
 import fr.skyle.escapy.resources.waiting_room_master
 import fr.skyle.escapy.resources.waiting_room_players
-import fr.skyle.escapy.domain.model.Hint
-import fr.skyle.escapy.domain.validation.HintRules
-import fr.skyle.escapy.resources.action_delete_hint
-import fr.skyle.escapy.resources.action_send
-import fr.skyle.escapy.resources.action_send_hint
-import fr.skyle.escapy.resources.delete_hint_dialog_message
-import fr.skyle.escapy.resources.delete_hint_dialog_title
-import fr.skyle.escapy.resources.send_hint_dialog_message
-import fr.skyle.escapy.resources.action_read_intro
 import fr.skyle.escapy.ui.core.game.GameMemberRow
 import fr.skyle.escapy.ui.core.game.IntroDialog
+import fr.skyle.escapy.ui.core.game.durationText
+import fr.skyle.escapy.ui.core.game.timerText
 import fr.skyle.escapy.ui.core.hint.HintComposer
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
 import fr.skyle.escapy.ui.core.hint.HintsSection
 import fr.skyle.escapy.ui.core.hint.PreparedHintsSection
-import fr.skyle.escapy.ui.core.game.durationText
-import fr.skyle.escapy.ui.core.game.timerText
 import fr.skyle.escapy.ui.core.journal.journalEntryText
 import fr.skyle.escapy.ui.core.mission.MissionsSection
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayAction
@@ -216,92 +232,114 @@ fun PlayScreen(
         snackbarState = snackbarState,
     ) { padding ->
         val game = (state as? GameState.Available)?.game
+        val scrollState = rememberScrollState()
+        val timerCollapse = remember(scrollState) { TimerCollapse(scrollState = scrollState) }
+        LaunchedEffect(timerCollapse) {
+            snapshotFlow { scrollState.value to scrollState.maxValue }.collect { timerCollapse.update() }
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
         ) {
             // Always in sight while the game is played: the content scrolls under it
-            if (game != null && game.status != GameStatus.FINISHED) {
+            val isTimerShown = game != null && game.status != GameStatus.FINISHED
+            if (game != null && isTimerShown) {
                 TimerCard(
                     modifier = Modifier.padding(start = ESTheme.spacing.l, end = ESTheme.spacing.l, top = ESTheme.spacing.l),
                     game = game,
                     uiState = uiState,
+                    collapse = timerCollapse,
+                    onPauseClicked = onPauseClicked,
+                    onResumeClicked = onResumeClicked,
+                    onAddTimeClicked = onAddTimeClicked,
                 )
             }
 
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(ESTheme.spacing.l),
+                    .weight(1f),
             ) {
-                when (state) {
-                    null -> Loading()
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(ESTheme.spacing.l),
+                ) {
+                    when (state) {
+                        null -> Loading()
 
-                    is GameState.Available -> if (state.game.status == GameStatus.FINISHED) {
-                        EndContent(
-                            state = state,
-                            uiState = uiState,
-                            onBackClicked = onBackClicked,
-                            onChatClicked = onChatClicked,
-                            onJournalClicked = onJournalClicked,
-                            onReadIntroClicked = onReadIntroClicked,
-                            onDeleteHintClicked = onDeleteHintClicked,
-                            onHintImageClicked = onHintImageClicked,
-                            onHintImageRetried = onHintImageRetried,
-                            onLeaveClicked = onLeaveClicked,
-                            onDeleteClicked = onDeleteClicked,
-                        )
-                    } else {
-                        PlayContent(
-                            state = state,
-                            uiState = uiState,
-                            answerDrafts = answerDrafts,
-                            hintsBringIntoViewRequester = hintsBringIntoViewRequester,
-                            onChatClicked = onChatClicked,
-                            onJournalClicked = onJournalClicked,
-                            onReadIntroClicked = onReadIntroClicked,
-                            onAnswerChanged = onAnswerChanged,
-                            onAnswerSubmitted = onAnswerSubmitted,
-                            onAddMissionClicked = onAddMissionClicked,
-                            onMissionClicked = onMissionClicked,
-                            onUnlockClicked = onUnlockClicked,
-                            onValidateClicked = onValidateClicked,
-                            onSendHintClicked = onSendHintClicked,
-                            onPreparedHintSendClicked = onPreparedHintSendClicked,
-                            onDeleteHintClicked = onDeleteHintClicked,
-                            onHintImageClicked = onHintImageClicked,
-                            onHintImageRetried = onHintImageRetried,
-                            onPauseClicked = onPauseClicked,
-                            onResumeClicked = onResumeClicked,
-                            onAddTimeClicked = onAddTimeClicked,
-                            onEndClicked = onEndClicked,
-                            onKickClicked = onKickClicked,
-                            onLeaveClicked = onLeaveClicked,
-                        )
+                        is GameState.Available -> if (state.game.status == GameStatus.FINISHED) {
+                            EndContent(
+                                state = state,
+                                uiState = uiState,
+                                onBackClicked = onBackClicked,
+                                onChatClicked = onChatClicked,
+                                onJournalClicked = onJournalClicked,
+                                onReadIntroClicked = onReadIntroClicked,
+                                onDeleteHintClicked = onDeleteHintClicked,
+                                onHintImageClicked = onHintImageClicked,
+                                onHintImageRetried = onHintImageRetried,
+                                onLeaveClicked = onLeaveClicked,
+                                onDeleteClicked = onDeleteClicked,
+                            )
+                        } else {
+                            PlayContent(
+                                state = state,
+                                uiState = uiState,
+                                answerDrafts = answerDrafts,
+                                hintsBringIntoViewRequester = hintsBringIntoViewRequester,
+                                onChatClicked = onChatClicked,
+                                onJournalClicked = onJournalClicked,
+                                onReadIntroClicked = onReadIntroClicked,
+                                onAnswerChanged = onAnswerChanged,
+                                onAnswerSubmitted = onAnswerSubmitted,
+                                onAddMissionClicked = onAddMissionClicked,
+                                onMissionClicked = onMissionClicked,
+                                onUnlockClicked = onUnlockClicked,
+                                onValidateClicked = onValidateClicked,
+                                onSendHintClicked = onSendHintClicked,
+                                onPreparedHintSendClicked = onPreparedHintSendClicked,
+                                onDeleteHintClicked = onDeleteHintClicked,
+                                onHintImageClicked = onHintImageClicked,
+                                onHintImageRetried = onHintImageRetried,
+                                onEndClicked = onEndClicked,
+                                onKickClicked = onKickClicked,
+                                onLeaveClicked = onLeaveClicked,
+                            )
+                        }
+
+                        GameState.Deleted, GameState.Excluded -> {
+                            ESText(
+                                modifier = Modifier.fillMaxWidth(),
+                                text = stringResource(
+                                    if (state == GameState.Deleted) Res.string.waiting_room_deleted else Res.string.waiting_room_excluded,
+                                ),
+                                style = ESTheme.typography.body,
+                            )
+
+                            Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+                            ESButton(
+                                modifier = Modifier.fillMaxWidth(),
+                                text = stringResource(Res.string.action_back_to_home),
+                                onClick = onBackClicked,
+                                style = ESButtonDefaults.Style.PRIMARY,
+                                size = ESButtonDefaults.Size.LARGE,
+                            )
+                        }
                     }
+                }
 
-                    GameState.Deleted, GameState.Excluded -> {
-                        ESText(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = stringResource(
-                                if (state == GameState.Deleted) Res.string.waiting_room_deleted else Res.string.waiting_room_excluded,
-                            ),
-                            style = ESTheme.typography.body,
-                        )
-
-                        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-
-                        ESButton(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = stringResource(Res.string.action_back_to_home),
-                            onClick = onBackClicked,
-                            style = ESButtonDefaults.Style.PRIMARY,
-                            size = ESButtonDefaults.Size.LARGE,
-                        )
-                    }
+                // The content fades out under the timer instead of being cut at its edge
+                if (isTimerShown) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(ESTheme.spacing.l)
+                            .background(Brush.verticalGradient(listOf(ESTheme.colors.background, Color.Transparent))),
+                    )
                 }
             }
         }
@@ -426,119 +464,117 @@ private fun PlayContent(
     onDeleteHintClicked: (hintId: String) -> Unit,
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
-    onPauseClicked: () -> Unit,
-    onResumeClicked: () -> Unit,
-    onAddTimeClicked: () -> Unit,
     onEndClicked: () -> Unit,
     onKickClicked: (GameMember) -> Unit,
     onLeaveClicked: () -> Unit,
 ) {
     val game = state.game
 
-    game.intro?.let {
-        IntroCard(onClick = onReadIntroClicked)
-
-        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+    val missions: @Composable () -> Unit = {
+        MissionsSection(
+            missions = uiState.missions,
+            isMaster = game.isMaster,
+            isStarted = true,
+            answerDrafts = answerDrafts,
+            answeringMissionId = uiState.answeringMissionId,
+            actionMissionId = uiState.actionMissionId,
+            onAnswerChanged = onAnswerChanged,
+            onAnswerSubmitted = onAnswerSubmitted,
+            onAddMissionClicked = onAddMissionClicked,
+            onMissionClicked = onMissionClicked,
+            onUnlockClicked = onUnlockClicked,
+            onValidateClicked = onValidateClicked,
+        )
     }
 
-    ChatCard(uiState = uiState, isMaster = game.isMaster, onClick = onChatClicked)
+    val hints: @Composable () -> Unit = {
+        HintsSection(
+            modifier = Modifier.bringIntoViewRequester(hintsBringIntoViewRequester),
+            hints = uiState.hints,
+            isMaster = game.isMaster,
+            canSend = true,
+            deletingHintId = uiState.actionHintId,
+            hintImages = uiState.hintImages,
+            failedHintImageIds = uiState.failedHintImageIds,
+            onSendHintClicked = onSendHintClicked,
+            onDeleteHintClicked = onDeleteHintClicked,
+            onHintImageClicked = onHintImageClicked,
+            onHintImageRetried = onHintImageRetried,
+        )
+    }
 
     if (game.isMaster) {
+        // What the game master does all game long first: the chat, the journal, the hints. The missions
+        // and the members after; the end of the game last, out of the way of the frequent gestures
+        ChatCard(uiState = uiState, isMaster = true, onClick = onChatClicked)
+
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
 
         JournalCard(uiState = uiState, onClick = onJournalClicked)
-    }
 
-    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
-    if (game.isMaster) {
-        val isPaused = game.status == GameStatus.PAUSED
-        ESButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(if (isPaused) Res.string.action_resume else Res.string.action_pause),
-            onClick = if (isPaused) onResumeClicked else onPauseClicked,
-            style = ESButtonDefaults.Style.PRIMARY,
-            size = ESButtonDefaults.Size.LARGE,
-            isLoading = uiState.action == PlayAction.PAUSE || uiState.action == PlayAction.RESUME,
-        )
-
-        // Hidden once the server would refuse any more
-        if (game.timer.addedMinutes + ADDED_MINUTES_CHOICES.first() <= ADDED_MINUTES_TOTAL_MAX) {
-            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
-
-            ESButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.action_add_time),
-                onClick = onAddTimeClicked,
-                style = ESButtonDefaults.Style.SECONDARY,
-                size = ESButtonDefaults.Size.LARGE,
+        // A game made from a scenario: its hints prepared, sent in one gesture
+        if (!uiState.preparedHints.isNullOrEmpty()) {
+            PreparedHintsSection(
+                hints = uiState.preparedHints,
+                hintImages = uiState.hintImages,
+                failedHintImageIds = uiState.failedHintImageIds,
+                actingHintId = uiState.actionHintId.takeIf { uiState.action == PlayAction.SEND_PREPARED_HINT },
+                onImageClicked = onHintImageClicked,
+                onImageRetried = onHintImageRetried,
+                onSendClicked = onPreparedHintSendClicked,
             )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.l))
         }
 
-        Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+        hints()
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+        missions()
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+        Members(state = state, onKickClicked = onKickClicked)
+
+        game.intro?.let {
+            Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+            IntroCard(onClick = onReadIntroClicked)
+        }
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
         ESButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.action_end_game),
             onClick = onEndClicked,
-            style = ESButtonDefaults.Style.DESTRUCTIVE,
-            size = ESButtonDefaults.Size.LARGE,
+            style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
+            size = ESButtonDefaults.Size.MEDIUM,
         )
+    } else {
+        game.intro?.let {
+            IntroCard(onClick = onReadIntroClicked)
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+        }
+
+        ChatCard(uiState = uiState, isMaster = false, onClick = onChatClicked)
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-    }
 
-    MissionsSection(
-        missions = uiState.missions,
-        isMaster = game.isMaster,
-        isStarted = true,
-        answerDrafts = answerDrafts,
-        answeringMissionId = uiState.answeringMissionId,
-        actionMissionId = uiState.actionMissionId,
-        onAnswerChanged = onAnswerChanged,
-        onAnswerSubmitted = onAnswerSubmitted,
-        onAddMissionClicked = onAddMissionClicked,
-        onMissionClicked = onMissionClicked,
-        onUnlockClicked = onUnlockClicked,
-        onValidateClicked = onValidateClicked,
-    )
-
-    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-
-    // A game made from a scenario: its hints prepared, sent in one gesture
-    if (game.isMaster && !uiState.preparedHints.isNullOrEmpty()) {
-        PreparedHintsSection(
-            hints = uiState.preparedHints,
-            hintImages = uiState.hintImages,
-            failedHintImageIds = uiState.failedHintImageIds,
-            actingHintId = uiState.actionHintId.takeIf { uiState.action == PlayAction.SEND_PREPARED_HINT },
-            onImageClicked = onHintImageClicked,
-            onImageRetried = onHintImageRetried,
-            onSendClicked = onPreparedHintSendClicked,
-        )
+        missions()
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-    }
 
-    HintsSection(
-        modifier = Modifier.bringIntoViewRequester(hintsBringIntoViewRequester),
-        hints = uiState.hints,
-        isMaster = game.isMaster,
-        canSend = true,
-        deletingHintId = uiState.actionHintId,
-        hintImages = uiState.hintImages,
-        failedHintImageIds = uiState.failedHintImageIds,
-        onSendHintClicked = onSendHintClicked,
-        onDeleteHintClicked = onDeleteHintClicked,
-        onHintImageClicked = onHintImageClicked,
-        onHintImageRetried = onHintImageRetried,
-    )
+        hints()
 
-    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
-    Members(state = state, onKickClicked = if (game.isMaster) onKickClicked else null)
+        Members(state = state, onKickClicked = null)
 
-    if (!game.isMaster) {
         Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
         ESButton(
@@ -552,55 +588,193 @@ private fun PlayContent(
     }
 }
 
-/** The time left, large enough to be read from across the room. */
+/**
+ * The time left, large enough to be read from across the room, with the controls of the game master
+ * under it. Once the content scrolls ([TimerCollapse]), a line: the time, still in sight.
+ */
 @Composable
-private fun TimerCard(game: Game, uiState: PlayUIState, modifier: Modifier = Modifier) {
+private fun TimerCard(
+    game: Game,
+    uiState: PlayUIState,
+    collapse: TimerCollapse,
+    onPauseClicked: () -> Unit,
+    onResumeClicked: () -> Unit,
+    onAddTimeClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isPaused = game.status == GameStatus.PAUSED
+    val remaining = uiState.remaining
+    val timeColor = if (isPaused) ESTheme.colors.textSecondary else ESTheme.colors.primary
     ESCard(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(),
         style = ESCardDefaults.Style.STANDARD,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(ESTheme.spacing.m),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            ESText(
-                text = stringResource(Res.string.play_time_left),
-                style = ESTheme.typography.caption,
-                color = ESTheme.colors.textSecondary,
-            )
-
-            Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
-
-            val remaining = uiState.remaining
-            if (remaining == null) {
-                ESProgressIndicator(
-                    style = ESProgressIndicatorDefaults.Style.PRIMARY,
-                    size = ESProgressIndicatorDefaults.Size.LARGE,
-                )
-            } else {
+        if (collapse.isCollapsed) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { size -> collapse.collapsedHeight = size.height }
+                    .padding(horizontal = ESTheme.spacing.m, vertical = ESTheme.spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 ESText(
-                    text = timerText(duration = remaining),
-                    style = ESTheme.typography.display,
-                    color = if (game.status == GameStatus.PAUSED) ESTheme.colors.textSecondary else ESTheme.colors.primary,
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(if (isPaused) Res.string.game_status_paused else Res.string.play_time_left),
+                    style = ESTheme.typography.caption,
+                    color = ESTheme.colors.textSecondary,
                 )
-            }
 
-            if (game.status == GameStatus.PAUSED) {
+                if (remaining != null) {
+                    ESText(
+                        text = timerText(duration = remaining),
+                        style = ESTheme.typography.title,
+                        color = timeColor,
+                    )
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { size -> collapse.expandedHeight = size.height }
+                    .padding(ESTheme.spacing.m),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ESText(
+                    text = stringResource(Res.string.play_time_left),
+                    style = ESTheme.typography.caption,
+                    color = ESTheme.colors.textSecondary,
+                )
+
                 Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
 
-                ESText(
-                    // Told by a screen reader as soon as the game master pauses
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    text = stringResource(if (game.isMaster) Res.string.game_status_paused else Res.string.play_paused),
-                    style = ESTheme.typography.label,
-                    color = ESTheme.colors.textPrimary,
-                )
+                if (remaining == null) {
+                    ESProgressIndicator(
+                        style = ESProgressIndicatorDefaults.Style.PRIMARY,
+                        size = ESProgressIndicatorDefaults.Size.LARGE,
+                    )
+                } else {
+                    ESText(
+                        text = timerText(duration = remaining),
+                        style = ESTheme.typography.display,
+                        color = timeColor,
+                    )
+                }
+
+                if (isPaused) {
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+                    ESText(
+                        // Told by a screen reader as soon as the game master pauses
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        text = stringResource(if (game.isMaster) Res.string.game_status_paused else Res.string.play_paused),
+                        style = ESTheme.typography.label,
+                        color = ESTheme.colors.textPrimary,
+                    )
+                }
+
+                if (game.isMaster) {
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+                    TimerControls(
+                        game = game,
+                        uiState = uiState,
+                        onPauseClicked = onPauseClicked,
+                        onResumeClicked = onResumeClicked,
+                        onAddTimeClicked = onAddTimeClicked,
+                    )
+                }
             }
         }
     }
 }
+
+/**
+ * Whether the timer is shrunk to a line: once the content scrolls, when it is long enough to scroll
+ * still with the timer shrunk. Shorter, the timer would shrink, the content would fit, the scroll
+ * would go back to the top and the timer would grow again, and so on.
+ */
+@Stable
+private class TimerCollapse(private val scrollState: ScrollState) {
+
+    // The heights of the timer, grown and shrunk, measured as each shows: 0 until then
+    var expandedHeight by mutableIntStateOf(0)
+    var collapsedHeight by mutableIntStateOf(0)
+
+    var isCollapsed by mutableStateOf(false)
+        private set
+
+    fun update() {
+        val difference = expandedHeight - collapsedHeight
+        // How far the content would scroll with the timer grown
+        val expandedOverflow = if (isCollapsed) scrollState.maxValue + difference else scrollState.maxValue
+        isCollapsed = scrollState.value > 0 && expandedOverflow > difference
+    }
+}
+
+/**
+ * Pause or resume, and add time: the game master's hold on the timer, side by side, or one under the
+ * other with a large text, where a label would break in the middle of a word.
+ */
+@Composable
+private fun TimerControls(
+    game: Game,
+    uiState: PlayUIState,
+    onPauseClicked: () -> Unit,
+    onResumeClicked: () -> Unit,
+    onAddTimeClicked: () -> Unit,
+) {
+    val isPaused = game.status == GameStatus.PAUSED
+    // Hidden once the server would refuse any more
+    val canAddTime = game.timer.addedMinutes + ADDED_MINUTES_CHOICES.first() <= ADDED_MINUTES_TOTAL_MAX
+    val pause: @Composable (Modifier) -> Unit = { modifier ->
+        ESButton(
+            modifier = modifier,
+            text = stringResource(if (isPaused) Res.string.action_resume else Res.string.action_pause),
+            onClick = if (isPaused) onResumeClicked else onPauseClicked,
+            style = ESButtonDefaults.Style.SECONDARY,
+            size = ESButtonDefaults.Size.MEDIUM,
+            isLoading = uiState.action == PlayAction.PAUSE || uiState.action == PlayAction.RESUME,
+        )
+    }
+    val addTime: @Composable (Modifier) -> Unit = { modifier ->
+        ESButton(
+            modifier = modifier,
+            // Short, beside the pause: the dialog it opens says it in full
+            text = stringResource(Res.string.action_add_time_short),
+            onClick = onAddTimeClicked,
+            style = ESButtonDefaults.Style.SECONDARY,
+            size = ESButtonDefaults.Size.MEDIUM,
+        )
+    }
+
+    if (LocalDensity.current.fontScale < LARGE_FONT_SCALE) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            pause(Modifier.weight(1f))
+
+            if (canAddTime) {
+                Spacer(modifier = Modifier.width(ESTheme.spacing.s))
+
+                addTime(Modifier.weight(1f))
+            }
+        }
+    } else {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            pause(Modifier.fillMaxWidth())
+
+            if (canAddTime) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+                addTime(Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+/** From this text size on, the timer controls are one under the other. */
+private const val LARGE_FONT_SCALE = 1.5f
 
 @Composable
 private fun EndContent(
