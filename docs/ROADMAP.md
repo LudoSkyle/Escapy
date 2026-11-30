@@ -444,9 +444,12 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             en plus), l'app iOS construite comme en CI puis lancée en Debug sur le simulateur, la clé
             de collecte à `NO` dans l'app construite ; l'app Android debug lancée sur un émulateur
             (Crashlytics démarre, sans collecter), la release construite avec R8 sans envoyer son
-            mapping, la valeur du manifest à `true` en release et `false` en debug
-      - [ ] Non vérifié : un rapport reçu dans la console de Crashlytics (une release sur un vrai
-            appareil, après un crash provoqué), l'envoi du mapping et du dSYM au vrai projet
+            mapping, la valeur du manifest à `true` en release et `false` en debug ; le framework
+            iOS de Release lié ; les messages des exceptions relus (aucune donnée de l'utilisateur)
+      - [ ] Non vérifié : **le code propre à la release n'a jamais tourné**, ni
+            `startCrashReporting()` sur iOS, ni l'écrivain de Crashlytics sous R8 sur Android ; donc
+            aucun rapport vu dans la console (une release sur un vrai appareil, après un crash
+            provoqué) ; l'envoi du mapping et du dSYM au vrai projet
     - 11b, **l'accessibilité, les animations et le soin visuel** : lecteurs d'écran, grandes polices,
       cibles tactiles ; une revue de l'UX de chaque écran, dont la direction se valide avant de
       toucher au code.
