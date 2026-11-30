@@ -337,12 +337,15 @@ private fun JoinCodeCard(game: Game) {
                 color = ESTheme.colors.textSecondary,
             )
 
-            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+            // The QR code is for the game master to show around: a player reads the code only
+            if (game.isMaster) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
-            JoinCodeQrCode(
-                joinCode = game.joinCode,
-                size = 200.dp,
-            )
+                JoinCodeQrCode(
+                    joinCode = game.joinCode,
+                    size = 200.dp,
+                )
+            }
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
