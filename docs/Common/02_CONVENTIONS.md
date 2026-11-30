@@ -148,10 +148,19 @@ joueurs verraient deux temps différents, et des messages dans le désordre.
 - Tout texte affiché vient des ressources, même un sigle qui ne se traduit pas : il est alors
   déclaré dans `values/strings.xml` seulement, avec `translatable="false"` (`app_name`).
 - Les textes vivent dans Compose Resources : `src/commonMain/composeResources/values/strings.xml`
-  (anglais, langue par défaut) et `values-fr/strings.xml` (français), dans le module qui les
-  affiche. Le dossier ne porte que la langue, sans région.
+  (anglais, langue par défaut) et un `values-<langue>/strings.xml` par langue, dans le module qui les
+  affiche. Douze langues : anglais, français (`fr`), allemand (`de`), espagnol (`es`), italien
+  (`it`), japonais (`ja`), coréen (`ko`), néerlandais (`nl`), portugais du Brésil (`pt`), russe
+  (`ru`), turc (`tr`), chinois simplifié (`zh`). Le dossier ne porte que la langue, sans région :
+  l'app n'a qu'une variante de chaque langue.
 - Un texte ajouté ou changé l'est dans toutes les langues, dans le même commit. Une langue de plus
-  se déclare aussi dans `CFBundleLocalizations` de `iosApp/iosApp/Info.plist`.
+  se déclare aussi dans `CFBundleLocalizations` de `iosApp/iosApp/Info.plist` (`pt-BR`, `zh-Hans`),
+  avec un `<langue>.lproj/InfoPlist.strings` (puis `xcodegen generate`), et dans
+  `androidApp/src/main/res/xml/locales_config.xml`, qui laisse choisir la langue de l'app dans les
+  réglages d'Android 13 et plus.
+- Une traduction garde les clés de l'anglais, dans le même ordre, et chacune de ses variables. Les
+  pluriels donnent les catégories de la langue : `other` seul en japonais, coréen et chinois ; `one`,
+  `few`, `many` et `other` en russe ; `one` et `other` ailleurs.
 - Les fichiers `strings.xml` restent triés par ordre alphabétique des clés.
 - Les clés sont en anglais, même si la valeur est en français.
 - La clé décrit le contenu, pas l'usage à l'écran.
