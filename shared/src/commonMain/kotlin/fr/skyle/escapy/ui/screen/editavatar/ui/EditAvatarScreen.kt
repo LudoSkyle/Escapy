@@ -63,7 +63,12 @@ fun EditAvatarScreen(
             columns = GridCells.Adaptive(minSize = 80.dp),
             contentPadding = PaddingValues(ESTheme.spacing.m),
         ) {
-            itemsIndexed(AVATARS) { index, _ ->
+            // The avatar id as the key: a selection or a save recomposes the avatars it touches only
+            itemsIndexed(
+                items = AVATARS,
+                key = { index, _ -> index + 1 },
+                contentType = { _, _ -> AVATAR_CONTENT_TYPE },
+            ) { index, _ ->
                 val avatarId = index + 1
                 val isSelected = avatarId == selectedAvatarId
                 val isSaving = avatarId == uiState.savingAvatarId
@@ -121,3 +126,5 @@ private fun PreviewEditAvatarScreen() {
         )
     }
 }
+
+private const val AVATAR_CONTENT_TYPE = "avatar"
