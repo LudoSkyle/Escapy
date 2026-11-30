@@ -1,0 +1,2 @@
+/* iOS 请求相机权限时显示的说明 */
+"NSCameraUsageDescription" = "Escapy 使用相机读取游戏的 QR code，以及拍摄提示照片。";
