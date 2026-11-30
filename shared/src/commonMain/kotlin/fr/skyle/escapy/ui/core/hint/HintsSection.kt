@@ -127,7 +127,7 @@ private fun HintCard(
                     .padding(top = ESTheme.spacing.xs, end = if (onDeleteClicked == null) ESTheme.spacing.m else 0.dp),
             ) {
                 ESText(
-                    text = hint.sentAtMs?.let { sentAtMs -> timeOfDay(atMs = sentAtMs) }.orEmpty(),
+                    text = hint.sentAtMs?.let { sentAtMs -> timeOfDay(atMs = sentAtMs, withSeconds = false) }.orEmpty(),
                     style = ESTheme.typography.caption,
                     color = ESTheme.colors.textSecondary,
                 )
