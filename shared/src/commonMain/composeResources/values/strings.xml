@@ -230,7 +230,7 @@
     <string name="journal_answer_right">Right</string>
     <string name="journal_answer_wrong">Wrong</string>
     <string name="journal_empty">Nothing yet. The answers of the players and the missions unlocked show here.</string>
-    <string name="journal_preview_empty">The answers of the players and the missions unlocked.</string>
+    <string name="journal_preview_empty">Nothing yet.</string>
     <string name="journal_title">Journal</string>
     <string name="journal_unlocked_after">%1$s unlocked after %2$s</string>
     <string name="journal_unlocked_keyword">%1$s unlocked: %2$s wrote “%3$s”</string>

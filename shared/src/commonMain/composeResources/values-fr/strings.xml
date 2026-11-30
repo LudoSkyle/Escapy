@@ -229,7 +229,7 @@
     <string name="journal_answer_right">Juste</string>
     <string name="journal_answer_wrong">Fausse</string>
     <string name="journal_empty">Rien pour l’instant. Les réponses des joueurs et les missions débloquées s’affichent ici.</string>
-    <string name="journal_preview_empty">Les réponses des joueurs et les missions débloquées.</string>
+    <string name="journal_preview_empty">Rien pour l’instant.</string>
     <string name="journal_title">Journal</string>
     <string name="journal_unlocked_after">%1$s débloquée après %2$s</string>
     <string name="journal_unlocked_keyword">%1$s débloquée : %2$s a écrit « %3$s »</string>
