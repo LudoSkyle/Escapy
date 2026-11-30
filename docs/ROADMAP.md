@@ -453,6 +453,14 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
     - 11b, **l'accessibilité, les animations et le soin visuel** : lecteurs d'écran, grandes polices,
       cibles tactiles ; une revue de l'UX de chaque écran, dont la direction se valide avant de
       toucher au code.
+    - [x] 11b, les états et les textes (2026-11-30) : l'accueil dit qu'une lecture de ses parties a
+          échoué, avec « Réessayer », au lieu d'« Aucune partie » ; le trou de serrure de l'écran de
+          démarrage reste à sa place pendant le chargement de la session, une attente sous lui après
+          une seconde ; un texte par rôle (l'aperçu du chat vide pour le maître du jeu, l'aide du code
+          en salle d'attente pour un joueur) ; « Nouvel indice » mène aux indices par son action
+          « Voir » ; l'heure d'un indice à la minute. Vérifié sur l'émulateur Android (API 36) et le
+          simulateur iOS contre les émulateurs Firebase ; l'erreur de lecture de l'accueil, que les
+          émulateurs ne provoquent pas, par les tests seulement
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
