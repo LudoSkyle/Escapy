@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -116,11 +117,16 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(ESTheme.spacing.s))
 
                 Row(
-                    modifier = Modifier.clickable(
-                        role = Role.Button,
-                        onClickLabel = stringResource(Res.string.profile_edit_username),
-                        onClick = onEditUsernameClicked,
-                    ),
+                    modifier = Modifier
+                        .clip(ESTheme.shapes.medium)
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = stringResource(Res.string.profile_edit_username),
+                            onClick = onEditUsernameClicked,
+                        )
+                        // A target of a touch of 48 dp at least, as the line of the name is lower
+                        .heightIn(min = USERNAME_TOUCH_MIN_HEIGHT)
+                        .padding(horizontal = ESTheme.spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ESText(
@@ -319,3 +325,5 @@ private fun PreviewProfileScreen_Guest() {
         )
     }
 }
+
+private val USERNAME_TOUCH_MIN_HEIGHT = 48.dp
