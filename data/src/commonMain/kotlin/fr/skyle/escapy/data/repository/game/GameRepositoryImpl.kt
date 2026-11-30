@@ -156,6 +156,8 @@ private fun UserGameDocument.toStoredGameEntry(gameId: String): StoredGameEntry 
         masterUsername = master.username,
         masterAvatarId = master.avatarId,
         status = status,
+        durationMinutes = durationMinutes,
+        playerCount = playerCount,
     )
 
 private fun MemberDocument.toStoredMember(userId: String): StoredMember =

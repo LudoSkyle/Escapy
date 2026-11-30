@@ -8,4 +8,7 @@ data class GameSummary(
     val masterUsername: String,
     val masterAvatarId: Int,
     val status: GameStatus,
+    // Null for a game listed before the home screen showed them
+    val durationMinutes: Int? = null,
+    val playerCount: Int? = null,
 )

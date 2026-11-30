@@ -73,6 +73,8 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
         isMaster: true,
         master,
         status,
+        durationMinutes,
+        playerCount: 0,
         createdAt: FieldValue.serverTimestamp(),
       });
       transaction.create(game, {
