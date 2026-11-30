@@ -1,0 +1,20 @@
+Transforme sua casa em um escape room. O Escapy acompanha a partida que você organiza: você a conduz pelo seu celular, e seus jogadores resolvem os enigmas pelo deles.
+
+O MESTRE DO JOGO
+• Crie uma partida em segundos e compartilhe o código ou o QR code.
+• Escreva as missões: um código para descobrir em um cadeado com segredo, ou uma palavra ou frase.
+• Desbloqueie as missões no início, depois de outra missão, manualmente ou quando um jogador escrever uma palavra-chave no chat.
+• Envie dicas a qualquer momento, em texto ou foto, e acompanhe cada resposta no diário.
+• Pause o cronômetro, adicione tempo e encerre a partida quando quiser.
+• Prepare cenários com antecedência: introdução, missões e dicas, prontos para jogar.
+
+OS JOGADORES
+• Entre com o código ou escaneando o QR code.
+• Leia a introdução, gire as rodinhas do cadeado, teste suas respostas.
+• Receba as dicas do mestre do jogo, com som e vibração.
+• Converse no chat com o mestre do jogo e com os outros jogadores.
+
+O CRONÔMETRO
+O tempo restante é o mesmo para todos e fica a cargo do servidor: ninguém consegue trapacear mudando o relógio do celular.
+
+O Escapy é gratuito e sem anúncios. Jogue como convidado ou com uma conta, em português, inglês e mais dez idiomas.

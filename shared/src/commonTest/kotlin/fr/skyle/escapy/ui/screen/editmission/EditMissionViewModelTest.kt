@@ -1,0 +1,242 @@
+package fr.skyle.escapy.ui.screen.editmission
+
+import fr.skyle.escapy.domain.exception.TooManyMissionsException
+import fr.skyle.escapy.domain.model.MissionState
+import fr.skyle.escapy.domain.model.MissionTrigger
+import fr.skyle.escapy.domain.model.MissionType
+import fr.skyle.escapy.fake.FakeDeleteMissionUseCase
+import fr.skyle.escapy.fake.FakeSaveMissionUseCase
+import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
+import fr.skyle.escapy.fake.mission
+import fr.skyle.escapy.test.MainDispatcherTest
+import fr.skyle.escapy.ui.core.error.GameError
+import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel
+import fr.skyle.escapy.ui.screen.editmission.ui.GameMissionStore
+import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
+import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
+import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
+import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
+import fr.skyle.escapy.fake.scenario
+import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel.EditMissionEvent
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class EditMissionViewModelTest : MainDispatcherTest() {
+
+    private val watchMissionsUseCase = FakeWatchMissionsUseCase()
+    private val saveMissionUseCase = FakeSaveMissionUseCase()
+    private val deleteMissionUseCase = FakeDeleteMissionUseCase()
+
+    private fun viewModel(missionId: String?) =
+        EditMissionViewModel(
+            missionId = missionId,
+            store = GameMissionStore(
+                gameId = "game",
+                watchMissionsUseCase = watchMissionsUseCase,
+                saveMissionUseCase = saveMissionUseCase,
+                deleteMissionUseCase = deleteMissionUseCase,
+            ),
+        )
+
+    @Test
+    fun `a mission of a scenario is saved into the scenario`() = runTest {
+        // Given
+        val watchScenarioUseCase = FakeWatchScenarioUseCase()
+        val saveScenarioMissionUseCase = FakeSaveScenarioMissionUseCase()
+        val viewModel = EditMissionViewModel(
+            missionId = null,
+            store = ScenarioMissionStore(
+                scenarioId = "manor",
+                watchScenarioUseCase = watchScenarioUseCase,
+                saveScenarioMissionUseCase = saveScenarioMissionUseCase,
+                deleteScenarioMissionUseCase = FakeDeleteScenarioMissionUseCase(),
+            ),
+        )
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor", missionIds = listOf("safe")))
+
+        // When
+        viewModel.onTitleChanged("Le mot")
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+        viewModel.onTriggerChanged(MissionTrigger.AfterMission(missionId = "safe"))
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = listOf("safe"), actual = viewModel.uiState.value.followableMissions.map { mission -> mission.id })
+        assertEquals(expected = listOf("manor:Le mot"), actual = saveScenarioMissionUseCase.calls)
+        assertEquals(expected = EditMissionEvent.Closed, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a mission to change fills the form once and later changes do not erase the typing`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "safe")
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "safe", trigger = MissionTrigger.OnStart, answers = listOf("0427"))))
+
+        // When
+        viewModel.onTitleChanged("Le coffre")
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "safe", trigger = MissionTrigger.OnStart, answers = listOf("9999"))))
+
+        // Then
+        assertEquals(expected = true, actual = watchMissionsUseCase.asMaster.single())
+        assertEquals(expected = "Le coffre", actual = viewModel.uiState.value.title)
+        assertEquals(expected = listOf("0427"), actual = viewModel.uiState.value.answers)
+        assertEquals(expected = MissionTrigger.OnStart, actual = viewModel.uiState.value.trigger)
+    }
+
+    @Test
+    fun `a mission may follow neither itself nor one that follows it`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "a")
+
+        // When: b follows a, c follows b, d stands alone
+        watchMissionsUseCase.missions.emit(
+            listOf(
+                mission(id = "a", trigger = MissionTrigger.OnStart),
+                mission(id = "b", trigger = MissionTrigger.AfterMission(missionId = "a")),
+                mission(id = "c", trigger = MissionTrigger.AfterMission(missionId = "b")),
+                mission(id = "d", trigger = MissionTrigger.Manual),
+            ),
+        )
+
+        // Then
+        assertEquals(expected = listOf("d"), actual = viewModel.uiState.value.followableMissions.map { mission -> mission.id })
+    }
+
+    @Test
+    fun `a new mission is saved once valid and the screen closes`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+        val canSaveEmpty = viewModel.uiState.value.canSave
+
+        // When
+        viewModel.onTitleChanged("Le mot")
+        viewModel.onTypeChanged(MissionType.TEXT)
+        viewModel.onAnswerChanged(index = 0, answer = "Lumière")
+        viewModel.onAnswerAdded()
+        viewModel.onAnswerChanged(index = 1, answer = "Lampe")
+        viewModel.onFinalChanged(true)
+        viewModel.onSaveClicked()
+
+        // Then
+        assertFalse(canSaveEmpty)
+        val draft = saveMissionUseCase.drafts.single()
+        assertEquals(expected = null, actual = draft.missionId)
+        assertEquals(expected = listOf("Lumière", "Lampe"), actual = draft.answers)
+        assertTrue(draft.isFinal)
+        assertEquals(expected = EditMissionEvent.Closed, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `the answers of each type stay while the other type is tried and the chosen one is saved`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+        viewModel.onTitleChanged("Le coffre")
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+
+        // When
+        viewModel.onTypeChanged(MissionType.TEXT)
+        viewModel.onAnswerChanged(index = 0, answer = "Lumière")
+        val textAnswers = viewModel.uiState.value.answers
+        viewModel.onTypeChanged(MissionType.CODE)
+        val codeAnswers = viewModel.uiState.value.answers
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = listOf("Lumière"), actual = textAnswers)
+        assertEquals(expected = listOf("0427"), actual = codeAnswers)
+        assertEquals(expected = listOf("0427"), actual = saveMissionUseCase.drafts.single().answers)
+    }
+
+    @Test
+    fun `a code keeps its digits only and no more than the longest code`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+
+        // When
+        viewModel.onAnswerChanged(index = 0, answer = "12a34567")
+
+        // Then
+        assertEquals(expected = listOf("123456"), actual = viewModel.uiState.value.answers)
+    }
+
+    @Test
+    fun `a chat trigger is saved with its keywords and they stay while another trigger is tried`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+        viewModel.onTitleChanged("L'escalier")
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+
+        // When
+        viewModel.onTriggerChanged(MissionTrigger.ChatKeyword(keywords = emptyList()))
+        val canSaveWithoutKeyword = viewModel.uiState.value.canSave
+        viewModel.onKeywordChanged(index = 0, keyword = "escalier")
+        viewModel.onKeywordAdded()
+        viewModel.onKeywordChanged(index = 1, keyword = "marches")
+        viewModel.onTriggerChanged(MissionTrigger.Manual)
+        viewModel.onTriggerChanged(MissionTrigger.ChatKeyword(keywords = emptyList()))
+        viewModel.onSaveClicked()
+
+        // Then
+        assertFalse(canSaveWithoutKeyword)
+        assertEquals(
+            expected = MissionTrigger.ChatKeyword(keywords = listOf("escalier", "marches")),
+            actual = saveMissionUseCase.drafts.single().trigger,
+        )
+    }
+
+    @Test
+    fun `a mission with a chat trigger fills its keywords`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "stairs")
+
+        // When
+        watchMissionsUseCase.missions.emit(
+            listOf(mission(id = "stairs", trigger = MissionTrigger.ChatKeyword(keywords = listOf("escalier")), answers = listOf("0427"))),
+        )
+
+        // Then
+        assertEquals(expected = listOf("escalier"), actual = viewModel.uiState.value.keywords)
+        assertTrue(viewModel.uiState.value.trigger is MissionTrigger.ChatKeyword)
+    }
+
+    @Test
+    fun `a refusal of the server is told and keeps the screen`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+        viewModel.onTitleChanged("Le coffre")
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+        saveMissionUseCase.failure = TooManyMissionsException()
+
+        // When
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = EditMissionEvent.ShowError(error = GameError.TOO_MANY_MISSIONS), actual = viewModel.event.first())
+        assertFalse(viewModel.uiState.value.isSaving)
+    }
+
+    @Test
+    fun `a mission deleted closes the screen and one deleted elsewhere is told missing`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "safe")
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "safe", state = MissionState.LOCKED)))
+
+        // When
+        viewModel.onDeleteConfirmed()
+        watchMissionsUseCase.missions.emit(emptyList())
+
+        // Then
+        assertEquals(expected = listOf("safe"), actual = deleteMissionUseCase.calls)
+        assertEquals(expected = EditMissionEvent.Closed, actual = viewModel.event.first())
+        assertTrue(viewModel.uiState.value.isMissing)
+    }
+}

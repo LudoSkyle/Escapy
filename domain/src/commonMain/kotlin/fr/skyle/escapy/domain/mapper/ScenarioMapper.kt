@@ -1,0 +1,39 @@
+package fr.skyle.escapy.domain.mapper
+
+import fr.skyle.escapy.data.model.StoredScenario
+import fr.skyle.escapy.domain.model.MissionDraft
+import fr.skyle.escapy.domain.model.MissionTrigger
+import fr.skyle.escapy.domain.model.Scenario
+import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.data.model.StoredPreparedHint
+import fr.skyle.escapy.domain.validation.MissionRules
+import kotlin.time.Instant
+
+internal fun StoredScenario.toScenario(currentUserId: String): Scenario =
+    Scenario(
+        id = id,
+        title = title,
+        durationMinutes = durationMinutes,
+        intro = intro,
+        missions = missions.map { mission -> mission.toMission(currentUserId = currentUserId) },
+        hints = hints.map { hint -> hint.toPreparedHint() },
+        expiresAt = expiresAtMs?.let { millis -> Instant.fromEpochMilliseconds(millis) },
+    )
+
+/** The trigger of a mission as the server reads it: its type, the mission it follows, its keywords. */
+internal val MissionDraft.triggerType: String
+    get() = when (trigger) {
+        MissionTrigger.Manual -> "MANUAL"
+        MissionTrigger.OnStart -> "ON_START"
+        is MissionTrigger.AfterMission -> "AFTER_MISSION"
+        is MissionTrigger.ChatKeyword -> "CHAT_KEYWORD"
+    }
+
+internal val MissionDraft.triggerMissionId: String?
+    get() = (trigger as? MissionTrigger.AfterMission)?.missionId
+
+internal val MissionDraft.triggerKeywords: List<String>
+    get() = (trigger as? MissionTrigger.ChatKeyword)?.let { chat -> MissionRules.cleanAnswers(chat.keywords) }.orEmpty()
+
+internal fun StoredPreparedHint.toPreparedHint(): PreparedHint =
+    PreparedHint(id = id, text = text, imagePath = imagePath, isSent = isSent)

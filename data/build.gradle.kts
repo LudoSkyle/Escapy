@@ -1,62 +1,41 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.hilt)
+    id("escapy-kmp-library")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-android {
-    namespace = "fr.skyle.escapy.data"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+kotlin {
+    android {
+        namespace = "fr.skyle.escapy.data"
 
-    defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
+        withHostTest {
+        }
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+    sourceSets {
+        commonMain.dependencies {
+            // Kotlinx
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.core)
+
+            // Koin
+            implementation(libs.koin.core)
+
+            // Firebase: the iOS SDK comes through Swift Package Manager, see iosApp/CLAUDE.md
+            implementation(libs.gitlive.firebase.app)
+            implementation(libs.gitlive.firebase.auth)
+            implementation(libs.gitlive.firebase.firestore)
+            implementation(libs.gitlive.firebase.functions)
+            implementation(libs.gitlive.firebase.storage)
+        }
+
+        androidMain.dependencies {
+            // Koin
+            implementation(libs.koin.android)
+        }
+
+        commonTest.dependencies {
+            implementation(libs.test.kotlin)
+            implementation(libs.test.kotlinx.coroutines)
+        }
     }
-
-    ksp {
-        arg("room.schemaLocation", "$projectDir/schemas")
-    }
-}
-
-dependencies {
-    // Hilt
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.android.compiler)
-    implementation(libs.hilt.navigation.compose)
-
-    // Kotlin Serialization
-    implementation(libs.kotlin.serialization)
-
-    // Firebase
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
-    implementation(libs.firebase.database)
-
-    // Timber
-    implementation(libs.timber)
-
-    // Room
-    implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
-
-    // Retrofit
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.serialization.converter)
-
-    // OKHttp BOM
-    implementation(platform(libs.okhttp.bom))
-    implementation(libs.okhttp)
-
-    // Datastore
-    implementation(libs.bundles.datastore)
 }

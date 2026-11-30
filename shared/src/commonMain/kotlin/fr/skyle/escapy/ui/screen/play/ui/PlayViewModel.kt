@@ -1,0 +1,679 @@
+package fr.skyle.escapy.ui.screen.play.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
+import fr.skyle.escapy.domain.model.ChatMessage
+import fr.skyle.escapy.domain.model.Game
+import fr.skyle.escapy.domain.model.GameState
+import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.Hint
+import fr.skyle.escapy.domain.model.JournalEntry
+import fr.skyle.escapy.domain.model.Mission
+import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
+import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
+import fr.skyle.escapy.domain.usecase.game.AddTimeUseCase
+import fr.skyle.escapy.domain.usecase.game.CancelGameUseCase
+import fr.skyle.escapy.domain.usecase.game.EndGameUseCase
+import fr.skyle.escapy.domain.usecase.game.ExpireGameUseCase
+import fr.skyle.escapy.domain.usecase.game.KickPlayerUseCase
+import fr.skyle.escapy.domain.usecase.game.LeaveGameUseCase
+import fr.skyle.escapy.domain.usecase.game.PauseGameUseCase
+import fr.skyle.escapy.domain.usecase.game.ResumeGameUseCase
+import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
+import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
+import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
+import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
+import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
+import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
+import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
+import fr.skyle.escapy.platform.alert.GameAlert
+import fr.skyle.escapy.ui.core.error.GameError
+import fr.skyle.escapy.ui.core.error.toGameError
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * A started game, live, then its recap. The timer shows the time left by the clock of the server,
+ * which the device estimates (see docs/Common/02_CONVENTIONS.md): it is computed again from the
+ * clock at each tick, never counted down by itself. When it reaches zero, the app asks the server to
+ * record it; the server decides by its own clock.
+ *
+ * The game master pauses, resumes, adds time, ends the game, excludes a player and deletes the
+ * game once over; a player leaves it. The latest message of the chat shows, to open it. The
+ * players answer the missions here, under the timer; the game master unlocks and validates them. The dialogs of the screen ask first: these actions run once
+ * confirmed, pausing and resuming apart.
+ */
+class PlayViewModel(
+    private val gameId: String,
+    private val watchGameUseCase: WatchGameUseCase,
+    private val watchMessagesUseCase: WatchMessagesUseCase,
+    private val estimateServerClockOffsetUseCase: EstimateServerClockOffsetUseCase,
+    private val pauseGameUseCase: PauseGameUseCase,
+    private val resumeGameUseCase: ResumeGameUseCase,
+    private val addTimeUseCase: AddTimeUseCase,
+    private val endGameUseCase: EndGameUseCase,
+    private val expireGameUseCase: ExpireGameUseCase,
+    private val kickPlayerUseCase: KickPlayerUseCase,
+    private val leaveGameUseCase: LeaveGameUseCase,
+    private val cancelGameUseCase: CancelGameUseCase,
+    private val watchMissionsUseCase: WatchMissionsUseCase,
+    private val submitAnswerUseCase: SubmitAnswerUseCase,
+    private val unlockMissionUseCase: UnlockMissionUseCase,
+    private val validateMissionUseCase: ValidateMissionUseCase,
+    private val watchJournalUseCase: WatchJournalUseCase,
+    private val watchHintsUseCase: WatchHintsUseCase,
+    private val sendHintUseCase: SendHintUseCase,
+    private val deleteHintUseCase: DeleteHintUseCase,
+    private val sendImageHintUseCase: SendImageHintUseCase,
+    private val loadHintImageUseCase: LoadHintImageUseCase,
+    private val watchPreparedHintsUseCase: WatchPreparedHintsUseCase,
+    private val sendPreparedHintUseCase: SendPreparedHintUseCase,
+    private val gameAlert: GameAlert,
+    private val clock: Clock,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(PlayUIState())
+    val uiState: StateFlow<PlayUIState> = _uiState.asStateFlow()
+
+    private val _event = Channel<PlayEvent>(Channel.BUFFERED)
+    val event = _event.receiveAsFlow()
+
+    private var watching: Job? = null
+    private var watchingChat: Job? = null
+    private var watchingMissions: Job? = null
+    private var watchingJournal: Job? = null
+    private var watchingHints: Job? = null
+    private var watchingPreparedHints: Job? = null
+
+    // The hints already seen, null until the first read: those of the first read are no news, and a
+    // hint seen once never alerts again, even when the observation starts over
+    private var seenHintIds: Set<String>? = null
+
+    // The messages of the other members seen so far, the same way; and whether the chat is open over
+    // the game screen, where they are read
+    private var seenMessageIds: Set<String>? = null
+    private var isChatOpen = false
+
+    // The images of the hints being read, so that each is read once at a time
+    private val loadingHintImageIds = mutableSetOf<String>()
+
+    // Kept apart from the state: observing the state here would count as the screen observing it
+    private val isRunning = MutableStateFlow(false)
+    private var estimating: Job? = null
+
+    // How far the clock of the server is ahead of the device: null until a first estimate
+    private var clockOffset: Duration? = null
+
+    // The call that asks the server to record the time up, and when its answer came, by the
+    // estimated server time
+    private var expiring: Job? = null
+    private var lastExpiryAt: Instant? = null
+
+    private var hasResumedOnce = false
+
+    init {
+        watch()
+        estimateClock()
+        tick()
+    }
+
+    private fun watch() {
+        // The latest message of the chat, which the screen shows to open it
+        watchingChat = viewModelScope.launch {
+            watchMessagesUseCase(gameId = gameId)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the chat" }
+                }
+                .collect { messages ->
+                    onMessagesRead(messages = messages)
+                    _uiState.update { uiState ->
+                        uiState.copy(lastMessage = messages.lastOrNull(), hasReadChat = true)
+                    }
+                }
+        }
+        watchingHints = viewModelScope.launch {
+            watchHintsUseCase(gameId = gameId)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the hints" }
+                }
+                .collect { hints ->
+                    _uiState.update { uiState ->
+                        uiState.copy(hints = hints)
+                    }
+                    onHintsRead(ids = hints.map { hint -> hint.id }.toSet())
+                    loadHintImages(images = hints.map { hint -> hint.id to hint.imagePath })
+                }
+        }
+        watching = viewModelScope.launch {
+            watchGameUseCase(gameId = gameId)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the game" }
+                }
+                .collect { state ->
+                    _uiState.update { uiState ->
+                        uiState.copy(state = state)
+                    }
+                    isRunning.value = (state as? GameState.Available)?.game?.status == GameStatus.RUNNING
+                    refreshRemaining()
+                    if (state is GameState.Available && watchingMissions == null) {
+                        watchMissions(isMaster = state.game.isMaster)
+                    }
+                }
+        }
+    }
+
+    // Once the role is known: every mission for the game master, the unlocked ones for a player, whose
+    // observation of the full missions would be refused, and delay the others on Android
+    private fun watchMissions(isMaster: Boolean) {
+        watchingMissions = viewModelScope.launch {
+            watchMissionsUseCase(gameId = gameId, isMaster = isMaster)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the missions" }
+                }
+                .collect { missions ->
+                    _uiState.update { uiState ->
+                        uiState.copy(missions = missions)
+                    }
+                }
+        }
+        if (isMaster) {
+            watchJournal()
+            watchPreparedHints()
+        }
+    }
+
+    // The hints prepared in the scenario of the game, which the game master sends in one gesture: the
+    // rules refuse them to the players
+    private fun watchPreparedHints() {
+        watchingPreparedHints = viewModelScope.launch {
+            watchPreparedHintsUseCase(gameId = gameId)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the prepared hints" }
+                }
+                .collect { preparedHints ->
+                    _uiState.update { uiState -> uiState.copy(preparedHints = preparedHints) }
+                    loadHintImages(images = preparedHints.map { hint -> hint.id to hint.imagePath })
+                }
+        }
+    }
+
+    /** Sends a prepared hint to the players, in one gesture, for the game master. */
+    fun onPreparedHintSendClicked(hintId: String) {
+        runAction(action = PlayAction.SEND_PREPARED_HINT, failureMessage = "Failed to send a prepared hint", hintId = hintId) {
+            sendPreparedHintUseCase(gameId = gameId, hintId = hintId)
+        }
+    }
+
+    // The latest entry of the journal, which the game master's screen shows to open it: the rules
+    // refuse the journal to the players
+    private fun watchJournal() {
+        watchingJournal = viewModelScope.launch {
+            watchJournalUseCase(gameId = gameId)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the journal" }
+                }
+                .collect { entries ->
+                    _uiState.update { uiState ->
+                        uiState.copy(lastJournalEntry = entries.firstOrNull(), hasReadJournal = true)
+                    }
+                }
+        }
+    }
+
+    // The messages of the other members that arrive while the game is open ring and wait to be read,
+    // unless the chat is open, where they are read; those already there at the first read are read
+    private fun onMessagesRead(messages: List<ChatMessage>) {
+        val ids = messages.filterNot { message -> message.isMine }.map { message -> message.id }.toSet()
+        val seen = seenMessageIds
+        seenMessageIds = (seen ?: emptySet()) + ids
+        if (seen == null) return
+        val arrived = (ids - seen).size
+        if (arrived == 0 || isChatOpen) return
+        gameAlert.messageReceived()
+        _uiState.update { uiState -> uiState.copy(unreadMessages = uiState.unreadMessages + arrived) }
+    }
+
+    /** The chat opens over the game screen: its messages are read there. */
+    fun onChatOpened() {
+        isChatOpen = true
+        _uiState.update { uiState -> uiState.copy(unreadMessages = 0) }
+    }
+
+    /** The game screen shows again, the chat closed if it was open. */
+    fun onShown() {
+        if (isChatOpen) {
+            isChatOpen = false
+            _uiState.update { uiState -> uiState.copy(unreadMessages = 0) }
+        }
+    }
+
+    // A player is told of the hints they had not seen yet, once however many arrive; the game master
+    // sent them
+    private suspend fun onHintsRead(ids: Set<String>) {
+        val seen = seenHintIds
+        seenHintIds = (seen ?: emptySet()) + ids
+        if (seen == null || (ids - seen).isEmpty()) return
+        if (availableGame()?.isMaster == false) {
+            gameAlert.hintReceived()
+            _event.send(PlayEvent.HintReceived)
+        }
+    }
+
+    // Each image is read once, then kept by the Repository; a failure waits for the user to retry. A
+    // prepared hint keeps its id and its image once sent: one read serves both
+    private fun loadHintImages(images: List<Pair<String, String?>>) {
+        val uiState = _uiState.value
+        images.forEach { (hintId, path) ->
+            if (path == null) return@forEach
+            if (hintId in uiState.hintImages || hintId in uiState.failedHintImageIds || !loadingHintImageIds.add(hintId)) return@forEach
+            viewModelScope.launch {
+                try {
+                    val jpeg = loadHintImageUseCase(imagePath = path)
+                    _uiState.update { current -> current.copy(hintImages = current.hintImages + (hintId to jpeg)) }
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (exception: Exception) {
+                    Logger.w(throwable = exception) { "Failed to read the image of a hint" }
+                    _uiState.update { current -> current.copy(failedHintImageIds = current.failedHintImageIds + hintId) }
+                } finally {
+                    loadingHintImageIds.remove(hintId)
+                }
+            }
+        }
+    }
+
+    /** Reads again the image of a hint that failed. */
+    fun onHintImageRetried(hintId: String) {
+        _uiState.update { uiState -> uiState.copy(failedHintImageIds = uiState.failedHintImageIds - hintId) }
+        val uiState = _uiState.value
+        loadHintImages(
+            images = uiState.hints.orEmpty().map { hint -> hint.id to hint.imagePath } +
+                uiState.preparedHints.orEmpty().map { hint -> hint.id to hint.imagePath },
+        )
+    }
+
+    /** The image the game master picked for the hint they write, as a JPEG. */
+    fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg) }
+
+    fun onHintImageRemoved() = _uiState.update { uiState -> uiState.copy(hintImage = null) }
+
+    /**
+     * Sends a hint to the players, for the game master: the picked image with [text] as its caption,
+     * or [text] alone. The dialog closes once it is sent.
+     */
+    fun onHintSendClicked(text: String) {
+        val image = _uiState.value.hintImage
+        if (image == null && text.isBlank()) return
+        runAction(action = PlayAction.SEND_HINT, failureMessage = "Failed to send a hint") {
+            try {
+                if (image == null) {
+                    sendHintUseCase(gameId = gameId, text = text)
+                } else {
+                    sendImageHintUseCase(gameId = gameId, caption = text, jpeg = image).collect { progress ->
+                        _uiState.update { uiState -> uiState.copy(hintUploadProgress = progress ?: 0f) }
+                    }
+                    _uiState.update { uiState -> uiState.copy(hintImage = null) }
+                }
+
+                _event.send(PlayEvent.HintSent)
+            } finally {
+                _uiState.update { uiState -> uiState.copy(hintUploadProgress = null) }
+            }
+        }
+    }
+
+    /** Removes a hint sent by mistake, for the game master. */
+    fun onHintDeleteConfirmed(hintId: String) {
+        runAction(action = PlayAction.DELETE_HINT, failureMessage = "Failed to remove a hint", hintId = hintId) {
+            deleteHintUseCase(gameId = gameId, hintId = hintId)
+        }
+    }
+
+    /** Sends [answer] to a mission; the server alone says whether it is right. */
+    fun onAnswerSubmitted(missionId: String, answer: String) {
+        if (answer.isBlank() || _uiState.value.answeringMissionId != null) return
+        viewModelScope.launch {
+            _uiState.update { uiState ->
+                uiState.copy(answeringMissionId = missionId)
+            }
+            try {
+                val isCorrect = submitAnswerUseCase(gameId = gameId, missionId = missionId, answer = answer)
+
+                _event.send(PlayEvent.AnswerChecked(missionId = missionId, isCorrect = isCorrect))
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { "Failed to send an answer" }
+
+                _event.send(PlayEvent.ShowError(error = exception.toGameError()))
+            } finally {
+                _uiState.update { uiState ->
+                    uiState.copy(answeringMissionId = null)
+                }
+            }
+        }
+    }
+
+    fun onUnlockClicked(missionId: String) {
+        runAction(action = PlayAction.UNLOCK, missionId = missionId, failureMessage = "Failed to unlock a mission") {
+            unlockMissionUseCase(gameId = gameId, missionId = missionId)
+        }
+    }
+
+    fun onValidateConfirmed(missionId: String) {
+        runAction(action = PlayAction.VALIDATE, missionId = missionId, failureMessage = "Failed to validate a mission") {
+            validateMissionUseCase(gameId = gameId, missionId = missionId)
+        }
+    }
+
+    /** Estimates the clock offset again: the device slept, or its clock may have been set. */
+    fun onResumed() {
+        // The first resume is the screen showing up, which init already estimates for
+        if (hasResumedOnce) {
+            estimateClock()
+        }
+        hasResumedOnce = true
+    }
+
+    private fun estimateClock() {
+        estimating?.cancel()
+        estimating = viewModelScope.launch {
+            try {
+                estimateServerClockOffsetUseCase().collect { offset ->
+                    clockOffset = offset
+                    refreshRemaining()
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { "Failed to estimate the clock of the server" }
+
+                // Without the server, the clock of the device is the best guess left
+                if (clockOffset == null) {
+                    clockOffset = Duration.ZERO
+                    refreshRemaining()
+                }
+            }
+        }
+    }
+
+    /**
+     * Computes the time left again and again, while the timer runs and the screen shows it: the
+     * screen stops observing in the background, and the timer is computed again when it comes back.
+     */
+    private fun tick() {
+        viewModelScope.launch {
+            combine(
+                _uiState.subscriptionCount.map { count -> count > 0 },
+                isRunning,
+            ) { isShown, isRunning -> isShown && isRunning }
+                .distinctUntilChanged()
+                .collectLatest { isTicking ->
+                    while (isTicking) {
+                        refreshRemaining()
+                        delay(TICK)
+                    }
+                }
+        }
+    }
+
+    private fun refreshRemaining() {
+        val game = availableGame() ?: return
+        val remaining = if (game.status == GameStatus.RUNNING) {
+            val offset = clockOffset ?: return
+            val serverNow = clock.now() + offset
+            game.remainingAt(serverNow).also { remaining ->
+                if (remaining == Duration.ZERO) expire(serverNow = serverNow)
+            }
+        } else {
+            // Paused, waiting or over: the time left does not depend on the time
+            game.remainingAt(clock.now())
+        }
+        _uiState.update { uiState ->
+            uiState.copy(remaining = remaining.roundedUpToSeconds())
+        }
+    }
+
+    // Asks the server to record the time up, again a little later while it says the game goes on:
+    // the estimated clock may be slightly ahead of the server. Never while a call is under way: a
+    // function waking up takes seconds, and calls piling up on one game slow each other down
+    private fun expire(serverNow: Instant) {
+        if (expiring?.isActive == true) return
+        val lastExpiry = lastExpiryAt
+        if (lastExpiry != null && serverNow - lastExpiry < EXPIRY_RETRY) return
+        expiring = viewModelScope.launch {
+            try {
+                expireGameUseCase(gameId = gameId)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { "Failed to record the time up" }
+            } finally {
+                // The wait before trying again counts from the answer
+                lastExpiryAt = clock.now() + (clockOffset ?: Duration.ZERO)
+            }
+        }
+    }
+
+    fun onPauseClicked() {
+        runAction(action = PlayAction.PAUSE, failureMessage = "Failed to pause the game") {
+            pauseGameUseCase(gameId = gameId)
+        }
+    }
+
+    fun onResumeClicked() {
+        runAction(action = PlayAction.RESUME, failureMessage = "Failed to resume the game") {
+            resumeGameUseCase(gameId = gameId)
+        }
+    }
+
+    fun onAddTimeConfirmed(minutes: Int) {
+        // The minutes added so far, as the user saw them: a call sent again adds nothing twice
+        val addedMinutes = availableGame()?.timer?.addedMinutes ?: return
+        runAction(action = PlayAction.ADD_TIME, failureMessage = "Failed to add time") {
+            addTimeUseCase(gameId = gameId, minutes = minutes, addedMinutes = addedMinutes)
+        }
+    }
+
+    fun onEndConfirmed() {
+        runAction(action = PlayAction.END, failureMessage = "Failed to end the game") {
+            endGameUseCase(gameId = gameId)
+        }
+    }
+
+    fun onKickConfirmed(playerId: String) {
+        runAction(action = PlayAction.KICK, failureMessage = "Failed to exclude a player") {
+            kickPlayerUseCase(gameId = gameId, playerId = playerId)
+        }
+    }
+
+    fun onLeaveConfirmed() {
+        close(action = PlayAction.LEAVE, failureMessage = "Failed to leave the game") {
+            leaveGameUseCase(gameId = gameId)
+        }
+    }
+
+    fun onDeleteConfirmed() {
+        close(action = PlayAction.DELETE, failureMessage = "Failed to delete the game") {
+            cancelGameUseCase(gameId = gameId)
+        }
+    }
+
+    // One action at a time; what changed comes back through the game, which the screen observes
+    private fun runAction(
+        action: PlayAction,
+        failureMessage: String,
+        missionId: String? = null,
+        hintId: String? = null,
+        block: suspend () -> Unit,
+    ) {
+        if (_uiState.value.action != null) return
+        viewModelScope.launch {
+            _uiState.update { uiState ->
+                uiState.copy(action = action, actionMissionId = missionId, actionHintId = hintId)
+            }
+            try {
+                block()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { failureMessage }
+
+                _event.send(PlayEvent.ShowError(error = exception.toGameError()))
+            } finally {
+                _uiState.update { uiState ->
+                    uiState.copy(action = null, actionMissionId = null, actionHintId = null)
+                }
+                _event.send(PlayEvent.ActionFinished)
+            }
+        }
+    }
+
+    /**
+     * Runs what takes the user out of the game, then closes the screen; tells a failure instead. The
+     * game stops being observed first: an observation refused meanwhile would leave the Android SDK
+     * late on the others (see docs/KMP/01_MODULE_DATA.md).
+     */
+    private fun close(action: PlayAction, failureMessage: String, block: suspend () -> Unit) {
+        if (_uiState.value.action != null) return
+        viewModelScope.launch {
+            _uiState.update { uiState ->
+                uiState.copy(action = action)
+            }
+            watching?.cancelAndJoin()
+            watchingChat?.cancelAndJoin()
+            watchingMissions?.cancelAndJoin()
+            watchingMissions = null
+            watchingJournal?.cancelAndJoin()
+            watchingJournal = null
+            watchingHints?.cancelAndJoin()
+            watchingPreparedHints?.cancelAndJoin()
+            watchingPreparedHints = null
+            try {
+                block()
+
+                _event.send(PlayEvent.Closed)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { failureMessage }
+
+                watch()
+                _event.send(PlayEvent.ShowError(error = exception.toGameError()))
+                _event.send(PlayEvent.ActionFinished)
+            } finally {
+                _uiState.update { uiState ->
+                    uiState.copy(action = null)
+                }
+            }
+        }
+    }
+
+    private fun availableGame(): Game? =
+        (_uiState.value.state as? GameState.Available)?.game
+
+    data class PlayUIState(
+        // Null until the first read
+        val state: GameState? = null,
+        // The time left, in whole seconds rounded up; null while a running timer waits for the clock
+        val remaining: Duration? = null,
+        // The action under way, if any
+        val action: PlayAction? = null,
+        // The latest message of the chat, and whether the chat was read yet
+        val lastMessage: ChatMessage? = null,
+        val hasReadChat: Boolean = false,
+        // The messages of the other members not read yet, since the game screen opened
+        val unreadMessages: Int = 0,
+        // Null until read: every mission for the game master, the unlocked ones for a player
+        val missions: List<Mission>? = null,
+        // For the game master: the latest entry of the journal, and whether it was read yet
+        val lastJournalEntry: JournalEntry? = null,
+        val hasReadJournal: Boolean = false,
+        // The mission whose answer is being checked
+        val answeringMissionId: String? = null,
+        // The mission the action under way is about, if any
+        val actionMissionId: String? = null,
+        // The hints sent, the newest first; null until read
+        val hints: List<Hint>? = null,
+        // The hint the action under way is about, if any
+        val actionHintId: String? = null,
+        // The images of the hints read, by hint, and those that failed
+        val hintImages: Map<String, ByteArray> = emptyMap(),
+        val failedHintImageIds: Set<String> = emptySet(),
+        // The image picked for the hint being written, and the part of it sent while it is sent
+        val hintImage: ByteArray? = null,
+        val hintUploadProgress: Float? = null,
+        // For the game master: the hints prepared in the scenario of the game; null until read
+        val preparedHints: List<PreparedHint>? = null,
+    )
+
+    enum class PlayAction {
+        PAUSE,
+        RESUME,
+        ADD_TIME,
+        END,
+        KICK,
+        LEAVE,
+        DELETE,
+        UNLOCK,
+        VALIDATE,
+        SEND_HINT,
+        SEND_PREPARED_HINT,
+        DELETE_HINT,
+    }
+
+    sealed interface PlayEvent {
+        data object Closed : PlayEvent
+
+        /** An action is over, done or failed: its dialog closes. */
+        data object ActionFinished : PlayEvent
+
+        data class ShowError(val error: GameError) : PlayEvent
+
+        /** The server checked an answer: right, the mission shows solved through the game. */
+        data class AnswerChecked(val missionId: String, val isCorrect: Boolean) : PlayEvent
+
+        /** A hint the player had not seen arrived: the screen shows a banner. */
+        data object HintReceived : PlayEvent
+
+        /** The hint of the game master is sent: its dialog empties. */
+        data object HintSent : PlayEvent
+    }
+
+    private companion object {
+        // Shorter than a second: the timer changes second as soon as it should
+        val TICK = 200.milliseconds
+        val EXPIRY_RETRY = 2.seconds
+    }
+}
+
+// A part of a second counts as a whole one: the timer shows 00:01 until it reaches zero
+private fun Duration.roundedUpToSeconds(): Duration =
+    ((inWholeMilliseconds + 999) / 1000).seconds

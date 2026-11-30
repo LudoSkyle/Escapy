@@ -1,0 +1,66 @@
+package fr.skyle.escapy.domain.usecase.scenario
+
+import fr.skyle.escapy.data.exception.AccessDeniedException
+import fr.skyle.escapy.data.model.StoredSession
+import fr.skyle.escapy.domain.fake.FakeScenarioRepository
+import fr.skyle.escapy.domain.fake.FakeSessionRepository
+import fr.skyle.escapy.domain.fake.storedScenario
+import fr.skyle.escapy.domain.model.MissionTrigger
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+class WatchScenariosUseCaseImplTest {
+
+    private val scenarioRepository = FakeScenarioRepository()
+
+    private val sessionRepository = FakeSessionRepository().apply {
+        sessions = flowOf(StoredSession.SignedIn(userId = "owner", isAnonymous = true, email = null, hasPassword = false))
+    }
+
+    private val clock = object : Clock {
+        override fun now(): Instant = Instant.fromEpochMilliseconds(NOW_MS)
+    }
+
+    @Test
+    fun `the scenarios of the user are read and those past their time are left out`() = runTest {
+        // Given
+        scenarioRepository.scenarios = flowOf(
+            listOf(storedScenario(id = "kept", expiresAtMs = NOW_MS + 1), storedScenario(id = "expired", expiresAtMs = NOW_MS - 1)),
+        )
+
+        // When
+        val scenarios = WatchScenariosUseCaseImpl(sessionRepository, scenarioRepository, clock)().toList().single()
+
+        // Then
+        assertEquals(expected = listOf("watchScenarios:owner"), actual = scenarioRepository.calls)
+        assertEquals(expected = listOf("kept"), actual = scenarios.map { scenario -> scenario.id })
+        assertEquals(expected = MissionTrigger.OnStart, actual = scenarios.single().missions.single().trigger)
+    }
+
+    @Test
+    fun `a scenario of another user or expired reads as none`() = runTest {
+        // Given
+        val watchScenarioUseCase = WatchScenarioUseCaseImpl(sessionRepository, scenarioRepository, clock)
+        scenarioRepository.scenario = flowOf(storedScenario(id = "expired", expiresAtMs = NOW_MS - 1))
+        val expired = watchScenarioUseCase(scenarioId = "expired").toList().single()
+        scenarioRepository.scenario = flow { throw AccessDeniedException() }
+
+        // When
+        val other = watchScenarioUseCase(scenarioId = "other").toList().single()
+
+        // Then
+        assertNull(expired)
+        assertNull(other)
+    }
+
+    private companion object {
+        const val NOW_MS = 1_000_000_000L
+    }
+}

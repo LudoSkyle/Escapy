@@ -1,0 +1,5 @@
+<resources>
+    <string name="hide_password">Ocultar a senha</string>
+    <string name="navigate_back">Voltar</string>
+    <string name="show_password">Mostrar a senha</string>
+</resources>

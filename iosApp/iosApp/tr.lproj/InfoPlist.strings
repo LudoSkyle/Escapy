@@ -1,0 +1,2 @@
+/* iOS'un kamera izni isterken gösterdiği gerekçe */
+"NSCameraUsageDescription" = "Escapy kamerayı bir oyunun QR code'unu okumak ve bir ipucunun fotoğrafını çekmek için kullanır.";

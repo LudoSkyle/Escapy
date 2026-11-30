@@ -1,0 +1,5 @@
+<resources>
+    <string name="hide_password">隐藏密码</string>
+    <string name="navigate_back">返回</string>
+    <string name="show_password">显示密码</string>
+</resources>

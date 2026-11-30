@@ -1,0 +1,11 @@
+package fr.skyle.escapy.di
+
+import fr.skyle.escapy.platform.alert.AndroidGameAlert
+import fr.skyle.escapy.platform.alert.GameAlert
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+internal actual val platformSharedModule: Module = module {
+    single<GameAlert> { AndroidGameAlert(context = androidContext()) }
+}

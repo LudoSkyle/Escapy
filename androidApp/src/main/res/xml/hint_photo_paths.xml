@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The photo a game master takes for a hint, in the cache, shared with the camera app -->
+<paths>
+    <cache-path
+        name="hint_photos"
+        path="hint_photos/" />
+</paths>

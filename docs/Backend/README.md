@@ -1,0 +1,303 @@
+## Backend
+
+Le backend d'Escapy est Firebase : Auth, Firestore (natif, `europe-west1`), Cloud Functions (v2,
+TypeScript, `europe-west1`) et Storage. Il vit dans `firebase/`, dans ce dépôt : app, règles et
+fonctions évoluent dans la même pull request, sous la même CI. Les règles de travail sont dans
+[firebase/CLAUDE.md](../../firebase/CLAUDE.md).
+
+### Principes
+
+Décidés par l'[ADR-0004](../adr/0004-firestore-et-le-serveur-source-de-verite.md) :
+
+- **Le serveur est la source de vérité.** Un client modifié ne doit rien pouvoir tricher : ni lire
+  une réponse, ni voir une mission verrouillée, ni se donner du temps, ni rejoindre une partie sans
+  son code.
+- **Toute mutation passe par une callable** (`onCall`), qui exige une authentification
+  (`request.auth`) et vérifie le rôle (maître du jeu, joueur de la partie, propriétaire du
+  scénario).
+- **Le client ne valide rien.** La comparaison d'une réponse, le déblocage d'une mission, la
+  détection d'un mot-clé du chat, la victoire, l'expiration d'un scénario : tout se décide dans une
+  fonction (voir [Produit/02_MISSIONS.md](../Produit/02_MISSIONS.md)).
+- **Les règles refusent les écritures client**, sauf l'envoi d'un message de chat (auteur = soi,
+  avec le pseudo et l'avatar de son profil, partie en cours ou en pause avant son heure de fin,
+  longueur bornée ; voir le chat plus bas).
+- **Toute heure est un horodatage serveur** : minuteur, messages, journal.
+- Une instance chaude (`minInstances`) pour les fonctions de partie se décide avec leur coût : un
+  démarrage à froid coûte de 1,3 à 2,3 s ([ADR-0003](../adr/0003-firebase-en-kotlin-commun-avec-gitlive.md)).
+  Aucune n'en a encore (voir la fin de la section des fonctions).
+
+### Données
+
+| Chemin | Contenu | Lu par | Écrit par |
+|---|---|---|---|
+| `users/{uid}` | `username`, `avatarId` (1 à 50), `createdAt`, `updatedAt` (horodatages serveur). Ni e-mail ni nom réel | son propriétaire | les fonctions |
+| `users/{uid}/games/{gameId}` | `title`, `isMaster`, `master` (`username`, `avatarId`), `status`, `createdAt` : la liste des parties de l'utilisateur, pour son accueil. Une fiche écrite avant le minuteur n'a pas de `status` : elle est d'une partie en attente | son propriétaire | les fonctions |
+| `games/{gameId}` | `title`, `durationMinutes`, `maxPlayers` (ou `null`), `status` (`WAITING`, `RUNNING`, `PAUSED`, `FINISHED`), `masterId`, `master` (`username`, `avatarId`), `memberIds` (le maître du jeu et les joueurs), `playerCount`, `joinCode`, `createdAt`, `updatedAt` ; une fois lancée : `startedAt`, `runningSince` (l'heure de son lancement ou de sa dernière reprise), `endsAt` (tant qu'elle tourne), `remainingMs` (en pause, et à la fin), `addedMinutes`, `hintCount` (les indices envoyés, retirés compris, et les images réservées), `pendingHintImages` (les indices image réservés, dont l'image attend son envoi : les règles de Storage le lisent ici), `intro` (celle du scénario de la partie, écrite au lancement) ; à la fin : `result` (`WON`, `TIME_UP`, `ENDED_BY_MASTER`), `playedMs` (le temps joué, pauses à part), `finishedAt` | ses membres ; une partie qui n'existe pas se lit absente | les fonctions |
+| `games/{gameId}/messages/{messageId}` | `authorId`, `author` (`username`, `avatarId`, recopiés du profil), `text` (de 1 à 500 unités UTF-16, pas que des espaces), `sentAt` (horodatage serveur) : un message du chat | les membres de la partie | un membre, en son nom, partie en cours ou en pause avant son heure de fin ; jamais modifié ni supprimé |
+| `games/{gameId}/masterMissions/{missionId}` | Une mission telle que le maître du jeu l'a écrite : `title`, `statement`, `type` (`CODE`, `TEXT`), `answers`, `codeLength` (ou `null`), `trigger` (`MANUAL`, `ON_START`, `AFTER_MISSION` et son `missionId`, ou `CHAT_KEYWORD` et ses `keywords`), `isFinal` ; et son état : `state` (`LOCKED`, `ACTIVE`, `SOLVED`), `createdAt`, `unlockedAt`, `solvedAt`, `solvedBy` (`userId`, `username`), `answerWindow` (`startedAt`, `count` : les réponses de la minute en cours) | le maître du jeu | les fonctions |
+| `games/{gameId}/missions/{missionId}` | Ce qu'en voient les joueurs, créé au déblocage : `title`, `statement`, `type`, `codeLength`, `isFinal`, `state`, `createdAt`, `unlockedAt`, `solvedAt`, `solvedBy` ; **jamais une réponse** | les membres de la partie | les fonctions |
+| `games/{gameId}/events/{eventId}` | Le journal : `type` (`ANSWER`, `MISSION_UNLOCKED`, `MISSION_VALIDATED`), `missionId`, `missionTitle`, `at` (heure du serveur) ; une réponse : `user` (`userId`, `username`), `answer`, `correct` ; un déblocage : `cause` (`ON_START`, `AFTER_MISSION` et `afterMissionTitle`, `MANUAL`, `CHAT_KEYWORD` et `user`, `keyword`) ; une validation : `user` | le maître du jeu | les fonctions |
+| `games/{gameId}/hints/{hintId}` | `type` (`TEXT` ou `IMAGE` ; l'app ignore un type qu'elle ne connaît pas), `text` (1 à 1 000 caractères ; la légende d'une image, qui peut être vide), `imagePath` (le chemin de l'image dans Storage, ou `null`), `sentAt` (horodatage serveur) : un indice envoyé par le maître du jeu | les membres de la partie | les fonctions |
+| `games/{gameId}/preparedHints/{hintId}` | `text`, `hasImage`, `createdAt` (l'ordre du scénario), `sentAt` (`null` jusqu'à l'envoi) : un indice préparé dans le scénario de la partie, que le maître du jeu envoie en un geste ; son image attend dans Storage, au chemin de l'indice | le maître du jeu | les fonctions |
+| `games/{gameId}/players/{uid}` | `username`, `avatarId`, `joinedAt` : un joueur, le maître du jeu à part | les membres de la partie | les fonctions |
+| `games/{gameId}/private/setup` | `intro` : l'intro du scénario d'une partie, gardée jusqu'au lancement | personne | les fonctions |
+| `scenarios/{scenarioId}` | `ownerId`, `title`, `durationMinutes`, `intro` (3 000 caractères au plus, peut être vide), `missions` (dans leur ordre : `id`, `title`, `statement`, `type`, `answers`, `codeLength`, `trigger`, `isFinal`), `hints` (les indices préparés, dans leur ordre : `id`, `text`, `hasImage` ; 20 au plus, images réservées comprises), `pendingHintImages` (les images réservées, pas encore jointes à un indice), `createdAt`, `updatedAt`, `expiresAt` (la dernière modification plus 48 h ; le champ du TTL) | son propriétaire, et une liste filtrée sur `ownerId` | les fonctions |
+| `games/{gameId}/private/access` | `excludedIds` : les joueurs exclus, que le code ne laisse plus entrer | personne | les fonctions |
+| `joinCodes/{code}` | `gameId`, `createdAt` : l'index d'unicité des codes de partie | personne | les fonctions |
+| `joinAttempts/{uid}` | `failures`, `windowStartedAt` : les codes inconnus essayés par un utilisateur | personne | les fonctions |
+
+Tout autre chemin est refusé aux clients. Le modèle des scénarios s'ajoute ici avec le lot qui le
+crée (voir [ROADMAP.md](../ROADMAP.md)).
+
+- **Le nom et l'avatar** d'un membre sont copiés dans chaque partie (`master`, `players/{uid}`) et
+  dans les fiches de ses membres : un membre ne lit pas le profil d'un autre. `updateProfile` les
+  recopie.
+- **L'accueil** lit la liste de l'utilisateur, `users/{uid}/games`, que les fonctions tiennent à
+  chaque création, entrée, sortie, exclusion et suppression : des documents qu'il lit toujours. Une
+  requête sur les parties (`memberIds` contient l'utilisateur) garderait une partie dont il vient
+  d'être exclu : le SDK Android la laisse dans son cache tant que la requête ne change pas.
+- La recherche des parties abandonnées (`status` et `createdAt`, `status` et `updatedAt`) et le
+  compte des parties menées non terminées (`masterId` et `status`) ont leurs index composés
+  (`firestore.indexes.json`) : **l'émulateur n'en exige aucun**, un index oublié ne se voit donc
+  qu'en production.
+- **Un joueur exclu** perd la lecture de la partie : son écoute s'arrête sur un refus. Une partie
+  supprimée, elle, se lit absente.
+- **Le minuteur** : une partie qui tourne garde l'heure de sa fin (`endsAt`, heure du serveur), une
+  partie en pause le temps qui lui reste (`remainingMs`). Une partie qui tourne dont l'heure de fin
+  est passée est **terminée pour toutes les fonctions**, même avant qu'un appel ne l'écrive : chacune
+  la termine d'abord (`TIME_UP`), dans sa transaction (`onGame`, `game/timer.ts`). Un toucher juste
+  après zéro ne prolonge donc jamais une partie que les joueurs voient perdue.
+- **Le temps écoulé** s'écrit par `expireGame`, que l'app de chaque membre appelle quand son
+  minuteur atteint zéro ; le serveur décide par sa propre horloge. Sans aucune app ouverte, la
+  partie reste écrite en cours, mais toute fonction la voit terminée.
+- **Le chat** est la seule écriture des clients ([ADR-0004](../adr/0004-firestore-et-le-serveur-source-de-verite.md)).
+  Un message porte le pseudo et l'avatar de son auteur tels qu'il les avait en l'écrivant : les
+  règles les comparent au profil, `updateProfile` ne réécrit pas les anciens messages, et un profil
+  en cache périmé fait refuser l'envoi. La longueur se compte en unités UTF-16, comme
+  `String.length` en Kotlin (un emoji compte deux), vérifié par un test des règles. La partie doit
+  être en cours ou en pause, et une partie dont l'heure de fin est passée est fermée, comme pour les
+  fonctions. Les messages partent avec leur partie (`deleteGame`).
+- **Les mots-clés du chat** : `detectChatKeywords`, une fonction déclenchée par la création d'un
+  message (`onDocumentCreated`, et non une callable), débloque les missions verrouillées dont un
+  mot-clé est dans le message. Seuls comptent les messages des joueurs, partie en cours : elle tourne
+  un peu après le message, et ignore celui écrit avant `runningSince` (en pause, traité après la
+  reprise) comme celui traité une fois la partie remise en pause. Un mot-clé se trouve en mots
+  entiers, normalisé comme une réponse, tout ce qui n'est ni lettre ni chiffre compté comme un espace
+  (ce qu'un clavier de téléphone met autour d'un mot : `’`, `…`, `“ ”`, `—`, `/`). La
+  plupart des messages n'en contiennent aucun : une requête sur les missions verrouillées à mot-clé
+  précède la transaction, qui n'est ouverte que pour un message qui en contient un. Rappelée pour le
+  même message, elle trouve les missions déjà débloquées et n'écrit rien.
+- **Le journal** (`events`) est lu par le maître du jeu seul, écrit par les fonctions dans la
+  transaction de ce qu'il raconte : `submitAnswer` (la réponse), `validateMission`, les déblocages de
+  `startGame`, `unlockMission`, `saveMission`, des missions suivantes et des mots-clés. Les entrées
+  d'une transaction partagent son heure, chacune une microseconde après la précédente : Firestore ne
+  garde pas plus fin, et l'ordre reste celui des faits (une réponse, puis ce qu'elle débloque). Une
+  réponse refusée (pause, trop de réponses) n'y entre pas. Il part avec la partie.
+- **Les missions** vivent en deux exemplaires : la définition et l'état dans `masterMissions`, que
+  seul le maître du jeu lit, et ce qu'en voient les joueurs dans `missions`, créé au déblocage. Une
+  mission verrouillée n'existe pas pour les joueurs : ni sa présence, ni son titre, ni ses réponses
+  ne leur parviennent. Chaque fonction de mission lit toutes les missions de la partie dans sa
+  transaction (30 au plus), pour suivre les déclencheurs en cascade et décider de la victoire.
+- **La victoire** (`WON`) vient d'une mission résolue, par un joueur ou validée par le maître du jeu,
+  quand toutes les missions finales le sont ; une partie sans mission finale ne se gagne pas. Ni une
+  modification ni une suppression ne font gagner. Une mission ajoutée ou modifiée pendant la partie
+  se débloque aussitôt si son déclencheur est déjà passé (au lancement, ou après une mission déjà
+  résolue). Supprimer une mission fait passer celles qui la suivaient en déblocage manuel.
+- **Une réponse** se compare sur le serveur : un code exactement, comme une chaîne (les zéros de tête
+  comptent), un texte sans casse, sans accents, sans ponctuation autour des mots ni espaces en trop,
+  apostrophes typographiques et ligatures ramenées (« L’Œuvre » vaut « l'oeuvre »). Toutes les
+  réponses à une mission, de tous les joueurs, comptent ensemble : 10 par minute au plus, contre les
+  essais au hasard. Une partie en pause refuse les réponses.
+- **Un scénario** est un seul document, missions et réponses comprises : le TTL de Firestore ne
+  supprime que le document, jamais ses sous-collections. Chaque écriture le garde 48 h de plus
+  (`expiresAt`). Le TTL le supprime ensuite, en général dans les 24 h : d'ici là, toute fonction le
+  tient pour absent (`SCENARIO_NOT_FOUND`, comme le scénario d'un autre), il ne compte plus dans les 10
+  d'un utilisateur, et l'app ne le montre plus. L'émulateur n'applique pas le TTL : les tests écrivent
+  une heure passée. La politique TTL est déclarée dans `firestore.indexes.json` (`fieldOverrides`,
+  sans index simple sur `expiresAt`), avec les index composés de la liste (`ownerId` et `expiresAt`).
+- **Une partie créée depuis un scénario** en prend une copie, dans la transaction de sa création :
+  ses missions, verrouillées, avec leurs identifiants (un déclencheur nomme une mission) et dans leur
+  ordre (une microseconde entre deux `createdAt`), et son intro, gardée dans `private/setup` jusqu'au
+  lancement : un client modifié ne la lit pas en salle d'attente. Le scénario peut ensuite changer ou
+  disparaître : la partie reste telle quelle.
+- **Le code** a 6 caractères tirés de `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (ni 0, O, 1, I ni L). Il est
+  libéré quand la partie est supprimée.
+
+Storage ouvre deux chemins, tout autre est refusé :
+
+- `games/{gameId}/hints/{hintId}.jpg`, l'image d'un indice : écrite une fois par le maître du jeu, un
+  JPEG de 3 Mo au plus, quand l'indice est réservé (son identifiant dans `pendingHintImages` de la
+  partie, retiré à l'envoi) ; ou copiée là par `createGame` depuis un scénario. **Un membre la lit une
+  fois l'indice envoyé** (son document existe), le maître du jeu toujours ; **personne ne liste le
+  dossier**, où attendent des images pas encore envoyées.
+- `scenarios/{scenarioId}/hints/{hintId}.jpg`, l'image d'un indice préparé : écrite une fois par le
+  propriétaire du scénario, avant son expiration, quand l'indice est réservé (`pendingHintImages` du
+  scénario) ; lue par lui seul.
+
+Les fonctions seules les suppriment. Un envoi par-dessus une image déjà là se lit comme une
+création : les règles exigent `resource == null`.
+
+- **Deux documents Firestore au plus par règle** : Storage n'en laisse pas lire davantage à une
+  évaluation, et l'émulateur ne le vérifie pas. Ce qu'une règle vérifie vit donc dans la partie ou
+  dans le scénario (la réservation, le maître du jeu, les membres, l'expiration), plus, au besoin,
+  l'existence de l'indice envoyé.
+
+- **Pourquoi une réservation** : les règles de Storage ne savent pas compter. Sans elle, un maître du
+  jeu (un invité qui crée une partie) pourrait envoyer autant de fichiers qu'il veut hors de tout
+  indice. Réservé par le serveur et compté dans les 100 indices, un identifiant permet une image, une
+  seule fois.
+- **Les images partent avec leur indice et leur partie** : `deleteHint` supprime le document, puis
+  l'image (un fichier déjà absent n'est pas une erreur) ; la suppression d'une partie retire tout
+  ce qui commence par `games/{gameId}/`, barre finale comprise, après `recursiveDelete`. Relancée,
+  elle reprend où elle s'était arrêtée.
+- **Les images d'un scénario** partent avec lui, quelle que soit la façon (son propriétaire, la
+  suppression du compte, le TTL de Firestore) : `cleanScenarioFiles`, déclenchée par la suppression
+  du document, retire `scenarios/{scenarioId}/`. Retirer un indice préparé retire son image. Les
+  parties créées depuis le scénario gardent leurs copies, faites après la transaction de la création
+  (Storage n'y entre pas) : une copie manquée laisse son indice sans image, que l'envoi refuse.
+- **Sur les émulateurs**, le bucket par défaut est `demo-escapy.appspot.com`, pour les fonctions comme
+  pour l'app.
+
+### Fonctions
+
+Toutes exigent un utilisateur connecté (sinon `unauthenticated`, raison `UNAUTHENTICATED`).
+
+| Fonction | Données | Réponse | Rôle |
+|---|---|---|---|
+| `ensureProfile` | aucune | `{ username, avatarId }` | Crée le profil s'il n'existe pas, et le rend. Appelée par l'app après chaque connexion ; sans risque si elle est rappelée, ou appelée deux fois à la fois. Le pseudo par défaut est `Player_` suivi de six caractères, l'avatar est tiré au hasard. Refuse un compte supprimé, dont le jeton reste valable jusqu'à une heure : l'app voit le profil disparaître pendant la suppression |
+| `updateProfile` | `{ username?, avatarId? }` | `{ username, avatarId }` | Change le pseudo, l'avatar, ou les deux |
+| `deleteAccount` | aucune | `{ deleted: true }` | Supprime les données de l'utilisateur, puis son compte : les parties qu'il mène sont supprimées, il quitte les autres. Un membre doit s'être connecté il y a moins de 5 minutes ; un invité, qui n'a pas de mot de passe, n'en a pas besoin |
+| `createGame` | `{ title, durationMinutes, maxPlayers?, scenarioId? }` | `{ gameId, joinCode }` | Crée une partie en attente, menée par l'utilisateur, avec un code libre ; depuis un scénario de l'utilisateur, avec une copie de ses missions et de son intro. Titre de 3 à 40 caractères, durée de 15 à 180 minutes par pas de 5, maximum de 2 à 20 joueurs ou aucun (20 au plus). 5 parties menées à la fois au plus |
+| `joinGame` | `{ code }` | `{ gameId }` | Fait entrer l'utilisateur dans la partie en attente d'un code, tapé sans souci de casse ni d'espaces. Rappelée par un membre, ou par le maître du jeu, elle rend la partie sans rien changer. 10 codes inconnus en 10 minutes bloquent l'utilisateur jusqu'à la fin de la fenêtre |
+| `leaveGame` | `{ gameId }` | `{ left: true }` | Fait quitter une partie à un joueur. Une partie supprimée ou déjà quittée n'est pas une erreur |
+| `kickPlayer` | `{ gameId, playerId }` | `{ kicked: true }` | Exclut un joueur, pour le maître du jeu : il quitte la partie et son code ne le laisse plus entrer |
+| `cancelGame` | `{ gameId }` | `{ cancelled: true }` | Supprime la partie pour tous, pour le maître du jeu, et libère son code, quel que soit son état (une partie terminée aussi). Une partie déjà supprimée n'est pas une erreur |
+| `startGame` | `{ gameId }` | `{ status, remainingMs }` | Lance une partie en attente, pour le maître du jeu, même sans joueur : le minuteur part de la durée, la partie ne prend plus personne, et l'intro de son scénario devient lisible par ses membres. Rappelée, elle laisse une partie lancée telle quelle |
+| `pauseGame` | `{ gameId }` | `{ status, remainingMs }` | Met en pause une partie qui tourne, pour le maître du jeu, en gardant le temps qui reste. Sans effet sur une partie en pause ou terminée |
+| `resumeGame` | `{ gameId }` | `{ status, remainingMs }` | Relance une partie en pause, pour le maître du jeu, du temps qui lui restait. Sans effet sur une partie qui tourne ou terminée |
+| `addTime` | `{ gameId, minutes, addedMinutes }` | `{ addedMinutes, remainingMs }` | Ajoute de 1 à 60 minutes à une partie lancée, 180 en tout, pour le maître du jeu. `addedMinutes` est ce que l'app voyait déjà ajouté : un appel renvoyé après une réponse perdue le trouve changé, et n'ajoute rien une seconde fois |
+| `endGame` | `{ gameId }` | `{ status, remainingMs }` | Termine une partie lancée, pour le maître du jeu (`ENDED_BY_MASTER`) ; une partie dont le temps était écoulé reste terminée sur le temps. Sans effet sur une partie terminée |
+| `expireGame` | `{ gameId }` | `{ status, remainingMs }` | Pour tout membre : termine une partie dont le temps est écoulé, à l'heure du serveur. Une partie qui n'en est pas là reste telle quelle, et la réponse dit le temps qui lui reste |
+| `getServerTime` | aucune | `{ nowMs }` | L'heure du serveur, d'où l'app estime l'écart avec l'horloge de l'appareil |
+| `saveScenario` | `{ scenarioId, title, durationMinutes, intro }` | `{ scenarioId }` | Crée ou modifie un scénario de l'utilisateur, l'identifiant choisi par l'app ; le titre et la durée sont ceux d'une partie, l'intro a 3 000 caractères au plus. 10 scénarios par utilisateur, les expirés à part. Le garde 48 h de plus |
+| `deleteScenario` | `{ scenarioId }` | `{ deleted: true }` | Supprime un scénario de l'utilisateur ; les parties créées depuis lui gardent leur copie. Un scénario déjà absent, ou d'un autre, n'est pas une erreur et reste tel quel |
+| `saveScenarioMission` | `{ scenarioId, missionId, title, statement, type, answers, trigger, isFinal }` | `{ missionId }` | Crée ou modifie une mission d'un scénario, vérifiée comme celle d'une partie ; une nouvelle va à la fin ; 30 au plus. Le garde 48 h de plus |
+| `reserveScenarioHintImage` | `{ scenarioId, hintId }` | `{ hintId }` | Réserve l'identifiant d'un indice image d'un scénario de l'utilisateur, avant l'envoi de son image ; compté dans les 20. Le garde 48 h de plus |
+| `saveScenarioHint` | `{ scenarioId, hintId, text, hasImage }` | `{ hintId }` | Ajoute un indice préparé à la fin d'un scénario de l'utilisateur (un texte, ou l'image réservée et envoyée avec une légende qui peut être vide), ou change son texte. 20 au plus. Le garde 48 h de plus |
+| `deleteScenarioHint` | `{ scenarioId, hintId }` | `{ deleted: true }` | Retire un indice préparé et son image ; les parties déjà créées gardent leur copie. Le garde 48 h de plus |
+| `sendPreparedHint` | `{ gameId, hintId }` | `{ hintId }` | Envoie en un geste un indice préparé d'une partie lancée, en cours ou en pause, pour le maître du jeu : l'indice garde son identifiant (renvoyé, il n'est envoyé qu'une fois), son image devient lisible par les membres. Compté dans les 100 indices |
+| `cleanScenarioFiles` | (déclenchée par la suppression d'un scénario) | — | Supprime les images du scénario |
+| `deleteScenarioMission` | `{ scenarioId, missionId }` | `{ deleted: true }` | Supprime une mission d'un scénario ; celles qui la suivaient passent en déblocage manuel. Le garde 48 h de plus |
+| `saveMission` | `{ gameId, missionId, title, statement, type, answers, trigger, isFinal }` | `{ missionId }` | Crée ou modifie une mission, pour le maître du jeu, en attente comme en jeu. L'app choisit l'identifiant : une création renvoyée ne crée rien deux fois. Titre de 1 à 60 caractères, énoncé de 1000 au plus, de 1 à 10 réponses (un code de 3 à 6 chiffres, tous de même longueur ; un texte de 100 caractères au plus) ; une mission en suit une autre de la partie, jamais elle-même, même par d'autres ; un déclencheur du chat a de 1 à 10 mots-clés de 50 caractères au plus. 30 missions par partie |
+| `deleteMission` | `{ gameId, missionId }` | `{ deleted: true }` | Supprime une mission, pour le maître du jeu ; celles qui la suivaient passent en déblocage manuel. Une mission déjà supprimée n'est pas une erreur |
+| `unlockMission` | `{ gameId, missionId }` | `{ unlocked: true }` | Débloque une mission d'une partie lancée, pour le maître du jeu. Sans effet sur une mission déjà débloquée |
+| `validateMission` | `{ gameId, missionId }` | `{ validated: true }` | Résout une mission d'une partie lancée à la place des joueurs, pour le maître du jeu, avec ce qui en découle (déblocages, victoire) |
+| `detectChatKeywords` | (déclenchée par un message du chat) | — | Débloque les missions dont un joueur vient d'écrire un mot-clé, partie en cours (voir plus haut) |
+| `reserveHintImage` | `{ gameId, hintId }` | `{ hintId }` | Réserve l'identifiant d'un indice image, pour le maître du jeu d'une partie lancée, avant l'envoi de son image dans Storage ; compté dans les 100 indices. Rappelée, la réservation reste |
+| `sendHint` | `{ gameId, hintId, text, hasImage }` | `{ hintId }` | Envoie un indice aux joueurs d'une partie lancée, en cours ou en pause, pour le maître du jeu : un texte de 1 à 1 000 caractères, ses lignes gardées, ou (`hasImage`) l'image déjà envoyée sous son identifiant réservé, avec une légende qui peut être vide. Le chemin de l'image vient des identifiants, jamais du client ; l'image doit être dans Storage, un JPEG de 3 Mo au plus. L'app choisit l'identifiant : un envoi renvoyé n'envoie rien deux fois. 100 indices par partie |
+| `deleteHint` | `{ gameId, hintId }` | `{ deleted: true }` | Retire un indice envoyé par erreur, et son image, pour le maître du jeu, quel que soit l'état de la partie. Un indice déjà retiré n'est pas une erreur |
+| `submitAnswer` | `{ gameId, missionId, answer }` | `{ correct }` | La réponse d'un membre à une mission débloquée d'une partie qui tourne : juste, elle résout la mission ; fausse, elle compte dans les 10 de la minute. Une mission déjà résolue répond juste. 200 caractères au plus |
+
+Une fonction planifiée, `deleteStaleGames`, supprime toutes les heures les parties encore en attente
+24 h après leur création, et les parties lancées sans changement depuis 24 h (une partie terminée,
+24 h après sa fin), avec leurs codes. Une partie terminée ne compte plus dans les 5 parties menées à
+la fois.
+
+Aucune fonction n'a encore d'instance gardée chaude (`minInstances`). Créer ou rejoindre une partie
+se fait avant de jouer ; les fonctions du minuteur, au lot 7a, sont appelées par le maître du jeu
+(lancer, pause, temps ajouté, fin) ou en tâche de fond par l'app (`expireGame`, `getServerTime`,
+dont l'estimation écarte une réponse lente). Décidé avec l'utilisateur au lot 8 : aucune instance
+chaude pour l'instant, la latence de la validation des réponses se mesurera sur un vrai téléphone
+après le déploiement.
+
+Un pseudo est nettoyé avant d'être gardé (espaces au bord retirés, espaces intérieurs réduits à un,
+forme Unicode composée), puis doit faire de 3 à 20 caractères : lettres de toutes les langues,
+chiffres, espaces, `_`, `-` et `.` entre eux.
+
+### Erreurs
+
+Une callable refuse avec un code HTTPS et une raison stable dans `details.reason`. L'app traduit la
+raison en exception typée (voir [ADR-0005](../adr/0005-le-contrat-des-callables.md)).
+
+| Raison | Code | Quand |
+|---|---|---|
+| `UNAUTHENTICATED` | `unauthenticated` | Aucun utilisateur connecté, ou son compte supprimé (`ensureProfile`) |
+| `INVALID_REQUEST` | `invalid-argument` | Les données de l'appel ne sont pas un objet |
+| `USERNAME_INVALID` | `invalid-argument` | Pseudo trop court, trop long, ou avec un caractère refusé |
+| `AVATAR_INVALID` | `invalid-argument` | Avatar hors de 1 à 50, ou pas un entier |
+| `NOTHING_TO_UPDATE` | `invalid-argument` | `updateProfile` sans pseudo ni avatar |
+| `PROFILE_NOT_FOUND` | `not-found` | `updateProfile`, `createGame` ou `joinGame` avant `ensureProfile` |
+| `RECENT_SIGN_IN_REQUIRED` | `failed-precondition` | `deleteAccount` d'un membre connecté depuis plus de 5 minutes : il se reconnecte, puis rappelle |
+| `GAME_TITLE_INVALID` | `invalid-argument` | Titre trop court, trop long, ou avec un caractère de contrôle |
+| `GAME_DURATION_INVALID` | `invalid-argument` | Durée hors de 15 à 180 minutes, ou pas un multiple de 5 |
+| `MAX_PLAYERS_INVALID` | `invalid-argument` | Maximum de joueurs hors de 2 à 20 |
+| `TOO_MANY_GAMES` | `resource-exhausted` | Une sixième partie menée à la fois |
+| `JOIN_CODE_INVALID` | `invalid-argument` | Un code qui ne peut pas en être un (longueur, caractère hors de l'alphabet) |
+| `TOO_MANY_ATTEMPTS` | `resource-exhausted` | Trop de codes inconnus essayés : l'utilisateur réessaie plus tard |
+| `GAME_NOT_FOUND` | `not-found` | Aucune partie n'a ce code, ou la partie a été supprimée |
+| `GAME_NOT_JOINABLE` | `failed-precondition` | La partie n'attend plus de joueurs |
+| `GAME_FULL` | `failed-precondition` | La partie a atteint son maximum de joueurs |
+| `PLAYER_EXCLUDED` | `permission-denied` | Le maître du jeu a exclu cet utilisateur de la partie |
+| `NOT_GAME_MASTER` | `permission-denied` | Exclure un joueur, annuler la partie, toucher à son minuteur, à ses missions ou à ses indices, sans en être le maître du jeu |
+| `GAME_MASTER_CANNOT_LEAVE` | `failed-precondition` | Le maître du jeu quitte sa partie : il l'annule à la place |
+| `NOT_GAME_MEMBER` | `permission-denied` | `expireGame` ou `submitAnswer` par un utilisateur qui n'est pas membre de la partie (un joueur exclu) |
+| `GAME_NOT_STARTED` | `failed-precondition` | Pause, reprise, temps ajouté, fin, déblocage, validation, réponse ou indice d'une partie pas encore lancée |
+| `GAME_FINISHED` | `failed-precondition` | Temps ajouté, mission, réponse ou indice dans une partie terminée, ou dont le temps vient de s'écouler |
+| `ADDED_TIME_INVALID` | `invalid-argument` | Moins de 1 ou plus de 60 minutes à la fois, ou plus de 180 en tout |
+| `GAME_PAUSED` | `failed-precondition` | Une réponse à une mission d'une partie en pause |
+| `MISSION_INVALID` | `invalid-argument` | Une mission mal écrite : titre, énoncé, type, réponses, déclencheur (un cercle ou des mots-clés compris) ou `isFinal` |
+| `MISSION_NOT_FOUND` | `not-found` | Aucune mission n'a cet identifiant ; pour une réponse, aucune mission que voient les joueurs |
+| `TOO_MANY_MISSIONS` | `resource-exhausted` | Une trente et unième mission dans la partie |
+| `TOO_MANY_ANSWERS` | `resource-exhausted` | Plus de 10 réponses en une minute à une mission : les joueurs réessaient plus tard |
+| `HINT_INVALID` | `invalid-argument` | Un indice vide, ou de plus de 1 000 caractères |
+| `TOO_MANY_HINTS` | `resource-exhausted` | Un cent unième indice dans la partie, réservé ou envoyé |
+| `HINT_NOT_FOUND` | `not-found` | Aucun indice préparé de la partie n'a cet identifiant |
+| `SCENARIO_INVALID` | `invalid-argument` | Une intro de plus de 3 000 caractères |
+| `SCENARIO_NOT_FOUND` | `not-found` | Aucun scénario de l'utilisateur n'a cet identifiant : absent, expiré, ou d'un autre |
+| `TOO_MANY_SCENARIOS` | `resource-exhausted` | Un onzième scénario gardé à la fois |
+| `HINT_IMAGE_MISSING` | `failed-precondition` | Un indice image envoyé sans réservation, ou dont l'image n'est pas dans Storage (absente, trop lourde, pas un JPEG) |
+
+### Émulateur Firebase
+
+`scripts/emulators.sh`, depuis la racine du dépôt, construit les fonctions et lance les émulateurs
+(Auth 9099, Firestore 8080, Functions 5001, Storage 9199, interface 4000) sur le projet de
+démonstration `demo-escapy`, qui n'a besoin d'aucun identifiant et ne peut pas atteindre le vrai
+projet.
+
+- **Depuis Android**, l'hôte de l'émulateur est `localhost` : le script fait
+  `adb reverse tcp:<port> tcp:<port>` pour chaque port et chaque appareil connecté. L'adresse
+  `10.0.2.2` est refusée avec `targetSdk` 37 (`FirebaseNetworkException`, alors que le port répond
+  depuis `adb shell`).
+- **En passant de l'émulateur au vrai projet**, se déconnecter d'abord : un utilisateur persisté par
+  l'émulateur est renvoyé tel quel par `signInAnonymously`, puis son jeton est refusé par le vrai
+  projet.
+- **L'app sur les émulateurs**, en debug seulement et à la demande :
+  `./gradlew :androidApp:installDebug -Pescapy.firebaseEmulator=true` sur Android, la variable
+  d'environnement `ESCAPY_FIREBASE_EMULATOR=1` sur iOS
+  (`SIMCTL_CHILD_ESCAPY_FIREBASE_EMULATOR=1 xcrun simctl launch booted fr.skyle.escapy`, ou le schéma
+  Xcode). L'app crée alors une app Firebase à part, nommée `emulator`, sur `demo-escapy` : avec ou
+  sans `private/`, sa session et son cache ne se mêlent jamais à ceux du vrai projet (voir
+  `FirebaseServices.kt`). Un build release ne le peut pas.
+- La clé API de cette app est fausse mais a le format d'une vraie : le SDK Functions d'Android
+  refuse une clé qui ne commence pas par `AIza`.
+- Un build debug Android autorise le texte en clair vers `localhost` seulement
+  (`androidApp/src/debug/res/xml/network_security_config.xml`), iOS le réseau local
+  (`NSAllowsLocalNetworking`).
+- Les e-mails envoyés par l'émulateur Auth (réinitialisation, vérification) ne partent pas : leurs
+  codes se lisent sur `http://localhost:9099/emulator/v1/projects/demo-escapy/oobCodes`.
+- Les mesures prises sur l'émulateur prouvent qu'une chaîne fonctionne ; elles ne disent rien de la
+  latence réelle.
+
+### Tests et CI
+
+`npm test`, dans `firebase/functions`, construit les fonctions, lance les émulateurs, exécute les
+tests (vitest, `functions/test/`) et arrête les émulateurs. `npm run test:aside` fait de même sur des
+émulateurs à part (ports 1xxxx, `firebase.aside.json`), sans vider ceux où tourne l'app. La CI le lance dans un job à part
+(`backend`, sur Ubuntu, Node 24 et Java 17), à chaque pull request.
+
+### Déploiement
+
+Jamais depuis la CI, et seulement avec `--project prod`. Tant que l'app n'est pas publiée, le
+backend se déploie librement depuis `develop` à jour ; après la publication, seulement à la demande
+de l'utilisateur (voir [firebase/CLAUDE.md](../../firebase/CLAUDE.md)). Dernier déploiement : le
+2026-11-30, tout le backend des lots 1 à 10.

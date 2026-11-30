@@ -1,0 +1,171 @@
+package fr.skyle.escapy.data.repository.scenario
+
+import dev.gitlive.firebase.firestore.Direction
+import dev.gitlive.firebase.firestore.DocumentSnapshot
+import dev.gitlive.firebase.firestore.toMilliseconds
+import fr.skyle.escapy.data.document.ScenarioDocument
+import fr.skyle.escapy.data.document.ScenarioMissionDocument
+import fr.skyle.escapy.data.exception.FirebaseUnavailableException
+import fr.skyle.escapy.data.exception.functionCall
+import fr.skyle.escapy.data.exception.withFirestoreErrors
+import fr.skyle.escapy.data.firebase.FirebaseProvider
+import fr.skyle.escapy.data.firebase.FirebaseServices
+import fr.skyle.escapy.data.function.SaveScenarioMissionRequest
+import fr.skyle.escapy.data.function.SaveScenarioRequest
+import fr.skyle.escapy.data.function.ScenarioMissionRequest
+import fr.skyle.escapy.data.function.ScenarioRequest
+import fr.skyle.escapy.data.function.SaveScenarioHintRequest
+import fr.skyle.escapy.data.function.ScenarioHintRequest
+import fr.skyle.escapy.data.model.StoredPreparedHint
+import fr.skyle.escapy.data.repository.hint.uploadJpeg
+import fr.skyle.escapy.data.function.TriggerRequest
+import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredScenario
+import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+internal class ScenarioRepositoryImpl(
+    private val firebaseProvider: FirebaseProvider,
+) : ScenarioRepository {
+
+    private fun services(): FirebaseServices =
+        firebaseProvider.services() ?: throw FirebaseUnavailableException()
+
+    private fun scenarios() = services().firestore.collection(SCENARIOS)
+
+    override fun watchScenarios(ownerId: String): Flow<List<StoredScenario>> =
+        // The owner in the query: the rules let a user list their own scenarios only
+        scenarios()
+            .where { OWNER_ID equalTo ownerId }
+            .orderBy(EXPIRES_AT, Direction.DESCENDING)
+            .snapshots
+            .map { snapshot -> snapshot.documents.map { document -> document.toStoredScenario() } }
+            .distinctUntilChanged()
+            .withFirestoreErrors()
+
+    override fun watchScenario(scenarioId: String): Flow<StoredScenario?> =
+        scenarios().document(scenarioId).snapshots
+            .map { snapshot -> if (snapshot.exists) snapshot.toStoredScenario() else null }
+            .distinctUntilChanged()
+            .withFirestoreErrors()
+
+    override suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String) {
+        val callable = services().functions.httpsCallable(SAVE_SCENARIO)
+        val request = SaveScenarioRequest(scenarioId = scenarioId, title = title, durationMinutes = durationMinutes, intro = intro)
+        functionCall { callable.invoke(request) }
+    }
+
+    override suspend fun deleteScenario(scenarioId: String) {
+        val callable = services().functions.httpsCallable(DELETE_SCENARIO)
+        functionCall { callable.invoke(ScenarioRequest(scenarioId = scenarioId)) }
+    }
+
+    override suspend fun saveScenarioMission(
+        scenarioId: String,
+        missionId: String,
+        title: String,
+        statement: String,
+        type: String,
+        answers: List<String>,
+        triggerType: String,
+        triggerMissionId: String?,
+        triggerKeywords: List<String>,
+        isFinal: Boolean,
+    ) {
+        val callable = services().functions.httpsCallable(SAVE_SCENARIO_MISSION)
+        val request = SaveScenarioMissionRequest(
+            scenarioId = scenarioId,
+            missionId = missionId,
+            title = title,
+            statement = statement,
+            type = type,
+            answers = answers,
+            trigger = TriggerRequest(
+                type = triggerType,
+                missionId = triggerMissionId,
+                keywords = triggerKeywords.takeIf { keywords -> keywords.isNotEmpty() },
+            ),
+            isFinal = isFinal,
+        )
+        functionCall { callable.invoke(request) }
+    }
+
+    override suspend fun reserveScenarioHintImage(scenarioId: String, hintId: String) {
+        val callable = services().functions.httpsCallable(RESERVE_SCENARIO_HINT_IMAGE)
+        functionCall { callable.invoke(ScenarioHintRequest(scenarioId = scenarioId, hintId = hintId)) }
+    }
+
+    override fun uploadScenarioHintImage(scenarioId: String, hintId: String, jpeg: ByteArray): Flow<Float?> =
+        services().storage.reference("$SCENARIOS/$scenarioId/$HINTS/$hintId$JPEG_EXTENSION").uploadJpeg(jpeg = jpeg)
+
+    override suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean) {
+        val callable = services().functions.httpsCallable(SAVE_SCENARIO_HINT)
+        functionCall { callable.invoke(SaveScenarioHintRequest(scenarioId = scenarioId, hintId = hintId, text = text, hasImage = hasImage)) }
+    }
+
+    override suspend fun deleteScenarioHint(scenarioId: String, hintId: String) {
+        val callable = services().functions.httpsCallable(DELETE_SCENARIO_HINT)
+        functionCall { callable.invoke(ScenarioHintRequest(scenarioId = scenarioId, hintId = hintId)) }
+    }
+
+    override suspend fun deleteScenarioMission(scenarioId: String, missionId: String) {
+        val callable = services().functions.httpsCallable(DELETE_SCENARIO_MISSION)
+        functionCall { callable.invoke(ScenarioMissionRequest(scenarioId = scenarioId, missionId = missionId)) }
+    }
+
+    private companion object {
+        const val OWNER_ID = "ownerId"
+        const val EXPIRES_AT = "expiresAt"
+        const val SAVE_SCENARIO = "saveScenario"
+        const val DELETE_SCENARIO = "deleteScenario"
+        const val SAVE_SCENARIO_MISSION = "saveScenarioMission"
+        const val DELETE_SCENARIO_MISSION = "deleteScenarioMission"
+        const val RESERVE_SCENARIO_HINT_IMAGE = "reserveScenarioHintImage"
+        const val SAVE_SCENARIO_HINT = "saveScenarioHint"
+        const val DELETE_SCENARIO_HINT = "deleteScenarioHint"
+    }
+}
+
+private fun DocumentSnapshot.toStoredScenario(): StoredScenario {
+    val scenario = data<ScenarioDocument>()
+    return StoredScenario(
+        id = id,
+        title = scenario.title,
+        durationMinutes = scenario.durationMinutes,
+        intro = scenario.intro,
+        missions = scenario.missions.map { mission -> mission.toStoredMission() },
+        hints = scenario.hints.map { hint ->
+            StoredPreparedHint(
+                id = hint.id,
+                text = hint.text,
+                imagePath = if (hint.hasImage) "$SCENARIOS/$id/$HINTS/${hint.id}$JPEG_EXTENSION" else null,
+                isSent = false,
+            )
+        },
+        expiresAtMs = scenario.expiresAt?.toMilliseconds()?.toLong(),
+    )
+}
+
+// A mission of a scenario reads as the locked mission of a game, for its owner, who sees everything
+private fun ScenarioMissionDocument.toStoredMission(): StoredMission =
+    StoredMission(
+        id = id,
+        title = title,
+        statement = statement,
+        type = type,
+        codeLength = codeLength,
+        isFinal = isFinal,
+        state = "LOCKED",
+        solverId = null,
+        solverUsername = null,
+        answers = answers,
+        triggerType = trigger.type,
+        triggerMissionId = trigger.missionId,
+        triggerKeywords = trigger.keywords,
+    )
+
+private const val SCENARIOS = "scenarios"
+private const val HINTS = "hints"
+private const val JPEG_EXTENSION = ".jpg"

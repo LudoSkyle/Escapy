@@ -1,0 +1,157 @@
+## Code propre à chaque plateforme
+
+Toute l'UI est commune (voir [ADR-0002](../adr/0002-ui-commune-en-compose-multiplatform.md)), et
+Firebase aussi, par GitLive ([ADR-0003](../adr/0003-firebase-en-kotlin-commun-avec-gitlive.md)). Ce
+document dit où et comment écrire ce qui ne peut pas l'être.
+
+### Ce qui diffère aujourd'hui
+
+| Quoi | Android | iOS |
+|---|---|---|
+| Démarrage de Firebase | Automatique, par le plugin Google Services, appliqué seulement avec le fichier Firebase | `startFirebase()` (`shared/iosMain/.../firebase/FirebaseStarter.kt`), appelé par l'app SwiftUI avant Koin ; ne fait rien si `GoogleService-Info.plist` n'est pas dans l'app |
+| Firebase a-t-il démarré ? | `platformDataModule` : `Firebase.apps(context).isNotEmpty()` | `platformDataModule` : `Firebase.apps().isNotEmpty()` |
+| Démarrage de Koin | `EscapyApplication`, avec `androidContext(...)` | `initKoin()` (`shared/iosMain/.../di/KoinInitializer.kt`), appelé `doInitKoin()` depuis Swift |
+| Affichage de `EscapyApp` | `MainActivity.setContent` | `MainViewController()` (`ComposeUIViewController`), dans `ContentView.swift` |
+| Logs et crashs | `EscapyApplication` : logcat en debug ; en release, si Firebase a démarré, `enableCrashlytics()` puis `CrashlyticsLogWriter` de Kermit (sans `enableCrashlytics()`, CrashKiOS n'envoie rien, sans erreur) | `startFirebase()` : la console en debug ; en release, `CrashlyticsLogWriter` et `setCrashlyticsUnhandledExceptionHook()` de Kermit (un crash de Kotlin arrive avec sa pile Kotlin), si Firebase a démarré |
+| Jetons de connexion Google | `rememberGoogleSignInLauncher()` : Credential Manager, qui ne donne que le jeton d'identité, avec le client web `default_web_client_id` écrit par le plugin Google Services (gardé de la réduction des ressources par `androidApp/src/main/res/raw/keep.xml`) | `rememberGoogleSignInLauncher()` : `GIDSignIn`, avec `CLIENT_ID` du fichier Firebase, qui donne aussi le jeton d'accès ; l'app transmet ses URL par `handleGoogleSignInUrl` |
+| SDK Firebase natif | Dépendances Maven de GitLive | Paquet de liaison SwiftPM (voir [iosApp/CLAUDE.md](../../iosApp/CLAUDE.md)) |
+
+`FirebaseProvider` est une `fun interface` commune, `internal` à `data` ; chaque plateforme la fournit
+dans son `platformDataModule` (`DataModule.android.kt`, `DataModule.ios.kt`) : elle seule sait
+lister et créer les apps Firebase (le `Context` sur Android). Le choix des émulateurs vient de l'hôte :
+`BuildConfig.USE_FIREBASE_EMULATOR` sur Android, la variable `ESCAPY_FIREBASE_EMULATOR` d'un binaire
+debug sur iOS, passés à `startEscapyKoin(useFirebaseEmulator = …)`.
+
+La connexion Google passe par un `expect` composable, pas par une interface fournie par Koin :
+Credential Manager a besoin de l'activité, et GoogleSignIn du contrôleur affiché au moment du clic.
+La Route obtient les jetons (`requestTokensOrNull`, un `GoogleTokens`) et les donne au ViewModel, qui
+fait la connexion Firebase et se teste sans le natif. Le SDK Firebase d'iOS refuse un identifiant
+Google sans le jeton d'accès (GitLive lève une exception avant tout appel) : `GoogleTokens` le porte,
+nul sur Android, où Credential Manager ne le donne pas et Firebase s'en passe. Sans la configuration
+Google, `isAvailable` est faux et l'écran n'affiche pas le bouton.
+
+### Avant d'écrire du code de plateforme
+
+Chercher d'abord l'API commune :
+
+- Firebase passe par GitLive, en commun, dans `data`. Une API Firebase que GitLive n'expose pas
+  s'obtient par sa propriété `android` ou `ios` (l'objet natif), dans `androidMain` ou `iosMain` de
+  `data`, derrière la même interface de Repository.
+- L'heure locale passe par `kotlin.time.Clock`, jamais par `java.util` ou `NSDate` ; l'heure d'une
+  partie vient du serveur.
+- Ouvrir une URL passe par `LocalUriHandler`, faire vibrer par `LocalHapticFeedback`, copier par
+  `LocalClipboard` : ce sont des API de Compose, communes.
+
+### Trois façons d'écrire du natif
+
+| Le besoin… | Se déclare… | Utilisé par |
+|---|---|---|
+| passe par une API de Compose (lien, vibration, presse-papiers) | rien à déclarer : `LocalUriHandler`, `LocalHapticFeedback`, `LocalClipboard` | la `Route`, en réaction à un clic ou à un event du ViewModel |
+| est une action système sans lien avec la composition (partager le lien d'une partie, jouer un son) | une **interface** en `commonMain`, une implémentation par plateforme, fournies par le module Koin de plateforme | le ViewModel, qui la reçoit par constructeur (et un fake dans ses tests) |
+| a besoin de la composition (aperçu caméra pour le QR code, demande de permission, sélecteur d'image) | une fonction `@Composable` `expect`, avec un `actual` par plateforme | l'écran, via ses composants, ou la `Route` |
+
+- Un `expect` porte sur une fonction ou une propriété, jamais sur une classe : les classes
+  `expect`/`actual` sont encore en bêta. Un état natif à exposer se décrit par une interface
+  commune, rendue par une fonction `expect`.
+- Le code de plateforme des écrans vivra dans `shared`, sous `platform/<capacité>/`
+  (`platform/camera/`, `platform/share/`…), dans le source set de sa plateforme. Le fichier d'un
+  `actual` est suffixé par sa plateforme : `DataModule.android.kt`, `DataModule.ios.kt`.
+- Le module Koin de plateforme est un `internal expect val platform<Module>Module: Module`, inclus
+  par le module commun : `platformDataModule` (Firebase) et `platformSharedModule` (l'alerte d'un
+  indice).
+
+### Règles par plateforme
+
+Android :
+
+- Une action système part du `Context` de l'application, avec `FLAG_ACTIVITY_NEW_TASK` : une
+  implémentation ne garde jamais de référence à une `Activity`.
+- Ce qui attend un résultat d'activité (permission, sélecteur d'image) passe par
+  `rememberLauncherForActivityResult`, donc par un `expect` composable.
+
+iOS :
+
+- Le contrôleur depuis lequel présenter une feuille (partage) se cherche **au moment de l'action**,
+  jamais pendant la composition.
+- Les vues natives (aperçu caméra) s'intègrent par `UIKitView`.
+- Les appels UIKit se font sur le thread principal.
+- Un `@OptIn(ExperimentalForeignApi::class)` se place au plus près de l'appel qui l'exige, pas sur
+  un fichier entier.
+- Toute API qui demande une autorisation déclare sa clé d'usage dans l'`Info.plist` de `iosApp`,
+  traduite en anglais et en français.
+- Le code natif iOS s'écrit de préférence en Kotlin, dans `iosMain`. Du Swift n'est écrit que pour
+  une API inaccessible depuis Kotlin, fourni à `shared` au démarrage derrière une interface commune.
+
+### Matrice des capacités
+
+Mécanisme visé pour chaque capacité native. Une ligne est confirmée (✅) quand son implémentation est
+livrée et vérifiée ; le tableau est mis à jour dans le même commit.
+
+| Capacité | Android | iOS | Forme | Lot |
+|---|---|---|---|---|
+| Démarrage de Firebase, seulement avec son fichier | ✅ plugin Google Services | ✅ `startFirebase()` | build + `platformDataModule` | 2 |
+| Scanner le QR code d'une partie | CameraX + ML Kit Barcode Scanning (modèle embarqué), livré ; lecture d'un vrai QR code à vérifier sur un appareil | AVFoundation (`AVCaptureMetadataOutput`), livré ; à vérifier sur un appareil | `expect` composable `QrCodeCamera` | 6 |
+| Permission caméra | ✅ `RequestPermission` | ✅ `AVCaptureDevice.requestAccess` | `expect` composable `rememberCameraPermissionState` | 6 |
+| Ouvrir l'app par le lien d'une partie | App Links | Universal Links | hôtes + route | 6 |
+| Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
+| Son et vibration à la réception d'un indice, son d'un message du chat | Son de notification (`RingtoneManager`, muet si le téléphone l'est) ; un indice ajoute deux impulsions (`Vibrator`, permission `VIBRATE`), livré | `AudioServicesPlayAlertSound` pour un indice (son et vibration, vibration seule en silencieux), `AudioServicesPlaySystemSound` pour un message, livré ; à vérifier sur un appareil | interface `GameAlert` | 9a |
+| Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
+| Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
+| Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
+| Notifications push | Firebase Messaging | Firebase Messaging, APNs | à décider | 12 |
+
+### L'alerte d'un indice ou d'un message
+
+- `GameAlert` (`platform/alert/`) fait sonner et vibrer le téléphone d'un joueur quand un indice
+  arrive (`hintReceived`), et sonner celui d'un membre quand un autre écrit dans le chat
+  (`messageReceived`), sauf quand le chat est ouvert. C'est une interface, appelée par le ViewModel
+  de l'écran de jeu, et non `LocalHapticFeedback` depuis la Route : le ViewModel écoute encore quand
+  le joueur lit le chat, la Route non, et le retour haptique de Compose est un retour au toucher,
+  trop discret pour un téléphone posé sur une table. Le bandeau « Nouvel indice » reste à la Route.
+- Les messages non lus se comptent en mémoire, depuis l'ouverture de l'écran de jeu : ceux déjà là
+  à la première lecture sont lus. L'app ne garde pas, d'une ouverture à l'autre, ce qui a été lu.
+- Un téléphone en silencieux ne sonne pas : Android joue le son comme une notification, que le mode
+  de sonnerie coupe, iOS remplace le son par la vibration.
+- Le son et la vibration ne se voient pas sur une capture : un log (`A hint arrived`) prouve l'appel
+  sur un émulateur, l'effet se vérifie sur un appareil.
+
+### L'image d'un indice
+
+- `rememberImagePicker` (`platform/image/`) ouvre la galerie ou l'appareil photo, et rend un JPEG
+  redressé, réduit à `HINT_IMAGE_MAX_SIDE` (1 600 px) sur son plus grand côté, encodé à nouveau
+  (`HINT_IMAGE_QUALITY`, 80) : réencodé depuis ses pixels, il ne garde ni le lieu de la photo ni sa
+  date. Android n'écrit aucune métadonnée ; iOS n'écrit que des champs techniques (dimensions,
+  espace colorimétrique, orientation normale). Un abandon ne dit rien ; une image illisible ou la caméra refusée rendent
+  un `ImagePickerFailure`, que le dialogue affiche.
+- Android : le Photo Picker ne demande aucune permission. L'appareil photo, si : l'app déclare
+  `CAMERA` pour le QR code, et l'application photo du système exige alors la permission accordée.
+  La photo s'écrit dans le cache (`hint_photos/`), partagée par un `FileProvider` dont l'autorité
+  suit l'identifiant de l'app (`${applicationId}.hintphotos`) : le build debug a le sien. L'image se
+  décode d'abord à une taille proche de la cible (`inSampleSize`), puis se redresse selon son
+  orientation EXIF.
+- iOS : `PHPickerViewController` ne demande aucune autorisation ; l'image se charge par ses données
+  (`public.image`, HEIC compris). `UIImagePickerController` prend la photo, après la permission de la
+  caméra (`NSCameraUsageDescription`, qui mentionne aussi la photo d'un indice). Leurs délégués sont
+  gardés par le sélecteur tant qu'ils s'affichent : UIKit ne les tient que faiblement. L'image se
+  redessine à sa taille (`UIGraphicsImageRenderer`), ce qui la redresse.
+- Les octets choisis restent dans le ViewModel, jamais dans l'état sauvegardé de la Route
+  (`rememberSaveable`), dont la taille est limitée.
+
+### La caméra du QR code
+
+- `QrCodeCamera` (`platform/camera/`) affiche l'aperçu et rend le contenu de chaque QR code lu, tant
+  que `isReading` est vrai ; il ne lit que les QR codes. Un appareil sans caméra le dit par
+  `onCameraUnavailable`.
+- Ce qui est fait d'un contenu lu revient au ViewModel de l'écran (`ScanCodeViewModel`) : la lecture
+  se met en pause avant tout appel, un contenu qui n'est pas celui d'une partie n'est jamais envoyé au
+  serveur, et un contenu refusé n'est plus envoyé tant que l'écran reste ouvert. Le serveur compte
+  les codes inconnus d'un utilisateur, et la caméra lit le même code plusieurs fois par seconde.
+- Le contenu du QR code est fabriqué et lu par `JoinCodeQr` (module `domain`) : le code de la partie
+  aujourd'hui, un lien au lot 6c. La lecture accepte déjà les deux.
+- **Caméra simulée** : le simulateur iOS n'a pas de caméra, et celle de l'émulateur Android ne montre
+  qu'une scène de synthèse. Un build debug lancé avec un contenu affiche une caméra simulée, qui lit
+  ce contenu chaque seconde : variable d'environnement `ESCAPY_SIMULATED_QR` sur iOS
+  (`SIMCTL_CHILD_ESCAPY_SIMULATED_QR=ABC234 xcrun simctl launch booted fr.skyle.escapy`), extra
+  `simulatedQr` sur Android (`adb shell am start -n fr.skyle.escapy.debug/fr.skyle.escapy.ui.MainActivity
+  --es simulatedQr ABC234`). Un build release ne les lit jamais. La lecture d'un vrai QR code ne se
+  vérifie que sur un appareil.

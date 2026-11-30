@@ -1,0 +1,5 @@
+<resources>
+    <string name="hide_password">비밀번호 숨기기</string>
+    <string name="navigate_back">뒤로</string>
+    <string name="show_password">비밀번호 보기</string>
+</resources>
