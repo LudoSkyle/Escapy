@@ -1,7 +1,6 @@
 package fr.skyle.escapy.ui.screen.play.ui
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,12 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -702,29 +696,6 @@ private fun TimerCard(
                 }
             }
         }
-    }
-}
-
-/**
- * Whether the timer is shrunk to a line: once the content scrolls, when it is long enough to scroll
- * still with the timer shrunk. Shorter, the timer would shrink, the content would fit, the scroll
- * would go back to the top and the timer would grow again, and so on.
- */
-@Stable
-private class TimerCollapse(private val scrollState: ScrollState) {
-
-    // The heights of the timer, grown and shrunk, measured as each shows: 0 until then
-    var expandedHeight by mutableIntStateOf(0)
-    var collapsedHeight by mutableIntStateOf(0)
-
-    var isCollapsed by mutableStateOf(false)
-        private set
-
-    fun update() {
-        val difference = expandedHeight - collapsedHeight
-        // How far the content would scroll with the timer grown
-        val expandedOverflow = if (isCollapsed) scrollState.maxValue + difference else scrollState.maxValue
-        isCollapsed = scrollState.value > 0 && expandedOverflow > difference
     }
 }
 
