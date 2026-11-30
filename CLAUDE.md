@@ -73,9 +73,9 @@ l'appareil photo, envoyées sur Storage (9b). Le maître du jeu prépare des sc�
 intro, missions), gardés 48 h après leur dernière modification, et crée une partie depuis l'un
 d'eux, dont l'intro s'affiche au lancement (10a) ; il y prépare des indices, texte ou image, qu'il
 envoie en un geste pendant la partie (10b). Les crashs d'une release remontent à Crashlytics (11a).
-Les écrans de jeu ont été retouchés (11b) : l'écran du maître du jeu autour des indices et du chat,
-les retours d'une réponse, les états d'erreur et d'attente, la lisibilité à grande police. La suite
-arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
+Les écrans de jeu ont été retouchés (11b, en cours) : l'écran du maître du jeu autour des indices et
+du chat, les retours d'une réponse, les états d'erreur et d'attente, la lisibilité à grande police.
+La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
 

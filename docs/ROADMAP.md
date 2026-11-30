@@ -477,10 +477,14 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           les membres d'une partie en simples rangées, sans carte ; l'intro s'ouvre sur le trou de
           serrure, en plein écran ; le lecteur d'écran dit le minuteur comme une durée ; le libellé
           d'un sélecteur pas à pas reste lisible à 200 %. Vérifié sur l'émulateur Android (API 36),
-          à 100 % et 200 %, et sur le simulateur iOS pour l'intro et la mauvaise réponse, contre les
-          émulateurs Firebase ; les vibrations, sur un vrai téléphone
+          à 100 % et 200 %, et sur le simulateur iOS pour l'intro, la mauvaise réponse, la feuille
+          d'un indice et l'image en plein écran, contre les émulateurs Firebase ; les vibrations, sur un vrai téléphone
           seulement, ne sont pas vérifiées, ni TalkBack et VoiceOver à l'écoute (les descriptions
           lues par le lecteur d'écran sont vérifiées dans l'arbre d'accessibilité)
+    - [ ] 11b, ce qui reste : le cadenas qui s'ouvre quand une mission est résolue (la signature du
+          trou de serrure) ; un relevé des cibles tactiles ; TalkBack et VoiceOver à l'écoute ; la
+          secousse d'une mauvaise réponse quand iOS réduit les animations (le texte sous la mission
+          porte déjà le sens) ; « Supprimer le scénario » en texte rouge, comme la fin d'une partie
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
