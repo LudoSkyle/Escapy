@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -153,6 +156,8 @@ fun PlayScreen(
     onReadIntroClicked: () -> Unit,
     onIntroDismissed: () -> Unit,
     answerDrafts: Map<String, String>,
+    // Brings the hints into sight, from the message that tells one arrived
+    hintsBringIntoViewRequester: BringIntoViewRequester,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
     onChatClicked: () -> Unit,
@@ -254,6 +259,7 @@ fun PlayScreen(
                             state = state,
                             uiState = uiState,
                             answerDrafts = answerDrafts,
+                            hintsBringIntoViewRequester = hintsBringIntoViewRequester,
                             onChatClicked = onChatClicked,
                             onJournalClicked = onJournalClicked,
                             onReadIntroClicked = onReadIntroClicked,
@@ -405,6 +411,7 @@ private fun PlayContent(
     state: GameState.Available,
     uiState: PlayUIState,
     answerDrafts: Map<String, String>,
+    hintsBringIntoViewRequester: BringIntoViewRequester,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
     onReadIntroClicked: () -> Unit,
@@ -514,6 +521,7 @@ private fun PlayContent(
     }
 
     HintsSection(
+        modifier = Modifier.bringIntoViewRequester(hintsBringIntoViewRequester),
         hints = uiState.hints,
         isMaster = game.isMaster,
         canSend = true,
@@ -987,6 +995,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             isDeleteDialogShown = false,
             missionToValidate = null,
             answerDrafts = emptyMap(),
+            hintsBringIntoViewRequester = remember { BringIntoViewRequester() },
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
             onChatClicked = {},

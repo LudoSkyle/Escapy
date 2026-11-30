@@ -51,6 +51,7 @@
     <string name="action_save_mission">Enregistrer la mission</string>
     <string name="action_save_scenario">Enregistrer</string>
     <string name="action_scan_qr_code">Scanner le QR code d’une partie</string>
+    <string name="action_see_hint">Voir</string>
     <string name="action_send">Envoyer</string>
     <string name="action_send_hint">Envoyer un indice</string>
     <string name="action_send_prepared_hint">Envoyer</string>
@@ -210,7 +211,7 @@
     <string name="hint_field">Indice</string>
     <string name="hint_image">Image de l’indice</string>
     <string name="hint_image_progress">Envoi de l’image… %1$s %</string>
-    <string name="hint_received">Nouvel indice !</string>
+    <string name="hint_received">Nouvel indice</string>
     <string name="hints_empty_master">Aucun indice envoyé pour l’instant.</string>
     <string name="hints_empty_player">Aucun indice pour l’instant : le maître du jeu les envoie pendant la partie.</string>
     <string name="hints_title">Indices</string>

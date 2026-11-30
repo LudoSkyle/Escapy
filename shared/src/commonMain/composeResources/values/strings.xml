@@ -51,6 +51,7 @@
     <string name="action_save_mission">Save the mission</string>
     <string name="action_save_scenario">Save</string>
     <string name="action_scan_qr_code">Scan the QR code of a game</string>
+    <string name="action_see_hint">See</string>
     <string name="action_send">Send</string>
     <string name="action_send_hint">Send a hint</string>
     <string name="action_send_prepared_hint">Send</string>
@@ -211,7 +212,7 @@
     <string name="hint_field">Hint</string>
     <string name="hint_image">Image of the hint</string>
     <string name="hint_image_progress">Sending the image… %1$s%</string>
-    <string name="hint_received">New hint!</string>
+    <string name="hint_received">New hint</string>
     <string name="hints_empty_master">No hint sent yet.</string>
     <string name="hints_empty_player">No hint yet: the game master sends them during the game.</string>
     <string name="hints_title">Hints</string>
