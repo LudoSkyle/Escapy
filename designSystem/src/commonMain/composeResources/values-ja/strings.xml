@@ -1,0 +1,5 @@
+<resources>
+    <string name="hide_password">パスワードを隠す</string>
+    <string name="navigate_back">戻る</string>
+    <string name="show_password">パスワードを表示</string>
+</resources>

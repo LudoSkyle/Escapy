@@ -1,0 +1,5 @@
+<resources>
+    <string name="hide_password">Wachtwoord verbergen</string>
+    <string name="navigate_back">Terug</string>
+    <string name="show_password">Wachtwoord tonen</string>
+</resources>

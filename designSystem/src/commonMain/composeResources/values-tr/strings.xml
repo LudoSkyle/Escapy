@@ -1,0 +1,5 @@
+<resources>
+    <string name="hide_password">Şifreyi gizle</string>
+    <string name="navigate_back">Geri</string>
+    <string name="show_password">Şifreyi göster</string>
+</resources>

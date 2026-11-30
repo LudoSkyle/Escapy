@@ -1,0 +1,2 @@
+/* El motivo que iOS muestra al pedir acceso a la cámara */
+"NSCameraUsageDescription" = "Escapy usa la cámara para leer el código QR de una partida y para tomar la foto de una pista.";

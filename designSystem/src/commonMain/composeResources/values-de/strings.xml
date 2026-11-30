@@ -1,0 +1,5 @@
+<resources>
+    <string name="hide_password">Passwort verbergen</string>
+    <string name="navigate_back">Zurück</string>
+    <string name="show_password">Passwort anzeigen</string>
+</resources>
