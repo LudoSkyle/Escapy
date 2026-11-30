@@ -458,9 +458,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           démarrage reste à sa place pendant le chargement de la session, une attente sous lui après
           une seconde ; un texte par rôle (l'aperçu du chat vide pour le maître du jeu, l'aide du code
           en salle d'attente pour un joueur) ; « Nouvel indice » mène aux indices par son action
-          « Voir » ; l'heure d'un indice à la minute. Vérifié sur l'émulateur Android (API 36) et le
-          simulateur iOS contre les émulateurs Firebase ; l'erreur de lecture de l'accueil, que les
-          émulateurs ne provoquent pas, par les tests seulement
+          « Voir » ; l'heure d'un indice à la minute. Vérifié sur l'émulateur Android (API 36) contre
+          les émulateurs Firebase, et sur le simulateur iOS pour le démarrage et l'aperçu du chat du
+          maître du jeu ; l'erreur de lecture de l'accueil, que les émulateurs ne provoquent pas, par
+          les tests seulement
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
