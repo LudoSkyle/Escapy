@@ -164,7 +164,8 @@ private fun PreparedHintCard(
                         modifier = Modifier.fillMaxWidth(),
                         text = stringResource(Res.string.action_send_prepared_hint),
                         onClick = onSendClicked,
-                        style = ESButtonDefaults.Style.PRIMARY,
+                        // Outlined, one per hint: the accent stays for the main action of the screen
+                        style = ESButtonDefaults.Style.SECONDARY,
                         size = ESButtonDefaults.Size.MEDIUM,
                         isLoading = isActing,
                     )
