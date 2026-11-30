@@ -9,26 +9,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
+import fr.skyle.escapy.platform.image.ImagePickerFailure
+import fr.skyle.escapy.platform.image.rememberImagePicker
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_see_hint
 import fr.skyle.escapy.resources.error_camera_denied
 import fr.skyle.escapy.resources.error_image_unreadable
 import fr.skyle.escapy.resources.hint_received
-import fr.skyle.escapy.platform.image.ImagePickerFailure
-import fr.skyle.escapy.platform.image.rememberImagePicker
 import fr.skyle.escapy.resources.mission_answer_right
-import fr.skyle.escapy.resources.mission_answer_wrong
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
 import fr.skyle.escapy.ui.core.event.ObserveEvents
+import fr.skyle.escapy.ui.core.mission.WrongAnswer
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayEvent
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import kotlinx.coroutines.launch
 
 /** The minutes the add-time dialog offers first. */
 private const val DEFAULT_MINUTES_TO_ADD = 5
@@ -69,8 +71,10 @@ fun PlayRoute(
     )
     // What each player typed or turned for each mission, until answered right
     val answerDrafts = remember { mutableStateMapOf<String, String>() }
+    // The last wrong answer, told under its mission until the answer changes
+    var wrongAnswer by remember { mutableStateOf<WrongAnswer?>(null) }
+    val hapticFeedback = LocalHapticFeedback.current
     val rightAnswerMessage = stringResource(Res.string.mission_answer_right)
-    val wrongAnswerMessage = stringResource(Res.string.mission_answer_wrong)
     val hintReceivedMessage = stringResource(Res.string.hint_received)
     val seeHintLabel = stringResource(Res.string.action_see_hint)
     // The hints, brought into sight from the message that tells one arrived
@@ -105,10 +109,16 @@ fun PlayRoute(
             }
             PlayEvent.ActionFinished -> closeDialogs()
             is PlayEvent.ShowError -> snackbarState.show(message = errorMessages.getValue(event.error))
-            is PlayEvent.AnswerChecked -> {
-                // A wrong answer stays, to be corrected; a right one is done with
-                if (event.isCorrect) answerDrafts.remove(event.missionId)
-                snackbarState.show(message = if (event.isCorrect) rightAnswerMessage else wrongAnswerMessage)
+            is PlayEvent.AnswerChecked -> if (event.isCorrect) {
+                // A right answer is done with: its mission shows solved
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                answerDrafts.remove(event.missionId)
+                if (wrongAnswer?.missionId == event.missionId) wrongAnswer = null
+                snackbarState.show(message = rightAnswerMessage)
+            } else {
+                // A wrong answer stays, to be corrected, and is told under its mission
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.Reject)
+                wrongAnswer = WrongAnswer(missionId = event.missionId, attempt = (wrongAnswer?.attempt ?: 0) + 1)
             }
             // The phone already rang and vibrated, from the ViewModel. The message stays longer, for its
             // action: shown apart, so that the events after it are not held meanwhile
@@ -159,7 +169,11 @@ fun PlayRoute(
         onBackClicked = navigateBack,
         onChatClicked = navigateToChat,
         onJournalClicked = navigateToJournal,
-        onAnswerChanged = { missionId, answer -> answerDrafts[missionId] = answer },
+        onAnswerChanged = { missionId, answer ->
+            answerDrafts[missionId] = answer
+            if (wrongAnswer?.missionId == missionId) wrongAnswer = null
+        },
+        wrongAnswer = wrongAnswer,
         onAnswerSubmitted = viewModel::onAnswerSubmitted,
         onAddMissionClicked = { navigateToEditMission(null) },
         onMissionClicked = { missionId -> navigateToEditMission(missionId) },

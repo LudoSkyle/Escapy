@@ -1,7 +1,11 @@
 package fr.skyle.escapy.ui.core.mission
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,9 +13,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
@@ -32,6 +44,7 @@ import fr.skyle.escapy.resources.action_submit_answer
 import fr.skyle.escapy.resources.action_unlock
 import fr.skyle.escapy.resources.action_validate
 import fr.skyle.escapy.resources.mission_answer_field
+import fr.skyle.escapy.resources.mission_answer_wrong
 import fr.skyle.escapy.resources.mission_final
 import fr.skyle.escapy.resources.mission_state_active
 import fr.skyle.escapy.resources.mission_state_locked
@@ -63,6 +76,8 @@ fun MissionsSection(
     onUnlockClicked: (missionId: String) -> Unit,
     onValidateClicked: (missionId: String) -> Unit,
     modifier: Modifier = Modifier,
+    // The last wrong answer of the player, told under its mission until the answer changes
+    wrongAnswer: WrongAnswer? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         ESText(
@@ -100,6 +115,7 @@ fun MissionsSection(
                             mission = mission,
                             answer = answerDrafts[mission.id].orEmpty(),
                             isAnswering = answeringMissionId == mission.id,
+                            wrongAttempt = wrongAnswer?.takeIf { wrong -> wrong.missionId == mission.id }?.attempt,
                             onAnswerChanged = { answer -> onAnswerChanged(mission.id, answer) },
                             onAnswerSubmitted = { answer -> onAnswerSubmitted(mission.id, answer) },
                         )
@@ -195,11 +211,23 @@ private fun PlayerMissionCard(
     mission: Mission,
     answer: String,
     isAnswering: Boolean,
+    // Raised by each wrong answer to this mission, null once the answer changes
+    wrongAttempt: Int?,
     onAnswerChanged: (String) -> Unit,
     onAnswerSubmitted: (String) -> Unit,
 ) {
     // A code shows its wheels at 0 until turned: that is the answer then
     val shownAnswer = if (mission.type == MissionType.CODE) answer.padEnd(mission.codeLength ?: 0, '0') else answer
+    // The lock, or the field, shakes its head at a wrong answer; the text under the button says it
+    // when the animations are off
+    val shake = remember { Animatable(0f) }
+    val shakeDistance = with(LocalDensity.current) { ESTheme.spacing.xs.toPx() }
+    LaunchedEffect(wrongAttempt) {
+        if (wrongAttempt != null) {
+            shake.snapTo(0f)
+            shake.animateTo(targetValue = 0f, animationSpec = wrongAnswerShake(distance = shakeDistance))
+        }
+    }
     ESCard(
         modifier = Modifier.fillMaxWidth(),
         style = ESCardDefaults.Style.STANDARD,
@@ -231,24 +259,26 @@ private fun PlayerMissionCard(
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
-            when (mission.type) {
-                MissionType.CODE -> CombinationLock(
-                    digits = shownAnswer,
-                    length = mission.codeLength ?: shownAnswer.length.coerceAtLeast(1),
-                    onDigitsChange = onAnswerChanged,
-                    isEnabled = !isAnswering,
-                )
-                MissionType.TEXT -> ESTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = answer,
-                    onValueChange = onAnswerChanged,
-                    label = stringResource(Res.string.mission_answer_field),
-                    kind = ESTextFieldDefaults.Kind.TEXT,
-                    style = ESTextFieldDefaults.Style.STANDARD,
-                    isEnabled = !isAnswering,
-                    imeAction = ImeAction.Send,
-                    onImeAction = { onAnswerSubmitted(shownAnswer) },
-                )
+            Box(modifier = Modifier.graphicsLayer { translationX = shake.value }) {
+                when (mission.type) {
+                    MissionType.CODE -> CombinationLock(
+                        digits = shownAnswer,
+                        length = mission.codeLength ?: shownAnswer.length.coerceAtLeast(1),
+                        onDigitsChange = onAnswerChanged,
+                        isEnabled = !isAnswering,
+                    )
+                    MissionType.TEXT -> ESTextField(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = answer,
+                        onValueChange = onAnswerChanged,
+                        label = stringResource(Res.string.mission_answer_field),
+                        kind = ESTextFieldDefaults.Kind.TEXT,
+                        style = ESTextFieldDefaults.Style.STANDARD,
+                        isEnabled = !isAnswering,
+                        imeAction = ImeAction.Send,
+                        onImeAction = { onAnswerSubmitted(shownAnswer) },
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.s))
@@ -262,9 +292,45 @@ private fun PlayerMissionCard(
                 isEnabled = mission.type == MissionType.CODE || answer.isNotBlank(),
                 isLoading = isAnswering,
             )
+
+            if (wrongAttempt != null) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+                ESText(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // Told by a screen reader as soon as the answer comes back wrong
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                    text = stringResource(Res.string.mission_answer_wrong),
+                    style = ESTheme.typography.bodySmall,
+                    color = ESTheme.colors.error,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }
+
+/**
+ * Three quick swings around the place of the lock, of [distance] at most, shorter each time: a head
+ * shaken at a wrong answer. Rare enough in a game to be noticed, short enough not to delay the next
+ * try.
+ */
+private fun wrongAnswerShake(distance: Float): AnimationSpec<Float> =
+    keyframes {
+        durationMillis = WRONG_ANSWER_SHAKE_MILLIS
+        -distance at WRONG_ANSWER_SHAKE_MILLIS / 6
+        distance at WRONG_ANSWER_SHAKE_MILLIS * 2 / 6
+        -distance * 2 / 3 at WRONG_ANSWER_SHAKE_MILLIS * 3 / 6
+        distance * 2 / 3 at WRONG_ANSWER_SHAKE_MILLIS * 4 / 6
+        -distance / 3 at WRONG_ANSWER_SHAKE_MILLIS * 5 / 6
+    }
+
+// Under the 400 ms where a feedback starts to feel slow
+private const val WRONG_ANSWER_SHAKE_MILLIS = 360
+
+/** A wrong answer of the player to a mission; [attempt] tells two wrong answers in a row apart. */
+data class WrongAnswer(val missionId: String, val attempt: Int)
 
 @Preview
 @Composable
