@@ -2,7 +2,10 @@ package fr.skyle.escapy.ui.core.mission
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,10 +15,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -25,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
@@ -44,6 +52,7 @@ import fr.skyle.escapy.resources.action_add_mission
 import fr.skyle.escapy.resources.action_submit_answer
 import fr.skyle.escapy.resources.action_unlock
 import fr.skyle.escapy.resources.action_validate
+import fr.skyle.escapy.resources.logo_keyhole
 import fr.skyle.escapy.resources.mission_answer_field
 import fr.skyle.escapy.resources.mission_answer_wrong
 import fr.skyle.escapy.resources.mission_final
@@ -54,6 +63,7 @@ import fr.skyle.escapy.resources.missions_empty_master
 import fr.skyle.escapy.resources.missions_empty_player
 import fr.skyle.escapy.resources.missions_title
 import fr.skyle.escapy.resources.waiting_room_you
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -219,6 +229,8 @@ private fun PlayerMissionCard(
 ) {
     // A code shows its wheels at 0 until turned: that is the answer then
     val shownAnswer = if (mission.type == MissionType.CODE) answer.padEnd(mission.codeLength ?: 0, '0') else answer
+    // Solved while the player looks: its keyhole opens, which a mission solved before does not
+    val wasSolvedWhenShown = remember(mission.id) { mission.state == MissionState.SOLVED }
     // The lock, or the field, shakes its head at a wrong answer; the text under the button says it
     // when the animations are off, or less motion is asked
     val shake = remember { Animatable(0f) }
@@ -245,11 +257,20 @@ private fun PlayerMissionCard(
             }
 
             if (mission.state == MissionState.SOLVED) {
-                ESText(
-                    text = stringResource(Res.string.mission_state_solved_by, solverName(mission)),
-                    style = ESTheme.typography.bodySmall,
-                    color = ESTheme.colors.success,
-                )
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SolvedKeyhole(isOpening = !wasSolvedWhenShown)
+
+                    Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+                    ESText(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(Res.string.mission_state_solved_by, solverName(mission)),
+                        style = ESTheme.typography.bodySmall,
+                        color = ESTheme.colors.success,
+                    )
+                }
                 return@Column
             }
 
@@ -312,6 +333,37 @@ private fun PlayerMissionCard(
         }
     }
 }
+
+/**
+ * The keyhole of Escapy, in the color of a success, at a mission solved. Solved while the player
+ * looks ([isOpening]), it springs open, once: the moment a lock gives way. A mission solved before, or
+ * less motion asked, shows it at rest.
+ */
+@Composable
+private fun SolvedKeyhole(isOpening: Boolean) {
+    val opening = remember { Animatable(if (isOpening && !isReduceMotionRequested()) 0f else 1f) }
+    LaunchedEffect(opening) {
+        opening.animateTo(targetValue = 1f, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+    }
+    // A decoration: the text beside it says the mission is solved
+    Image(
+        modifier = Modifier
+            .size(SOLVED_KEYHOLE_SIZE)
+            .graphicsLayer {
+                val scale = SOLVED_KEYHOLE_START_SCALE + (1f - SOLVED_KEYHOLE_START_SCALE) * opening.value
+                scaleX = scale
+                scaleY = scale
+                alpha = opening.value.coerceIn(0f, 1f)
+            },
+        painter = painterResource(Res.drawable.logo_keyhole),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(ESTheme.colors.success),
+    )
+}
+
+// The drawable keeps a margin around the keyhole: drawn larger than the text it stands beside
+private val SOLVED_KEYHOLE_SIZE = 44.dp
+private const val SOLVED_KEYHOLE_START_SCALE = 0.4f
 
 /**
  * Three quick swings around the place of the lock, of [distance] at most, shorter each time: a head
