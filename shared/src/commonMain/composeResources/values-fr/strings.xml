@@ -131,7 +131,7 @@
     <string name="edit_avatar_title">Choisir un avatar</string>
     <string name="edit_mission_answer">Réponse %1$s</string>
     <string name="edit_mission_answers">Réponses</string>
-    <string name="edit_mission_code_help">De 3 à 8 chiffres ; plusieurs codes ont la même longueur.</string>
+    <string name="edit_mission_code_help">De 3 à 6 chiffres ; plusieurs codes ont la même longueur.</string>
     <string name="edit_mission_final">Mission finale</string>
     <string name="edit_mission_final_help">Réussir toutes les missions finales fait gagner la partie.</string>
     <string name="edit_mission_keyword">Mot-clé %1$s</string>

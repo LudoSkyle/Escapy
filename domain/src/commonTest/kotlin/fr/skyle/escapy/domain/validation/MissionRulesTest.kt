@@ -21,11 +21,12 @@ class MissionRulesTest {
     )
 
     @Test
-    fun `a code has 3 to 8 digits and every code of a mission has the same length`() {
+    fun `a code has 3 to 6 digits and every code of a mission has the same length`() {
         assertTrue(MissionRules.isValid(code))
         assertTrue(MissionRules.isValid(code.copy(answers = listOf("0427", "1234"))))
         assertFalse(MissionRules.isValid(code.copy(answers = listOf("12"))))
-        assertFalse(MissionRules.isValid(code.copy(answers = listOf("123456789"))))
+        assertTrue(MissionRules.isValid(code.copy(answers = listOf("123456"))))
+        assertFalse(MissionRules.isValid(code.copy(answers = listOf("1234567"))))
         assertFalse(MissionRules.isValid(code.copy(answers = listOf("0427", "123"))))
         assertFalse(MissionRules.isValid(code.copy(answers = listOf("04a7"))))
     }

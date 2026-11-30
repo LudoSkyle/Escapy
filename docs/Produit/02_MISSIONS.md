@@ -15,7 +15,7 @@ modifié ne peut donc ni lire une réponse ni voir une mission avant l'heure.
 
 | Type | Saisie | Comparaison |
 |---|---|---|
-| `CODE` | De 3 à 8 chiffres, de longueur fixe, sur des molettes façon cadenas | Exacte, comme une chaîne : les zéros de tête comptent |
+| `CODE` | De 3 à 6 chiffres, de longueur fixe, sur des molettes façon cadenas | Exacte, comme une chaîne : les zéros de tête comptent |
 | `TEXT` | Un mot ou une phrase | Normalisée : sans casse, sans accents, sans ponctuation autour des mots, espaces réduits, apostrophes typographiques et ligatures ramenées |
 
 - Une mission accepte **plusieurs réponses** (synonymes, orthographes), dix au plus ; les codes d'une

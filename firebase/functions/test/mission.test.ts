@@ -470,7 +470,7 @@ describe("mission values", () => {
     expect(isCorrectAnswer({ type: "TEXT", answers: ["Clé"] }, "   ")).toBe(false);
   });
 
-  test("a mission has a title, codes of one length of 3 to 8 digits, and a trigger without a circle", () => {
+  test("a mission has a title, codes of one length of 3 to 6 digits, and a trigger without a circle", () => {
     const triggers = new Map<string, { type: "MANUAL" } | { type: "AFTER_MISSION"; missionId: string }>([
       ["a", { type: "AFTER_MISSION", missionId: "b" }],
       ["b", { type: "MANUAL" }],
@@ -480,7 +480,8 @@ describe("mission values", () => {
     expect(() => validateMission({ ...base, title: " " }, "c", triggers)).toThrow();
     expect(() => validateMission({ ...base, answers: ["123", "1234"] }, "c", triggers)).toThrow();
     expect(() => validateMission({ ...base, answers: ["12a"] }, "c", triggers)).toThrow();
-    expect(() => validateMission({ ...base, answers: ["123456789"] }, "c", triggers)).toThrow();
+    expect(validateMission({ ...base, answers: ["123456"] }, "c", triggers).codeLength).toBe(6);
+    expect(() => validateMission({ ...base, answers: ["1234567"] }, "c", triggers)).toThrow();
     expect(() => validateMission({ ...base, trigger: { type: "AFTER_MISSION", missionId: "zzz" } }, "c", triggers)).toThrow();
     // b after a, while a is after b: a circle nobody unlocks
     expect(() => validateMission({ ...base, trigger: { type: "AFTER_MISSION", missionId: "a" } }, "b", triggers)).toThrow();

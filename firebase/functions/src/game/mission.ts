@@ -21,7 +21,7 @@ export const MISSION_STATEMENT_MAX_LENGTH = 1000;
 export const MISSION_ANSWERS_MAX = 10;
 export const TEXT_ANSWER_MAX_LENGTH = 100;
 export const CODE_LENGTH_MIN = 3;
-export const CODE_LENGTH_MAX = 8;
+export const CODE_LENGTH_MAX = 6;
 export const KEYWORDS_MAX = 10;
 export const KEYWORD_MAX_LENGTH = 50;
 /** The longest answer a player may send, whatever the mission: more is no answer. */
