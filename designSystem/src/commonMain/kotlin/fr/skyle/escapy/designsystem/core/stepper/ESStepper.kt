@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -50,14 +52,8 @@ fun ESStepper(
     isIncreaseEnabled: Boolean = true,
     supportingText: String? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = size.minHeight)
-            .padding(horizontal = ESTheme.spacing.m, vertical = ESTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
+    val labels: @Composable (Modifier) -> Unit = { labelsModifier ->
+        Column(modifier = labelsModifier) {
             ESText(
                 text = label,
                 style = ESTheme.typography.body,
@@ -72,9 +68,8 @@ fun ESStepper(
                 )
             }
         }
-
-        Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
-
+    }
+    val controls: @Composable () -> Unit = {
         ESIconButton(
             icon = painterResource(Res.drawable.ic_remove),
             contentDescription = decreaseContentDescription,
@@ -104,7 +99,46 @@ fun ESStepper(
             isEnabled = isIncreaseEnabled,
         )
     }
+
+    // With a large text, the value and its buttons go under the label: beside it, they would leave
+    // the label a few letters per line
+    if (LocalDensity.current.fontScale < STACKED_FONT_SCALE) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = size.minHeight)
+                .padding(horizontal = ESTheme.spacing.m, vertical = ESTheme.spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            labels(Modifier.weight(1f))
+
+            Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+            controls()
+        }
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = size.minHeight)
+                .padding(horizontal = ESTheme.spacing.m, vertical = ESTheme.spacing.s),
+        ) {
+            labels(Modifier.fillMaxWidth())
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+            Row(
+                modifier = Modifier.align(Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                controls()
+            }
+        }
+    }
 }
+
+/** From this text size on, the value and its buttons go under the label. */
+private const val STACKED_FONT_SCALE = 1.5f
 
 object ESStepperDefaults {
 
