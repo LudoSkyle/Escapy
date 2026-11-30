@@ -1,5 +1,6 @@
 package fr.skyle.escapy.ui.screen.waitingroom.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -64,10 +67,10 @@ import fr.skyle.escapy.resources.waiting_room_players
 import fr.skyle.escapy.resources.waiting_room_start_by_master
 import fr.skyle.escapy.resources.waiting_room_start_help
 import fr.skyle.escapy.ui.core.game.GameMemberRow
-import fr.skyle.escapy.ui.core.mission.MissionsSection
 import fr.skyle.escapy.ui.core.game.JoinCodeQrCode
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.game.playersText
+import fr.skyle.escapy.ui.core.mission.MissionsSection
 import fr.skyle.escapy.ui.screen.waitingroom.ui.WaitingRoomViewModel.WaitingRoomUIState
 import org.jetbrains.compose.resources.stringResource
 
@@ -102,56 +105,79 @@ fun WaitingRoomScreen(
                 onBackClick = onBackClicked,
             )
         },
+        // The one aim of the waiting room for the game master: in sight, however long the room
+        bottomBar = if ((state as? GameState.Available)?.game?.isMaster == true) {
+            {
+                StartBar(isStarting = uiState.isStarting, onStartClicked = onStartClicked)
+            }
+        } else {
+            null
+        },
         snackbarState = snackbarState,
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(ESTheme.spacing.l),
+                .padding(padding),
         ) {
-            when (state) {
-                null -> Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ESProgressIndicator(
-                        style = ESProgressIndicatorDefaults.Style.PRIMARY,
-                        size = ESProgressIndicatorDefaults.Size.LARGE,
-                    )
-                }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(ESTheme.spacing.l),
+            ) {
+                when (state) {
+                    null -> Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ESProgressIndicator(
+                            style = ESProgressIndicatorDefaults.Style.PRIMARY,
+                            size = ESProgressIndicatorDefaults.Size.LARGE,
+                        )
+                    }
 
-                is GameState.Available -> WaitingRoomContent(
-                    state = state,
-                    uiState = uiState,
-                    onStartClicked = onStartClicked,
-                    onAddMissionClicked = onAddMissionClicked,
-                    onMissionClicked = onMissionClicked,
-                    onKickClicked = onKickClicked,
-                    onLeaveClicked = onLeaveClicked,
-                    onCancelClicked = onCancelClicked,
+                    is GameState.Available -> WaitingRoomContent(
+                        state = state,
+                        uiState = uiState,
+                        onAddMissionClicked = onAddMissionClicked,
+                        onMissionClicked = onMissionClicked,
+                        onKickClicked = onKickClicked,
+                        onLeaveClicked = onLeaveClicked,
+                        onCancelClicked = onCancelClicked,
+                    )
+
+                    GameState.Deleted, GameState.Excluded -> {
+                        ESText(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = stringResource(
+                                if (state == GameState.Deleted) Res.string.waiting_room_deleted else Res.string.waiting_room_excluded,
+                            ),
+                            style = ESTheme.typography.body,
+                        )
+
+                        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+                        ESButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = stringResource(Res.string.action_back_to_home),
+                            onClick = onBackClicked,
+                            style = ESButtonDefaults.Style.PRIMARY,
+                            size = ESButtonDefaults.Size.LARGE,
+                        )
+                    }
+                }
+            }
+
+            // The content fades out above the start, fixed at the bottom, instead of being cut at its edge
+            if ((state as? GameState.Available)?.game?.isMaster == true) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(ESTheme.spacing.l)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, ESTheme.colors.background))),
                 )
-
-                GameState.Deleted, GameState.Excluded -> {
-                    ESText(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(
-                            if (state == GameState.Deleted) Res.string.waiting_room_deleted else Res.string.waiting_room_excluded,
-                        ),
-                        style = ESTheme.typography.body,
-                    )
-
-                    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-
-                    ESButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(Res.string.action_back_to_home),
-                        onClick = onBackClicked,
-                        style = ESButtonDefaults.Style.PRIMARY,
-                        size = ESButtonDefaults.Size.LARGE,
-                    )
-                }
             }
         }
     }
@@ -174,7 +200,6 @@ fun WaitingRoomScreen(
 private fun WaitingRoomContent(
     state: GameState.Available,
     uiState: WaitingRoomUIState,
-    onStartClicked: () -> Unit,
     onAddMissionClicked: () -> Unit,
     onMissionClicked: (missionId: String) -> Unit,
     onKickClicked: (GameMember) -> Unit,
@@ -260,33 +285,13 @@ private fun WaitingRoomContent(
     Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
     if (game.isMaster) {
-        ESText(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.waiting_room_start_help),
-            style = ESTheme.typography.bodySmall,
-            color = ESTheme.colors.textSecondary,
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(ESTheme.spacing.m))
-
-        ESButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.action_start_game),
-            onClick = onStartClicked,
-            style = ESButtonDefaults.Style.PRIMARY,
-            size = ESButtonDefaults.Size.LARGE,
-            isLoading = uiState.isStarting,
-        )
-
-        Spacer(modifier = Modifier.height(ESTheme.spacing.m))
-
+        // Out of the way of the start, fixed at the bottom of the screen
         ESButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.action_cancel_game),
             onClick = onCancelClicked,
-            style = ESButtonDefaults.Style.DESTRUCTIVE,
-            size = ESButtonDefaults.Size.LARGE,
+            style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
+            size = ESButtonDefaults.Size.MEDIUM,
             isLoading = uiState.isCancelling,
         )
     } else {
@@ -307,6 +312,35 @@ private fun WaitingRoomContent(
             style = ESButtonDefaults.Style.SECONDARY,
             size = ESButtonDefaults.Size.LARGE,
             isLoading = uiState.isLeaving,
+        )
+    }
+}
+
+/** The start of the game, with what it does, fixed at the bottom of the screen of the game master. */
+@Composable
+private fun StartBar(isStarting: Boolean, onStartClicked: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ESTheme.spacing.l, vertical = ESTheme.spacing.s),
+    ) {
+        ESText(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.waiting_room_start_help),
+            style = ESTheme.typography.caption,
+            color = ESTheme.colors.textSecondary,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+        ESButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.action_start_game),
+            onClick = onStartClicked,
+            style = ESButtonDefaults.Style.PRIMARY,
+            size = ESButtonDefaults.Size.LARGE,
+            isLoading = isStarting,
         )
     }
 }
