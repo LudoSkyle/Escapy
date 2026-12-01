@@ -4,7 +4,7 @@ import { failure } from "../core/errors";
 import { db, GAMES } from "../core/firestore";
 import { bucket } from "../core/storage";
 import { GAME_DURATION_MAX_MINUTES } from "./game";
-import { hintImagePath, hintOf, HINTS_PER_GAME_LIMIT, HintType, PREPARED_HINTS } from "./hint";
+import { HINT_LIMIT, hintImagePath, hintOf, HINTS_PER_GAME_LIMIT, HintType, PREPARED_HINTS, SENT_HINT_COUNT, sentHintCountOf } from "./hint";
 import { MissionState } from "./mission";
 import { readMissions, StoredMission } from "./missionData";
 import { finish, isTimeUp, MINUTE_MS, playedMsOf, remainingMsOf } from "./timer";
@@ -136,7 +136,8 @@ export function hasTriggers(hints: DocumentData[]): boolean {
 
 /**
  * Sends the prepared hints of a game whose trigger happened and which nobody sent yet, as the game
- * master would by hand: counted with the hints of the game, never past their limit. A game running or
+ * master would by hand: counted with the hints of the game, never past their limit nor past the
+ * limit its game master chose. A game running or
  * paused only; a game whose time is up is finished first. A hint that never goes on its own (see
  * hintVerdict) is left out, and neither a hint whose image is missing fails the others. Then tells, on the game, whether
  * a hint may still go. Safe to call again and at once: a hint goes once. Returns the hints sent.
@@ -159,6 +160,9 @@ export async function sendDueHints(game: DocumentReference): Promise<string[]> {
     const missions = await readMissions(transaction, game);
     const unsent = await transaction.get(game.collection(PREPARED_HINTS).where("sentAt", "==", null));
     let count = (data.hintCount as number | undefined) ?? 0;
+    // The limit of hints the game master chose: hints on their own count, and stop there
+    let sentCount = sentHintCountOf(data);
+    const limit = (data[HINT_LIMIT] as number | null | undefined) ?? HINTS_PER_GAME_LIMIT;
     const sent: string[] = [];
     let pending = false;
     for (const prepared of unsent.docs) {
@@ -168,10 +172,7 @@ export async function sendDueHints(game: DocumentReference): Promise<string[]> {
         pending = true;
         continue;
       }
-      if (count >= HINTS_PER_GAME_LIMIT) {
-        logger.warn("A triggered hint went over the limit of the game", { gameId: game.id, hintId: prepared.id });
-        continue;
-      }
+      if (count >= HINTS_PER_GAME_LIMIT || sentCount >= limit) continue;
       const imagePath = prepared.data().hasImage === true ? hintImagePath(game.id, prepared.id) : null;
       if (imagePath !== null && !(await bucket().file(imagePath).exists())[0]) {
         logger.warn("The image of a triggered hint is not in Storage", { gameId: game.id, hintId: prepared.id });
@@ -179,6 +180,7 @@ export async function sendDueHints(game: DocumentReference): Promise<string[]> {
       }
       sent.push(prepared.id);
       count += 1;
+      sentCount += 1;
       const type: HintType = imagePath === null ? "TEXT" : "IMAGE";
       transaction.create(hintOf(game, prepared.id), {
         type,
@@ -188,11 +190,14 @@ export async function sendDueHints(game: DocumentReference): Promise<string[]> {
       });
       transaction.update(prepared.ref, { sentAt: FieldValue.serverTimestamp() });
     }
-    // Past the limit, nothing goes any more
-    pending &&= count < HINTS_PER_GAME_LIMIT;
+    // Past a limit, nothing goes any more
+    pending &&= count < HINTS_PER_GAME_LIMIT && sentCount < limit;
 
     const change: DocumentData = {};
-    if (sent.length > 0) change.hintCount = count;
+    if (sent.length > 0) {
+      change.hintCount = count;
+      change[SENT_HINT_COUNT] = sentCount;
+    }
     if (pending !== wasPending) change[HINT_TRIGGERS_PENDING] = pending;
     if (Object.keys(change).length > 0) transaction.update(game, change);
     return sent;

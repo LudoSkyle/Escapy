@@ -1,4 +1,4 @@
-import { DocumentReference } from "firebase-admin/firestore";
+import { DocumentData, DocumentReference } from "firebase-admin/firestore";
 import { failure } from "../core/errors";
 
 /** The hints sent to the players of a game: what they read, never written by a client. */
@@ -20,6 +20,43 @@ export const HINT_TEXT_MAX_LENGTH = 1000;
 
 /** The hints a game master sends in a game at most, removed ones included: each one is a document. */
 export const HINTS_PER_GAME_LIMIT = 100;
+
+/**
+ * The hints a game may send at most, chosen by its game master (`hintLimit`, none by default), and the
+ * hints it sent and kept (`sentHintCount`, a hint removed given back): the players read both. Every
+ * hint sent counts, by hand, prepared or on its own.
+ */
+export const HINT_LIMIT = "hintLimit";
+export const SENT_HINT_COUNT = "sentHintCount";
+export const HINT_LIMIT_MIN = 1;
+export const HINT_LIMIT_MAX = 20;
+
+/** The limit of hints as sent by the app: none (null), or 1 to 20. */
+export function validateHintLimit(raw: unknown): number | null {
+  if (raw === null) return null;
+  if (typeof raw !== "number" || !Number.isInteger(raw) || raw < HINT_LIMIT_MIN || raw > HINT_LIMIT_MAX) {
+    throw failure("invalid-argument", "HINT_INVALID", `The limit of hints is none or ${HINT_LIMIT_MIN} to ${HINT_LIMIT_MAX}`);
+  }
+  return raw;
+}
+
+/** The hints a game sent and kept. */
+export function sentHintCountOf(game: DocumentData): number {
+  return (game[SENT_HINT_COUNT] as number | undefined) ?? 0;
+}
+
+/** Whether a game reached the limit its game master chose: it sends no more hint. */
+export function isHintLimitReached(game: DocumentData): boolean {
+  const limit = game[HINT_LIMIT] as number | null | undefined;
+  return limit != null && sentHintCountOf(game) >= limit;
+}
+
+/** Refuses a hint once a game reached the limit its game master chose. */
+export function requireUnderHintLimit(game: DocumentData): void {
+  if (isHintLimitReached(game)) {
+    throw failure("failed-precondition", "HINT_LIMIT_REACHED", "The game sent all the hints its game master allowed");
+  }
+}
 
 export function hintOf(game: DocumentReference, hintId: string): DocumentReference {
   return game.collection(HINTS).doc(hintId);

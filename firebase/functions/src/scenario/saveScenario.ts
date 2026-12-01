@@ -4,10 +4,12 @@ import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
 import { validateDurationMinutes, validateGameTitle } from "../game/game";
+import { validateHintLimit } from "../game/hint";
 import { expiresAtFrom, isExpired, SCENARIOS, scenarioOf, SCENARIOS_PER_USER, validateIntro, validateScenarioId } from "./scenario";
 
 /**
- * Creates or changes the title, the duration and the intro of a scenario of the user who calls. The
+ * Creates or changes the title, the duration, the intro and the limit of hints (`hintLimit`, none or 1
+ * to 20, left as it is when left out) of a scenario of the user who calls. The
  * app chooses the id: sent again, a creation creates nothing twice. Every change keeps the scenario
  * 48 hours more; an expired scenario is no longer changed, as if gone.
  */
@@ -18,6 +20,8 @@ export const saveScenario = onCall(async (request): Promise<{ scenarioId: string
   const title = validateGameTitle(data.title);
   const durationMinutes = validateDurationMinutes(data.durationMinutes);
   const intro = validateIntro(data.intro ?? "");
+  // Left out by an app before the limit of hints: the scenario keeps its own
+  const hintLimit = data.hintLimit === undefined ? undefined : validateHintLimit(data.hintLimit);
   await requireExistingAccount(uid);
 
   await db().runTransaction(async (transaction) => {
@@ -27,7 +31,14 @@ export const saveScenario = onCall(async (request): Promise<{ scenarioId: string
     if (existing && (existing.ownerId !== uid || isExpired(existing, nowMs))) {
       throw failure("not-found", "SCENARIO_NOT_FOUND", "No scenario of this user has this id");
     }
-    const change = { title, durationMinutes, intro, updatedAt: FieldValue.serverTimestamp(), expiresAt: expiresAtFrom(nowMs) };
+    const change = {
+      title,
+      durationMinutes,
+      intro,
+      ...(hintLimit === undefined ? {} : { hintLimit }),
+      updatedAt: FieldValue.serverTimestamp(),
+      expiresAt: expiresAtFrom(nowMs),
+    };
     if (existing) {
       transaction.update(scenario, change);
       return;

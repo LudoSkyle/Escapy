@@ -16,7 +16,7 @@ import { readMember, setupOf, userGameOf } from "./gameData";
 import { MISSION_STATE_LOCKED, masterMissionOf } from "./missionData";
 import { hintsOf, missionsOf, readOwnedScenario, scenarioHintImagePath, validateScenarioId } from "../scenario/scenario";
 import { bucket } from "../core/storage";
-import { hintImagePath, preparedHintOf } from "./hint";
+import { HINT_LIMIT, hintImagePath, preparedHintOf, SENT_HINT_COUNT, validateHintLimit } from "./hint";
 import { hasTriggers, HINT_TRIGGERS_PENDING } from "./hintTrigger";
 import { logger } from "firebase-functions/v2";
 
@@ -40,6 +40,8 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
   const title = validateGameTitle(data.title);
   const durationMinutes = validateDurationMinutes(data.durationMinutes);
   const maxPlayers = validateMaxPlayers(data.maxPlayers);
+  // The app offers the limit of the scenario; left out, there is none
+  const hintLimit = data.hintLimit === undefined ? null : validateHintLimit(data.hintLimit);
   const scenarioId = data.scenarioId == null ? null : validateScenarioId(data.scenarioId);
   await requireExistingAccount(uid);
 
@@ -88,6 +90,8 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
         memberIds: [uid],
         playerCount: 0,
         joinCode,
+        [HINT_LIMIT]: hintLimit,
+        [SENT_HINT_COUNT]: 0,
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
         ...(scenario !== null && hasTriggers(hintsOf(scenario)) ? { [HINT_TRIGGERS_PENDING]: true } : {}),
