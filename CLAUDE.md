@@ -78,7 +78,8 @@ les retours d'une réponse, les états d'erreur et d'attente, la lisibilité à 
 en douze langues et sa chaîne de publication Android est prête (11c). La v1.1 commence (lot 12) :
 une mission se résout ou se débloque par un QR code que le maître du jeu imprime et cache (12a) ;
 un indice préparé part seul après un temps de jeu, avant la fin ou quand une mission est résolue
-(12b).
+(12b) ; les indices d'une mission sont ses paliers, une limite d'indices facultative se règle avec
+son compteur pour les joueurs, et le maître du jeu envoie des messages tout prêts d'un geste (12c).
 La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
