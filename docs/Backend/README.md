@@ -88,7 +88,7 @@ crée (voir [ROADMAP.md](../ROADMAP.md)).
   précède la transaction, qui n'est ouverte que pour un message qui en contient un. Rappelée pour le
   même message, elle trouve les missions déjà débloquées et n'écrit rien.
 - **Le journal** (`events`) est lu par le maître du jeu seul, écrit par les fonctions dans la
-  transaction de ce qu'il raconte : `submitAnswer` (la réponse), `validateMission`, les déblocages de
+  transaction de ce qu'il raconte : `submitAnswer` (la réponse), `scanQrCode` (le scan), `validateMission`, les déblocages de
   `startGame`, `unlockMission`, `saveMission`, des missions suivantes et des mots-clés. Les entrées
   d'une transaction partagent son heure, chacune une microseconde après la précédente : Firestore ne
   garde pas plus fin, et l'ordre reste celui des faits (une réponse, puis ce qu'elle débloque). Une
@@ -98,6 +98,13 @@ crée (voir [ROADMAP.md](../ROADMAP.md)).
   mission verrouillée n'existe pas pour les joueurs : ni sa présence, ni son titre, ni ses réponses
   ne leur parviennent. Chaque fonction de mission lit toutes les missions de la partie dans sa
   transaction (30 au plus), pour suivre les déclencheurs en cascade et décider de la victoire.
+- **Les QR codes d'une mission** : `saveMission` et `saveScenarioMission` donnent à une mission de
+  type `QR` un `solveQrToken`, et à une mission déclenchée par `QR_SCAN` un `unlockQrToken` : 16
+  caractères base32 tirés au hasard par le serveur (80 bits), gardés tant que la mission existe, même
+  si elle change, et copiés du scénario dans la partie. Le maître du jeu imprime une fois les codes
+  d'un scénario et les réutilise d'une partie à l'autre. Le QR code porte `ESCAPY-MISSION:<jeton>`,
+  sans identifiant de partie. Les jetons restent dans `masterMissions` : ils n'entrent jamais dans
+  `missions`. 80 bits ne se devinent pas : un scan ne compte pas les essais.
 - **La victoire** (`WON`) vient d'une mission résolue, par un joueur ou validée par le maître du jeu,
   quand toutes les missions finales le sont ; une partie sans mission finale ne se gagne pas. Ni une
   modification ni une suppression ne font gagner. Une mission ajoutée ou modifiée pendant la partie
@@ -196,7 +203,8 @@ Toutes exigent un utilisateur connecté (sinon `unauthenticated`, raison `UNAUTH
 | `reserveHintImage` | `{ gameId, hintId }` | `{ hintId }` | Réserve l'identifiant d'un indice image, pour le maître du jeu d'une partie lancée, avant l'envoi de son image dans Storage ; compté dans les 100 indices. Rappelée, la réservation reste |
 | `sendHint` | `{ gameId, hintId, text, hasImage }` | `{ hintId }` | Envoie un indice aux joueurs d'une partie lancée, en cours ou en pause, pour le maître du jeu : un texte de 1 à 1 000 caractères, ses lignes gardées, ou (`hasImage`) l'image déjà envoyée sous son identifiant réservé, avec une légende qui peut être vide. Le chemin de l'image vient des identifiants, jamais du client ; l'image doit être dans Storage, un JPEG de 3 Mo au plus. L'app choisit l'identifiant : un envoi renvoyé n'envoie rien deux fois. 100 indices par partie |
 | `deleteHint` | `{ gameId, hintId }` | `{ deleted: true }` | Retire un indice envoyé par erreur, et son image, pour le maître du jeu, quel que soit l'état de la partie. Un indice déjà retiré n'est pas une erreur |
-| `submitAnswer` | `{ gameId, missionId, answer }` | `{ correct }` | La réponse d'un membre à une mission débloquée d'une partie qui tourne : juste, elle résout la mission ; fausse, elle compte dans les 10 de la minute. Une mission déjà résolue répond juste. 200 caractères au plus |
+| `scanQrCode` | `{ gameId, code }` | `{ result, missionId, missionTitle }` | Le QR code d'une mission scanné par un membre d'une partie qui tourne : il résout la mission `QR` active qui porte ce code (`SOLVED`), ou débloque la mission verrouillée qu'il déclenche (`UNLOCKED`). Scanné de nouveau : `ALREADY_SOLVED` ou `ALREADY_UNLOCKED`, sans rien écrire. Le code d'une mission encore verrouillée, d'une autre partie, ou un texte qui n'est pas un code de mission répondent tous `QR_CODE_UNKNOWN` |
+| `submitAnswer` | `{ gameId, missionId, answer }` | `{ correct }` | La réponse d'un membre à une mission débloquée d'une partie qui tourne : juste, elle résout la mission ; fausse, elle compte dans les 10 de la minute. Une mission déjà résolue répond juste. 200 caractères au plus. Une mission `QR` refuse toute réponse (`INVALID_REQUEST`) : elle se résout par son scan |
 
 Une fonction planifiée, `deleteStaleGames`, supprime toutes les heures les parties encore en attente
 24 h après leur création, et les parties lancées sans changement depuis 24 h (une partie terminée,
@@ -240,13 +248,14 @@ raison en exception typée (voir [ADR-0005](../adr/0005-le-contrat-des-callables
 | `PLAYER_EXCLUDED` | `permission-denied` | Le maître du jeu a exclu cet utilisateur de la partie |
 | `NOT_GAME_MASTER` | `permission-denied` | Exclure un joueur, annuler la partie, toucher à son minuteur, à ses missions ou à ses indices, sans en être le maître du jeu |
 | `GAME_MASTER_CANNOT_LEAVE` | `failed-precondition` | Le maître du jeu quitte sa partie : il l'annule à la place |
-| `NOT_GAME_MEMBER` | `permission-denied` | `expireGame` ou `submitAnswer` par un utilisateur qui n'est pas membre de la partie (un joueur exclu) |
-| `GAME_NOT_STARTED` | `failed-precondition` | Pause, reprise, temps ajouté, fin, déblocage, validation, réponse ou indice d'une partie pas encore lancée |
+| `NOT_GAME_MEMBER` | `permission-denied` | `expireGame`, `submitAnswer` ou `scanQrCode` par un utilisateur qui n'est pas membre de la partie (un joueur exclu) |
+| `GAME_NOT_STARTED` | `failed-precondition` | Pause, reprise, temps ajouté, fin, déblocage, validation, réponse, scan ou indice d'une partie pas encore lancée |
 | `GAME_FINISHED` | `failed-precondition` | Temps ajouté, mission, réponse ou indice dans une partie terminée, ou dont le temps vient de s'écouler |
 | `ADDED_TIME_INVALID` | `invalid-argument` | Moins de 1 ou plus de 60 minutes à la fois, ou plus de 180 en tout |
-| `GAME_PAUSED` | `failed-precondition` | Une réponse à une mission d'une partie en pause |
+| `GAME_PAUSED` | `failed-precondition` | Une réponse à une mission, ou un scan, dans une partie en pause |
 | `MISSION_INVALID` | `invalid-argument` | Une mission mal écrite : titre, énoncé, type, réponses, déclencheur (un cercle ou des mots-clés compris) ou `isFinal` |
 | `MISSION_NOT_FOUND` | `not-found` | Aucune mission n'a cet identifiant ; pour une réponse, aucune mission que voient les joueurs |
+| `QR_CODE_UNKNOWN` | `not-found` | Aucune mission que voient les joueurs de cette partie n'a ce QR code, ou le texte scanné n'est pas un code de mission |
 | `TOO_MANY_MISSIONS` | `resource-exhausted` | Une trente et unième mission dans la partie |
 | `TOO_MANY_ANSWERS` | `resource-exhausted` | Plus de 10 réponses en une minute à une mission : les joueurs réessaient plus tard |
 | `HINT_INVALID` | `invalid-argument` | Un indice vide, ou de plus de 1 000 caractères |

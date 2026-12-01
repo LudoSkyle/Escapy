@@ -1,17 +1,23 @@
+import { randomBytes } from "node:crypto";
+import { DocumentData } from "firebase-admin/firestore";
 import { failure } from "../core/errors";
 
-/** What a player types to solve a mission: digits of a fixed length, or a word or a sentence. */
-export type MissionType = "CODE" | "TEXT";
+/**
+ * How a player solves a mission: digits of a fixed length, a word or a sentence typed, or a QR code
+ * the game master printed and hid, found and scanned.
+ */
+export type MissionType = "CODE" | "TEXT" | "QR";
 
 /**
  * What makes a mission visible to the players: the game master, the start, another mission solved,
- * or one of its keywords written in the chat by a player.
+ * one of its keywords written in the chat by a player, or a QR code of its own scanned by a player.
  */
 export type MissionTrigger =
   | { type: "MANUAL" }
   | { type: "ON_START" }
   | { type: "AFTER_MISSION"; missionId: string }
-  | { type: "CHAT_KEYWORD"; keywords: string[] };
+  | { type: "CHAT_KEYWORD"; keywords: string[] }
+  | { type: "QR_SCAN" };
 
 /** Locked, a mission does not exist for the players; active, they solve it; solved, it is done. */
 export type MissionState = "LOCKED" | "ACTIVE" | "SOLVED";
@@ -74,14 +80,20 @@ export function validateMission(
   const title = cleanLine(raw.title, MISSION_TITLE_MAX_LENGTH, "title", false).replace(/\s+/gu, " ");
   const statement = cleanLine(raw.statement ?? "", MISSION_STATEMENT_MAX_LENGTH, "statement", true);
   const type = raw.type;
-  if (type !== "CODE" && type !== "TEXT") invalid("The type is CODE or TEXT");
-  if (!Array.isArray(raw.answers) || raw.answers.length === 0 || raw.answers.length > MISSION_ANSWERS_MAX) {
-    invalid(`A mission has 1 to ${MISSION_ANSWERS_MAX} answers`);
+  if (type !== "CODE" && type !== "TEXT" && type !== "QR") invalid("The type is CODE, TEXT or QR");
+  // A QR code mission has no answer to type: its code is the server's
+  const answersMin = type === "QR" ? 0 : 1;
+  const answersMax = type === "QR" ? 0 : MISSION_ANSWERS_MAX;
+  const rawAnswers = raw.answers ?? [];
+  if (!Array.isArray(rawAnswers) || rawAnswers.length < answersMin || rawAnswers.length > answersMax) {
+    invalid(type === "QR" ? "A QR code mission has no answer" : `A mission has 1 to ${MISSION_ANSWERS_MAX} answers`);
   }
 
   let answers: string[];
   let codeLength: number | null = null;
-  if (type === "CODE") {
+  if (type === "QR") {
+    answers = [];
+  } else if (type === "CODE") {
     answers = (raw.answers as unknown[]).map((answer) => {
       if (typeof answer !== "string" || !CODE_PATTERN.test(answer)) invalid("A code is made of digits");
       return answer;
@@ -108,6 +120,8 @@ function validateTrigger(raw: unknown, missionId: string, otherTriggers: Map<str
       return { type: "MANUAL" };
     case "ON_START":
       return { type: "ON_START" };
+    case "QR_SCAN":
+      return { type: "QR_SCAN" };
     case "CHAT_KEYWORD": {
       const keywords = trigger.keywords;
       if (!Array.isArray(keywords) || keywords.length === 0 || keywords.length > KEYWORDS_MAX) {
@@ -134,7 +148,7 @@ function validateTrigger(raw: unknown, missionId: string, otherTriggers: Map<str
       return { type: "AFTER_MISSION", missionId: target };
     }
     default:
-      return invalid("The trigger is MANUAL, ON_START, AFTER_MISSION or CHAT_KEYWORD");
+      return invalid("The trigger is MANUAL, ON_START, AFTER_MISSION, CHAT_KEYWORD or QR_SCAN");
   }
 }
 
@@ -197,6 +211,52 @@ export function follows(trigger: unknown, missionId: string): boolean {
 }
 
 /** The id of a mission, chosen by the app so that a creation sent again creates nothing twice. */
+/**
+ * What a QR code of a mission holds: this prefix, then the code of the mission, made by the server.
+ * No game in it: a code printed for a scenario works in every game made from it.
+ */
+export const QR_CODE_PREFIX = "ESCAPY-MISSION:";
+
+// 16 characters of base 32, 80 bits: a code is not to be guessed, scanning needs no counting of tries
+const QR_TOKEN_BYTES = 10;
+const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+/** A new code for a QR code of a mission. */
+export function newQrToken(): string {
+  const bytes = randomBytes(QR_TOKEN_BYTES);
+  let bits = 0;
+  let value = 0;
+  let token = "";
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      token += BASE32[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  return token;
+}
+
+/** The code a scanned QR code holds, or null when it is no QR code of a mission. */
+export function qrTokenOf(scanned: unknown): string | null {
+  if (typeof scanned !== "string" || !scanned.startsWith(QR_CODE_PREFIX)) return null;
+  const token = scanned.slice(QR_CODE_PREFIX.length);
+  return /^[A-Z2-7]{16}$/u.test(token) ? token : null;
+}
+
+/**
+ * The codes of the QR codes of a mission, kept from its previous version, or made the first time it
+ * needs one: a code printed and hidden still works after a change of the mission, of its type or its
+ * trigger included. [solveQrToken] solves a QR code mission; [unlockQrToken] unlocks a mission
+ * triggered by a QR code.
+ */
+export function withQrTokens(definition: MissionDefinition, previous: DocumentData | undefined): MissionDefinition & DocumentData {
+  const solveQrToken = (previous?.solveQrToken as string | undefined) ?? (definition.type === "QR" ? newQrToken() : null);
+  const unlockQrToken = (previous?.unlockQrToken as string | undefined) ?? (definition.trigger.type === "QR_SCAN" ? newQrToken() : null);
+  return { ...definition, solveQrToken, unlockQrToken };
+}
+
 export function validateMissionId(raw: unknown): string {
   if (typeof raw !== "string" || !/^[A-Za-z0-9_-]{1,64}$/u.test(raw)) {
     throw failure("invalid-argument", "INVALID_REQUEST", "The mission id is 1 to 64 letters, digits, - or _");

@@ -41,6 +41,9 @@ export const submitAnswer = onCall(async (request): Promise<SubmitAnswerResponse
       throw failure("not-found", "MISSION_NOT_FOUND", "No mission the players see has this id");
     }
     if (mission.data.state === "SOLVED") return true;
+    if (mission.data.type === "QR") {
+      throw failure("invalid-argument", "INVALID_REQUEST", "A QR code mission is solved by scanning its code, not by an answer");
+    }
     if (answersThisMinute(mission.data, nowMs) >= ANSWERS_PER_MINUTE) {
       throw failure("resource-exhausted", "TOO_MANY_ANSWERS", `${ANSWERS_PER_MINUTE} answers a minute at most`);
     }

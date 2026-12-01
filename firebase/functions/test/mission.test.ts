@@ -389,6 +389,121 @@ describe("missions", () => {
     });
   });
 
+  describe("QR codes", () => {
+    /** A running game with a QR code mission, a mission its own QR code unlocks, and a locked QR code mission. */
+    async function qrGame() {
+      const context = await waitingGame();
+      await context.save("poster", { type: "QR", answers: [] });
+      await context.save("cellar", { trigger: { type: "QR_SCAN" } });
+      await context.save("attic", { type: "QR", answers: [], trigger: { type: "MANUAL" } });
+      const codeOf = async (missionId: string, field: "solveQrToken" | "unlockQrToken") =>
+        `ESCAPY-MISSION:${(await masterMission(context.gameId, missionId))![field]}`;
+      await context.master.call("startGame", { gameId: context.gameId });
+      return { ...context, codeOf };
+    }
+
+    test("the server gives each code once, kept across changes, and never to the players", async () => {
+      // Given
+      const { gameId, save } = await waitingGame();
+      await save("poster", { type: "QR", answers: [], trigger: { type: "QR_SCAN" } });
+      const before = (await masterMission(gameId, "poster"))!;
+
+      // When
+      await save("poster", { type: "QR", answers: [], trigger: { type: "QR_SCAN" }, title: "L'affiche" });
+      await save("safe");
+
+      // Then
+      const after = (await masterMission(gameId, "poster"))!;
+      expect(before.solveQrToken).toMatch(/^[A-Z2-7]{16}$/);
+      expect(before.unlockQrToken).toMatch(/^[A-Z2-7]{16}$/);
+      expect(before.solveQrToken).not.toBe(before.unlockQrToken);
+      expect(after).toMatchObject({ title: "L'affiche", solveQrToken: before.solveQrToken, unlockQrToken: before.unlockQrToken });
+      expect(await masterMission(gameId, "safe")).toMatchObject({ solveQrToken: null, unlockQrToken: null });
+      expect(await failureOf(save("bad", { type: "QR", answers: ["0427"] }))).toMatchObject({ reason: "MISSION_INVALID" });
+    });
+
+    test("scanning the code of a QR code mission solves it, once, and what follows unlocks", async () => {
+      // Given
+      const { master, player, gameId, save, codeOf } = await qrGame();
+      await save("next", { trigger: { type: "AFTER_MISSION", missionId: "poster" } });
+      const code = await codeOf("poster", "solveQrToken");
+
+      // When
+      const answered = await failureOf(player.call("submitAnswer", { gameId, missionId: "poster", answer: "affiche" }));
+      const first = await player.call<{ result: string; missionId: string }>("scanQrCode", { gameId, code });
+      const again = await master.call<{ result: string; missionId: string }>("scanQrCode", { gameId, code });
+
+      // Then
+      // A QR mission takes no answer: only its scan solves it
+      expect(answered).toMatchObject({ reason: "INVALID_REQUEST" });
+      expect(first).toEqual({ result: "SOLVED", missionId: "poster", missionTitle: "Mission poster" });
+      expect(again).toEqual({ result: "ALREADY_SOLVED", missionId: "poster", missionTitle: "Mission poster" });
+      expect(await visibleMission(gameId, "poster")).toMatchObject({ state: "SOLVED", type: "QR", solvedBy: { userId: player.uid } });
+      expect(Object.keys((await visibleMission(gameId, "poster"))!)).not.toContain("solveQrToken");
+      expect((await visibleMission(gameId, "next"))?.state).toBe("ACTIVE");
+      const locked = await failureOf(player.call("submitAnswer", { gameId, missionId: "attic", answer: "x" }));
+      expect(locked).toMatchObject({ reason: "MISSION_NOT_FOUND" });
+    });
+
+    test("scanning the code that triggers a locked mission unlocks it, with who scanned in the journal", async () => {
+      // Given
+      const { player, gameId, codeOf } = await qrGame();
+      const code = await codeOf("cellar", "unlockQrToken");
+
+      // When
+      const first = await player.call<{ result: string }>("scanQrCode", { gameId, code });
+      const again = await player.call<{ result: string }>("scanQrCode", { gameId, code });
+
+      // Then
+      expect(first).toEqual({ result: "UNLOCKED", missionId: "cellar", missionTitle: "Mission cellar" });
+      expect(again).toEqual({ result: "ALREADY_UNLOCKED", missionId: "cellar", missionTitle: "Mission cellar" });
+      expect((await visibleMission(gameId, "cellar"))?.state).toBe("ACTIVE");
+      const playerUser = { userId: player.uid, username: await usernameOf(player.uid) };
+      expect((await journal(gameId)).filter((entry) => entry.missionId === "cellar")).toEqual([
+        { type: "MISSION_UNLOCKED", missionId: "cellar", missionTitle: "Mission cellar", cause: "QR_SCAN", user: playerUser },
+      ]);
+    });
+
+    test("the code of a locked mission, of another game, or no code of a mission reads the same: unknown", async () => {
+      // Given
+      const { player, gameId, codeOf } = await qrGame();
+      const other = await qrGame();
+      const otherCode = await other.codeOf("poster", "solveQrToken");
+
+      // When
+      const locked = await failureOf(player.call("scanQrCode", { gameId, code: await codeOf("attic", "solveQrToken") }));
+      const ofOther = await failureOf(player.call("scanQrCode", { gameId, code: otherCode }));
+      const join = await failureOf(player.call("scanQrCode", { gameId, code: "ABC234" }));
+      const forged = await failureOf(player.call("scanQrCode", { gameId, code: "ESCAPY-MISSION:AAAAAAAAAAAAAAAA" }));
+
+      // Then
+      for (const refused of [locked, ofOther, join, forged]) {
+        expect(refused).toEqual({ code: "functions/not-found", reason: "QR_CODE_UNKNOWN" });
+      }
+      expect((await masterMission(gameId, "attic"))?.state).toBe("LOCKED");
+    });
+
+    test("a scan waits for the game to start and to go on, and only a member scans", async () => {
+      // Given
+      const { master, player, gameId, save } = await waitingGame();
+      await save("poster", { type: "QR", answers: [] });
+      const code = `ESCAPY-MISSION:${(await masterMission(gameId, "poster"))!.solveQrToken}`;
+      const stranger = await user();
+
+      // When
+      const waiting = await failureOf(player.call("scanQrCode", { gameId, code }));
+      await master.call("startGame", { gameId });
+      await master.call("pauseGame", { gameId });
+      const paused = await failureOf(player.call("scanQrCode", { gameId, code }));
+      const byStranger = await failureOf(stranger.call("scanQrCode", { gameId, code }));
+
+      // Then
+      expect(waiting).toMatchObject({ reason: "GAME_NOT_STARTED" });
+      expect(paused).toMatchObject({ reason: "GAME_PAUSED" });
+      expect(byStranger).toMatchObject({ reason: "NOT_GAME_MEMBER" });
+    });
+  });
+
   describe("the journal", () => {
     test("it holds the answers, right or wrong, the missions unlocked and why, and the validations", async () => {
       // Given
