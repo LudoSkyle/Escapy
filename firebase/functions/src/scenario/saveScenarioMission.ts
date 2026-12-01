@@ -3,7 +3,7 @@ import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
-import { MISSIONS_PER_GAME_LIMIT, MissionTrigger, validateMission, validateMissionId } from "../game/mission";
+import { MISSIONS_PER_GAME_LIMIT, MissionTrigger, validateMission, validateMissionId, withQrTokens } from "../game/mission";
 import { expiresAtFrom, missionsOf, readOwnedScenario, scenarioOf, validateScenarioId } from "./scenario";
 
 /**
@@ -27,7 +27,7 @@ export const saveScenarioMission = onCall(async (request): Promise<{ missionId: 
     const otherTriggers = new Map<string, MissionTrigger>(
       missions.filter((mission) => mission.id !== missionId).map((mission) => [mission.id, mission.trigger as MissionTrigger]),
     );
-    const mission = { id: missionId, ...validateMission(data, missionId, otherTriggers) };
+    const mission = { id: missionId, ...withQrTokens(validateMission(data, missionId, otherTriggers), index < 0 ? undefined : missions[index]) };
     const saved = index < 0 ? [...missions, mission] : missions.map((other, position) => (position === index ? mission : other));
     transaction.update(scenarioOf(scenarioId), {
       missions: saved,

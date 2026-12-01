@@ -31,6 +31,7 @@ export type FailureReason =
   | "GAME_PAUSED"
   | "MISSION_INVALID"
   | "MISSION_NOT_FOUND"
+  | "QR_CODE_UNKNOWN"
   | "TOO_MANY_MISSIONS"
   | "TOO_MANY_ANSWERS"
   | "HINT_INVALID"

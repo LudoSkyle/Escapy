@@ -14,13 +14,15 @@ export type UnlockCause =
   | { cause: "ON_START" }
   | { cause: "AFTER_MISSION"; afterMissionTitle: string }
   | { cause: "MANUAL" }
-  | { cause: "CHAT_KEYWORD"; user: JournalUser; keyword: string };
+  | { cause: "CHAT_KEYWORD"; user: JournalUser; keyword: string }
+  | { cause: "QR_SCAN"; user: JournalUser };
 
 /** An entry of the journal, about a mission: an answer sent, a mission unlocked or validated. */
 export type JournalEntry =
   | { type: "ANSWER"; missionId: string; missionTitle: string; user: JournalUser; answer: string; correct: boolean }
   | ({ type: "MISSION_UNLOCKED"; missionId: string; missionTitle: string } & UnlockCause)
-  | { type: "MISSION_VALIDATED"; missionId: string; missionTitle: string; user: JournalUser };
+  | { type: "MISSION_VALIDATED"; missionId: string; missionTitle: string; user: JournalUser }
+  | { type: "QR_SCANNED"; missionId: string; missionTitle: string; user: JournalUser };
 
 /**
  * The entries a transaction adds to the journal of a game, all at its server time: each one a

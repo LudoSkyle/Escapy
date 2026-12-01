@@ -2,7 +2,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
-import { MISSIONS_PER_GAME_LIMIT, MissionState, validateMission, validateMissionId } from "./mission";
+import { MISSIONS_PER_GAME_LIMIT, MissionState, validateMission, validateMissionId, withQrTokens } from "./mission";
 import { Journal, UnlockCause } from "./journal";
 import { isDue, masterMissionOf, readMissions, visibleMissionData, visibleMissionOf } from "./missionData";
 import { onGame } from "./timer";
@@ -29,7 +29,7 @@ export const saveMission = onCall(async (request): Promise<{ missionId: string }
     const otherTriggers = new Map(
       missions.filter((mission) => mission.id !== missionId).map((mission) => [mission.id, mission.data.trigger]),
     );
-    const definition = validateMission(data, missionId, otherTriggers);
+    const definition = withQrTokens(validateMission(data, missionId, otherTriggers), existing?.data);
 
     const isStarted = current.status !== "WAITING";
     const state: MissionState = existing?.data.state ?? "LOCKED";

@@ -27,6 +27,7 @@ export { saveMission } from "./game/saveMission";
 export { sendHint } from "./game/sendHint";
 export { sendPreparedHint } from "./game/sendPreparedHint";
 export { startGame } from "./game/startGame";
+export { scanQrCode } from "./game/scanQrCode";
 export { submitAnswer } from "./game/submitAnswer";
 export { unlockMission } from "./game/unlockMission";
 export { validateMission } from "./game/validateMission";

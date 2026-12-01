@@ -162,6 +162,28 @@ describe("scenarios", () => {
     expect(played).toMatchObject({ intro: SCENARIO.intro, status: "FINISHED", result: "WON" });
   });
 
+  test("the QR codes of a scenario's missions stay across its changes, and its games keep them", async () => {
+    // Given
+    const owner = await user();
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+    const poster = mission("poster", { type: "QR", answers: [], trigger: { type: "QR_SCAN" } });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...poster });
+    const before = (await scenario("manor").get()).data()!.missions[0];
+
+    // When
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...poster, title: "L'affiche" });
+    const created = await owner.call<Created>("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" });
+
+    // Then
+    expect(before.solveQrToken).toMatch(/^[A-Z2-7]{16}$/);
+    expect(before.unlockQrToken).toMatch(/^[A-Z2-7]{16}$/);
+    expect((await scenario("manor").get()).data()!.missions[0]).toMatchObject({
+      title: "L'affiche", solveQrToken: before.solveQrToken, unlockQrToken: before.unlockQrToken,
+    });
+    const copied = (await game(created.gameId).collection("masterMissions").doc("poster").get()).data();
+    expect(copied).toMatchObject({ solveQrToken: before.solveQrToken, unlockQrToken: before.unlockQrToken, state: "LOCKED" });
+  });
+
   test("a game is created from none of another user's scenarios, nor from an expired one", async () => {
     // Given
     const owner = await user();
