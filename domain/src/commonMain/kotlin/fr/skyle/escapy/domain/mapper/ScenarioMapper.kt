@@ -1,11 +1,11 @@
 package fr.skyle.escapy.domain.mapper
 
+import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.model.StoredScenario
 import fr.skyle.escapy.domain.model.MissionDraft
 import fr.skyle.escapy.domain.model.MissionTrigger
-import fr.skyle.escapy.domain.model.Scenario
 import fr.skyle.escapy.domain.model.PreparedHint
-import fr.skyle.escapy.data.model.StoredPreparedHint
+import fr.skyle.escapy.domain.model.Scenario
 import fr.skyle.escapy.domain.validation.MissionRules
 import kotlin.time.Instant
 
@@ -27,6 +27,9 @@ internal val MissionDraft.triggerType: String
         MissionTrigger.OnStart -> "ON_START"
         is MissionTrigger.AfterMission -> "AFTER_MISSION"
         is MissionTrigger.ChatKeyword -> "CHAT_KEYWORD"
+        MissionTrigger.QrScan -> "QR_SCAN"
+        // MissionRules never lets one be sent
+        MissionTrigger.Unknown -> error("A trigger of a newer version is never saved")
     }
 
 internal val MissionDraft.triggerMissionId: String?

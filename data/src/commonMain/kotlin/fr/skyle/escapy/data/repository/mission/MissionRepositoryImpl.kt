@@ -9,10 +9,13 @@ import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
 import fr.skyle.escapy.data.function.MissionRequest
 import fr.skyle.escapy.data.function.SaveMissionRequest
+import fr.skyle.escapy.data.function.ScanQrCodeRequest
+import fr.skyle.escapy.data.function.ScanQrCodeResponse
 import fr.skyle.escapy.data.function.SubmitAnswerRequest
 import fr.skyle.escapy.data.function.SubmitAnswerResponse
 import fr.skyle.escapy.data.function.TriggerRequest
 import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredQrScan
 import fr.skyle.escapy.data.repository.mission.api.MissionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -71,6 +74,8 @@ internal class MissionRepositoryImpl(
                         triggerType = mission.trigger.type,
                         triggerMissionId = mission.trigger.missionId,
                         triggerKeywords = mission.trigger.keywords,
+                        solveQrToken = mission.solveQrToken,
+                        unlockQrToken = mission.unlockQrToken,
                     )
                 }
             }
@@ -122,6 +127,12 @@ internal class MissionRepositoryImpl(
         return functionCall { callable.invoke(request).data<SubmitAnswerResponse>() }.correct
     }
 
+    override suspend fun scanQrCode(gameId: String, code: String): StoredQrScan {
+        val callable = services().functions.httpsCallable(SCAN_QR_CODE)
+        val response = functionCall { callable.invoke(ScanQrCodeRequest(gameId = gameId, code = code)).data<ScanQrCodeResponse>() }
+        return StoredQrScan(result = response.result, missionId = response.missionId, missionTitle = response.missionTitle)
+    }
+
     private suspend fun callOnMission(name: String, gameId: String, missionId: String) {
         val callable = services().functions.httpsCallable(name)
         functionCall { callable.invoke(MissionRequest(gameId = gameId, missionId = missionId)) }
@@ -137,5 +148,6 @@ internal class MissionRepositoryImpl(
         const val UNLOCK_MISSION = "unlockMission"
         const val VALIDATE_MISSION = "validateMission"
         const val SUBMIT_ANSWER = "submitAnswer"
+        const val SCAN_QR_CODE = "scanQrCode"
     }
 }

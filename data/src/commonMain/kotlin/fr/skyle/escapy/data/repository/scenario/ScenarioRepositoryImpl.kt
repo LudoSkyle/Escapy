@@ -10,17 +10,17 @@ import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
+import fr.skyle.escapy.data.function.SaveScenarioHintRequest
 import fr.skyle.escapy.data.function.SaveScenarioMissionRequest
 import fr.skyle.escapy.data.function.SaveScenarioRequest
+import fr.skyle.escapy.data.function.ScenarioHintRequest
 import fr.skyle.escapy.data.function.ScenarioMissionRequest
 import fr.skyle.escapy.data.function.ScenarioRequest
-import fr.skyle.escapy.data.function.SaveScenarioHintRequest
-import fr.skyle.escapy.data.function.ScenarioHintRequest
-import fr.skyle.escapy.data.model.StoredPreparedHint
-import fr.skyle.escapy.data.repository.hint.uploadJpeg
 import fr.skyle.escapy.data.function.TriggerRequest
 import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.model.StoredScenario
+import fr.skyle.escapy.data.repository.hint.uploadJpeg
 import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -164,6 +164,8 @@ private fun ScenarioMissionDocument.toStoredMission(): StoredMission =
         triggerType = trigger.type,
         triggerMissionId = trigger.missionId,
         triggerKeywords = trigger.keywords,
+        solveQrToken = solveQrToken,
+        unlockQrToken = unlockQrToken,
     )
 
 private const val SCENARIOS = "scenarios"

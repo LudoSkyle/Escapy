@@ -1,6 +1,7 @@
 package fr.skyle.escapy.data.repository.mission.api
 
 import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredQrScan
 import kotlinx.coroutines.flow.Flow
 
 interface MissionRepository {
@@ -40,4 +41,7 @@ interface MissionRepository {
 
     /** Sends an answer to a mission; returns whether the server found it right. */
     suspend fun submitAnswer(gameId: String, missionId: String, answer: String): Boolean
+
+    /** Sends the content of a QR code of a mission, scanned in a game; returns what it did. */
+    suspend fun scanQrCode(gameId: String, code: String): StoredQrScan
 }

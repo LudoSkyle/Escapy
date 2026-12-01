@@ -49,6 +49,21 @@ class MissionRulesTest {
     }
 
     @Test
+    fun `a QR mission has no answer to write and sends none`() {
+        val qr = code.copy(type = MissionType.QR, answers = listOf("0427", " "))
+        assertTrue(MissionRules.isValid(qr))
+        assertTrue(MissionRules.isValid(qr.copy(answers = emptyList(), trigger = MissionTrigger.QrScan)))
+        assertEquals(expected = emptyList(), actual = MissionRules.answersOf(qr))
+        assertEquals(expected = listOf("0427"), actual = MissionRules.answersOf(code.copy(answers = listOf(" 0427 "))))
+    }
+
+    @Test
+    fun `a type or a trigger of a newer version is never sent`() {
+        assertFalse(MissionRules.isValid(code.copy(type = MissionType.UNKNOWN)))
+        assertFalse(MissionRules.isValid(code.copy(trigger = MissionTrigger.Unknown)))
+    }
+
+    @Test
     fun `the answers are sent trimmed without the empty ones nor twice the same`() {
         assertEquals(expected = listOf("clé", "Clé"), actual = MissionRules.cleanAnswers(listOf(" clé ", "", "clé", "Clé")))
     }
