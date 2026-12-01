@@ -16,7 +16,10 @@ import fr.skyle.escapy.data.exception.storageExceptionOf
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
+import fr.skyle.escapy.data.document.toStoredHintTrigger
+import fr.skyle.escapy.data.function.GameRequest
 import fr.skyle.escapy.data.function.HintRequest
+import fr.skyle.escapy.data.function.SendDueHintsResponse
 import fr.skyle.escapy.data.function.SendHintRequest
 import fr.skyle.escapy.data.model.StoredHint
 import fr.skyle.escapy.data.repository.hint.api.HintRepository
@@ -84,6 +87,7 @@ internal class HintRepositoryImpl(
                         text = hint.text,
                         imagePath = if (hint.hasImage) "$GAMES/$gameId/$HINTS/${document.id}$JPEG_EXTENSION" else null,
                         isSent = hint.sentAt != null,
+                        trigger = hint.trigger?.toStoredHintTrigger(),
                     )
                 }
             }
@@ -93,6 +97,11 @@ internal class HintRepositoryImpl(
     override suspend fun sendPreparedHint(gameId: String, hintId: String) {
         val callable = services().functions.httpsCallable(SEND_PREPARED_HINT)
         functionCall { callable.invoke(HintRequest(gameId = gameId, hintId = hintId)) }
+    }
+
+    override suspend fun sendDueHints(gameId: String): List<String> {
+        val callable = services().functions.httpsCallable(SEND_DUE_HINTS)
+        return functionCall { callable.invoke(GameRequest(gameId = gameId)).data<SendDueHintsResponse>().sentHintIds }
     }
 
     override suspend fun readHintImage(imagePath: String): ByteArray {
@@ -125,6 +134,7 @@ internal class HintRepositoryImpl(
         const val RESERVE_HINT_IMAGE = "reserveHintImage"
         const val DELETE_HINT = "deleteHint"
         const val SEND_PREPARED_HINT = "sendPreparedHint"
+        const val SEND_DUE_HINTS = "sendDueHints"
         const val PREPARED_HINTS = "preparedHints"
         const val CREATED_AT = "createdAt"
         const val JPEG_EXTENSION = ".jpg"

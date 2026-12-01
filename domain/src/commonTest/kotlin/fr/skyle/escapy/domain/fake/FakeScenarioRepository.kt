@@ -1,5 +1,6 @@
 package fr.skyle.escapy.domain.fake
 
+import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredScenario
 import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +49,9 @@ class FakeScenarioRepository : ScenarioRepository {
 
     override suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean) =
         record("saveHint:$hintId:$text:$hasImage")
+
+    override suspend fun saveScenarioHintTrigger(scenarioId: String, hintId: String, trigger: StoredHintTrigger?) =
+        record("saveHintTrigger:$hintId:$trigger")
 
     override suspend fun deleteScenarioHint(scenarioId: String, hintId: String) = record("deleteHint:$scenarioId:$hintId")
 

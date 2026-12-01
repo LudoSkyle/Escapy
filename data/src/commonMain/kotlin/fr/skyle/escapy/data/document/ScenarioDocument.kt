@@ -18,12 +18,16 @@ internal data class ScenarioDocument(
     val expiresAt: Timestamp? = null,
 )
 
-/** A hint prepared in a scenario: a text, or an image (scenarios/{id}/hints/{hintId}.jpg) with a caption. */
+/**
+ * A hint prepared in a scenario: a text, or an image (scenarios/{id}/hints/{hintId}.jpg) with a caption,
+ * and what sends it on its own in a game, if anything.
+ */
 @Serializable
 internal data class ScenarioHintDocument(
     val id: String = "",
     val text: String = "",
     val hasImage: Boolean = false,
+    val trigger: HintTriggerDocument? = null,
 )
 
 /** A mission of a scenario: the mission of a game as written, before any game. */

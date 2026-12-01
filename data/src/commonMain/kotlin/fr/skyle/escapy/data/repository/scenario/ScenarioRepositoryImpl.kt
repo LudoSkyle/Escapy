@@ -10,7 +10,10 @@ import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
+import fr.skyle.escapy.data.document.toStoredHintTrigger
+import fr.skyle.escapy.data.function.HintTriggerRequest
 import fr.skyle.escapy.data.function.SaveScenarioHintRequest
+import fr.skyle.escapy.data.function.SaveScenarioHintTriggerRequest
 import fr.skyle.escapy.data.function.SaveScenarioMissionRequest
 import fr.skyle.escapy.data.function.SaveScenarioRequest
 import fr.skyle.escapy.data.function.ScenarioHintRequest
@@ -18,6 +21,7 @@ import fr.skyle.escapy.data.function.ScenarioMissionRequest
 import fr.skyle.escapy.data.function.ScenarioRequest
 import fr.skyle.escapy.data.function.TriggerRequest
 import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.model.StoredScenario
 import fr.skyle.escapy.data.repository.hint.uploadJpeg
@@ -105,6 +109,16 @@ internal class ScenarioRepositoryImpl(
         functionCall { callable.invoke(SaveScenarioHintRequest(scenarioId = scenarioId, hintId = hintId, text = text, hasImage = hasImage)) }
     }
 
+    override suspend fun saveScenarioHintTrigger(scenarioId: String, hintId: String, trigger: StoredHintTrigger?) {
+        val callable = services().functions.httpsCallable(SAVE_SCENARIO_HINT_TRIGGER)
+        val request = SaveScenarioHintTriggerRequest(
+            scenarioId = scenarioId,
+            hintId = hintId,
+            trigger = trigger?.let { HintTriggerRequest(type = it.type, minutes = it.minutes, missionId = it.missionId) },
+        )
+        functionCall { callable.invoke(request) }
+    }
+
     override suspend fun deleteScenarioHint(scenarioId: String, hintId: String) {
         val callable = services().functions.httpsCallable(DELETE_SCENARIO_HINT)
         functionCall { callable.invoke(ScenarioHintRequest(scenarioId = scenarioId, hintId = hintId)) }
@@ -124,6 +138,7 @@ internal class ScenarioRepositoryImpl(
         const val DELETE_SCENARIO_MISSION = "deleteScenarioMission"
         const val RESERVE_SCENARIO_HINT_IMAGE = "reserveScenarioHintImage"
         const val SAVE_SCENARIO_HINT = "saveScenarioHint"
+        const val SAVE_SCENARIO_HINT_TRIGGER = "saveScenarioHintTrigger"
         const val DELETE_SCENARIO_HINT = "deleteScenarioHint"
     }
 }
@@ -142,6 +157,7 @@ private fun DocumentSnapshot.toStoredScenario(): StoredScenario {
                 text = hint.text,
                 imagePath = if (hint.hasImage) "$SCENARIOS/$id/$HINTS/${hint.id}$JPEG_EXTENSION" else null,
                 isSent = false,
+                trigger = hint.trigger?.toStoredHintTrigger(),
             )
         },
         expiresAtMs = scenario.expiresAt?.toMilliseconds()?.toLong(),

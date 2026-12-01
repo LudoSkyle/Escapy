@@ -66,6 +66,8 @@ import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.SendDueHintsUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendDueHintsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
@@ -98,6 +100,8 @@ import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
 import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintTriggerUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintTriggerUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
@@ -180,9 +184,11 @@ val domainModule = module {
     factoryOf(::WatchMissionsUseCaseImpl) bind WatchMissionsUseCase::class
     factoryOf(::WatchJournalUseCaseImpl) bind WatchJournalUseCase::class
     factoryOf(::AddScenarioHintUseCaseImpl) bind AddScenarioHintUseCase::class
+    factoryOf(::SaveScenarioHintTriggerUseCaseImpl) bind SaveScenarioHintTriggerUseCase::class
     factoryOf(::DeleteScenarioHintUseCaseImpl) bind DeleteScenarioHintUseCase::class
     factoryOf(::WatchPreparedHintsUseCaseImpl) bind WatchPreparedHintsUseCase::class
     factoryOf(::SendPreparedHintUseCaseImpl) bind SendPreparedHintUseCase::class
+    factoryOf(::SendDueHintsUseCaseImpl) bind SendDueHintsUseCase::class
     factoryOf(::WatchScenariosUseCaseImpl) bind WatchScenariosUseCase::class
     factoryOf(::WatchScenarioUseCaseImpl) bind WatchScenarioUseCase::class
     factoryOf(::SaveScenarioUseCaseImpl) bind SaveScenarioUseCase::class
