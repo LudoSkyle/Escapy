@@ -16,7 +16,7 @@ interface ScenarioRepository {
     fun watchScenario(scenarioId: String): Flow<StoredScenario?>
 
     /** Creates or changes a scenario of the user; [scenarioId] is new for a creation. */
-    suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String)
+    suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String, hintLimit: Int?)
 
     suspend fun deleteScenario(scenarioId: String)
 

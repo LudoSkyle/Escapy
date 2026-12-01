@@ -56,6 +56,20 @@ class WatchGameUseCaseImplTest {
     }
 
     @Test
+    fun `a game comes with its limit of hints and the hints it sent`() = runTest {
+        // Given
+        gameRepository.game = flowOf(storedGame(status = "RUNNING").copy(hintLimit = 3, sentHintCount = 2))
+        gameRepository.players = flowOf(listOf(player))
+
+        // When
+        val game = assertIs<GameState.Available>(watchGameUseCase(gameId = "game").toList().single()).game
+
+        // Then
+        assertEquals(expected = 3, actual = game.hintLimit)
+        assertEquals(expected = 2, actual = game.sentHintCount)
+    }
+
+    @Test
     fun `a running game comes with its timer and a finished one with its end`() = runTest {
         // Given
         gameRepository.game = flowOf(

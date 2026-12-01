@@ -21,7 +21,14 @@ data class Game(
     val end: GameEnd?,
     // The intro of the scenario the game was made from, once it started
     val intro: String?,
+    // The hints the game may send at most, null for none, and those it sent and kept: every member sees them
+    val hintLimit: Int? = null,
+    val sentHintCount: Int = 0,
 ) {
+    /** Whether the game sent all the hints its game master allowed: it sends no more. */
+    val isHintLimitReached: Boolean
+        get() = hintLimit?.let { limit -> sentHintCount >= limit } ?: false
+
     val isMaster: Boolean
         get() = master.isCurrentUser
 

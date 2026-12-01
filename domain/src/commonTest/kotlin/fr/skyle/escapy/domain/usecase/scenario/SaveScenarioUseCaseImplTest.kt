@@ -32,6 +32,15 @@ class SaveScenarioUseCaseImplTest {
     }
 
     @Test
+    fun `the limit of hints of a scenario is sent with it`() = runTest {
+        // When
+        SaveScenarioUseCaseImpl(scenarioRepository = scenarioRepository)(draft = draft.copy(scenarioId = "manor", hintLimit = 3))
+
+        // Then
+        assertEquals(expected = listOf("save:manor:Le manoir:45:Minuit sonne.:3"), actual = scenarioRepository.calls)
+    }
+
+    @Test
     fun `an invalid scenario is refused before the server and its refusals are told`() = runTest {
         // Given
         val saveScenarioUseCase = SaveScenarioUseCaseImpl(scenarioRepository = scenarioRepository)
@@ -39,6 +48,7 @@ class SaveScenarioUseCaseImplTest {
         // When Then
         assertFailsWith<InvalidScenarioException> { saveScenarioUseCase(draft = draft.copy(durationMinutes = 7)) }
         assertFailsWith<InvalidScenarioException> { saveScenarioUseCase(draft = draft.copy(intro = "x".repeat(3001))) }
+        assertFailsWith<InvalidScenarioException> { saveScenarioUseCase(draft = draft.copy(hintLimit = 21)) }
         assertTrue(scenarioRepository.calls.isEmpty())
         scenarioRepository.failure = FunctionFailureException(reason = "TOO_MANY_SCENARIOS")
         assertFailsWith<TooManyScenariosException> { saveScenarioUseCase(draft = draft) }

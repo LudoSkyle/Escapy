@@ -41,6 +41,8 @@ internal fun StoredGame.toGame(currentUserId: String): Game =
             GameEnd(result = gameResult, played = (playedMs ?: 0L).milliseconds)
         },
         intro = intro,
+        hintLimit = hintLimit,
+        sentHintCount = sentHintCount,
     )
 
 internal fun StoredMember.toGameMember(currentUserId: String): GameMember =

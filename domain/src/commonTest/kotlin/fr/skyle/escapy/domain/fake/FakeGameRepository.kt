@@ -30,8 +30,8 @@ class FakeGameRepository : GameRepository {
 
     override fun watchPlayers(gameId: String): Flow<List<StoredMember>> = players
 
-    override suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?, scenarioId: String?): String {
-        record("create:$title:$durationMinutes:$maxPlayers" + if (scenarioId == null) "" else ":$scenarioId")
+    override suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?, hintLimit: Int?, scenarioId: String?): String {
+        record("create:$title:$durationMinutes:$maxPlayers" + (if (hintLimit == null) "" else ":hints=$hintLimit") + if (scenarioId == null) "" else ":$scenarioId")
         return gameId
     }
 

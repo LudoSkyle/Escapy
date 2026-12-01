@@ -20,8 +20,8 @@ class FakeScenarioRepository : ScenarioRepository {
 
     override fun watchScenario(scenarioId: String): Flow<StoredScenario?> = scenario
 
-    override suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String) =
-        record("save:$scenarioId:$title:$durationMinutes:$intro")
+    override suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String, hintLimit: Int?) =
+        record("save:$scenarioId:$title:$durationMinutes:$intro" + if (hintLimit == null) "" else ":$hintLimit")
 
     override suspend fun deleteScenario(scenarioId: String) = record("delete:$scenarioId")
 

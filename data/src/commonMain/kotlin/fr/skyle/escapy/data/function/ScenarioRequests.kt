@@ -9,6 +9,8 @@ internal data class SaveScenarioRequest(
     val title: String,
     val durationMinutes: Int,
     val intro: String,
+    // The hints a game made from it may send at most, null for none
+    val hintLimit: Int?,
 )
 
 /** The data of deleteScenario. */
