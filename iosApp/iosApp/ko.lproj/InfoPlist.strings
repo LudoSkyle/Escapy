@@ -1,2 +1,2 @@
 /* iOS가 카메라 권한을 요청할 때 보여 주는 이유 */
-"NSCameraUsageDescription" = "Escapy는 게임의 QR 코드를 읽고 힌트 사진을 찍을 때 카메라를 사용해요.";
+"NSCameraUsageDescription" = "Escapy는 게임과 미션의 QR 코드를 읽고 힌트 사진을 찍을 때 카메라를 사용해요.";

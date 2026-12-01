@@ -1,2 +1,2 @@
 /* The reason iOS shows when it asks for the camera */
-"NSCameraUsageDescription" = "Escapy uses the camera to read the QR code of a game, and to take the photo of a hint.";
+"NSCameraUsageDescription" = "Escapy uses the camera to read the QR codes of a game and of its missions, and to take the photo of a hint.";
