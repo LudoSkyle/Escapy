@@ -63,6 +63,7 @@
     <string name="action_send">发送</string>
     <string name="action_send_hint">发送提示</string>
     <string name="action_send_prepared_hint">发送</string>
+    <string name="action_share_game_link">分享链接</string>
     <string name="action_share_qr_code">分享或打印</string>
     <string name="action_start_game">开始游戏</string>
     <string name="action_start_game_intro">开始</string>
@@ -412,6 +413,7 @@
     <string name="scenarios_help">剧本用于提前准备一场游戏：开场故事、任务和提示。剧本在最后一次修改后保留 48 小时。</string>
     <string name="send_hint_dialog_message">所有玩家会立即看到它。</string>
     <string name="session_expired">登录已过期，请重新登录。</string>
+    <string name="share_game_message">加入我的 Escapy 游戏“%1$s”：%2$s</string>
     <string name="sign_in_action">登录</string>
     <string name="sign_in_forgot_password">忘记密码？</string>
     <string name="sign_in_title">登录</string>

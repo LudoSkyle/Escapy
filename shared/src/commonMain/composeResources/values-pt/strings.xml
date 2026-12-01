@@ -63,6 +63,7 @@
     <string name="action_send">Enviar</string>
     <string name="action_send_hint">Enviar uma dica</string>
     <string name="action_send_prepared_hint">Enviar</string>
+    <string name="action_share_game_link">Compartilhar o link</string>
     <string name="action_share_qr_code">Compartilhar ou imprimir</string>
     <string name="action_start_game">Iniciar a partida</string>
     <string name="action_start_game_intro">Começar</string>
@@ -418,6 +419,7 @@
     <string name="scenarios_help">Um cenário prepara uma partida com antecedência: a introdução, as missões e as dicas. Ele é guardado por 48 horas após a última alteração.</string>
     <string name="send_hint_dialog_message">Todos os jogadores a leem na hora.</string>
     <string name="session_expired">Sua sessão expirou. Entre de novo.</string>
+    <string name="share_game_message">Entre na minha partida do Escapy “%1$s”: %2$s</string>
     <string name="sign_in_action">Entrar</string>
     <string name="sign_in_forgot_password">Esqueceu a senha?</string>
     <string name="sign_in_title">Entrar</string>

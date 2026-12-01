@@ -8,7 +8,14 @@ class FakeShareSheet : ShareSheet {
     /** The names of the files shared. */
     val calls = mutableListOf<String>()
 
+    /** The texts shared. */
+    val texts = mutableListOf<String>()
+
     override suspend fun sharePng(image: ImageBitmap, fileName: String) {
         calls += fileName
+    }
+
+    override suspend fun shareText(text: String) {
+        texts += text
     }
 }

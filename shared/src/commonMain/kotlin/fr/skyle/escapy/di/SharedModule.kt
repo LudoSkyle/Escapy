@@ -75,6 +75,7 @@ val sharedModule = module {
             cancelGameUseCase = get(),
             startGameUseCase = get(),
             watchMissionsUseCase = get(),
+            shareSheet = get(),
         )
     }
     viewModel { parameters ->

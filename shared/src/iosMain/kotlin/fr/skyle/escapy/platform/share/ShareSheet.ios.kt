@@ -22,8 +22,8 @@ import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
 
 /**
- * The image written as a PNG in the temporary directory, under its name, and handed to the share
- * sheet as a file: printing, saving to the photos or the files, sending.
+ * The share sheet of iOS. An image is written as a PNG in the temporary directory, under its name,
+ * and handed as a file: printing, saving to the photos or the files, sending. A text goes as is.
  */
 internal class IosShareSheet : ShareSheet {
 
@@ -35,6 +35,13 @@ internal class IosShareSheet : ShareSheet {
         }
         withContext(Dispatchers.Main) {
             val sheet = UIActivityViewController(activityItems = listOf(url), applicationActivities = null)
+            topViewController()?.presentViewController(sheet, animated = true, completion = null)
+        }
+    }
+
+    override suspend fun shareText(text: String) {
+        withContext(Dispatchers.Main) {
+            val sheet = UIActivityViewController(activityItems = listOf(text), applicationActivities = null)
             topViewController()?.presentViewController(sheet, animated = true, completion = null)
         }
     }
