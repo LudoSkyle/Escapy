@@ -39,6 +39,8 @@ import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.platform.alert.GameAlert
+import fr.skyle.escapy.platform.sound.SoundPlayer
+import fr.skyle.escapy.platform.sound.SoundSettings
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
 import kotlin.time.Clock
@@ -102,6 +104,8 @@ class PlayViewModel(
     private val sendDueHintsUseCase: SendDueHintsUseCase,
     private val cancelHintTriggerUseCase: CancelHintTriggerUseCase,
     private val gameAlert: GameAlert,
+    soundPlayer: SoundPlayer,
+    private val soundSettings: SoundSettings,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -151,11 +155,20 @@ class PlayViewModel(
 
     private var hasResumedOnce = false
 
+    // The sounds of the game, for a player who did not mute them
+    private val soundscape = GameSoundscape(player = soundPlayer, settings = soundSettings)
+
     init {
         watch()
         estimateClock()
         tick()
+        viewModelScope.launch {
+            soundSettings.isMuted.collect { isMuted -> _uiState.update { uiState -> uiState.copy(isSoundMuted = isMuted) } }
+        }
     }
+
+    /** Mutes the sounds of the game on this phone, or plays them again: one choice for every game. */
+    fun onSoundToggled() = soundSettings.setMuted(!soundSettings.isMuted.value)
 
     private fun watch() {
         // The latest message of the chat, which the screen shows to open it
@@ -193,6 +206,7 @@ class PlayViewModel(
                     _uiState.update { uiState ->
                         uiState.copy(state = state)
                     }
+                    (state as? GameState.Available)?.game?.let(soundscape::onGame)
                     isRunning.value = (state as? GameState.Available)?.game?.status == GameStatus.RUNNING
                     refreshRemaining()
                     if (state is GameState.Available && watchingMissions == null) {
@@ -211,6 +225,7 @@ class PlayViewModel(
                     Logger.e(throwable = exception) { "Failed to read the missions" }
                 }
                 .collect { missions ->
+                    soundscape.onMissions(missions = missions)
                     _uiState.update { uiState ->
                         uiState.copy(missions = missions)
                     }
@@ -477,6 +492,7 @@ class PlayViewModel(
             sendDueHints(game = game, serverNow = serverNow)
             game.remainingAt(serverNow).also { remaining ->
                 if (remaining == Duration.ZERO) expire(serverNow = serverNow)
+                soundscape.onRemaining(remaining = remaining)
             }
         } else {
             // Paused, waiting or over: the time left does not depend on the time
@@ -677,6 +693,8 @@ class PlayViewModel(
         val hints: List<Hint>? = null,
         // For a player: the hints just arrived, typed letter by letter until done
         val typedHintIds: Set<String> = emptySet(),
+        // Whether the player muted the sounds of the game on this phone
+        val isSoundMuted: Boolean = false,
         // The hint the action under way is about, if any
         val actionHintId: String? = null,
         // The images of the hints read, by hint, and those that failed

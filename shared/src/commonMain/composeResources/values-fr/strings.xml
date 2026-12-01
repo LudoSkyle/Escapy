@@ -38,6 +38,7 @@
     <string name="action_kick_player">Exclure %1$s</string>
     <string name="action_leave">Quitter</string>
     <string name="action_leave_game">Quitter la partie</string>
+    <string name="action_mute_sounds">Couper les sons de la partie</string>
     <string name="action_my_scenarios">Mes scénarios</string>
     <string name="action_new_scenario">Nouveau scénario</string>
     <string name="action_open_chat">Ouvrir la discussion</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">Vérifier</string>
     <string name="action_take_photo">Photo</string>
     <string name="action_unlock">Débloquer</string>
+    <string name="action_unmute_sounds">Remettre les sons de la partie</string>
     <string name="action_validate">Valider</string>
     <string name="add_prepared_hint_dialog_message">Il attend dans le scénario : vous l’enverrez en un geste pendant la partie.</string>
     <string name="add_time_dialog_message">Les joueurs voient le minuteur changer aussitôt.</string>

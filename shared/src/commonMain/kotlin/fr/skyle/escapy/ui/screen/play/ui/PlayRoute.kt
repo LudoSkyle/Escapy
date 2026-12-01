@@ -187,6 +187,7 @@ fun PlayRoute(
         },
         onJournalClicked = navigateToJournal,
         onScanClicked = navigateToScan,
+        onSoundToggled = viewModel::onSoundToggled,
         onAnswerChanged = { missionId, answer ->
             answerDrafts[missionId] = answer
             if (wrongAnswer?.missionId == missionId) wrongAnswer = null

@@ -38,6 +38,7 @@
     <string name="action_kick_player">%1$sを除外</string>
     <string name="action_leave">退出</string>
     <string name="action_leave_game">ゲームを退出</string>
+    <string name="action_mute_sounds">ゲームの音を消す</string>
     <string name="action_my_scenarios">マイシナリオ</string>
     <string name="action_new_scenario">新しいシナリオ</string>
     <string name="action_open_chat">チャットを開く</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">確認</string>
     <string name="action_take_photo">撮影</string>
     <string name="action_unlock">解放</string>
+    <string name="action_unmute_sounds">ゲームの音を戻す</string>
     <string name="action_validate">クリアにする</string>
     <string name="add_prepared_hint_dialog_message">シナリオに保存され、ゲーム中にワンタップで送れます。</string>
     <string name="add_time_dialog_message">プレイヤーのタイマーにすぐ反映されます。</string>

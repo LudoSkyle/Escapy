@@ -38,6 +38,7 @@
     <string name="action_kick_player">Escludi %1$s</string>
     <string name="action_leave">Esci</string>
     <string name="action_leave_game">Esci dalla partita</string>
+    <string name="action_mute_sounds">Disattiva i suoni della partita</string>
     <string name="action_my_scenarios">I miei scenari</string>
     <string name="action_new_scenario">Nuovo scenario</string>
     <string name="action_open_chat">Apri la chat</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">Verifica</string>
     <string name="action_take_photo">Foto</string>
     <string name="action_unlock">Sblocca</string>
+    <string name="action_unmute_sounds">Riattiva i suoni della partita</string>
     <string name="action_validate">Convalida</string>
     <string name="add_prepared_hint_dialog_message">Resta pronto nello scenario: lo invii con un solo gesto durante la partita.</string>
     <string name="add_time_dialog_message">I giocatori vedono subito il timer cambiare.</string>

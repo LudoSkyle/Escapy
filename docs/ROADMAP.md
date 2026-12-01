@@ -590,7 +590,12 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             lettre à lettre (2,5 s au plus), à sa place dès la première lettre, lu d'un coup par un
             lecteur d'écran ; un indice déjà là s'affiche entier. Vérifié sur l'émulateur Android,
             l'app en joueur d'une partie menée par un script, contre les émulateurs Firebase
-      - [ ] 12d-2, les effets sonores
+      - [x] 12d-2, **les effets sonores** (2026-12-01) : chez un joueur, un carillon quand une mission
+            est résolue (sauf la dernière finale, que la fanfare de victoire remplace), un signal à la
+            dernière minute (de nouveau après du temps ajouté), une fanfare de victoire, un son de
+            défaite sur le temps ; rien pour une partie terminée par le maître du jeu. Chaque joueur
+            coupe les sons depuis l'écran de jeu ; un téléphone silencieux se tait. Les sons sont
+            fabriqués par un script du dépôt (`scripts/generate_sounds.py`)
       - [ ] 12d-3, l'ambiance en boucle
       - [ ] 12d-4, le son d'intro
 

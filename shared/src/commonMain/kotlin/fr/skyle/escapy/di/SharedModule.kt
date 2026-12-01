@@ -1,6 +1,7 @@
 package fr.skyle.escapy.di
 
 import fr.skyle.escapy.domain.di.domainModule
+import fr.skyle.escapy.platform.sound.SoundSettings
 import fr.skyle.escapy.ui.main.MainViewModel
 import fr.skyle.escapy.ui.main.navigation.MissionTarget
 import fr.skyle.escapy.ui.screen.about.ui.AboutViewModel
@@ -35,6 +36,9 @@ import org.koin.dsl.module
 
 val sharedModule = module {
     includes(domainModule, platformSharedModule)
+
+    // The choice to mute the sounds of a game, for as long as the app runs
+    single { SoundSettings() }
 
     viewModelOf(::MainViewModel)
     viewModelOf(::WelcomeViewModel)
@@ -154,6 +158,8 @@ val sharedModule = module {
             sendDueHintsUseCase = get(),
             cancelHintTriggerUseCase = get(),
             gameAlert = get(),
+            soundPlayer = get(),
+            soundSettings = get(),
             clock = get(),
         )
     }

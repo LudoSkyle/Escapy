@@ -38,6 +38,7 @@
     <string name="action_kick_player">Expulsar a %1$s</string>
     <string name="action_leave">Salir</string>
     <string name="action_leave_game">Salir de la partida</string>
+    <string name="action_mute_sounds">Silenciar los sonidos de la partida</string>
     <string name="action_my_scenarios">Mis escenarios</string>
     <string name="action_new_scenario">Nuevo escenario</string>
     <string name="action_open_chat">Abrir el chat</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">Comprobar</string>
     <string name="action_take_photo">Foto</string>
     <string name="action_unlock">Desbloquear</string>
+    <string name="action_unmute_sounds">Volver a activar los sonidos de la partida</string>
     <string name="action_validate">Validar</string>
     <string name="add_prepared_hint_dialog_message">Queda guardada en el escenario: la envías con un solo toque durante la partida.</string>
     <string name="add_time_dialog_message">Los jugadores ven cambiar el temporizador al instante.</string>

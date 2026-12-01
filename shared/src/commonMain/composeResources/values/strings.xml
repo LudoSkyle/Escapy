@@ -38,6 +38,7 @@
     <string name="action_kick_player">Exclude %1$s</string>
     <string name="action_leave">Leave</string>
     <string name="action_leave_game">Leave the game</string>
+    <string name="action_mute_sounds">Mute the sounds of the game</string>
     <string name="action_my_scenarios">My scenarios</string>
     <string name="action_new_scenario">New scenario</string>
     <string name="action_open_chat">Open the chat</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">Check</string>
     <string name="action_take_photo">Photo</string>
     <string name="action_unlock">Unlock</string>
+    <string name="action_unmute_sounds">Play the sounds of the game</string>
     <string name="action_validate">Validate</string>
     <string name="add_prepared_hint_dialog_message">It waits in the scenario: you send it in one gesture during the game.</string>
     <string name="add_time_dialog_message">The players see the timer change at once.</string>

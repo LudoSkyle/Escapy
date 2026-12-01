@@ -38,6 +38,7 @@
     <string name="action_kick_player">%1$s ausschließen</string>
     <string name="action_leave">Verlassen</string>
     <string name="action_leave_game">Spiel verlassen</string>
+    <string name="action_mute_sounds">Spielgeräusche stummschalten</string>
     <string name="action_my_scenarios">Meine Szenarien</string>
     <string name="action_new_scenario">Neues Szenario</string>
     <string name="action_open_chat">Chat öffnen</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">Prüfen</string>
     <string name="action_take_photo">Foto</string>
     <string name="action_unlock">Freischalten</string>
+    <string name="action_unmute_sounds">Spielgeräusche wieder abspielen</string>
     <string name="action_validate">Als gelöst werten</string>
     <string name="add_prepared_hint_dialog_message">Er wartet im Szenario: Im Spiel sendest du ihn mit einem Fingertipp.</string>
     <string name="add_time_dialog_message">Die Spieler sehen sofort, wie sich der Timer ändert.</string>

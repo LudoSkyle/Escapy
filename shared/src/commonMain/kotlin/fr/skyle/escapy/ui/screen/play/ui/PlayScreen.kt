@@ -87,7 +87,9 @@ import fr.skyle.escapy.resources.action_leave_game
 import fr.skyle.escapy.resources.action_pause
 import fr.skyle.escapy.resources.action_read_intro
 import fr.skyle.escapy.resources.action_resume
+import fr.skyle.escapy.resources.action_mute_sounds
 import fr.skyle.escapy.resources.action_scan_mission_qr_code
+import fr.skyle.escapy.resources.action_unmute_sounds
 import fr.skyle.escapy.resources.action_send
 import fr.skyle.escapy.resources.action_send_hint
 import fr.skyle.escapy.resources.action_validate
@@ -108,6 +110,8 @@ import fr.skyle.escapy.resources.end_game_dialog_message
 import fr.skyle.escapy.resources.end_game_dialog_title
 import fr.skyle.escapy.resources.game_status_paused
 import fr.skyle.escapy.resources.ic_qr_code_scanner
+import fr.skyle.escapy.resources.ic_volume_off
+import fr.skyle.escapy.resources.ic_volume_up
 import fr.skyle.escapy.resources.journal_preview_empty
 import fr.skyle.escapy.resources.journal_title
 import fr.skyle.escapy.resources.kick_player_dialog_message
@@ -193,6 +197,7 @@ fun PlayScreen(
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
     onScanClicked: () -> Unit,
+    onSoundToggled: () -> Unit,
     onAnswerChanged: (missionId: String, answer: String) -> Unit,
     onAnswerSubmitted: (missionId: String, answer: String) -> Unit,
     onAddMissionClicked: () -> Unit,
@@ -248,6 +253,18 @@ fun PlayScreen(
                 title = playedGame?.title.orEmpty(),
                 onBackClick = onBackClicked,
                 actions = {
+                    // For a player: the sounds of the game, muted or not on this phone
+                    if (playedGame != null && !playedGame.isMaster && playedGame.status != GameStatus.FINISHED) {
+                        ESIconButton(
+                            icon = painterResource(if (uiState.isSoundMuted) Res.drawable.ic_volume_off else Res.drawable.ic_volume_up),
+                            contentDescription = stringResource(
+                                if (uiState.isSoundMuted) Res.string.action_unmute_sounds else Res.string.action_mute_sounds,
+                            ),
+                            onClick = onSoundToggled,
+                            style = ESIconButtonDefaults.Style.STANDARD,
+                            size = ESIconButtonDefaults.Size.MEDIUM,
+                        )
+                    }
                     // A QR code found in the house, of a mission or of what unlocks one, scanned here
                     if (playedGame != null && playedGame.status != GameStatus.FINISHED) {
                         ESIconButton(
@@ -1189,6 +1206,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             onChatClicked = {},
             onJournalClicked = {},
             onScanClicked = {},
+            onSoundToggled = {},
             hintDraft = null,
             hintToDelete = null,
             hintToCancelTrigger = null,

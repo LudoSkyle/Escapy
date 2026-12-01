@@ -38,6 +38,7 @@
     <string name="action_kick_player">%1$s 님 내보내기</string>
     <string name="action_leave">나가기</string>
     <string name="action_leave_game">게임 나가기</string>
+    <string name="action_mute_sounds">게임 소리 끄기</string>
     <string name="action_my_scenarios">내 시나리오</string>
     <string name="action_new_scenario">새 시나리오</string>
     <string name="action_open_chat">채팅 열기</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">확인</string>
     <string name="action_take_photo">사진</string>
     <string name="action_unlock">잠금 해제</string>
+    <string name="action_unmute_sounds">게임 소리 다시 켜기</string>
     <string name="action_validate">완료 처리</string>
     <string name="add_prepared_hint_dialog_message">시나리오에 담아 두었다가, 게임 중에 탭 한 번으로 보낼 수 있어요.</string>
     <string name="add_time_dialog_message">플레이어 화면의 타이머가 바로 바뀌어요.</string>
