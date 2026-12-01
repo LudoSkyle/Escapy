@@ -44,4 +44,4 @@ export { cleanScenarioFiles } from "./scenario/cleanScenarioFiles";
 export { deleteScenarioHint } from "./scenario/deleteScenarioHint";
 export { reserveScenarioHintImage } from "./scenario/reserveScenarioHintImage";
 export { saveScenarioHint } from "./scenario/saveScenarioHint";
-export { saveScenarioHintTrigger } from "./scenario/saveScenarioHintTrigger";
+export { saveScenarioHintSettings } from "./scenario/saveScenarioHintSettings";

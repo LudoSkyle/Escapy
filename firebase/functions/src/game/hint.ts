@@ -50,6 +50,18 @@ export function validateHintId(raw: unknown): string {
   return raw;
 }
 
+/**
+ * The mission a prepared hint helps with, as sent by the app: none (null or absent), or one of
+ * [missionIds]. The hints of a mission are its tiers, in their order.
+ */
+export function validateHintMission(raw: unknown, missionIds: string[]): string | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw !== "string" || !missionIds.includes(raw)) {
+    throw failure("invalid-argument", "HINT_INVALID", "A hint helps with a mission of the scenario");
+  }
+  return raw;
+}
+
 /** The text of a hint: 1 to 1000 characters once trimmed, its lines kept; 0 for the caption of an image. */
 export function validateHintText(raw: unknown, allowEmpty = false): string {
   if (typeof raw !== "string") {

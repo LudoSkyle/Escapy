@@ -160,7 +160,7 @@ describe("hint triggers", () => {
       });
       for (const [hintId, trigger] of Object.entries(triggers)) {
         await owner.call("saveScenarioHint", { scenarioId: "manor", hintId, text: `Indice ${hintId}`, hasImage: false });
-        await owner.call("saveScenarioHintTrigger", { scenarioId: "manor", hintId, trigger });
+        await owner.call("saveScenarioHintSettings", { scenarioId: "manor", hintId, trigger });
       }
     }
 
@@ -188,11 +188,11 @@ describe("hint triggers", () => {
       await scenario(owner, { carpet: { type: "AFTER_PLAY", minutes: 10 }, clock: { type: "AFTER_MISSION", missionId: "safe" } });
 
       // When
-      const unknownHint = await failureOf(owner.call("saveScenarioHintTrigger", { scenarioId: "manor", hintId: "none", trigger: null }));
+      const unknownHint = await failureOf(owner.call("saveScenarioHintSettings", { scenarioId: "manor", hintId: "none", trigger: null }));
       const unknownMission = await failureOf(
-        owner.call("saveScenarioHintTrigger", { scenarioId: "manor", hintId: "carpet", trigger: { type: "AFTER_MISSION", missionId: "none" } }),
+        owner.call("saveScenarioHintSettings", { scenarioId: "manor", hintId: "carpet", trigger: { type: "AFTER_MISSION", missionId: "none" } }),
       );
-      const byOther = await failureOf(other.call("saveScenarioHintTrigger", { scenarioId: "manor", hintId: "carpet", trigger: null }));
+      const byOther = await failureOf(other.call("saveScenarioHintSettings", { scenarioId: "manor", hintId: "carpet", trigger: null }));
       const created = await owner.call<Created>("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" });
       await owner.call("deleteScenarioMission", { scenarioId: "manor", missionId: "safe" });
       const plain = await owner.call<Created>("createGame", { title: "Sans scénario", durationMinutes: 45 });
@@ -210,9 +210,31 @@ describe("hint triggers", () => {
       expect((await game(plain.gameId).get()).data()!.hintTriggersPending).toBeUndefined();
       const hints = (await adminFirestore().collection("scenarios").doc("manor").get()).data()!.hints;
       expect(hints).toEqual([
-        { id: "carpet", text: "Indice carpet", hasImage: false, trigger: { type: "AFTER_PLAY", minutes: 10 } },
-        { id: "clock", text: "Indice clock", hasImage: false, trigger: null },
+        { id: "carpet", text: "Indice carpet", hasImage: false, missionId: null, trigger: { type: "AFTER_PLAY", minutes: 10 } },
+        { id: "clock", text: "Indice clock", hasImage: false, missionId: null, trigger: null },
       ]);
+    });
+
+    test("a hint helps with a mission of the scenario, which its game copies, until the mission is deleted", async () => {
+      // Given
+      const owner = await user();
+      await scenario(owner, { carpet: null, clock: null });
+      await owner.call("saveScenarioHintSettings", { scenarioId: "manor", hintId: "carpet", missionId: "safe", trigger: null });
+      await owner.call("saveScenarioHintSettings", { scenarioId: "manor", hintId: "clock", missionId: "final", trigger: { type: "BEFORE_END", minutes: 5 } });
+
+      // When
+      const unknown = await failureOf(
+        owner.call("saveScenarioHintSettings", { scenarioId: "manor", hintId: "carpet", missionId: "none", trigger: null }),
+      );
+      const created = await owner.call<Created>("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" });
+      await owner.call("deleteScenarioMission", { scenarioId: "manor", missionId: "safe" });
+
+      // Then
+      expect(unknown).toEqual({ code: "functions/invalid-argument", reason: "HINT_INVALID" });
+      const prepared = await game(created.gameId).collection("preparedHints").orderBy("createdAt").get();
+      expect(prepared.docs.map((document) => document.data().missionId)).toEqual(["safe", "final"]);
+      const hints = (await adminFirestore().collection("scenarios").doc("manor").get()).data()!.hints;
+      expect(hints.map((hint: { missionId: unknown }) => hint.missionId)).toEqual([null, "final"]);
     });
 
     test("a mission solved sends the hint it triggers once, and the victory sends none", async () => {

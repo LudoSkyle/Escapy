@@ -8,8 +8,8 @@ import { expiresAtFrom, hintsOf, missionsOf, readOwnedScenario, scenarioOf, vali
 
 /**
  * Deletes a mission of a scenario of the user who calls; the missions that followed it are unlocked
- * by hand from then on, the hints it sent are sent by hand, and the hints it held back lose that
- * condition. Safe to call again. Keeps the scenario 48 hours more.
+ * by hand from then on, the hints it sent are sent by hand, the hints it held back lose that
+ * condition, and its hints help with no mission any more. Safe to call again. Keeps the scenario 48 hours more.
  */
 export const deleteScenarioMission = onCall(async (request): Promise<{ deleted: true }> => {
   const uid = requireUid(request);
@@ -27,7 +27,11 @@ export const deleteScenarioMission = onCall(async (request): Promise<{ deleted: 
       .map((mission) => (follows(mission.trigger, missionId) ? { ...mission, trigger: { type: "MANUAL" } } : mission));
     transaction.update(scenarioOf(scenarioId), {
       missions: kept,
-      hints: hintsOf(scenario).map((hint) => (hint.trigger == null ? hint : { ...hint, trigger: triggerWithout(hint.trigger, missionId) })),
+      hints: hintsOf(scenario).map((hint) => ({
+        ...hint,
+        ...(hint.trigger == null ? {} : { trigger: triggerWithout(hint.trigger, missionId) }),
+        ...(hint.missionId === missionId ? { missionId: null } : {}),
+      })),
       updatedAt: FieldValue.serverTimestamp(),
       expiresAt: expiresAtFrom(nowMs),
     });
