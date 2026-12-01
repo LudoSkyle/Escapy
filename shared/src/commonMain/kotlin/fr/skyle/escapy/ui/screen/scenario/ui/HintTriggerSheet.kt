@@ -60,8 +60,10 @@ fun HintTriggerSheet(
     onMinutesIncreased: () -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     ESBottomSheet(
+        modifier = modifier,
         title = stringResource(Res.string.hint_trigger_title),
         message = stringResource(Res.string.hint_trigger_message),
         confirmText = stringResource(Res.string.action_save),

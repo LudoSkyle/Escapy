@@ -168,12 +168,13 @@ class ScenarioViewModel(
         }
     }
 
-    /** Opens what sends a prepared hint, to change it: a trigger of a newer version reads as none. */
+    /**
+     * Opens what sends a prepared hint, to change it. A trigger of a newer version stays as it is, no
+     * choice ticked, until the user makes one: a tap on save never erases it.
+     */
     fun onHintTriggerClicked(hintId: String) {
         val hint = _uiState.value.hints.find { candidate -> candidate.id == hintId } ?: return
-        _uiState.update { uiState ->
-            uiState.copy(triggerEditor = HintTriggerEditor(hintId = hintId, trigger = hint.trigger.takeUnless { it == HintTrigger.Unknown }))
-        }
+        _uiState.update { uiState -> uiState.copy(triggerEditor = HintTriggerEditor(hintId = hintId, trigger = hint.trigger)) }
     }
 
     fun onTriggerManualChosen() = updateTrigger { null }

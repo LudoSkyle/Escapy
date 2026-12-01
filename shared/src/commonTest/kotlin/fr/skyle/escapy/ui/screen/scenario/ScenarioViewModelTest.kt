@@ -149,7 +149,7 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `a trigger is saved and its sheet closes and a failure keeps it open`() = runTest {
+    fun `a trigger is saved and its sheet closes and a failure keeps it open and an unknown one is never saved as is`() = runTest {
         // Given
         val viewModel = viewModel(scenarioId = "manor")
         watchScenarioUseCase.scenario.emit(
@@ -158,7 +158,8 @@ class ScenarioViewModelTest : MainDispatcherTest() {
 
         // When
         viewModel.onHintTriggerClicked(hintId = "carpet")
-        val unknownReadsAsNone = viewModel.uiState.value.triggerEditor?.trigger
+        val unknownKept = viewModel.uiState.value.triggerEditor?.trigger
+        val canSaveUnknown = viewModel.uiState.value.canSaveTrigger
         viewModel.onTriggerMissionChosen(missionId = "safe")
         viewModel.onTriggerConfirmed()
         val afterSave = viewModel.uiState.value.triggerEditor
@@ -167,7 +168,8 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         viewModel.onTriggerConfirmed()
 
         // Then
-        assertEquals(expected = null, actual = unknownReadsAsNone)
+        assertEquals(expected = HintTrigger.Unknown, actual = unknownKept)
+        assertFalse(canSaveUnknown)
         assertEquals(expected = null, actual = afterSave)
         assertEquals(expected = listOf("manor:carpet:${HintTrigger.AfterMission(missionId = "safe")}", "manor:clock:null"), actual = saveScenarioHintTriggerUseCase.calls)
         assertEquals(expected = "clock", actual = viewModel.uiState.value.triggerEditor?.hintId)
