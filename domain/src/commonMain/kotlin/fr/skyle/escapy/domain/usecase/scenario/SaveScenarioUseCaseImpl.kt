@@ -21,6 +21,8 @@ internal class SaveScenarioUseCaseImpl(
                 durationMinutes = draft.durationMinutes,
                 intro = draft.intro.trim(),
                 hintLimit = draft.hintLimit,
+                ambience = draft.ambience,
+                introSound = draft.introSound,
             )
         }
         return scenarioId

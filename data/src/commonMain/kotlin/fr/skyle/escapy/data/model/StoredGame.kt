@@ -24,6 +24,9 @@ data class StoredGame(
     // The hints the game may send at most, null for none, and those it sent and kept
     val hintLimit: Int? = null,
     val sentHintCount: Int = 0,
+    // The sounds of its scenario: ids of the app, maybe of a newer version
+    val ambience: String? = null,
+    val introSound: String? = null,
 )
 
 /** A member of a game: their id, and the name and avatar copied from their profile. */

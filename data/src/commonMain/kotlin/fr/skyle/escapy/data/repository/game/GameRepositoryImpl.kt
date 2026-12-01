@@ -153,6 +153,8 @@ private fun DocumentSnapshot.toStoredGame(): StoredGame {
         intro = document.intro?.takeIf { intro -> intro.isNotEmpty() },
         hintLimit = document.hintLimit,
         sentHintCount = document.sentHintCount,
+        ambience = document.ambience,
+        introSound = document.introSound,
     )
 }
 

@@ -7,6 +7,9 @@ data class StoredScenario(
     val durationMinutes: Int,
     // The hints a game made from it may send at most, null for none
     val hintLimit: Int? = null,
+    // The ambience of its games and the sound of their intro: ids of the app, maybe unknown
+    val ambience: String? = null,
+    val introSound: String? = null,
     val intro: String,
     val missions: List<StoredMission>,
     val hints: List<StoredPreparedHint>,
