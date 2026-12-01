@@ -21,11 +21,12 @@ internal data class SaveScenarioHintRequest(
     val hasImage: Boolean,
 )
 
-/** The data of saveScenarioHintTrigger: the trigger of a hint of a scenario, or none. */
+/** The data of saveScenarioHintSettings: the mission of a hint of a scenario and its trigger, each maybe none. */
 @Serializable
-internal data class SaveScenarioHintTriggerRequest(
+internal data class SaveScenarioHintSettingsRequest(
     val scenarioId: String,
     val hintId: String,
+    val missionId: String?,
     val trigger: HintTriggerRequest?,
 )
 

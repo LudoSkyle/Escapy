@@ -45,8 +45,11 @@ interface ScenarioRepository {
     /** Adds a hint to a scenario, its image sent first for [hasImage], or changes its text. */
     suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean)
 
-    /** Sets what sends a hint of a scenario on its own in its games, or nothing ([trigger] null). */
-    suspend fun saveScenarioHintTrigger(scenarioId: String, hintId: String, trigger: StoredHintTrigger?)
+    /**
+     * Sets the settings of a hint of a scenario: the mission it helps with, and what sends it on its
+     * own in its games; each maybe none.
+     */
+    suspend fun saveScenarioHintSettings(scenarioId: String, hintId: String, missionId: String?, trigger: StoredHintTrigger?)
 
     suspend fun deleteScenarioHint(scenarioId: String, hintId: String)
 }

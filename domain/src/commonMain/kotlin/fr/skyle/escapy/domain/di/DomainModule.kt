@@ -102,8 +102,8 @@ import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
 import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintTriggerUseCase
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintTriggerUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
@@ -186,7 +186,7 @@ val domainModule = module {
     factoryOf(::WatchMissionsUseCaseImpl) bind WatchMissionsUseCase::class
     factoryOf(::WatchJournalUseCaseImpl) bind WatchJournalUseCase::class
     factoryOf(::AddScenarioHintUseCaseImpl) bind AddScenarioHintUseCase::class
-    factoryOf(::SaveScenarioHintTriggerUseCaseImpl) bind SaveScenarioHintTriggerUseCase::class
+    factoryOf(::SaveScenarioHintSettingsUseCaseImpl) bind SaveScenarioHintSettingsUseCase::class
     factoryOf(::DeleteScenarioHintUseCaseImpl) bind DeleteScenarioHintUseCase::class
     factoryOf(::WatchPreparedHintsUseCaseImpl) bind WatchPreparedHintsUseCase::class
     factoryOf(::SendPreparedHintUseCaseImpl) bind SendPreparedHintUseCase::class

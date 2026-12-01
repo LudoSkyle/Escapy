@@ -46,6 +46,7 @@ internal fun StoredPreparedHint.toPreparedHint(): PreparedHint =
         text = text,
         imagePath = imagePath,
         isSent = isSent,
+        missionId = missionId,
         trigger = trigger?.toHintTrigger(),
         isTriggerCancelled = isTriggerCancelled,
     )

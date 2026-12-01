@@ -20,6 +20,8 @@ data class PreparedHint(
     val imagePath: String?,
     // In a game: whether the game master sent it, or its trigger
     val isSent: Boolean,
+    // The mission it helps with, if any: the hints of a mission are its tiers, in their order
+    val missionId: String? = null,
     // What sends it on its own; null: the game master sends it by hand only
     val trigger: HintTrigger? = null,
     // In a game: whether its game master cancelled its sending on its own, for good
