@@ -2,7 +2,7 @@ package fr.skyle.escapy.ui.screen.profile
 
 import fr.skyle.escapy.domain.model.Profile
 import fr.skyle.escapy.domain.model.Session
-import fr.skyle.escapy.fake.FakeDeleteAccountUseCase
+import fr.skyle.escapy.fake.FakeSignOutGuestUseCase
 import fr.skyle.escapy.fake.FakeSignOutUseCase
 import fr.skyle.escapy.fake.FakeWatchProfileUseCase
 import fr.skyle.escapy.fake.FakeWatchSessionUseCase
@@ -18,13 +18,13 @@ class ProfileViewModelTest : MainDispatcherTest() {
     private val watchSessionUseCase = FakeWatchSessionUseCase()
     private val watchProfileUseCase = FakeWatchProfileUseCase()
     private val signOutUseCase = FakeSignOutUseCase()
-    private val deleteAccountUseCase = FakeDeleteAccountUseCase()
+    private val signOutGuestUseCase = FakeSignOutGuestUseCase()
 
     private val viewModel = ProfileViewModel(
         watchSessionUseCase = watchSessionUseCase,
         watchProfileUseCase = watchProfileUseCase,
         signOutUseCase = signOutUseCase,
-        deleteAccountUseCase = deleteAccountUseCase,
+        signOutGuestUseCase = signOutGuestUseCase,
     )
 
     @Test
@@ -59,7 +59,7 @@ class ProfileViewModelTest : MainDispatcherTest() {
         )
         assertEquals(
             expected = emptyList(),
-            actual = deleteAccountUseCase.calls,
+            actual = signOutGuestUseCase.calls,
         )
     }
 
@@ -76,8 +76,8 @@ class ProfileViewModelTest : MainDispatcherTest() {
         // Then
         assertTrue(isDialogShown)
         assertEquals(
-            expected = listOf("guest"),
-            actual = deleteAccountUseCase.calls,
+            expected = listOf("signOutGuest"),
+            actual = signOutGuestUseCase.calls,
         )
         assertEquals(
             expected = emptyList(),

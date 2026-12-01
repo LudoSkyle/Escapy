@@ -502,6 +502,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           se termine si le compte n'existe plus ou si son jeton est refusé, et l'accueil des
           déconnectés le dit. Avant, l'app restait connectée sur son cache, et chaque action
           échouait sans rien dire. Vérifié sur l'émulateur Android, émulateurs Firebase relancés
+    - [x] La même chose sur iOS (2026-12-01), où le SDK dit un jeton refusé par une erreur interne :
+          la session refusée se termine au lancement, avec le message. Un invité dont le compte ne
+          peut plus être supprimé (session refusée) est déconnecté de l'appareil quand même, au
+          lieu d'une erreur. Vérifié sur le simulateur iOS, émulateurs Firebase relancés
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
