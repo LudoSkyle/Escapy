@@ -546,7 +546,11 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           indice du scénario ; en jeu, il voit quand un indice partira. Une seule fonction du serveur
           envoie les indices dus : après une mission résolue, au lancement, chaque minute pour les
           parties en cours, et à l'heure dite quand l'app du maître du jeu le demande. Seuls les
-          indices préparés partent seuls, jamais un message
+          indices préparés partent seuls, jamais un message. Vérifié sur l'émulateur Android (API 36)
+          et le simulateur iOS contre les émulateurs Firebase : les trois déclencheurs réglés,
+          relus et remis à « jamais », l'indice parti après une minute de jeu, à la bonne réponse et
+          cinq minutes avant la fin ; la fonction planifiée, que l'émulateur ne lance pas, est testée
+          sur l'émulateur par son code
     - [ ] 12c, **les indices** : des paliers par énigme, un compteur visible des joueurs (« Indices :
           2 sur 5 ») avec une limite facultative qui bloque l'envoi, des messages tout prêts pour le
           maître du jeu
