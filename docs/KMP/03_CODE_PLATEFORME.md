@@ -103,7 +103,15 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
 | Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
-| Notifications push | Firebase Messaging | Firebase Messaging, APNs | à décider | 12 |
+| Notifications push | Firebase Messaging | Firebase Messaging, APNs | écartées pour l'instant (voir la feuille de route) | — |
+| Garder l'écran allumé pendant une partie | ✅ `View.keepScreenOn` | `idleTimerDisabled` de `UIApplication`, livré ; à vérifier sur un appareil | `KeepScreenOn()`, `@Composable` `expect` | 13 |
+
+### L'écran allumé
+
+- `KeepScreenOn()` (`platform/screen/`) garde l'écran allumé tant qu'elle est composée : la salle
+  d'attente, et l'écran de jeu jusqu'à la fin de la partie. Un téléphone verrouillé n'entend plus ni
+  ses indices ni ses sons (iOS suspend l'app). Les écrans qui la demandent sont comptés : deux se
+  chevauchent pendant une transition, et le premier qui part ne doit pas éteindre l'écran du second.
 
 ### Le lien d'une partie
 

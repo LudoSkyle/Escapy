@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.validation.JoinCodeQr
+import fr.skyle.escapy.platform.screen.KeepScreenOn
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.share_game_message
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
@@ -60,6 +61,9 @@ fun WaitingRoomRoute(
             is WaitingRoomEvent.ShowError -> snackbarState.show(message = errorMessages.getValue(event.error))
         }
     }
+
+    // The phone stays awake while the players wait for the launch
+    KeepScreenOn()
 
     // A player who left meanwhile is no longer to exclude: the dialog goes with them
     val playerToKick = (uiState.state as? GameState.Available)?.players?.firstOrNull { player ->

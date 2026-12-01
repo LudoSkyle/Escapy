@@ -16,8 +16,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
+import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.platform.image.ImagePickerFailure
 import fr.skyle.escapy.platform.image.rememberImagePicker
+import fr.skyle.escapy.platform.screen.KeepScreenOn
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_see_hint
 import fr.skyle.escapy.resources.error_camera_denied
@@ -148,6 +150,11 @@ fun PlayRoute(
 
     val isActing = uiState.action != null
     // A player who left meanwhile is no longer to exclude: the dialog goes with them
+    // The phone stays awake until the game is over: a locked phone hears neither hints nor sounds
+    if ((uiState.state as? GameState.Available)?.game?.status != GameStatus.FINISHED) {
+        KeepScreenOn()
+    }
+
     val playerToKick = (uiState.state as? GameState.Available)?.players?.firstOrNull { player ->
         player.userId == playerIdToKick
     }
