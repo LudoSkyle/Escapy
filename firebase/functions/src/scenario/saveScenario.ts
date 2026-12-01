@@ -5,11 +5,23 @@ import { failure } from "../core/errors";
 import { db } from "../core/firestore";
 import { validateDurationMinutes, validateGameTitle } from "../game/game";
 import { validateHintLimit } from "../game/hint";
-import { expiresAtFrom, isExpired, SCENARIOS, scenarioOf, SCENARIOS_PER_USER, validateIntro, validateScenarioId } from "./scenario";
+import {
+  AMBIENCES,
+  expiresAtFrom,
+  INTRO_SOUNDS,
+  isExpired,
+  SCENARIOS,
+  scenarioOf,
+  SCENARIOS_PER_USER,
+  validateIntro,
+  validateScenarioId,
+  validateSound,
+} from "./scenario";
 
 /**
- * Creates or changes the title, the duration, the intro and the limit of hints (`hintLimit`, none or 1
- * to 20, left as it is when left out) of a scenario of the user who calls. The
+ * Creates or changes the title, the duration, the intro, the limit of hints (`hintLimit`, none or 1
+ * to 20), the ambience (`ambience`) and the sound of the intro (`introSound`) of a scenario of the user
+ * who calls; each of the last three is left as it is when left out. The
  * app chooses the id: sent again, a creation creates nothing twice. Every change keeps the scenario
  * 48 hours more; an expired scenario is no longer changed, as if gone.
  */
@@ -31,11 +43,16 @@ export const saveScenario = onCall(async (request): Promise<{ scenarioId: string
     if (existing && (existing.ownerId !== uid || isExpired(existing, nowMs))) {
       throw failure("not-found", "SCENARIO_NOT_FOUND", "No scenario of this user has this id");
     }
+    // Left out by an app before the sounds of a scenario: the scenario keeps its own
+    const ambience = data.ambience === undefined ? undefined : validateSound(data.ambience, AMBIENCES, existing?.ambience);
+    const introSound = data.introSound === undefined ? undefined : validateSound(data.introSound, INTRO_SOUNDS, existing?.introSound);
     const change = {
       title,
       durationMinutes,
       intro,
       ...(hintLimit === undefined ? {} : { hintLimit }),
+      ...(ambience === undefined ? {} : { ambience }),
+      ...(introSound === undefined ? {} : { introSound }),
       updatedAt: FieldValue.serverTimestamp(),
       expiresAt: expiresAtFrom(nowMs),
     };

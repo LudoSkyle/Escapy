@@ -217,4 +217,27 @@ describe("scenarios", () => {
     expect(afterDeletion).toBe(true);
     expect((await adminFirestore().collection("scenarios").get()).size).toBe(0);
   });
+
+  test("a scenario chooses its sounds, keeps them when an app leaves them out, and its games take them", async () => {
+    // Given
+    const owner = await user();
+
+    // When
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, ambience: "MYSTERY", introSound: "GONG" });
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, title: "Le grand manoir" });
+    const leftOut = (await scenario("manor").get()).data()!;
+    const unknown = await failureOf(owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, ambience: "RAIN" }));
+    // A sound of a newer version, sent back as read, stays
+    await scenario("manor").update({ introSound: "THUNDER" });
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, ambience: null, introSound: "THUNDER" });
+    const created = await owner.call<Created>("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" });
+    const plain = await owner.call<Created>("createGame", { title: "Sans scénario", durationMinutes: 45 });
+
+    // Then
+    expect(leftOut).toMatchObject({ title: "Le grand manoir", ambience: "MYSTERY", introSound: "GONG" });
+    expect(unknown).toEqual({ code: "functions/invalid-argument", reason: "SCENARIO_INVALID" });
+    expect((await scenario("manor").get()).data()).toMatchObject({ title: SCENARIO.title, ambience: null, introSound: "THUNDER" });
+    expect((await game(created.gameId).get()).data()).toMatchObject({ ambience: null, introSound: "THUNDER" });
+    expect((await game(plain.gameId).get()).data()!.ambience).toBeUndefined();
+  });
 });

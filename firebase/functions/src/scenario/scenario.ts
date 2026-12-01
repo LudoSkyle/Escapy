@@ -111,6 +111,24 @@ export async function readOwnedScenario(
   return data;
 }
 
+/**
+ * The sounds of the app a scenario chooses for its games, played on the phones of the players: an
+ * ambience in a loop while the game runs, and a sound with the intro at the start. None by default.
+ */
+export const AMBIENCES = ["MYSTERY", "TENSION", "CLOCKWORK"];
+export const INTRO_SOUNDS = ["GONG", "SUSPENSE", "BELLS"];
+
+/**
+ * A sound chosen among [known], as sent by the app: none (null), or one of them. One the scenario
+ * already holds ([current]) stays, even unknown to this server: an app of a newer version may have
+ * chosen it, and an older one sends it back as it read it.
+ */
+export function validateSound(raw: unknown, known: string[], current: unknown): string | null {
+  if (raw === null) return null;
+  if (typeof raw === "string" && (known.includes(raw) || raw === current)) return raw;
+  throw failure("invalid-argument", "SCENARIO_INVALID", "Unknown sound");
+}
+
 /** The missions of a scenario, in their order. */
 export function missionsOf(scenario: DocumentData): ScenarioMission[] {
   return (scenario.missions as ScenarioMission[] | undefined) ?? [];
