@@ -114,5 +114,14 @@ fun ScenarioRoute(
         onHintImageClicked = { hintId -> hintIdToView = hintId },
         onHintImageRetried = viewModel::onHintImageRetried,
         onHintImageDismissed = { hintIdToView = null },
+        onHintTriggerClicked = viewModel::onHintTriggerClicked,
+        onTriggerManualChosen = viewModel::onTriggerManualChosen,
+        onTriggerAfterPlayChosen = viewModel::onTriggerAfterPlayChosen,
+        onTriggerBeforeEndChosen = viewModel::onTriggerBeforeEndChosen,
+        onTriggerMissionChosen = viewModel::onTriggerMissionChosen,
+        onTriggerMinutesDecreased = viewModel::onTriggerMinutesDecreased,
+        onTriggerMinutesIncreased = viewModel::onTriggerMinutesIncreased,
+        onTriggerConfirmed = viewModel::onTriggerConfirmed,
+        onTriggerDismissed = viewModel::onTriggerDismissed,
     )
 }

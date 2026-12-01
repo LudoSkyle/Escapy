@@ -98,6 +98,7 @@ val sharedModule = module {
             saveScenarioUseCase = get(),
             deleteScenarioUseCase = get(),
             addScenarioHintUseCase = get(),
+            saveScenarioHintTriggerUseCase = get(),
             deleteScenarioHintUseCase = get(),
             loadHintImageUseCase = get(),
             clock = get(),
@@ -150,6 +151,7 @@ val sharedModule = module {
             loadHintImageUseCase = get(),
             watchPreparedHintsUseCase = get(),
             sendPreparedHintUseCase = get(),
+            sendDueHintsUseCase = get(),
             gameAlert = get(),
             clock = get(),
         )

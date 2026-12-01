@@ -551,6 +551,7 @@ private fun PlayContent(
                 actingHintId = uiState.actionHintId.takeIf { uiState.action == PlayAction.SEND_PREPARED_HINT },
                 onImageClicked = onHintImageClicked,
                 onImageRetried = onHintImageRetried,
+                missionTitles = uiState.missions.orEmpty().associate { mission -> mission.id to mission.title },
                 onSendClicked = onPreparedHintSendClicked,
             )
 
