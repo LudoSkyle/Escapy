@@ -1,11 +1,9 @@
 package fr.skyle.escapy.data.repository.session
 
-import dev.gitlive.firebase.auth.FirebaseAuthException
 import fr.skyle.escapy.data.exception.isRevokedSession
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.model.StoredSession
 import fr.skyle.escapy.data.repository.session.api.SessionRepository
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
@@ -37,16 +35,8 @@ internal class SessionRepositoryImpl(
 
     override suspend fun isSessionRevoked(): Boolean {
         val user = firebaseProvider.services()?.auth?.currentUser ?: return false
-        return try {
-            user.getIdToken(forceRefresh = true)
-            false
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (exception: FirebaseAuthException) {
-            isRevokedSession(errorCode = exception.errorCode, message = exception.message)
-        } catch (exception: Exception) {
-            isRevokedSession(errorCode = null, message = exception.message)
-        }
+        val refusal = refreshIdToken(user) ?: return false
+        return isRevokedSession(errorCode = refusal.errorCode, message = refusal.message)
     }
 
     private companion object {

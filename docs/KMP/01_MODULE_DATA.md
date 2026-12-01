@@ -74,8 +74,12 @@ data/src/
   invité lie un e-mail, alors que l'utilisateur reste le même.
 - **`isSessionRevoked()` rafraîchit le jeton** pour savoir si le serveur refuse la session gardée :
   compte supprimé ou désactivé, jeton refusé. Firebase ne la termine pas toujours de lui-même (un
-  émulateur relancé, que le SDK Android dit par une erreur interne `INVALID_REFRESH_TOKEN`) : l'app
-  montrerait son cache, et chaque action échouerait. Hors ligne, la session reste.
+  émulateur relancé) : l'app montrerait son cache, et chaque action échouerait. Hors ligne, la
+  session reste. Aucun des deux SDK ne connaît le motif `INVALID_REFRESH_TOKEN` : Android le dit dans
+  le message d'une erreur interne ; iOS le range dans les erreurs sous-jacentes d'une erreur interne
+  (17999), que l'exception de GitLive ne garde pas. Le rafraîchissement passe donc par
+  `refreshIdToken`, un `expect` : sur iOS, il appelle le `FIRUser` natif et lit la réponse du serveur
+  dans l'`NSError`. Une erreur interne sans ce motif ne termine pas la session.
 
 `repository/session/api/SessionRepository.kt`
 
