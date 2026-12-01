@@ -39,7 +39,6 @@ import fr.skyle.escapy.designsystem.core.textfield.ESTextField
 import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
 import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
-import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.validation.HintRules
@@ -100,7 +99,6 @@ fun ScenarioScreen(
     onDurationIncreased: () -> Unit,
     onHintLimitDecreased: () -> Unit,
     onHintLimitIncreased: () -> Unit,
-    onAmbienceChosen: (GameAmbience?) -> Unit,
     onIntroSoundChosen: (IntroSound?) -> Unit,
     onSaveClicked: () -> Unit,
     onMissionClicked: (missionId: String) -> Unit,
@@ -172,7 +170,6 @@ fun ScenarioScreen(
                     onDurationIncreased = onDurationIncreased,
                     onHintLimitDecreased = onHintLimitDecreased,
                     onHintLimitIncreased = onHintLimitIncreased,
-                    onAmbienceChosen = onAmbienceChosen,
                     onIntroSoundChosen = onIntroSoundChosen,
                     onSaveClicked = onSaveClicked,
                     onMissionClicked = onMissionClicked,
@@ -279,7 +276,6 @@ private fun ScenarioForm(
     onDurationIncreased: () -> Unit,
     onHintLimitDecreased: () -> Unit,
     onHintLimitIncreased: () -> Unit,
-    onAmbienceChosen: (GameAmbience?) -> Unit,
     onIntroSoundChosen: (IntroSound?) -> Unit,
     onSaveClicked: () -> Unit,
     onMissionClicked: (missionId: String) -> Unit,
@@ -348,10 +344,6 @@ private fun ScenarioForm(
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
     IntroSoundChoices(introSound = uiState.introSound, onIntroSoundChosen = onIntroSoundChosen)
-
-    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-
-    AmbienceChoices(ambience = uiState.ambience, onAmbienceChosen = onAmbienceChosen)
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
@@ -463,7 +455,6 @@ private fun PreviewScenarioScreen() {
             onDurationIncreased = {},
             onHintLimitDecreased = {},
             onHintLimitIncreased = {},
-            onAmbienceChosen = {},
             onIntroSoundChosen = {},
             onSaveClicked = {},
             onMissionClicked = {},

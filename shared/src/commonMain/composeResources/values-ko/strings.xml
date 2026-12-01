@@ -393,12 +393,6 @@
     <string name="scan_qr_code_camera_unavailable">사용할 수 있는 카메라가 없어요. 홈 화면에서 게임 코드를 입력해 주세요.</string>
     <string name="scan_qr_code_help">게임 마스터가 보여 주는 QR 코드를 비춰 주세요.</string>
     <string name="scan_qr_code_title">QR 코드 스캔</string>
-    <string name="scenario_ambience">배경음</string>
-    <string name="scenario_ambience_clockwork">시계 장치</string>
-    <string name="scenario_ambience_help">게임 중 플레이어의 휴대폰에서 반복 재생됩니다. 선택하면 들어볼 수 있습니다.</string>
-    <string name="scenario_ambience_mystery">미스터리</string>
-    <string name="scenario_ambience_none">없음</string>
-    <string name="scenario_ambience_tension">긴장감</string>
     <string name="scenario_expires_in">%1$s시간 후 만료</string>
     <string name="scenario_expires_soon">1시간 이내 만료</string>
     <string name="scenario_intro_field">인트로 (선택)</string>

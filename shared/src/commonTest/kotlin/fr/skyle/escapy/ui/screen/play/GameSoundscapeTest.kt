@@ -1,6 +1,5 @@
 package fr.skyle.escapy.ui.screen.play
 
-import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.GameEnd
 import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameStatus
@@ -15,7 +14,6 @@ import fr.skyle.escapy.platform.sound.SoundSettings
 import fr.skyle.escapy.ui.screen.play.ui.GameSoundscape
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -26,20 +24,14 @@ class GameSoundscapeTest {
 
     private val player = FakeSoundPlayer()
     private val settings = SoundSettings()
-    private var introsPlayed = 0
-    private val soundscape = GameSoundscape(player = player, settings = settings, onIntroPlayed = { introsPlayed += 1 })
+    private val soundscape = GameSoundscape(player = player, settings = settings)
 
     private val endsAt = Instant.fromEpochMilliseconds(10_000_000)
 
     private fun running(isMaster: Boolean = false, endsAt: Instant = this.endsAt) =
         game(isMaster = isMaster, status = GameStatus.RUNNING, timer = GameTimer(endsAt = endsAt, remaining = null, addedMinutes = 0))
 
-    private fun withSounds(
-        status: GameStatus = GameStatus.RUNNING,
-        isMaster: Boolean = false,
-        ambience: GameAmbience? = GameAmbience.TENSION,
-        introSound: IntroSound? = IntroSound.GONG,
-    ) = running(isMaster = isMaster).copy(status = status, ambience = ambience, introSound = introSound)
+    private fun withIntro(isMaster: Boolean = false) = running(isMaster = isMaster).copy(introSound = IntroSound.GONG)
 
     private fun finished(result: GameResult) =
         game(
@@ -128,104 +120,32 @@ class GameSoundscapeTest {
     }
 
     @Test
-    fun `the ambience loops while the game runs and stops in pause and at the end`() {
-        // Given
-        soundscape.onGame(withSounds())
-        val running = player.loop
-
-        // When
-        soundscape.onGame(withSounds(status = GameStatus.PAUSED))
-        val paused = player.loop
-        soundscape.onGame(withSounds())
-        val resumed = player.loop
-        soundscape.onGame(withSounds(status = GameStatus.FINISHED))
-
-        // Then
-        assertEquals(expected = GameSound.AMBIENCE_TENSION, actual = running)
-        assertNull(paused)
-        assertEquals(expected = GameSound.AMBIENCE_TENSION, actual = resumed)
-        assertNull(player.loop)
-    }
-
-    @Test
-    fun `the intro of a launch waits for the game and the ambience waits for the intro`() {
+    fun `the intro of a launch waits for the game and plays once`() {
         // Given
         soundscape.onLaunched()
 
         // When
-        soundscape.onGame(withSounds())
-        val duringIntro = player.loop
-        soundscape.releaseAmbience()
+        soundscape.onGame(withIntro())
+        soundscape.onLaunched()
+        soundscape.onGame(withIntro())
 
         // Then
         assertEquals(expected = listOf(GameSound.INTRO_GONG), actual = player.played)
-        assertEquals(expected = 1, actual = introsPlayed)
-        assertNull(duringIntro)
-        assertEquals(expected = GameSound.AMBIENCE_TENSION, actual = player.loop)
     }
 
     @Test
-    fun `a launch told again plays no intro twice`() {
-        // Given
-        soundscape.onGame(withSounds())
-        soundscape.onLaunched()
-        soundscape.releaseAmbience()
-
-        // When
-        soundscape.onLaunched()
-        soundscape.onGame(withSounds())
-
-        // Then
-        assertEquals(expected = listOf(GameSound.INTRO_GONG), actual = player.played)
-        assertEquals(expected = GameSound.AMBIENCE_TENSION, actual = player.loop)
-    }
-
-    @Test
-    fun `a launch without a sound of intro leaves the ambience at once`() {
-        // Given
-        soundscape.onLaunched()
-
-        // When
-        soundscape.onGame(withSounds(introSound = null))
-
-        // Then
-        assertTrue(player.played.isEmpty())
-        assertEquals(expected = 0, actual = introsPlayed)
-        assertEquals(expected = GameSound.AMBIENCE_TENSION, actual = player.loop)
-    }
-
-    @Test
-    fun `muting stops the ambience and the game master hears none`() {
+    fun `no intro plays without a launch nor for the game master`() {
         // Given
         val masterPlayer = FakeSoundPlayer()
         val master = GameSoundscape(player = masterPlayer, settings = SoundSettings())
-        soundscape.onGame(withSounds())
 
         // When
-        settings.setMuted(true)
-        soundscape.onMuteChanged()
-        val muted = player.loop
-        settings.setMuted(false)
-        soundscape.onMuteChanged()
+        soundscape.onGame(withIntro())
         master.onLaunched()
-        master.onGame(withSounds(isMaster = true))
+        master.onGame(withIntro(isMaster = true))
 
         // Then
-        assertNull(muted)
-        assertEquals(expected = GameSound.AMBIENCE_TENSION, actual = player.loop)
-        assertNull(masterPlayer.loop)
+        assertTrue(player.played.isEmpty())
         assertTrue(masterPlayer.played.isEmpty())
-    }
-
-    @Test
-    fun `a game left stops its ambience`() {
-        // Given
-        soundscape.onGame(withSounds())
-
-        // When
-        soundscape.stop()
-
-        // Then
-        assertNull(player.loop)
     }
 }

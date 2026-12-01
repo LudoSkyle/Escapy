@@ -399,12 +399,6 @@
     <string name="scan_qr_code_camera_unavailable">Keine Kamera verfügbar. Gib den Spielcode auf der Startseite ein.</string>
     <string name="scan_qr_code_help">Richte die Kamera auf den QR-Code der Spielleitung.</string>
     <string name="scan_qr_code_title">QR-Code scannen</string>
-    <string name="scenario_ambience">Atmosphäre</string>
-    <string name="scenario_ambience_clockwork">Uhrwerk</string>
-    <string name="scenario_ambience_help">Läuft während des Spiels in Schleife auf den Handys der Spieler. Zum Anhören auswählen.</string>
-    <string name="scenario_ambience_mystery">Mysterium</string>
-    <string name="scenario_ambience_none">Keine</string>
-    <string name="scenario_ambience_tension">Spannung</string>
     <string name="scenario_expires_in">Läuft in %1$s h ab</string>
     <string name="scenario_expires_soon">Läuft in der nächsten Stunde ab</string>
     <string name="scenario_intro_field">Intro (optional)</string>

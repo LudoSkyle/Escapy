@@ -26,11 +26,10 @@ class FakeScenarioRepository : ScenarioRepository {
         durationMinutes: Int,
         intro: String,
         hintLimit: Int?,
-        ambience: String?,
         introSound: String?,
     ) = record(
         "save:$scenarioId:$title:$durationMinutes:$intro" + (if (hintLimit == null) "" else ":$hintLimit") +
-            (if (ambience == null && introSound == null) "" else ":$ambience:$introSound"),
+            (if (introSound == null) "" else ":$introSound"),
     )
 
     override suspend fun deleteScenario(scenarioId: String) = record("delete:$scenarioId")

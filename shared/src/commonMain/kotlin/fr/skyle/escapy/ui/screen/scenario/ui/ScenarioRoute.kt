@@ -93,7 +93,6 @@ fun ScenarioRoute(
         onDurationIncreased = viewModel::onDurationIncreased,
         onHintLimitDecreased = viewModel::onHintLimitDecreased,
         onHintLimitIncreased = viewModel::onHintLimitIncreased,
-        onAmbienceChosen = viewModel::onAmbienceChosen,
         onIntroSoundChosen = viewModel::onIntroSoundChosen,
         onSaveClicked = viewModel::onSaveClicked,
         onMissionClicked = { missionId -> navigateToEditMission(missionId) },

@@ -399,12 +399,6 @@
     <string name="scan_qr_code_camera_unavailable">Kullanılabilir kamera yok. Oyun kodunu ana sayfada yazın.</string>
     <string name="scan_qr_code_help">Kamerayı oyun ustasının gösterdiği QR code'a doğrultun.</string>
     <string name="scan_qr_code_title">QR code tara</string>
-    <string name="scenario_ambience">Ortam sesi</string>
-    <string name="scenario_ambience_clockwork">Saat mekanizması</string>
-    <string name="scenario_ambience_help">Oyun boyunca oyuncuların telefonlarında döngüyle çalar. Dinlemek için birini seçin.</string>
-    <string name="scenario_ambience_mystery">Gizem</string>
-    <string name="scenario_ambience_none">Yok</string>
-    <string name="scenario_ambience_tension">Gerilim</string>
     <string name="scenario_expires_in">%1$s sa içinde sona eriyor</string>
     <string name="scenario_expires_soon">Bir saat içinde sona eriyor</string>
     <string name="scenario_intro_field">Giriş (isteğe bağlı)</string>

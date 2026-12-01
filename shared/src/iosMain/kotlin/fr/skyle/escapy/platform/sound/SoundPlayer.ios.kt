@@ -15,38 +15,20 @@ import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryAmbient
 import platform.AVFAudio.setActive
 import platform.Foundation.NSData
-import platform.Foundation.NSNotificationCenter
-import platform.Foundation.NSOperationQueue
 import platform.Foundation.create
-import platform.UIKit.UIApplicationWillEnterForegroundNotification
 
 /**
  * The sounds through AVAudioPlayer, in the ambient category of the audio session: it mixes with the
- * music of the phone, keeps quiet when the phone is silenced, and stops in the background; the loop
- * goes on when the app comes back. Each player is kept while it plays: a player released early stops
- * at once.
+ * music of the phone, keeps quiet when the phone is silenced, and stops in the background. Each player
+ * is kept while it plays: a player released early stops at once.
  */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal class IosSoundPlayer : SoundPlayer {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val players = mutableListOf<AVAudioPlayer>()
-    private var loopPlayer: AVAudioPlayer? = null
     private val data = mutableMapOf<GameSound, NSData>()
     private var isSessionReady = false
-
-    init {
-        NSNotificationCenter.defaultCenter.addObserverForName(
-            name = UIApplicationWillEnterForegroundNotification,
-            `object` = null,
-            queue = NSOperationQueue.mainQueue,
-        ) { _ ->
-            loopPlayer?.takeIf { !it.playing }?.let { player ->
-                Logger.i { "Resuming the loop" }
-                player.play()
-            }
-        }
-    }
 
     override fun play(sound: GameSound) {
         scope.launch {
@@ -57,26 +39,6 @@ internal class IosSoundPlayer : SoundPlayer {
             Logger.i { "Playing the sound ${sound.name}" }
             player.play()
         }
-    }
-
-    override fun loop(sound: GameSound) {
-        stopLoop()
-        scope.launch {
-            val player = newPlayer(sound) ?: return@launch
-            player.numberOfLoops = -1
-            loopPlayer?.stop()
-            loopPlayer = player
-            Logger.i { "Looping the sound ${sound.name}" }
-            player.play()
-        }
-    }
-
-    override fun stopLoop() {
-        loopPlayer?.let { player ->
-            Logger.i { "Stopping the loop" }
-            player.stop()
-        }
-        loopPlayer = null
     }
 
     private suspend fun newPlayer(sound: GameSound): AVAudioPlayer? {

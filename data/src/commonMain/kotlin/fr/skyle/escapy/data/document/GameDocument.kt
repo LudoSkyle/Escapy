@@ -26,8 +26,7 @@ internal data class GameDocument(
     // The hints the game may send at most, none by default, and those it sent and kept
     val hintLimit: Int? = null,
     val sentHintCount: Int = 0,
-    // The sounds of its scenario, which the phones of the players play: ids of the app, maybe unknown
-    val ambience: String? = null,
+    // The sound of the intro of its scenario, which the phones of the players play: an id of the app, maybe unknown
     val introSound: String? = null,
 )
 

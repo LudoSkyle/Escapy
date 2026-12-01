@@ -112,14 +112,13 @@ export async function readOwnedScenario(
 }
 
 /**
- * The sounds of the app a scenario chooses for its games, played on the phones of the players: an
- * ambience in a loop while the game runs, and a sound with the intro at the start. None by default.
+ * The sounds of the app a scenario chooses for the intro of its games, played on the phones of the
+ * players at the start. None by default.
  */
-export const AMBIENCES = ["MYSTERY", "TENSION", "CLOCKWORK"];
 export const INTRO_SOUNDS = ["GONG", "SUSPENSE", "BELLS"];
 
 /**
- * A sound chosen among [known], as sent by the app: none (null), or one of them. One the scenario
+ * A sound of the intro chosen among [known], as sent by the app: none (null), or one of them. One the scenario
  * already holds ([current]) stays, even unknown to this server: an app of a newer version may have
  * chosen it, and an older one sends it back as it read it.
  */

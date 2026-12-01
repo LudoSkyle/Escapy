@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # Makes the sounds of the app, from nothing but code: royalty-free, the same at every run.
-# Writes AAC files (afconvert, macOS) into the Compose resources of shared, and the loops in WAV: AAC
-# adds silence at the start of a file, which a loop would play at each turn.
+# Writes AAC files (afconvert, macOS) into the Compose resources of shared.
 # Usage: scripts/generate_sounds.py
 import math, os, random, struct, subprocess, tempfile, wave
 
@@ -53,17 +52,6 @@ def noise(seconds, cutoff=800.0):
     return out
 
 
-def looped(buffer, crossfade):
-    """A buffer one crossfade longer than its loop, folded so that its end runs into its start."""
-    c = int(crossfade * RATE)
-    n = len(buffer) - c
-    out = buffer[:n]
-    for i in range(c):
-        w = i / c
-        out[i] = buffer[i] * w + buffer[n + i] * (1 - w)
-    return out
-
-
 def normalized(buffer, peak):
     top = max(abs(v) for v in buffer) or 1.0
     return [v * peak / top for v in buffer]
@@ -112,48 +100,6 @@ def defeat():
     return normalized(faded(out, 0.5), 0.75)
 
 
-def ambience_mystery(length=24.0, crossfade=2.0):
-    total = length + crossfade
-    out = silence(total)
-    # A low drone breathing every 8 seconds. Every held tone makes whole periods in the 24 seconds of
-    # the loop (a multiple of 1/24 Hz): otherwise the crossfade of the loop would hollow it each turn
-    for freq, gain in ((110.0, 0.5), (3956 / 24, 0.35), (220.0, 0.15)):
-        drone = tone(freq, total, ((1.0, 1.0), (2.0, 0.2)), attack=0)
-        for i in range(len(drone)):
-            drone[i] *= 0.6 + 0.4 * math.sin(2 * math.pi * i / RATE / 8.0)
-        add(out, drone, 0.0, gain)
-    add(out, noise(total, cutoff=500.0), 0.0, 0.6)
-    for at in (5.0, 17.0):
-        add(out, tone(1318.5, 3.0, BELL, decay=2.5), at, 0.08)
-    return normalized(looped(out, crossfade), 0.45)
-
-
-def ambience_tension(length=24.0, crossfade=1.0):
-    total = length + crossfade
-    out = silence(total)
-    # A heartbeat each second, a high tremolo string every 4 seconds
-    for beat in range(int(total)):
-        add(out, tone(55.0, 0.35, ((1.0, 1.0), (2.0, 0.3)), decay=0.25), beat, 0.9)
-        add(out, tone(52.0, 0.3, ((1.0, 1.0),), decay=0.2), beat + 0.22, 0.6)
-    string = tone(5594 / 24, total, ((1.0, 1.0), (2.0, 0.3), (3.0, 0.15)), attack=0)
-    for i in range(len(string)):
-        string[i] *= 0.5 + 0.5 * math.sin(2 * math.pi * i / RATE / 4.0)
-    add(out, string, 0.0, 0.12)
-    return normalized(looped(out, crossfade), 0.45)
-
-
-def ambience_clockwork(length=24.0, crossfade=0.5):
-    total = length + crossfade
-    out = silence(total)
-    # Tick and tock each half second, over a low hum
-    for i in range(int(total * 2)):
-        freq = 2093.0 if i % 2 == 0 else 1567.98
-        add(out, tone(freq, 0.06, ((1.0, 1.0), (2.7, 0.4)), attack=0.001, decay=0.03), i * 0.5, 0.5)
-        add(out, noise(0.03, cutoff=4000.0), i * 0.5, 0.3)
-    add(out, tone(1762 / 24, total, ((1.0, 1.0), (2.0, 0.3)), attack=0), 0.0, 0.08)
-    return normalized(looped(out, crossfade), 0.45)
-
-
 def intro_gong():
     out = silence(5.0)
     add(out, noise(0.08, cutoff=3000.0), 0.0, 0.4)
@@ -186,9 +132,6 @@ SOUNDS = {
     "last_minute": last_minute,
     "victory": victory,
     "defeat": defeat,
-    "ambience_mystery": ambience_mystery,
-    "ambience_tension": ambience_tension,
-    "ambience_clockwork": ambience_clockwork,
     "intro_gong": intro_gong,
     "intro_suspense": intro_suspense,
     "intro_bells": intro_bells,
@@ -206,10 +149,6 @@ def write_wav(path, samples):
 os.makedirs(OUT, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     for name, make in SOUNDS.items():
-        if name.startswith("ambience_"):
-            write_wav(f"{OUT}/{name}.wav", make())
-            print(name, os.path.getsize(f"{OUT}/{name}.wav"))
-            continue
         wav = f"{tmp}/{name}.wav"
         write_wav(wav, make())
         subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "64000", wav, f"{OUT}/{name}.m4a"], check=True)

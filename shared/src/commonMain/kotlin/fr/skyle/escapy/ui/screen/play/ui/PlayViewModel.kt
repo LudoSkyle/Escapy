@@ -156,37 +156,19 @@ class PlayViewModel(
     private var hasResumedOnce = false
 
     // The sounds of the game, for a player who did not mute them
-    private val soundscape = GameSoundscape(player = soundPlayer, settings = soundSettings, onIntroPlayed = ::onIntroPlayed)
+    private val soundscape = GameSoundscape(player = soundPlayer, settings = soundSettings)
 
     init {
         watch()
         estimateClock()
         tick()
         viewModelScope.launch {
-            soundSettings.isMuted.collect { isMuted ->
-                _uiState.update { uiState -> uiState.copy(isSoundMuted = isMuted) }
-                soundscape.onMuteChanged()
-            }
+            soundSettings.isMuted.collect { isMuted -> _uiState.update { uiState -> uiState.copy(isSoundMuted = isMuted) } }
         }
     }
 
-    /**
-     * The screen opened at the launch of the game: the sound of its intro plays once, the ambience
-     * after it.
-     */
+    /** The screen opened at the launch of the game: the sound of its intro plays once. */
     fun onLaunched() = soundscape.onLaunched()
-
-    private fun onIntroPlayed() {
-        viewModelScope.launch {
-            delay(INTRO_SOUND_LENGTH)
-            soundscape.releaseAmbience()
-        }
-    }
-
-    override fun onCleared() {
-        soundscape.stop()
-        super.onCleared()
-    }
 
     /** Mutes the sounds of the game on this phone, or plays them again: one choice for every game. */
     fun onSoundToggled() = soundSettings.setMuted(!soundSettings.isMuted.value)
@@ -227,8 +209,7 @@ class PlayViewModel(
                     _uiState.update { uiState ->
                         uiState.copy(state = state)
                     }
-                    // Gone, or no longer readable: nothing plays any more
-                    if (state is GameState.Available) soundscape.onGame(state.game) else soundscape.stop()
+                    (state as? GameState.Available)?.game?.let(soundscape::onGame)
                     isRunning.value = (state as? GameState.Available)?.game?.status == GameStatus.RUNNING
                     refreshRemaining()
                     if (state is GameState.Available && watchingMissions == null) {
@@ -773,9 +754,6 @@ class PlayViewModel(
         val EXPIRY_RETRY = 2.seconds
         val DUE_HINTS_RETRY = 3.seconds
         const val DUE_HINTS_TRIES = 3
-
-        // The sounds of the intro last 5 seconds: the ambience waits for them
-        val INTRO_SOUND_LENGTH = 5.seconds
     }
 }
 

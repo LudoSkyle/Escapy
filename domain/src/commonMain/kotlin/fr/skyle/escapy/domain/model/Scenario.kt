@@ -9,9 +9,8 @@ data class Scenario(
     val durationMinutes: Int,
     // The hints a game made from it may send at most, null for none
     val hintLimit: Int? = null,
-    // The ambience of its games and the sound of their intro: ids of the app, maybe of a newer version,
-    // kept as read so that saving the scenario never erases them
-    val ambience: String? = null,
+    // The sound of the intro of its games: an id of the app, maybe of a newer version, kept as read so
+    // that saving the scenario never erases it
     val introSound: String? = null,
     // Shown to every member when the game starts; may be empty
     val intro: String,
@@ -31,7 +30,6 @@ data class ScenarioDraft(
     val intro: String,
     // The hints a game made from it may send at most, null for none
     val hintLimit: Int? = null,
-    // Its sounds, ids of the app or as read
-    val ambience: String? = null,
+    // The sound of its intro, an id of the app or as read
     val introSound: String? = null,
 )
