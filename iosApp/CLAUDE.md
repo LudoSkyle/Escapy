@@ -28,11 +28,14 @@ paquet de liaison SwiftPM qui apporte Firebase. Ne couvre ni les écrans (dans `
   catalogue) et appelé en Kotlin depuis `iosMain` (`swiftPMImport.fr.skyle.escapy.shared.*`) : il
   arrive dans l'app par le même paquet de liaison. Ses dépendances (app-check, gtm-session-fetcher,
   GoogleUtilities) doivent rester dans les plages que résout `firebase-ios-sdk`.
-- **Schéma d'URL de Google** : la phase « Add the URL scheme of Google Sign-In » ajoute au
-  `Info.plist` construit le `REVERSED_CLIENT_ID` du fichier Firebase de `private/`, et ne l'ajoute
-  pas sans lui : aucun identifiant du projet dans le dépôt. Elle déclare l'`Info.plist` construit
-  comme fichier d'entrée : sans lui, Xcode écrivait l'`Info.plist` après la phase et effaçait le
-  schéma. `iOSApp.swift` transmet les URL reçues à `handleGoogleSignInUrl`.
+- **Schémas d'URL** : la phase « Add the URL schemes of the app » écrit `CFBundleURLTypes` dans
+  l'`Info.plist` construit : `escapy`, que la page d'un lien de partie ouvre, puis le
+  `REVERSED_CLIENT_ID` du fichier Firebase de `private/` pour Google, seulement avec lui : aucun
+  identifiant du projet dans le dépôt. Elle déclare l'`Info.plist` construit comme fichier
+  d'entrée : sans lui, Xcode écrivait l'`Info.plist` après la phase et effaçait les schémas.
+  `iOSApp.swift` transmet une URL `escapy://` à `openGameLink`, toute autre à
+  `handleGoogleSignInUrl`. Les liens universels (`https://…/join/<code>`) attendent un compte Apple
+  payant (Associated Domains) : d'ici là, la page du lien propose d'ouvrir l'app par son schéma.
 - **Firebase arrive uniquement par le paquet de liaison SwiftPM**, `KotlinMultiplatformLinkedPackage`,
   généré par le plugin Kotlin à partir des modules GitLive du code Kotlin, et déclaré dans
   `project.yml` (`packages:` et `dependencies:` de la cible). **Ne jamais redéclarer Firebase dans

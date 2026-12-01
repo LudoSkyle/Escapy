@@ -12,9 +12,14 @@ struct iOSApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                // The answer of the sign-in of Google, when it comes back through the URL scheme
+                // The link of a game, through the scheme of the app; otherwise the answer of the
+                // sign-in of Google, which comes back through its own scheme
                 .onOpenURL { url in
-                    _ = GoogleSignInLauncher_iosKt.handleGoogleSignInUrl(url: url)
+                    if url.scheme == "escapy" {
+                        _ = OpenedGameLinksKt.openGameLink(url: url.absoluteString)
+                    } else {
+                        _ = GoogleSignInLauncher_iosKt.handleGoogleSignInUrl(url: url)
+                    }
                 }
         }
     }

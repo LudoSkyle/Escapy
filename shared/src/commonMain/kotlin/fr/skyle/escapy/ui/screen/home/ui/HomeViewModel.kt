@@ -10,6 +10,7 @@ import fr.skyle.escapy.domain.usecase.game.WatchMyGamesUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
 import fr.skyle.escapy.domain.validation.GameRules
+import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
 import kotlinx.coroutines.CancellationException
@@ -36,7 +37,12 @@ class HomeViewModel(
     private val joinGameUseCase: JoinGameUseCase,
     private val watchSessionUseCase: WatchSessionUseCase,
     private val watchProfileUseCase: WatchProfileUseCase,
+    private val openedGameLinks: OpenedGameLinks,
 ) : ViewModel() {
+
+    // The code of a link of a game that opened the app, joined once the screen shows
+    val openedJoinCode: StateFlow<String?> = openedGameLinks.joinCode
+
 
     // What the user does here; the games come from their own observation
     private val _uiState = MutableStateFlow(HomeUIState())
@@ -92,6 +98,12 @@ class HomeViewModel(
         _uiState.update { uiState ->
             uiState.copy(joinCodeError = null)
         }
+    }
+
+    /** The code of a link of a game that opened the app, shown in the field: its game is joined. */
+    fun onOpenedLinkShown(code: String) {
+        openedGameLinks.consume(code = code)
+        onJoinClicked(code = code)
     }
 
     // The code being typed stays in the screen, where each key is shown at once: given on joining
