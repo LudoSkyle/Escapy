@@ -235,7 +235,16 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
            lien vers Google Play ne mène à rien tant que l'app n'y est pas. Vérifié sur l'émulateur
            Hosting (fichiers, réécriture, redirection de la racine, en-têtes) et dans un navigateur
            (lien valide, code en minuscules, lien invalide)
-     - [ ] 6c-2, l'app ouvre les liens, les partage, et le QR code les porte
+     - [x] 6c-2, **l'app ouvre les liens, les partage, et le QR code les porte** (2026-12-02) : un lien
+           reçu, connecté ou après la connexion, ramène à l'accueil qui rejoint sa partie (le maître du
+           jeu retrouve la sienne) ; App Links vérifiés sur Android, schéma `escapy://` sur les deux ;
+           « Partager le lien » dans la salle d'attente ; le QR code porte le lien. Vérifié sur
+           l'émulateur Android (le domaine vérifié pour la version debug, un lien `https` ouvert sans
+           navigateur dans l'app déjà ouverte, le schéma à froid et déconnecté, le partage, le QR code
+           affiché décodé, le scanner de l'app, le lien de sa propre partie) et le simulateur iOS (le
+           schéma à froid et déconnecté, à chaud depuis une autre partie, la feuille de partage), contre
+           les émulateurs Firebase et le site déployé. Les liens universels iOS attendent le compte
+           Apple payant
 7. **Partie en cours**, en deux pull requests :
    - 7a, **lancer, minuteur, fin** : le maître du jeu lance la partie ; minuteur tenu par le serveur
      (pause, reprise, ajout de temps), affiché d'après l'écart estimé entre l'horloge de l'appareil
@@ -622,7 +631,7 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             par un script
 
 13. **Au-delà**, dans cet ordre (décidé le 2026-12-01, la première sortie attendant la v1.1 ou
-    plus) : les liens qui ouvrent l'app (6c), les notifications push, d'autres touches de mise en
+    plus) : les liens qui ouvrent l'app (6c, livrés le 2026-12-02), les notifications push, d'autres touches de mise en
     scène ; plus tard, les indices audio.
 
 ## Décisions prises
