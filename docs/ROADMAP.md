@@ -633,6 +633,13 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
 13. **Au-delà**, dans cet ordre (décidé le 2026-12-01, la première sortie attendant la v1.1 ou
     plus) : les liens qui ouvrent l'app (6c, livrés le 2026-12-02), les notifications push, d'autres touches de mise en
     scène ; plus tard, les indices audio.
+    - [x] **L'écran allumé** pendant une partie (2026-12-02), à la place des notifications push : les
+          sons et alertes de l'app ne jouent que l'app ouverte et l'écran allumé, et le téléphone se
+          verrouillait en pleine partie ; il reste allumé dans la salle d'attente et en jeu, jusqu'à la
+          fin. Les push sont écartées pour l'instant (décidé le 2026-12-02) : elles ne serviraient plus
+          qu'à l'app fermée, et demandent le compte Apple pour iOS. Vérifié sur l'émulateur Android
+          (le drapeau de la fenêtre en salle d'attente et en jeu, retiré à la fin et à l'accueil) ; sur
+          iOS, compilé seulement, le simulateur ne se verrouillant pas
 
 ## Décisions prises
 
