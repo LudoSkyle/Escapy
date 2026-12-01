@@ -96,12 +96,28 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Ouvrir l'app par le lien d'une partie | App Links | Universal Links | hôtes + route | 6 |
 | Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
 | Partager l'image du QR code d'une mission, pour l'imprimer | ✅ `ACTION_SEND` d'un PNG du cache (`shared_images/`), par le `FileProvider` de l'app | `UIActivityViewController` d'un PNG du dossier temporaire, livré ; à vérifier sur un appareil | interface `ShareSheet` | 12a |
+| Partager le lien d'une partie | ✅ `ACTION_SEND` en texte | ✅ `UIActivityViewController` du texte | interface `ShareSheet` | 6c |
+| Ouvrir l'app par le lien d'une partie | ✅ App Link vérifié (`https://escapy-6bbda.web.app/join/…`, `autoVerify`) et schéma `escapy://join/…`, `MainActivity` en `singleTask` (`onCreate`, `onNewIntent`) | ✅ schéma `escapy://` (`onOpenURL` de `iOSApp.swift`) ; liens universels avec le compte Apple payant | `openGameLink(url)`, commun | 6c |
 | Son et vibration à la réception d'un indice, son d'un message du chat | Son de notification (`RingtoneManager`, muet si le téléphone l'est) ; un indice ajoute deux impulsions (`Vibrator`, permission `VIBRATE`), livré | `AudioServicesPlayAlertSound` pour un indice (son et vibration, vibration seule en silencieux), `AudioServicesPlaySystemSound` pour un message, livré ; à vérifier sur un appareil | interface `GameAlert` | 9a |
 | Sons de la partie chez un joueur (effets, intro) | `MediaPlayer` sur le flux d'un jeu, fichier copié une fois dans le cache ; muet si la sonnerie l'est, livré | `AVAudioPlayer` dans la catégorie `ambient` (se mêle à la musique, muet en silencieux, arrêté en arrière-plan), chaque lecteur gardé tant qu'il joue, livré ; à vérifier sur un appareil | interface `SoundPlayer` | 12d |
 | Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
 | Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
 | Notifications push | Firebase Messaging | Firebase Messaging, APNs | à décider | 12 |
+
+### Le lien d'une partie
+
+- `openGameLink(url)` (`ui/main/link/`), appelée par chaque plateforme pour un lien reçu, garde son
+  code dans `OpenedGameLinks` (Koin, unique) ; un autre lien est laissé au reste de l'app (Google).
+  Connecté, la navigation revient à l'accueil (`RootNavDisplay`), qui met le code dans son champ et
+  rejoint la partie par le même chemin qu'un code tapé : mêmes erreurs, sous le champ ou en message.
+  Déconnecté, le code attend la connexion, qui mène à l'accueil. `joinGame` rend sa partie à un membre
+  et à son maître du jeu : le lien de sa propre partie y ramène.
+- Android ne lit le lien qu'à la création de l'activité (pas à sa recréation) et dans `onNewIntent` :
+  `singleTask` ramène l'app ouverte au lieu d'en empiler une autre dans l'app qui a ouvert le lien.
+- Le QR code d'une partie porte le lien (`JoinCodeQr.contentOf`) : l'appareil photo du téléphone
+  l'ouvre aussi. Le partage envoie une invitation traduite, le titre et le lien, par la feuille de
+  partage (`ShareSheet.shareText`), depuis la salle d'attente.
 
 ### L'image du QR code d'une mission
 
