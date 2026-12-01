@@ -2,10 +2,12 @@ package fr.skyle.escapy.platform.share
 
 import androidx.compose.ui.graphics.ImageBitmap
 
-/**
- * Hands an image to the share sheet of the system, as a PNG file named [fileName]: to print it, save
- * it or send it, with what the phone offers.
- */
+/** The share sheet of the system: to print, save or send, with what the phone offers. */
 interface ShareSheet {
+
+    /** Shares an image, as a PNG file named [fileName]. */
     suspend fun sharePng(image: ImageBitmap, fileName: String)
+
+    /** Shares [text], a message with a link, to send by the apps of the phone. */
+    suspend fun shareText(text: String)
 }

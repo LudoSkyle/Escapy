@@ -12,8 +12,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The image written as a PNG in the cache (shared_images/), given to the share sheet by the
- * FileProvider of the app, which the receiving app reads once. Each share writes over the one before.
+ * The chooser of Android. An image is written as a PNG in the cache (shared_images/), given by the
+ * FileProvider of the app, which the receiving app reads once; each share writes over the one before.
+ * A text goes as plain text.
  */
 internal class AndroidShareSheet(
     private val context: Context,
@@ -44,7 +45,16 @@ internal class AndroidShareSheet(
         )
     }
 
+    override suspend fun shareText(text: String) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = TEXT_TYPE
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        context.startActivity(Intent.createChooser(send, null).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
+    }
+
     private companion object {
+        const val TEXT_TYPE = "text/plain"
         const val DIRECTORY = "shared_images"
         const val PNG_TYPE = "image/png"
         // The authority of the FileProvider of the app, declared in its manifest

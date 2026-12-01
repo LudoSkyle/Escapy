@@ -63,6 +63,7 @@
     <string name="action_send">Gönder</string>
     <string name="action_send_hint">İpucu gönder</string>
     <string name="action_send_prepared_hint">Gönder</string>
+    <string name="action_share_game_link">Bağlantıyı paylaş</string>
     <string name="action_share_qr_code">Paylaş veya yazdır</string>
     <string name="action_start_game">Oyunu başlat</string>
     <string name="action_start_game_intro">Başla</string>
@@ -418,6 +419,7 @@
     <string name="scenarios_help">Senaryo bir oyunu önceden hazırlar: girişini, görevlerini ve ipuçlarını. Son değişiklikten sonra 48 saat saklanır.</string>
     <string name="send_hint_dialog_message">Tüm oyuncular hemen okur.</string>
     <string name="session_expired">Oturumunuzun süresi doldu. Yeniden giriş yapın.</string>
+    <string name="share_game_message">Escapy oyunuma katıl “%1$s”: %2$s</string>
     <string name="sign_in_action">Giriş yap</string>
     <string name="sign_in_forgot_password">Şifrenizi mi unuttunuz?</string>
     <string name="sign_in_title">Giriş yap</string>

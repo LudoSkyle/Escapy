@@ -63,6 +63,7 @@
     <string name="action_send">Versturen</string>
     <string name="action_send_hint">Hint versturen</string>
     <string name="action_send_prepared_hint">Versturen</string>
+    <string name="action_share_game_link">Link delen</string>
     <string name="action_share_qr_code">Delen of afdrukken</string>
     <string name="action_start_game">Spel starten</string>
     <string name="action_start_game_intro">Beginnen</string>
@@ -418,6 +419,7 @@
     <string name="scenarios_help">Met een scenario bereid je een spel vooraf voor: de intro, de missies en de hints. Het blijft 48 uur na de laatste wijziging bewaard.</string>
     <string name="send_hint_dialog_message">Alle spelers lezen hem meteen.</string>
     <string name="session_expired">Je sessie is verlopen. Log opnieuw in.</string>
+    <string name="share_game_message">Doe mee aan mijn Escapy-spel ‘%1$s’: %2$s</string>
     <string name="sign_in_action">Inloggen</string>
     <string name="sign_in_forgot_password">Wachtwoord vergeten?</string>
     <string name="sign_in_title">Inloggen</string>

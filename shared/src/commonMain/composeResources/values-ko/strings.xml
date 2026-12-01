@@ -63,6 +63,7 @@
     <string name="action_send">보내기</string>
     <string name="action_send_hint">힌트 보내기</string>
     <string name="action_send_prepared_hint">보내기</string>
+    <string name="action_share_game_link">링크 공유</string>
     <string name="action_share_qr_code">공유 또는 인쇄</string>
     <string name="action_start_game">게임 시작</string>
     <string name="action_start_game_intro">시작</string>
@@ -412,6 +413,7 @@
     <string name="scenarios_help">시나리오로 게임을 미리 준비할 수 있어요. 인트로, 미션, 힌트까지요. 마지막으로 수정한 뒤 48시간 동안 보관돼요.</string>
     <string name="send_hint_dialog_message">모든 플레이어가 바로 보게 돼요.</string>
     <string name="session_expired">세션이 만료되었어요. 다시 로그인해 주세요.</string>
+    <string name="share_game_message">내 Escapy 게임 “%1$s”에 참가하세요: %2$s</string>
     <string name="sign_in_action">로그인</string>
     <string name="sign_in_forgot_password">비밀번호를 잊었나요?</string>
     <string name="sign_in_title">로그인</string>

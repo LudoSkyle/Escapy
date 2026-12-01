@@ -63,6 +63,7 @@
     <string name="action_send">送信</string>
     <string name="action_send_hint">ヒントを送る</string>
     <string name="action_send_prepared_hint">送信</string>
+    <string name="action_share_game_link">リンクを共有</string>
     <string name="action_share_qr_code">共有または印刷</string>
     <string name="action_start_game">ゲームを開始</string>
     <string name="action_start_game_intro">はじめる</string>
@@ -412,6 +413,7 @@
     <string name="scenarios_help">シナリオでは、イントロ・ミッション・ヒントを前もって用意できます。最終更新から48時間保存されます。</string>
     <string name="send_hint_dialog_message">すべてのプレイヤーにすぐ届きます。</string>
     <string name="session_expired">セッションの有効期限が切れました。もう一度ログインしてください。</string>
+    <string name="share_game_message">Escapy のゲーム「%1$s」に参加しよう：%2$s</string>
     <string name="sign_in_action">ログイン</string>
     <string name="sign_in_forgot_password">パスワードをお忘れですか？</string>
     <string name="sign_in_title">ログイン</string>

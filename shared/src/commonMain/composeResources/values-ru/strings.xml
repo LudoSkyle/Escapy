@@ -63,6 +63,7 @@
     <string name="action_send">Отправить</string>
     <string name="action_send_hint">Отправить подсказку</string>
     <string name="action_send_prepared_hint">Отправить</string>
+    <string name="action_share_game_link">Поделиться ссылкой</string>
     <string name="action_share_qr_code">Поделиться или распечатать</string>
     <string name="action_start_game">Начать игру</string>
     <string name="action_start_game_intro">Начать</string>
@@ -430,6 +431,7 @@
     <string name="scenarios_help">Сценарий — это заготовка игры: вступление, задания и подсказки. Он хранится 48 часов после последнего изменения.</string>
     <string name="send_hint_dialog_message">Все игроки сразу её прочитают.</string>
     <string name="session_expired">Сессия истекла. Войдите снова.</string>
+    <string name="share_game_message">Присоединяйся к моей игре Escapy «%1$s»: %2$s</string>
     <string name="sign_in_action">Войти</string>
     <string name="sign_in_forgot_password">Забыли пароль?</string>
     <string name="sign_in_title">Вход</string>

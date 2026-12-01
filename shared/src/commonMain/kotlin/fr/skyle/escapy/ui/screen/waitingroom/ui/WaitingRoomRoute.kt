@@ -8,9 +8,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
+import fr.skyle.escapy.domain.validation.JoinCodeQr
+import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.share_game_message
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
 import fr.skyle.escapy.ui.core.event.ObserveEvents
 import fr.skyle.escapy.ui.screen.waitingroom.ui.WaitingRoomViewModel.WaitingRoomEvent
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -62,6 +66,12 @@ fun WaitingRoomRoute(
         player.userId == playerIdToKick
     }
 
+    // The invitation to share: the title of the game and its link
+    val game = (uiState.state as? GameState.Available)?.game
+    val shareMessage = game?.let { shared ->
+        stringResource(Res.string.share_game_message, shared.title, JoinCodeQr.contentOf(joinCode = shared.joinCode))
+    }
+
     WaitingRoomScreen(
         uiState = uiState,
         playerToKick = playerToKick,
@@ -82,5 +92,6 @@ fun WaitingRoomRoute(
         onCancelClicked = { isCancelDialogShown = true },
         onCancelDismissed = { if (!uiState.isCancelling) isCancelDialogShown = false },
         onCancelConfirmed = viewModel::onCancelConfirmed,
+        onShareLinkClicked = { shareMessage?.let { message -> viewModel.onShareLinkClicked(message = message) } },
     )
 }

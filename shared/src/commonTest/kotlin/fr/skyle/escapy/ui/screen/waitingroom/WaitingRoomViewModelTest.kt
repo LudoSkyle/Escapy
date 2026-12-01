@@ -7,27 +7,28 @@ import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.fake.FakeCancelGameUseCase
 import fr.skyle.escapy.fake.FakeKickPlayerUseCase
 import fr.skyle.escapy.fake.FakeLeaveGameUseCase
+import fr.skyle.escapy.fake.FakeShareSheet
 import fr.skyle.escapy.fake.FakeStartGameUseCase
 import fr.skyle.escapy.fake.FakeWatchGameUseCase
 import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
-import fr.skyle.escapy.fake.mission
 import fr.skyle.escapy.fake.game
 import fr.skyle.escapy.fake.gameMember
+import fr.skyle.escapy.fake.mission
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.waitingroom.ui.WaitingRoomViewModel
 import fr.skyle.escapy.ui.screen.waitingroom.ui.WaitingRoomViewModel.WaitingRoomEvent
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class WaitingRoomViewModelTest : MainDispatcherTest() {
 
@@ -39,6 +40,7 @@ class WaitingRoomViewModelTest : MainDispatcherTest() {
     private val startGameUseCase = FakeStartGameUseCase()
     private val watchMissionsUseCase = FakeWatchMissionsUseCase()
 
+    private val shareSheet = FakeShareSheet()
     private val viewModel = WaitingRoomViewModel(
         gameId = "game",
         watchGameUseCase = watchGameUseCase,
@@ -47,6 +49,7 @@ class WaitingRoomViewModelTest : MainDispatcherTest() {
         cancelGameUseCase = cancelGameUseCase,
         startGameUseCase = startGameUseCase,
         watchMissionsUseCase = watchMissionsUseCase,
+        shareSheet = shareSheet,
     )
 
     private val player = gameMember(userId = "player")
@@ -192,5 +195,14 @@ class WaitingRoomViewModelTest : MainDispatcherTest() {
 
         // Then
         assertTrue(watchMissionsUseCase.asMaster.isEmpty())
+    }
+
+    @Test
+    fun `the invitation with the link of the game goes to the share sheet`() = runTest {
+        // When
+        viewModel.onShareLinkClicked(message = "Join my game: https://escapy-6bbda.web.app/join/ABC234")
+
+        // Then
+        assertEquals(expected = listOf("Join my game: https://escapy-6bbda.web.app/join/ABC234"), actual = shareSheet.texts)
     }
 }

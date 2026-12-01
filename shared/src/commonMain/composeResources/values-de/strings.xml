@@ -63,6 +63,7 @@
     <string name="action_send">Senden</string>
     <string name="action_send_hint">Hinweis senden</string>
     <string name="action_send_prepared_hint">Senden</string>
+    <string name="action_share_game_link">Link teilen</string>
     <string name="action_share_qr_code">Teilen oder drucken</string>
     <string name="action_start_game">Spiel starten</string>
     <string name="action_start_game_intro">Los geht’s</string>
@@ -418,6 +419,7 @@
     <string name="scenarios_help">Ein Szenario bereitet ein Spiel vor: sein Intro, seine Missionen und seine Hinweise. Es wird 48 Stunden nach der letzten Änderung aufbewahrt.</string>
     <string name="send_hint_dialog_message">Alle Spieler lesen ihn sofort.</string>
     <string name="session_expired">Deine Sitzung ist abgelaufen. Melde dich erneut an.</string>
+    <string name="share_game_message">Mach mit bei meinem Escapy-Spiel „%1$s“: %2$s</string>
     <string name="sign_in_action">Anmelden</string>
     <string name="sign_in_forgot_password">Passwort vergessen?</string>
     <string name="sign_in_title">Anmelden</string>
