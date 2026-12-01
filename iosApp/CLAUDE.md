@@ -81,8 +81,8 @@ paquet de liaison SwiftPM qui apporte Firebase. Ne couvre ni les écrans (dans `
   projet, n'envoie aucun rapport ; `CFBundleLocalizations` liste les douze langues de l'app (voir
   [../docs/Common/02_CONVENTIONS.md](../docs/Common/02_CONVENTIONS.md)). Toute API qui demande une
   autorisation déclare sa clé d'usage ici, traduite dans chaque langue
-  (`iosApp/<langue>.lproj/InfoPlist.strings`, un groupe de variantes du projet) : la caméra, pour le
-  QR code d'une partie (`NSCameraUsageDescription`) ; plus tard le micro et les photos.
+  (`iosApp/<langue>.lproj/InfoPlist.strings`, un groupe de variantes du projet) : la caméra, pour les
+  QR codes d'une partie et de ses missions, et la photo d'un indice (`NSCameraUsageDescription`) ; plus tard le micro et les photos.
 - `options.xcodeVersion` de `project.yml` fixe la version d'Xcode écrite dans le projet généré : sans
   elle, XcodeGen la remplace par celle de la machine, et chaque génération change le `.pbxproj`.
 - **Caméra simulée** : le simulateur n'a pas de caméra. Un build Debug lancé avec

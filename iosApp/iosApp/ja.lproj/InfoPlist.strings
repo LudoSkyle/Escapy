@@ -1,2 +1,2 @@
 /* iOS がカメラへのアクセスを求めるときに表示する理由 */
-"NSCameraUsageDescription" = "Escapy は、ゲームのQRコードを読み取るため、そしてヒントの写真を撮るためにカメラを使います。";
+"NSCameraUsageDescription" = "Escapy は、ゲームとそのミッションのQRコードを読み取るため、そしてヒントの写真を撮るためにカメラを使います。";
