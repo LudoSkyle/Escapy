@@ -595,7 +595,11 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             dernière minute (de nouveau après du temps ajouté), une fanfare de victoire, un son de
             défaite sur le temps ; rien pour une partie terminée par le maître du jeu. Chaque joueur
             coupe les sons depuis l'écran de jeu ; un téléphone silencieux se tait. Les sons sont
-            fabriqués par un script du dépôt (`scripts/generate_sounds.py`)
+            fabriqués par un script du dépôt (`scripts/generate_sounds.py`). Vérifié sur l'émulateur
+            Android (journal du lecteur : carillon, dernière minute, fanfare sans carillon pour la
+            finale, défaite ; rien en mode silencieux) et le simulateur iOS (carillon, dernière minute,
+            défaite), l'app en joueur d'une partie menée par un script ; personne n'a encore écouté les
+            sons sur un vrai téléphone
       - [ ] 12d-3, l'ambiance en boucle
       - [ ] 12d-4, le son d'intro
 
