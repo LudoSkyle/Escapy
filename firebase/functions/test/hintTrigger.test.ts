@@ -1,7 +1,7 @@
 import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { HintTrigger, isTriggerDue, validateHintTrigger } from "../src/game/hintTrigger";
+import { HintTrigger, hintVerdict, isTriggerDue, triggerWithout, validateHintTrigger } from "../src/game/hintTrigger";
 import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
 
 interface Created {
@@ -63,16 +63,58 @@ describe("hint triggers", () => {
     });
   });
 
+  describe("hintVerdict", () => {
+    const NOW = 1_000_000_000;
+    const game = { status: "RUNNING", durationMinutes: 45, addedMinutes: 0, endsAt: Timestamp.fromMillis(NOW + 30 * MINUTE) };
+    const safe = (state: string) => [{ id: "safe", data: { state } }];
+    const afterPlay = { type: "AFTER_PLAY", minutes: 10, unlessMissionId: "safe" };
+
+    test("a hint whose condition is met never goes and one whose condition is not met goes on time", () => {
+      expect(hintVerdict({ trigger: afterPlay }, game, safe("SOLVED"), NOW)).toBe("NEVER");
+      expect(hintVerdict({ trigger: afterPlay }, game, safe("ACTIVE"), NOW)).toBe("SEND");
+      expect(hintVerdict({ trigger: { ...afterPlay, minutes: 20 } }, game, safe("ACTIVE"), NOW)).toBe("WAIT");
+      // The mission of the condition deleted in the game is never solved
+      expect(hintVerdict({ trigger: afterPlay }, game, [], NOW)).toBe("SEND");
+    });
+
+    test("a hint cancelled or without trigger never goes and one after a mission deleted neither", () => {
+      expect(hintVerdict({ trigger: afterPlay, triggerCancelled: true }, game, safe("ACTIVE"), NOW)).toBe("NEVER");
+      expect(hintVerdict({ trigger: null }, game, [], NOW)).toBe("NEVER");
+      expect(hintVerdict({ trigger: { type: "AFTER_MISSION", missionId: "safe" } }, game, [], NOW)).toBe("NEVER");
+      expect(hintVerdict({ trigger: { type: "AFTER_MISSION", missionId: "safe" } }, game, safe("ACTIVE"), NOW)).toBe("WAIT");
+    });
+  });
+
+  describe("triggerWithout", () => {
+    test("a mission deleted takes the trigger that follows it and the condition on it", () => {
+      expect(triggerWithout({ type: "AFTER_MISSION", missionId: "safe" }, "safe")).toBeNull();
+      expect(triggerWithout({ type: "AFTER_MISSION", missionId: "door" }, "safe")).toEqual({ type: "AFTER_MISSION", missionId: "door" });
+      expect(triggerWithout({ type: "BEFORE_END", minutes: 5, unlessMissionId: "safe" }, "safe")).toEqual({ type: "BEFORE_END", minutes: 5 });
+      expect(triggerWithout({ type: "BEFORE_END", minutes: 5, unlessMissionId: "door" }, "safe")).toEqual({
+        type: "BEFORE_END",
+        minutes: 5,
+        unlessMissionId: "door",
+      });
+    });
+  });
+
   describe("validateHintTrigger", () => {
     test("keeps a trigger in range or none and refuses the others", () => {
       expect(validateHintTrigger(null, [])).toBeNull();
       expect(validateHintTrigger({ type: "AFTER_PLAY", minutes: 10, extra: 1 }, [])).toEqual({ type: "AFTER_PLAY", minutes: 10 });
       expect(validateHintTrigger({ type: "AFTER_MISSION", missionId: "safe" }, ["safe"])).toEqual({ type: "AFTER_MISSION", missionId: "safe" });
+      expect(validateHintTrigger({ type: "AFTER_PLAY", minutes: 10, unlessMissionId: "safe" }, ["safe"])).toEqual({
+        type: "AFTER_PLAY",
+        minutes: 10,
+        unlessMissionId: "safe",
+      });
+      expect(validateHintTrigger({ type: "BEFORE_END", minutes: 5, unlessMissionId: null, missionId: null }, [])).toEqual({ type: "BEFORE_END", minutes: 5 });
       for (const raw of [
         { type: "BEFORE_END", minutes: 0 },
         { type: "BEFORE_END", minutes: 181 },
         { type: "AFTER_PLAY", minutes: 2.5 },
         { type: "AFTER_MISSION", missionId: "other" },
+        { type: "AFTER_PLAY", minutes: 10, unlessMissionId: "other" },
         { type: "LATER" },
         "AFTER_PLAY",
       ]) {
@@ -291,6 +333,63 @@ describe("hint triggers", () => {
       expect(sent.sentHintIds).toEqual([]);
       expect(await sentHintIds(gameId)).toEqual([]);
       expect((await game(gameId).get()).data()!.hintTriggersPending).toBe(false);
+    });
+
+    test("a hint held back by a mission solved never goes and a condition deleted with its mission leaves the trigger", async () => {
+      // Given
+      const owner = await user();
+      const player = await user();
+      await scenario(owner, {
+        carpet: { type: "AFTER_PLAY", minutes: 10, unlessMissionId: "safe" },
+        clock: { type: "AFTER_PLAY", minutes: 10, unlessMissionId: "final" },
+      });
+      const gameId = await startedGame(owner, player);
+      const prepared = await game(gameId).collection("preparedHints").doc("carpet").get();
+
+      // When
+      await player.call("submitAnswer", { gameId, missionId: "safe", answer: "0427" });
+      await endsIn(gameId, 30);
+      const sent = await owner.call<{ sentHintIds: string[] }>("sendDueHints", { gameId });
+      await owner.call("deleteScenarioMission", { scenarioId: "manor", missionId: "final" });
+
+      // Then
+      expect(prepared.data()!.trigger).toEqual({ type: "AFTER_PLAY", minutes: 10, unlessMissionId: "safe" });
+      expect(sent.sentHintIds).toEqual(["clock"]);
+      expect((await game(gameId).get()).data()!.hintTriggersPending).toBe(false);
+      const hints = (await adminFirestore().collection("scenarios").doc("manor").get()).data()!.hints;
+      expect(hints.map((hint: { trigger: unknown }) => hint.trigger)).toEqual([
+        { type: "AFTER_PLAY", minutes: 10, unlessMissionId: "safe" },
+        { type: "AFTER_PLAY", minutes: 10 },
+      ]);
+    });
+
+    test("the game master cancels the sending on its own of a hint which then goes by hand only", async () => {
+      // Given
+      const owner = await user();
+      const player = await user();
+      await scenario(owner, { clock: { type: "BEFORE_END", minutes: 5 }, door: { type: "AFTER_MISSION", missionId: "safe" } });
+      const gameId = await startedGame(owner, player);
+
+      // When
+      const byPlayer = await failureOf(player.call("cancelHintTrigger", { gameId, hintId: "clock" }));
+      const unknown = await failureOf(owner.call("cancelHintTrigger", { gameId, hintId: "none" }));
+      await owner.call("cancelHintTrigger", { gameId, hintId: "clock" });
+      await owner.call("cancelHintTrigger", { gameId, hintId: "clock" });
+      await owner.call("cancelHintTrigger", { gameId, hintId: "door" });
+      await player.call("submitAnswer", { gameId, missionId: "safe", answer: "0427" });
+      await endsIn(gameId, 4);
+      const sent = await owner.call<{ sentHintIds: string[] }>("sendDueHints", { gameId });
+      const pending = (await game(gameId).get()).data()!.hintTriggersPending;
+      await owner.call("sendPreparedHint", { gameId, hintId: "door" });
+
+      // Then
+      expect(byPlayer).toEqual({ code: "functions/permission-denied", reason: "NOT_GAME_MASTER" });
+      expect(unknown).toEqual({ code: "functions/not-found", reason: "HINT_NOT_FOUND" });
+      expect(sent.sentHintIds).toEqual([]);
+      expect(pending).toBe(false);
+      expect(await sentHintIds(gameId)).toEqual(["door"]);
+      const clock = (await game(gameId).collection("preparedHints").doc("clock").get()).data()!;
+      expect(clock).toMatchObject({ trigger: { type: "BEFORE_END", minutes: 5 }, triggerCancelled: true, sentAt: null });
     });
 
     test("a hint whose minutes before the end are more than the game has goes at the start", async () => {

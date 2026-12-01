@@ -9,6 +9,7 @@ setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 export { deleteAccount } from "./account/deleteAccount";
 export { addTime } from "./game/addTime";
 export { cancelGame } from "./game/cancelGame";
+export { cancelHintTrigger } from "./game/cancelHintTrigger";
 export { createGame } from "./game/createGame";
 export { deleteHint } from "./game/deleteHint";
 export { deleteMission } from "./game/deleteMission";
