@@ -356,6 +356,17 @@
     <string name="prepared_hints_empty">Nessun indizio preparato: il game master li invia con un solo gesto durante la partita.</string>
     <string name="prepared_hints_general">Indizi generali</string>
     <string name="prepared_hints_title">Indizi preparati</string>
+    <string name="preset_message_01">Fuochino!</string>
+    <string name="preset_message_02">Acqua, acqua.</string>
+    <string name="preset_message_03">Guardatevi bene intorno.</string>
+    <string name="preset_message_04">Avete già tutto quello che serve.</string>
+    <string name="preset_message_05">Bravi, continuate!</string>
+    <string name="preset_message_06">Respirate e rifletteteci.</string>
+    <string name="preset_message_07">Non forzate nulla.</string>
+    <string name="preset_message_08">Mancano cinque minuti!</string>
+    <string name="preset_message_09">Serve un indizio? Chiedetemelo.</string>
+    <string name="preset_message_10">Condividete quello che avete trovato.</string>
+    <string name="preset_messages_title">Messaggi pronti, inviati con un tocco</string>
     <string name="profile_about">Informazioni</string>
     <string name="profile_account">Account</string>
     <string name="profile_change_avatar">Cambia avatar</string>

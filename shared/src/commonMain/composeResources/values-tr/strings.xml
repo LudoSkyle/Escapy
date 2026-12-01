@@ -356,6 +356,17 @@
     <string name="prepared_hints_empty">Hazır ipucu yok: oyun ustası ipuçlarını oyun sırasında tek dokunuşla gönderir.</string>
     <string name="prepared_hints_general">Genel ipuçları</string>
     <string name="prepared_hints_title">Hazır ipuçları</string>
+    <string name="preset_message_01">Isınıyorsunuz!</string>
+    <string name="preset_message_02">Soğuyorsunuz.</string>
+    <string name="preset_message_03">Etrafınıza dikkatlice bakın.</string>
+    <string name="preset_message_04">İhtiyacınız olan her şey zaten elinizde.</string>
+    <string name="preset_message_05">Bravo, devam edin!</string>
+    <string name="preset_message_06">Nefes alın ve düşünün.</string>
+    <string name="preset_message_07">Hiçbir şeyi zorlamayın.</string>
+    <string name="preset_message_08">Beş dakika kaldı!</string>
+    <string name="preset_message_09">İpucu mu lazım? Bana sorun.</string>
+    <string name="preset_message_10">Bulduklarınızı birbirinizle paylaşın.</string>
+    <string name="preset_messages_title">Hazır mesajlar, tek dokunuşla gönderilir</string>
     <string name="profile_about">Hakkında</string>
     <string name="profile_account">Hesap</string>
     <string name="profile_change_avatar">Avatarı değiştir</string>

@@ -356,6 +356,17 @@
     <string name="prepared_hints_empty">No hay pistas preparadas: el director del juego las envía con un solo toque durante la partida.</string>
     <string name="prepared_hints_general">Pistas generales</string>
     <string name="prepared_hints_title">Pistas preparadas</string>
+    <string name="preset_message_01">¡Caliente, caliente!</string>
+    <string name="preset_message_02">Os estáis enfriando.</string>
+    <string name="preset_message_03">Mirad bien a vuestro alrededor.</string>
+    <string name="preset_message_04">Ya tenéis todo lo que necesitáis.</string>
+    <string name="preset_message_05">¡Bien hecho, seguid así!</string>
+    <string name="preset_message_06">Respirad y pensadlo bien.</string>
+    <string name="preset_message_07">No forcéis nada.</string>
+    <string name="preset_message_08">¡Quedan cinco minutos!</string>
+    <string name="preset_message_09">¿Necesitáis una pista? Pedídmela.</string>
+    <string name="preset_message_10">Compartid lo que habéis encontrado.</string>
+    <string name="preset_messages_title">Mensajes listos, enviados con un toque</string>
     <string name="profile_about">Acerca de</string>
     <string name="profile_account">Cuenta</string>
     <string name="profile_change_avatar">Cambiar el avatar</string>

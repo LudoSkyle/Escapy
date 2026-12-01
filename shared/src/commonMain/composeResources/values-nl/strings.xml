@@ -356,6 +356,17 @@
     <string name="prepared_hints_empty">Geen voorbereide hints: de spelleider verstuurt ze tijdens het spel met één tik.</string>
     <string name="prepared_hints_general">Algemene hints</string>
     <string name="prepared_hints_title">Voorbereide hints</string>
+    <string name="preset_message_01">Warm, warmer!</string>
+    <string name="preset_message_02">Je wordt kouder.</string>
+    <string name="preset_message_03">Kijk goed om je heen.</string>
+    <string name="preset_message_04">Je hebt al alles wat je nodig hebt.</string>
+    <string name="preset_message_05">Goed zo, ga door!</string>
+    <string name="preset_message_06">Haal adem en denk na.</string>
+    <string name="preset_message_07">Forceer niets.</string>
+    <string name="preset_message_08">Nog vijf minuten!</string>
+    <string name="preset_message_09">Een hint nodig? Vraag het me.</string>
+    <string name="preset_message_10">Deel wat je hebt gevonden.</string>
+    <string name="preset_messages_title">Kant-en-klare berichten, met één tik verstuurd</string>
     <string name="profile_about">Over</string>
     <string name="profile_account">Account</string>
     <string name="profile_change_avatar">Avatar wijzigen</string>

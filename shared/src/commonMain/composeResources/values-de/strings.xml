@@ -356,6 +356,17 @@
     <string name="prepared_hints_empty">Keine Hinweise vorbereitet: Die Spielleitung sendet sie während des Spiels mit einem Fingertipp.</string>
     <string name="prepared_hints_general">Allgemeine Hinweise</string>
     <string name="prepared_hints_title">Vorbereitete Hinweise</string>
+    <string name="preset_message_01">Ihr kommt der Sache näher!</string>
+    <string name="preset_message_02">Ihr entfernt euch.</string>
+    <string name="preset_message_03">Schaut euch genau um.</string>
+    <string name="preset_message_04">Ihr habt schon alles, was ihr braucht.</string>
+    <string name="preset_message_05">Super, macht weiter!</string>
+    <string name="preset_message_06">Atmet durch und denkt nach.</string>
+    <string name="preset_message_07">Erzwingt nichts.</string>
+    <string name="preset_message_08">Noch fünf Minuten!</string>
+    <string name="preset_message_09">Braucht ihr einen Hinweis? Fragt mich.</string>
+    <string name="preset_message_10">Teilt, was ihr gefunden habt.</string>
+    <string name="preset_messages_title">Fertige Nachrichten, mit einem Tipp gesendet</string>
     <string name="profile_about">Über Escapy</string>
     <string name="profile_account">Konto</string>
     <string name="profile_change_avatar">Avatar ändern</string>
