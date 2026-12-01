@@ -87,6 +87,7 @@ internal class HintRepositoryImpl(
                         text = hint.text,
                         imagePath = if (hint.hasImage) "$GAMES/$gameId/$HINTS/${document.id}$JPEG_EXTENSION" else null,
                         isSent = hint.sentAt != null,
+                        missionId = hint.missionId,
                         trigger = hint.trigger?.toStoredHintTrigger(),
                         isTriggerCancelled = hint.triggerCancelled,
                     )

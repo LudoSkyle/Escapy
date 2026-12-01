@@ -13,7 +13,7 @@ import fr.skyle.escapy.data.firebase.FirebaseServices
 import fr.skyle.escapy.data.document.toStoredHintTrigger
 import fr.skyle.escapy.data.function.HintTriggerRequest
 import fr.skyle.escapy.data.function.SaveScenarioHintRequest
-import fr.skyle.escapy.data.function.SaveScenarioHintTriggerRequest
+import fr.skyle.escapy.data.function.SaveScenarioHintSettingsRequest
 import fr.skyle.escapy.data.function.SaveScenarioMissionRequest
 import fr.skyle.escapy.data.function.SaveScenarioRequest
 import fr.skyle.escapy.data.function.ScenarioHintRequest
@@ -109,11 +109,12 @@ internal class ScenarioRepositoryImpl(
         functionCall { callable.invoke(SaveScenarioHintRequest(scenarioId = scenarioId, hintId = hintId, text = text, hasImage = hasImage)) }
     }
 
-    override suspend fun saveScenarioHintTrigger(scenarioId: String, hintId: String, trigger: StoredHintTrigger?) {
-        val callable = services().functions.httpsCallable(SAVE_SCENARIO_HINT_TRIGGER)
-        val request = SaveScenarioHintTriggerRequest(
+    override suspend fun saveScenarioHintSettings(scenarioId: String, hintId: String, missionId: String?, trigger: StoredHintTrigger?) {
+        val callable = services().functions.httpsCallable(SAVE_SCENARIO_HINT_SETTINGS)
+        val request = SaveScenarioHintSettingsRequest(
             scenarioId = scenarioId,
             hintId = hintId,
+            missionId = missionId,
             trigger = trigger?.let { HintTriggerRequest(type = it.type, minutes = it.minutes, missionId = it.missionId, unlessMissionId = it.unlessMissionId) },
         )
         functionCall { callable.invoke(request) }
@@ -138,7 +139,7 @@ internal class ScenarioRepositoryImpl(
         const val DELETE_SCENARIO_MISSION = "deleteScenarioMission"
         const val RESERVE_SCENARIO_HINT_IMAGE = "reserveScenarioHintImage"
         const val SAVE_SCENARIO_HINT = "saveScenarioHint"
-        const val SAVE_SCENARIO_HINT_TRIGGER = "saveScenarioHintTrigger"
+        const val SAVE_SCENARIO_HINT_SETTINGS = "saveScenarioHintSettings"
         const val DELETE_SCENARIO_HINT = "deleteScenarioHint"
     }
 }
@@ -157,6 +158,7 @@ private fun DocumentSnapshot.toStoredScenario(): StoredScenario {
                 text = hint.text,
                 imagePath = if (hint.hasImage) "$SCENARIOS/$id/$HINTS/${hint.id}$JPEG_EXTENSION" else null,
                 isSent = false,
+                missionId = hint.missionId,
                 trigger = hint.trigger?.toStoredHintTrigger(),
             )
         },

@@ -9,6 +9,8 @@ import kotlinx.serialization.Serializable
 internal data class PreparedHintDocument(
     val text: String = "",
     val hasImage: Boolean = false,
+    // The mission it helps with, if any: the hints of a mission are its tiers, in their order
+    val missionId: String? = null,
     // What sends it on its own, if anything, and whether the game master cancelled that
     val trigger: HintTriggerDocument? = null,
     val triggerCancelled: Boolean = false,

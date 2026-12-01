@@ -6,15 +6,20 @@ import fr.skyle.escapy.domain.mapper.toStoredHintTrigger
 import fr.skyle.escapy.domain.mapper.withDomainExceptions
 import fr.skyle.escapy.domain.model.HintTrigger
 
-internal class SaveScenarioHintTriggerUseCaseImpl(
+internal class SaveScenarioHintSettingsUseCaseImpl(
     private val scenarioRepository: ScenarioRepository,
-) : SaveScenarioHintTriggerUseCase {
+) : SaveScenarioHintSettingsUseCase {
 
-    override suspend fun invoke(scenarioId: String, hintId: String, trigger: HintTrigger?) {
+    override suspend fun invoke(scenarioId: String, hintId: String, missionId: String?, trigger: HintTrigger?) {
         // A trigger of a newer version is kept as it is, never sent back
         if (trigger == HintTrigger.Unknown) throw InvalidHintException()
         withDomainExceptions {
-            scenarioRepository.saveScenarioHintTrigger(scenarioId = scenarioId, hintId = hintId, trigger = trigger?.toStoredHintTrigger())
+            scenarioRepository.saveScenarioHintSettings(
+                scenarioId = scenarioId,
+                hintId = hintId,
+                missionId = missionId,
+                trigger = trigger?.toStoredHintTrigger(),
+            )
         }
     }
 }

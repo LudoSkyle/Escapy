@@ -12,27 +12,27 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-class SaveScenarioHintTriggerUseCaseImplTest {
+class SaveScenarioHintSettingsUseCaseImplTest {
 
     private val scenarioRepository = FakeScenarioRepository()
 
-    private val saveScenarioHintTriggerUseCase = SaveScenarioHintTriggerUseCaseImpl(scenarioRepository = scenarioRepository)
+    private val saveScenarioHintSettingsUseCase = SaveScenarioHintSettingsUseCaseImpl(scenarioRepository = scenarioRepository)
 
     @Test
     fun `each trigger is saved as stored and none is saved as null`() = runTest {
         // When
-        saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "carpet", trigger = HintTrigger.AfterPlay(minutes = 10))
-        saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "clock", trigger = HintTrigger.BeforeEnd(minutes = 5, unlessMissionId = "safe"))
-        saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "safe", trigger = HintTrigger.AfterMission(missionId = "safe"))
-        saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "none", trigger = null)
+        saveScenarioHintSettingsUseCase(scenarioId = "manor", hintId = "carpet", missionId = null, trigger = HintTrigger.AfterPlay(minutes = 10))
+        saveScenarioHintSettingsUseCase(scenarioId = "manor", hintId = "clock", missionId = null, trigger = HintTrigger.BeforeEnd(minutes = 5, unlessMissionId = "safe"))
+        saveScenarioHintSettingsUseCase(scenarioId = "manor", hintId = "safe", missionId = "safe", trigger = HintTrigger.AfterMission(missionId = "safe"))
+        saveScenarioHintSettingsUseCase(scenarioId = "manor", hintId = "none", missionId = null, trigger = null)
 
         // Then
         assertEquals(
             expected = listOf(
-                "saveHintTrigger:carpet:${StoredHintTrigger(type = "AFTER_PLAY", minutes = 10, missionId = null)}",
-                "saveHintTrigger:clock:${StoredHintTrigger(type = "BEFORE_END", minutes = 5, missionId = null, unlessMissionId = "safe")}",
-                "saveHintTrigger:safe:${StoredHintTrigger(type = "AFTER_MISSION", minutes = null, missionId = "safe")}",
-                "saveHintTrigger:none:null",
+                "saveHintSettings:carpet:null:${StoredHintTrigger(type = "AFTER_PLAY", minutes = 10, missionId = null)}",
+                "saveHintSettings:clock:null:${StoredHintTrigger(type = "BEFORE_END", minutes = 5, missionId = null, unlessMissionId = "safe")}",
+                "saveHintSettings:safe:safe:${StoredHintTrigger(type = "AFTER_MISSION", minutes = null, missionId = "safe")}",
+                "saveHintSettings:none:null:null",
             ),
             actual = scenarioRepository.calls,
         )
@@ -42,10 +42,10 @@ class SaveScenarioHintTriggerUseCaseImplTest {
     fun `an unknown trigger is never sent and a refusal of the server is told`() = runTest {
         // When Then
         assertFailsWith<InvalidHintException> {
-            saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "carpet", trigger = HintTrigger.Unknown)
+            saveScenarioHintSettingsUseCase(scenarioId = "manor", hintId = "carpet", missionId = null, trigger = HintTrigger.Unknown)
         }
         assertTrue(scenarioRepository.calls.isEmpty())
         scenarioRepository.failure = FunctionFailureException(reason = "HINT_NOT_FOUND")
-        assertFailsWith<HintNotFoundException> { saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "gone", trigger = null) }
+        assertFailsWith<HintNotFoundException> { saveScenarioHintSettingsUseCase(scenarioId = "manor", hintId = "gone", missionId = null, trigger = null) }
     }
 }

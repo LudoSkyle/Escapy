@@ -50,8 +50,8 @@ class FakeScenarioRepository : ScenarioRepository {
     override suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean) =
         record("saveHint:$hintId:$text:$hasImage")
 
-    override suspend fun saveScenarioHintTrigger(scenarioId: String, hintId: String, trigger: StoredHintTrigger?) =
-        record("saveHintTrigger:$hintId:$trigger")
+    override suspend fun saveScenarioHintSettings(scenarioId: String, hintId: String, missionId: String?, trigger: StoredHintTrigger?) =
+        record("saveHintSettings:$hintId:$missionId:$trigger")
 
     override suspend fun deleteScenarioHint(scenarioId: String, hintId: String) = record("deleteHint:$scenarioId:$hintId")
 

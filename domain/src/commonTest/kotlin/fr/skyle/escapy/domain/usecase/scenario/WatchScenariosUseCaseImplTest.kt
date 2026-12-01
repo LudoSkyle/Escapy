@@ -67,7 +67,7 @@ class WatchScenariosUseCaseImplTest {
     }
 
     @Test
-    fun `the triggers of the hints of a scenario are read and one this version does not know reads as unknown`() = runTest {
+    fun `the missions and triggers of the hints of a scenario are read and a trigger this version does not know reads as unknown`() = runTest {
         // Given
         val hints = listOf(
             StoredHintTrigger(type = "AFTER_PLAY", minutes = 10, missionId = null),
@@ -76,7 +76,9 @@ class WatchScenariosUseCaseImplTest {
             StoredHintTrigger(type = "WHEN_STUCK", minutes = 3, missionId = null),
             StoredHintTrigger(type = "AFTER_PLAY", minutes = null, missionId = null),
             null,
-        ).mapIndexed { index, trigger -> StoredPreparedHint(id = "h$index", text = "Indice", imagePath = null, isSent = false, trigger = trigger) }
+        ).mapIndexed { index, trigger ->
+            StoredPreparedHint(id = "h$index", text = "Indice", imagePath = null, isSent = false, missionId = "safe".takeIf { index == 0 }, trigger = trigger)
+        }
         scenarioRepository.scenario = flowOf(storedScenario(id = "manor", expiresAtMs = NOW_MS + 1).copy(hints = hints))
 
         // When
@@ -94,6 +96,7 @@ class WatchScenariosUseCaseImplTest {
             ),
             actual = scenario!!.hints.map { hint -> hint.trigger },
         )
+        assertEquals(expected = listOf("safe", null), actual = scenario.hints.take(2).map { hint -> hint.missionId })
     }
 
     @Test

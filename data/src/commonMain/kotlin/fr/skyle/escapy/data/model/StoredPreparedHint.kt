@@ -8,6 +8,8 @@ data class StoredPreparedHint(
     val imagePath: String?,
     // In a game: whether the game master sent it, or its trigger
     val isSent: Boolean,
+    // The mission it helps with, if any
+    val missionId: String? = null,
     // What sends it on its own, if anything, and in a game whether its game master cancelled that
     val trigger: StoredHintTrigger? = null,
     val isTriggerCancelled: Boolean = false,

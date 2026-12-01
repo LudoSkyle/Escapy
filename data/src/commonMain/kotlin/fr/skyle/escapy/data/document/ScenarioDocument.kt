@@ -27,6 +27,8 @@ internal data class ScenarioHintDocument(
     val id: String = "",
     val text: String = "",
     val hasImage: Boolean = false,
+    // The mission it helps with, if any: the hints of a mission are its tiers, in their order
+    val missionId: String? = null,
     val trigger: HintTriggerDocument? = null,
 )
 
