@@ -350,6 +350,17 @@
     <string name="prepared_hints_empty">没有预设提示：主持人会在游戏中一键发送。</string>
     <string name="prepared_hints_general">通用提示</string>
     <string name="prepared_hints_title">预设提示</string>
+    <string name="preset_message_01">越来越近了！</string>
+    <string name="preset_message_02">越来越远了。</string>
+    <string name="preset_message_03">仔细看看周围。</string>
+    <string name="preset_message_04">你们需要的东西都已经有了。</string>
+    <string name="preset_message_05">很好，继续加油！</string>
+    <string name="preset_message_06">深呼吸，好好想一想。</string>
+    <string name="preset_message_07">不要硬来。</string>
+    <string name="preset_message_08">还剩五分钟！</string>
+    <string name="preset_message_09">需要提示吗？问我就行。</string>
+    <string name="preset_message_10">和大家分享你们找到的东西。</string>
+    <string name="preset_messages_title">预设消息，一键发送</string>
     <string name="profile_about">关于</string>
     <string name="profile_account">账号</string>
     <string name="profile_change_avatar">更换头像</string>

@@ -350,6 +350,17 @@
     <string name="prepared_hints_empty">준비된 힌트가 없어요. 준비해 두면 게임 마스터가 게임 중에 탭 한 번으로 보낼 수 있어요.</string>
     <string name="prepared_hints_general">일반 힌트</string>
     <string name="prepared_hints_title">준비된 힌트</string>
+    <string name="preset_message_01">가까워지고 있어요!</string>
+    <string name="preset_message_02">멀어지고 있어요.</string>
+    <string name="preset_message_03">주변을 잘 살펴보세요.</string>
+    <string name="preset_message_04">필요한 건 이미 다 있어요.</string>
+    <string name="preset_message_05">잘하고 있어요, 계속하세요!</string>
+    <string name="preset_message_06">숨을 고르고 생각해 보세요.</string>
+    <string name="preset_message_07">억지로 하지 마세요.</string>
+    <string name="preset_message_08">5분 남았어요!</string>
+    <string name="preset_message_09">힌트가 필요하면 말해 주세요.</string>
+    <string name="preset_message_10">찾은 것을 서로 공유하세요.</string>
+    <string name="preset_messages_title">미리 준비된 메시지, 탭 한 번으로 전송</string>
     <string name="profile_about">앱 정보</string>
     <string name="profile_account">계정</string>
     <string name="profile_change_avatar">아바타 변경</string>

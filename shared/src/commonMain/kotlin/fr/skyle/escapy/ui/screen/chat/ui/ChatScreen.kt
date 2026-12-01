@@ -69,6 +69,7 @@ fun ChatScreen(
     onBackClicked: () -> Unit,
     onDraftChanged: (String) -> Unit,
     onSendClicked: () -> Unit,
+    onPresetClicked: (text: String) -> Unit,
 ) {
     val state = uiState.state
 
@@ -117,11 +118,17 @@ fun ChatScreen(
 
                     when {
                         state == null -> Unit
-                        uiState.isOpen -> MessageField(
-                            draft = draft,
-                            onDraftChanged = onDraftChanged,
-                            onSendClicked = onSendClicked,
-                        )
+                        uiState.isOpen -> Column {
+                            // For the game master: ready-made messages, in one tap
+                            if ((state as? GameState.Available)?.game?.isMaster == true) {
+                                PresetMessages(onPresetClicked = onPresetClicked)
+                            }
+                            MessageField(
+                                draft = draft,
+                                onDraftChanged = onDraftChanged,
+                                onSendClicked = onSendClicked,
+                            )
+                        }
                         (state as? GameState.Available)?.game?.status == GameStatus.FINISHED -> ESText(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -334,6 +341,7 @@ private fun PreviewChatScreen() {
             onBackClicked = {},
             onDraftChanged = {},
             onSendClicked = {},
+            onPresetClicked = {},
         )
     }
 }
@@ -352,6 +360,7 @@ private fun PreviewChatScreenOver() {
             onBackClicked = {},
             onDraftChanged = {},
             onSendClicked = {},
+            onPresetClicked = {},
         )
     }
 }

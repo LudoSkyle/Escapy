@@ -350,6 +350,17 @@
     <string name="prepared_hints_empty">用意したヒントはありません。ゲームマスターはゲーム中にワンタップで送れます。</string>
     <string name="prepared_hints_general">共通のヒント</string>
     <string name="prepared_hints_title">用意したヒント</string>
+    <string name="preset_message_01">近づいています！</string>
+    <string name="preset_message_02">遠ざかっています。</string>
+    <string name="preset_message_03">周りをよく見てください。</string>
+    <string name="preset_message_04">必要なものはすべて揃っています。</string>
+    <string name="preset_message_05">いいですね、その調子！</string>
+    <string name="preset_message_06">ひと息ついて考えてみて。</string>
+    <string name="preset_message_07">無理に力を入れないで。</string>
+    <string name="preset_message_08">残り5分です！</string>
+    <string name="preset_message_09">ヒントが必要なら言ってください。</string>
+    <string name="preset_message_10">見つけたものを共有しましょう。</string>
+    <string name="preset_messages_title">定型メッセージ（ワンタップで送信）</string>
     <string name="profile_about">このアプリについて</string>
     <string name="profile_account">アカウント</string>
     <string name="profile_change_avatar">アバターを変更</string>

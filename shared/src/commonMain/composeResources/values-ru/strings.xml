@@ -368,6 +368,17 @@
     <string name="prepared_hints_empty">Заготовленных подсказок нет: ведущий отправляет их одним касанием во время игры.</string>
     <string name="prepared_hints_general">Общие подсказки</string>
     <string name="prepared_hints_title">Заготовленные подсказки</string>
+    <string name="preset_message_01">Теплее!</string>
+    <string name="preset_message_02">Холоднее.</string>
+    <string name="preset_message_03">Внимательно осмотритесь.</string>
+    <string name="preset_message_04">У вас уже есть всё, что нужно.</string>
+    <string name="preset_message_05">Отлично, продолжайте!</string>
+    <string name="preset_message_06">Выдохните и подумайте.</string>
+    <string name="preset_message_07">Ничего не нужно ломать.</string>
+    <string name="preset_message_08">Осталось пять минут!</string>
+    <string name="preset_message_09">Нужна подсказка? Просто спросите.</string>
+    <string name="preset_message_10">Поделитесь тем, что нашли.</string>
+    <string name="preset_messages_title">Готовые сообщения, отправка одним касанием</string>
     <string name="profile_about">О приложении</string>
     <string name="profile_account">Аккаунт</string>
     <string name="profile_change_avatar">Сменить аватар</string>

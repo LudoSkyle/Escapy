@@ -40,6 +40,7 @@ fun ChatRoute(
         snackbarState = snackbarState,
         onBackClicked = navigateBack,
         onDraftChanged = { text -> draft = text },
+        onPresetClicked = { text -> viewModel.onSendClicked(text = text) },
         onSendClicked = {
             viewModel.onSendClicked(text = draft)
             draft = ""

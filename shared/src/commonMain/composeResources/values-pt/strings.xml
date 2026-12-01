@@ -356,6 +356,17 @@
     <string name="prepared_hints_empty">Nenhuma dica preparada: o mestre do jogo as envia com um toque durante a partida.</string>
     <string name="prepared_hints_general">Dicas gerais</string>
     <string name="prepared_hints_title">Dicas preparadas</string>
+    <string name="preset_message_01">Está esquentando!</string>
+    <string name="preset_message_02">Está esfriando.</string>
+    <string name="preset_message_03">Olhem bem ao redor.</string>
+    <string name="preset_message_04">Vocês já têm tudo o que precisam.</string>
+    <string name="preset_message_05">Muito bem, continuem!</string>
+    <string name="preset_message_06">Respirem e pensem com calma.</string>
+    <string name="preset_message_07">Não forcem nada.</string>
+    <string name="preset_message_08">Faltam cinco minutos!</string>
+    <string name="preset_message_09">Precisam de uma dica? É só pedir.</string>
+    <string name="preset_message_10">Compartilhem o que encontraram.</string>
+    <string name="preset_messages_title">Mensagens prontas, enviadas com um toque</string>
     <string name="profile_about">Sobre</string>
     <string name="profile_account">Conta</string>
     <string name="profile_change_avatar">Alterar o avatar</string>

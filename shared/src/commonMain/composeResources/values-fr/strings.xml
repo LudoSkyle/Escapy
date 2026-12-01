@@ -356,6 +356,17 @@
     <string name="prepared_hints_empty">Aucun indice préparé : le maître du jeu les envoie en un geste pendant la partie.</string>
     <string name="prepared_hints_general">Indices généraux</string>
     <string name="prepared_hints_title">Indices préparés</string>
+    <string name="preset_message_01">Vous chauffez !</string>
+    <string name="preset_message_02">Vous refroidissez.</string>
+    <string name="preset_message_03">Regardez bien autour de vous.</string>
+    <string name="preset_message_04">Vous avez déjà tout ce qu’il faut.</string>
+    <string name="preset_message_05">Bravo, continuez !</string>
+    <string name="preset_message_06">Respirez et réfléchissez.</string>
+    <string name="preset_message_07">Ne forcez rien.</string>
+    <string name="preset_message_08">Plus que cinq minutes !</string>
+    <string name="preset_message_09">Besoin d’un indice ? Demandez-moi.</string>
+    <string name="preset_message_10">Partagez ce que vous avez trouvé.</string>
+    <string name="preset_messages_title">Messages tout prêts, envoyés d’un geste</string>
     <string name="profile_about">À propos</string>
     <string name="profile_account">Compte</string>
     <string name="profile_change_avatar">Changer d’avatar</string>
