@@ -41,7 +41,10 @@ internal class IosSoundPlayer : SoundPlayer {
             `object` = null,
             queue = NSOperationQueue.mainQueue,
         ) { _ ->
-            loopPlayer?.takeIf { !it.playing }?.play()
+            loopPlayer?.takeIf { !it.playing }?.let { player ->
+                Logger.i { "Resuming the loop" }
+                player.play()
+            }
         }
     }
 
