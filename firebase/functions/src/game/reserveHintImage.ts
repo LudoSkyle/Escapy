@@ -2,7 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
-import { hintOf, HINTS_PER_GAME_LIMIT, PENDING_HINT_IMAGES, validateHintId } from "./hint";
+import { hintOf, HINTS_PER_GAME_LIMIT, PENDING_HINT_IMAGES, requireUnderHintLimit, validateHintId } from "./hint";
 import { onGame, requireStarted } from "./timer";
 
 /**
@@ -22,6 +22,8 @@ export const reserveHintImage = onCall(async (request): Promise<{ hintId: string
     const pending = (current[PENDING_HINT_IMAGES] as string[] | undefined) ?? [];
     const sent = await transaction.get(hintOf(game, hintId));
     if (pending.includes(hintId) || sent.exists) return "RESERVED";
+    // No image sent for a hint the game may not send
+    requireUnderHintLimit(current);
     const count = (current.hintCount as number | undefined) ?? 0;
     if (count >= HINTS_PER_GAME_LIMIT) {
       throw failure("resource-exhausted", "TOO_MANY_HINTS", `A game has ${HINTS_PER_GAME_LIMIT} hints at most`);

@@ -11,6 +11,9 @@ import {
   HINTS_PER_GAME_LIMIT,
   HintType,
   PENDING_HINT_IMAGES,
+  requireUnderHintLimit,
+  SENT_HINT_COUNT,
+  sentHintCountOf,
   validateHintId,
   validateHintText,
 } from "./hint";
@@ -19,7 +22,8 @@ import { onGame, requireStarted } from "./timer";
 /**
  * Sends a hint to the players of a started game, running or paused, for its game master: a text, or
  * an image already sent to Storage under its reserved id (reserveHintImage), with a text that may be
- * empty. The app chooses the id: sent again, a hint is sent once.
+ * empty. The app chooses the id: sent again, a hint is sent once. Refused once the game reached the
+ * limit of hints its game master chose.
  */
 export const sendHint = onCall(async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
@@ -37,6 +41,8 @@ export const sendHint = onCall(async (request): Promise<{ hintId: string }> => {
     // Read before any write: a hint sent again is already there
     const sent = await transaction.get(hint);
     if (sent.exists) return "SENT";
+    requireUnderHintLimit(current);
+    const counted = { [SENT_HINT_COUNT]: sentHintCountOf(current) + 1 };
 
     let type: HintType = "TEXT";
     if (imagePath !== null) {
@@ -50,13 +56,13 @@ export const sendHint = onCall(async (request): Promise<{ hintId: string }> => {
         throw failure("failed-precondition", "HINT_IMAGE_MISSING", "The image of this hint is not in Storage");
       }
       type = "IMAGE";
-      transaction.update(game, { [PENDING_HINT_IMAGES]: FieldValue.arrayRemove(hintId) });
+      transaction.update(game, { ...counted, [PENDING_HINT_IMAGES]: FieldValue.arrayRemove(hintId) });
     } else {
       const count = (current.hintCount as number | undefined) ?? 0;
       if (count >= HINTS_PER_GAME_LIMIT) {
         throw failure("resource-exhausted", "TOO_MANY_HINTS", `A game has ${HINTS_PER_GAME_LIMIT} hints at most`);
       }
-      transaction.update(game, { hintCount: count + 1 });
+      transaction.update(game, { ...counted, hintCount: count + 1 });
     }
     transaction.create(hint, { type, text, imagePath, sentAt: FieldValue.serverTimestamp() });
     return "SENT";
