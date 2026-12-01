@@ -272,9 +272,9 @@ raison en exception typée (voir [ADR-0005](../adr/0005-le-contrat-des-callables
 | `QR_CODE_UNKNOWN` | `not-found` | Aucune mission que voient les joueurs de cette partie n'a ce QR code, ou le texte scanné n'est pas un code de mission |
 | `TOO_MANY_MISSIONS` | `resource-exhausted` | Une trente et unième mission dans la partie |
 | `TOO_MANY_ANSWERS` | `resource-exhausted` | Plus de 10 réponses en une minute à une mission : les joueurs réessaient plus tard |
-| `HINT_INVALID` | `invalid-argument` | Un indice vide, ou de plus de 1 000 caractères |
+| `HINT_INVALID` | `invalid-argument` | Un indice vide, ou de plus de 1 000 caractères ; un déclencheur d'indice inconnu, hors de 1 à 180 minutes, ou d'une mission absente du scénario |
 | `TOO_MANY_HINTS` | `resource-exhausted` | Un cent unième indice dans la partie, réservé ou envoyé |
-| `HINT_NOT_FOUND` | `not-found` | Aucun indice préparé de la partie n'a cet identifiant |
+| `HINT_NOT_FOUND` | `not-found` | Aucun indice préparé de la partie, ou du scénario, n'a cet identifiant |
 | `SCENARIO_INVALID` | `invalid-argument` | Une intro de plus de 3 000 caractères |
 | `SCENARIO_NOT_FOUND` | `not-found` | Aucun scénario de l'utilisateur n'a cet identifiant : absent, expiré, ou d'un autre |
 | `TOO_MANY_SCENARIOS` | `resource-exhausted` | Un onzième scénario gardé à la fois |
