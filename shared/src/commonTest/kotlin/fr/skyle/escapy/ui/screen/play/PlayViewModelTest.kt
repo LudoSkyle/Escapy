@@ -490,6 +490,23 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a player sees the hints just arrived typed and the old ones whole`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+        watchHintsUseCase.hints.emit(listOf(hint(id = "old")))
+
+        // When
+        watchHintsUseCase.hints.emit(listOf(hint(id = "new"), hint(id = "old")))
+        val typed = viewModel.uiState.value.typedHintIds
+        viewModel.onHintTyped(hintId = "new")
+
+        // Then
+        assertEquals(expected = setOf("new"), actual = typed)
+        assertTrue(viewModel.uiState.value.typedHintIds.isEmpty())
+    }
+
+    @Test
     fun `the game master is never alerted of the hints they send`() = playTest {
         // Given
         viewModel()

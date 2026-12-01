@@ -245,6 +245,9 @@ class PlayViewModel(
         }
     }
 
+    /** A hint just arrived is typed: it shows whole from now on. */
+    fun onHintTyped(hintId: String) = _uiState.update { uiState -> uiState.copy(typedHintIds = uiState.typedHintIds - hintId) }
+
     fun onPreparedHintSendClicked(hintId: String) {
         runAction(action = PlayAction.SEND_PREPARED_HINT, failureMessage = "Failed to send a prepared hint", hintId = hintId) {
             sendPreparedHintUseCase(gameId = gameId, hintId = hintId)
@@ -302,6 +305,8 @@ class PlayViewModel(
         if (seen == null || (ids - seen).isEmpty()) return
         if (availableGame()?.isMaster == false) {
             gameAlert.hintReceived()
+            // Typed letter by letter, the hints just arrived
+            _uiState.update { uiState -> uiState.copy(typedHintIds = uiState.typedHintIds + (ids - seen)) }
             _event.send(PlayEvent.HintReceived)
         }
     }
@@ -670,6 +675,8 @@ class PlayViewModel(
         val actionMissionId: String? = null,
         // The hints sent, the newest first; null until read
         val hints: List<Hint>? = null,
+        // For a player: the hints just arrived, typed letter by letter until done
+        val typedHintIds: Set<String> = emptySet(),
         // The hint the action under way is about, if any
         val actionHintId: String? = null,
         // The images of the hints read, by hint, and those that failed

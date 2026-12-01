@@ -579,9 +579,20 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             messages traduits au-dessus de son champ (« Vous chauffez ! », « Plus que cinq
             minutes ! »…) ; un geste en envoie un, comme s'il l'avait écrit. Vérifié sur l'émulateur
             Android (message envoyé d'un geste) et le simulateur iOS (messages en français)
-    - [ ] 12d, **la mise en scène** (plus tard) : son ou vidéo d'intro, ambiance en boucle, effets
-          sonores (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à
-          lettre
+    - [ ] 12d, **la mise en scène** : son ou vidéo d'intro, ambiance en boucle, effets sonores
+          (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à lettre. Décidé
+          le 2026-12-01 : les sons sont fabriqués pour l'app (synthétisés, libres de droits), les mêmes
+          pour toutes les parties ; l'intro gagne un son choisi dans le scénario parmi ceux de l'app ;
+          les sons et l'ambiance ne jouent que chez les joueurs, que chacun peut couper ; l'ambiance se
+          choisit dans le scénario, tourne pendant la partie, s'arrête en pause et à la fin. Une pull
+          request par partie
+      - [x] 12d-1, **les indices tapés** (2026-12-01) : chez un joueur, un indice qui arrive s'écrit
+            lettre à lettre (2,5 s au plus), à sa place dès la première lettre, lu d'un coup par un
+            lecteur d'écran ; un indice déjà là s'affiche entier
+      - [ ] 12d-2, les effets sonores
+      - [ ] 12d-3, l'ambiance en boucle
+      - [ ] 12d-4, le son d'intro
+
 13. **Au-delà** : indices audio, notifications push, les liens qui ouvrent l'app (6c).
 
 ## Décisions prises
