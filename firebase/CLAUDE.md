@@ -11,7 +11,9 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   Toute écriture passe par une callable (`onCall`), avec le SDK Admin, que les règles n'arrêtent pas,
   ou par une fonction déclenchée par une écriture permise (`detectChatKeywords`, sur un message du
   chat) : elle relit l'état dans sa transaction, car elle tourne un peu après l'écriture, et peut
-  être rappelée pour la même.
+  être rappelée pour la même. Une fonction planifiée (`onSchedule`) écrit aussi, avec les mêmes
+  précautions : `deleteStaleGames` supprime les parties oubliées, `sendTriggeredHints` envoie les
+  indices préparés dont le déclencheur est arrivé.
   Une callable commence par `requireUid(request)`, lit ses données par `requestData(request)` et
   vérifie tout ce qu'elle reçoit : un client peut envoyer n'importe quoi.
 - **Erreurs** : une callable refuse avec `failure(code, reason, message)` (`src/core/errors.ts`), un
