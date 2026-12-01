@@ -79,7 +79,9 @@ en douze langues et sa chaîne de publication Android est prête (11c). La v1.1 
 une mission se résout ou se débloque par un QR code que le maître du jeu imprime et cache (12a) ;
 un indice préparé part seul après un temps de jeu, avant la fin ou quand une mission est résolue
 (12b) ; les indices d'une mission sont ses paliers, une limite d'indices facultative se règle avec
-son compteur pour les joueurs, et le maître du jeu envoie des messages tout prêts d'un geste (12c).
+son compteur pour les joueurs, et le maître du jeu envoie des messages tout prêts d'un geste (12c) ;
+la partie se met en scène chez les joueurs (12d) : indices tapés lettre à lettre, effets sonores, son
+d'intro et ambiance en boucle choisis dans le scénario.
 La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
