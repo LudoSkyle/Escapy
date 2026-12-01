@@ -38,6 +38,7 @@
     <string name="action_kick_player">Oyundan çıkar: %1$s</string>
     <string name="action_leave">Ayrıl</string>
     <string name="action_leave_game">Oyundan ayrıl</string>
+    <string name="action_mute_sounds">Oyun seslerini kapat</string>
     <string name="action_my_scenarios">Senaryolarım</string>
     <string name="action_new_scenario">Yeni senaryo</string>
     <string name="action_open_chat">Sohbeti aç</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">Kontrol et</string>
     <string name="action_take_photo">Fotoğraf</string>
     <string name="action_unlock">Kilidi aç</string>
+    <string name="action_unmute_sounds">Oyun seslerini aç</string>
     <string name="action_validate">Onayla</string>
     <string name="add_prepared_hint_dialog_message">Senaryoda bekler: oyun sırasında tek dokunuşla gönderirsiniz.</string>
     <string name="add_time_dialog_message">Oyuncular sayacın değiştiğini hemen görür.</string>

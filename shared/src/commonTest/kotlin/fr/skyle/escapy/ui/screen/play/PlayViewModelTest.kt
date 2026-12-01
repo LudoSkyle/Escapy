@@ -27,6 +27,9 @@ import fr.skyle.escapy.fake.FakeGameAlert
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
 import fr.skyle.escapy.fake.FakeCancelHintTriggerUseCase
 import fr.skyle.escapy.fake.FakeSendDueHintsUseCase
+import fr.skyle.escapy.fake.FakeSoundPlayer
+import fr.skyle.escapy.platform.sound.GameSound
+import fr.skyle.escapy.platform.sound.SoundSettings
 import fr.skyle.escapy.fake.FakeSendPreparedHintUseCase
 import fr.skyle.escapy.fake.FakeWatchPreparedHintsUseCase
 import fr.skyle.escapy.fake.preparedHint
@@ -89,6 +92,8 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val sendPreparedHintUseCase = FakeSendPreparedHintUseCase()
     private val sendDueHintsUseCase = FakeSendDueHintsUseCase()
     private val cancelHintTriggerUseCase = FakeCancelHintTriggerUseCase()
+    private val soundPlayer = FakeSoundPlayer()
+    private val soundSettings = SoundSettings()
 
     // The device clock moves with the virtual time of the test, as delay() does
     private val clock = object : Clock {
@@ -128,6 +133,8 @@ class PlayViewModelTest : MainDispatcherTest() {
             sendDueHintsUseCase = sendDueHintsUseCase,
             cancelHintTriggerUseCase = cancelHintTriggerUseCase,
             gameAlert = gameAlert,
+            soundPlayer = soundPlayer,
+            soundSettings = soundSettings,
             clock = clock,
         ).also { viewModel -> viewModels += viewModel }
 
@@ -504,6 +511,24 @@ class PlayViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = setOf("new"), actual = typed)
         assertTrue(viewModel.uiState.value.typedHintIds.isEmpty())
+    }
+
+    @Test
+    fun `a player hears a mission solved and mutes the sounds for every game`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "safe")))
+
+        // When
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "safe", state = MissionState.SOLVED)))
+        viewModel.onSoundToggled()
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "safe", state = MissionState.SOLVED), mission(id = "door", state = MissionState.SOLVED)))
+
+        // Then
+        assertEquals(expected = listOf(GameSound.MISSION_SOLVED), actual = soundPlayer.played)
+        assertTrue(viewModel.uiState.value.isSoundMuted)
+        assertTrue(soundSettings.isMuted.value)
     }
 
     @Test

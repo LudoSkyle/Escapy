@@ -38,6 +38,7 @@
     <string name="action_kick_player">移出 %1$s</string>
     <string name="action_leave">退出</string>
     <string name="action_leave_game">退出游戏</string>
+    <string name="action_mute_sounds">关闭游戏声音</string>
     <string name="action_my_scenarios">我的剧本</string>
     <string name="action_new_scenario">新建剧本</string>
     <string name="action_open_chat">打开聊天</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">验证</string>
     <string name="action_take_photo">拍照</string>
     <string name="action_unlock">解锁</string>
+    <string name="action_unmute_sounds">打开游戏声音</string>
     <string name="action_validate">判定通过</string>
     <string name="add_prepared_hint_dialog_message">它会存放在剧本中：游戏时一键即可发送。</string>
     <string name="add_time_dialog_message">玩家会立即看到计时器的变化。</string>

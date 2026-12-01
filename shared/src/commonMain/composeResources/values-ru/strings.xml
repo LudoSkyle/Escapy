@@ -38,6 +38,7 @@
     <string name="action_kick_player">Исключить игрока %1$s</string>
     <string name="action_leave">Выйти</string>
     <string name="action_leave_game">Покинуть игру</string>
+    <string name="action_mute_sounds">Выключить звуки игры</string>
     <string name="action_my_scenarios">Мои сценарии</string>
     <string name="action_new_scenario">Новый сценарий</string>
     <string name="action_open_chat">Открыть чат</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">Проверить</string>
     <string name="action_take_photo">Фото</string>
     <string name="action_unlock">Открыть</string>
+    <string name="action_unmute_sounds">Включить звуки игры</string>
     <string name="action_validate">Засчитать</string>
     <string name="add_prepared_hint_dialog_message">Она будет ждать в сценарии: во время игры вы отправите её одним касанием.</string>
     <string name="add_time_dialog_message">Игроки сразу увидят, как изменится таймер.</string>

@@ -1,0 +1,118 @@
+package fr.skyle.escapy.ui.screen.play
+
+import fr.skyle.escapy.domain.model.GameEnd
+import fr.skyle.escapy.domain.model.GameResult
+import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.GameTimer
+import fr.skyle.escapy.domain.model.MissionState
+import fr.skyle.escapy.fake.FakeSoundPlayer
+import fr.skyle.escapy.fake.game
+import fr.skyle.escapy.fake.mission
+import fr.skyle.escapy.platform.sound.GameSound
+import fr.skyle.escapy.platform.sound.SoundSettings
+import fr.skyle.escapy.ui.screen.play.ui.GameSoundscape
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+class GameSoundscapeTest {
+
+    private val player = FakeSoundPlayer()
+    private val settings = SoundSettings()
+    private val soundscape = GameSoundscape(player = player, settings = settings)
+
+    private val endsAt = Instant.fromEpochMilliseconds(10_000_000)
+
+    private fun running(isMaster: Boolean = false, endsAt: Instant = this.endsAt) =
+        game(isMaster = isMaster, status = GameStatus.RUNNING, timer = GameTimer(endsAt = endsAt, remaining = null, addedMinutes = 0))
+
+    private fun finished(result: GameResult) =
+        game(
+            isMaster = false,
+            status = GameStatus.FINISHED,
+            timer = GameTimer(endsAt = null, remaining = Duration.ZERO, addedMinutes = 0),
+            end = GameEnd(result = result, played = 60.minutes),
+        )
+
+    @Test
+    fun `the first read tells nothing and a mission solved afterwards has its chime`() {
+        // Given
+        soundscape.onGame(running())
+        soundscape.onMissions(listOf(mission(id = "safe", state = MissionState.SOLVED), mission(id = "door")))
+
+        // When
+        soundscape.onMissions(listOf(mission(id = "safe", state = MissionState.SOLVED), mission(id = "door", state = MissionState.SOLVED)))
+
+        // Then
+        assertEquals(expected = listOf(GameSound.MISSION_SOLVED), actual = player.played)
+    }
+
+    @Test
+    fun `the last final mission solved leaves its sound to the victory`() {
+        // Given
+        soundscape.onGame(running())
+        soundscape.onMissions(listOf(mission(id = "door").copy(isFinal = true)))
+
+        // When
+        soundscape.onMissions(listOf(mission(id = "door", state = MissionState.SOLVED).copy(isFinal = true)))
+        soundscape.onGame(finished(GameResult.WON))
+
+        // Then
+        assertEquals(expected = listOf(GameSound.VICTORY), actual = player.played)
+    }
+
+    @Test
+    fun `the time up has its sound and an end by the game master none`() {
+        // Given
+        val other = GameSoundscape(player = player, settings = settings)
+        soundscape.onGame(running())
+        other.onGame(running())
+
+        // When
+        soundscape.onGame(finished(GameResult.TIME_UP))
+        other.onGame(finished(GameResult.ENDED_BY_MASTER))
+
+        // Then
+        assertEquals(expected = listOf(GameSound.DEFEAT), actual = player.played)
+    }
+
+    @Test
+    fun `the last minute is told once per end and again after added time`() {
+        // Given
+        soundscape.onGame(running())
+
+        // When
+        soundscape.onRemaining(remaining = 2.minutes)
+        soundscape.onRemaining(remaining = 59.seconds)
+        soundscape.onRemaining(remaining = 30.seconds)
+        soundscape.onGame(running(endsAt = endsAt + 1.minutes))
+        soundscape.onRemaining(remaining = 59.seconds)
+
+        // Then
+        assertEquals(expected = listOf(GameSound.LAST_MINUTE, GameSound.LAST_MINUTE), actual = player.played)
+    }
+
+    @Test
+    fun `the game master and a player who muted the sounds hear none`() {
+        // Given
+        val master = GameSoundscape(player = player, settings = settings)
+        master.onGame(running(isMaster = true))
+        master.onMissions(listOf(mission(id = "safe")))
+        settings.setMuted(true)
+        soundscape.onGame(running())
+        soundscape.onMissions(listOf(mission(id = "safe")))
+
+        // When
+        master.onMissions(listOf(mission(id = "safe", state = MissionState.SOLVED)))
+        master.onRemaining(remaining = 30.seconds)
+        soundscape.onMissions(listOf(mission(id = "safe", state = MissionState.SOLVED)))
+        soundscape.onGame(finished(GameResult.TIME_UP))
+
+        // Then
+        assertTrue(player.played.isEmpty())
+    }
+}

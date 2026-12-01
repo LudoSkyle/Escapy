@@ -38,6 +38,7 @@
     <string name="action_kick_player">%1$s uitsluiten</string>
     <string name="action_leave">Verlaten</string>
     <string name="action_leave_game">Spel verlaten</string>
+    <string name="action_mute_sounds">Geluiden van het spel dempen</string>
     <string name="action_my_scenarios">Mijn scenario's</string>
     <string name="action_new_scenario">Nieuw scenario</string>
     <string name="action_open_chat">Chat openen</string>
@@ -68,6 +69,7 @@
     <string name="action_submit_answer">Controleren</string>
     <string name="action_take_photo">Foto</string>
     <string name="action_unlock">Ontgrendelen</string>
+    <string name="action_unmute_sounds">Geluiden van het spel weer aanzetten</string>
     <string name="action_validate">Goedkeuren</string>
     <string name="add_prepared_hint_dialog_message">Hij wacht in het scenario: tijdens het spel verstuur je hem met één tik.</string>
     <string name="add_time_dialog_message">De spelers zien de timer meteen veranderen.</string>
