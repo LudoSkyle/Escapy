@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
@@ -50,16 +51,23 @@ import fr.skyle.escapy.resources.action_keep_mission
 import fr.skyle.escapy.resources.action_remove_answer
 import fr.skyle.escapy.resources.action_remove_keyword
 import fr.skyle.escapy.resources.action_save_mission
+import fr.skyle.escapy.resources.action_share_qr_code
 import fr.skyle.escapy.resources.delete_mission_dialog_message
 import fr.skyle.escapy.resources.delete_mission_dialog_title
 import fr.skyle.escapy.resources.edit_mission_answer
 import fr.skyle.escapy.resources.edit_mission_answers
 import fr.skyle.escapy.resources.edit_mission_code_help
 import fr.skyle.escapy.resources.edit_mission_final
+import fr.skyle.escapy.resources.edit_mission_final_help
 import fr.skyle.escapy.resources.edit_mission_keyword
 import fr.skyle.escapy.resources.edit_mission_keywords
-import fr.skyle.escapy.resources.edit_mission_final_help
 import fr.skyle.escapy.resources.edit_mission_new_title
+import fr.skyle.escapy.resources.edit_mission_qr_help
+import fr.skyle.escapy.resources.edit_mission_qr_pending
+import fr.skyle.escapy.resources.edit_mission_qr_reuse
+import fr.skyle.escapy.resources.edit_mission_qr_reuse_game
+import fr.skyle.escapy.resources.edit_mission_qr_solve
+import fr.skyle.escapy.resources.edit_mission_qr_unlock
 import fr.skyle.escapy.resources.edit_mission_statement
 import fr.skyle.escapy.resources.edit_mission_text_help
 import fr.skyle.escapy.resources.edit_mission_title
@@ -70,12 +78,19 @@ import fr.skyle.escapy.resources.edit_mission_trigger_after_none
 import fr.skyle.escapy.resources.edit_mission_trigger_chat
 import fr.skyle.escapy.resources.edit_mission_trigger_chat_help
 import fr.skyle.escapy.resources.edit_mission_trigger_manual
+import fr.skyle.escapy.resources.edit_mission_trigger_qr
+import fr.skyle.escapy.resources.edit_mission_trigger_qr_help
 import fr.skyle.escapy.resources.edit_mission_trigger_start
 import fr.skyle.escapy.resources.edit_mission_type
 import fr.skyle.escapy.resources.edit_mission_type_code
+import fr.skyle.escapy.resources.edit_mission_type_qr
 import fr.skyle.escapy.resources.edit_mission_type_text
+import fr.skyle.escapy.resources.edit_mission_unknown
 import fr.skyle.escapy.resources.error_mission_not_found
 import fr.skyle.escapy.resources.ic_close
+import fr.skyle.escapy.resources.mission_qr_code_description
+import fr.skyle.escapy.ui.core.mission.MissionQrCode
+import fr.skyle.escapy.ui.core.mission.MissionQrCodeRole
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel.EditMissionUIState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -97,6 +112,7 @@ fun EditMissionScreen(
     onKeywordAdded: () -> Unit,
     onKeywordRemoved: (index: Int) -> Unit,
     onFinalChanged: (Boolean) -> Unit,
+    onShareQrCodeClicked: (MissionQrCodeRole) -> Unit,
     onSaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
     onDeleteDismissed: () -> Unit,
@@ -145,6 +161,7 @@ fun EditMissionScreen(
                     onKeywordAdded = onKeywordAdded,
                     onKeywordRemoved = onKeywordRemoved,
                     onFinalChanged = onFinalChanged,
+                    onShareQrCodeClicked = onShareQrCodeClicked,
                     onSaveClicked = onSaveClicked,
                     onDeleteClicked = onDeleteClicked,
                 )
@@ -180,9 +197,22 @@ private fun MissionForm(
     onKeywordAdded: () -> Unit,
     onKeywordRemoved: (index: Int) -> Unit,
     onFinalChanged: (Boolean) -> Unit,
+    onShareQrCodeClicked: (MissionQrCodeRole) -> Unit,
     onSaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
 ) {
+    // Written with a newer version: shown as it is, never saved here
+    if (uiState.isUnknown) {
+        ESText(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.edit_mission_unknown),
+            style = ESTheme.typography.body,
+            color = ESTheme.colors.error,
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+    }
+
     ESTextField(
         modifier = Modifier.fillMaxWidth(),
         value = uiState.title,
@@ -225,13 +255,90 @@ private fun MissionForm(
                 onClick = { onTypeChanged(MissionType.TEXT) },
                 kind = ESChoiceRowDefaults.Kind.SINGLE,
             )
+            ESDivider()
+            ESChoiceRow(
+                label = stringResource(Res.string.edit_mission_type_qr),
+                supportingText = stringResource(Res.string.edit_mission_qr_help),
+                isSelected = uiState.type == MissionType.QR,
+                onClick = { onTypeChanged(MissionType.QR) },
+                kind = ESChoiceRowDefaults.Kind.SINGLE,
+            )
         }
     }
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
-    SectionTitle(text = stringResource(Res.string.edit_mission_answers))
+    // A QR mission has no answer to write: its code, once saved, takes the place of the answers
+    if (uiState.type == MissionType.QR) {
+        SectionTitle(text = stringResource(Res.string.edit_mission_qr_solve))
 
+        QrCodePanel(
+            content = uiState.solveQrCode,
+            title = uiState.title,
+            isScenario = uiState.isScenario,
+            onShareClicked = { onShareQrCodeClicked(MissionQrCodeRole.SOLVE) },
+        )
+    } else {
+        SectionTitle(text = stringResource(Res.string.edit_mission_answers))
+
+        AnswersList(uiState = uiState, onAnswerChanged = onAnswerChanged, onAnswerAdded = onAnswerAdded, onAnswerRemoved = onAnswerRemoved)
+    }
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    TriggerSection(
+        uiState = uiState,
+        onTriggerChanged = onTriggerChanged,
+        onKeywordChanged = onKeywordChanged,
+        onKeywordAdded = onKeywordAdded,
+        onKeywordRemoved = onKeywordRemoved,
+        onShareQrCodeClicked = onShareQrCodeClicked,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    ESCard(modifier = Modifier.fillMaxWidth(), style = ESCardDefaults.Style.STANDARD) {
+        ESChoiceRow(
+            label = stringResource(Res.string.edit_mission_final),
+            supportingText = stringResource(Res.string.edit_mission_final_help),
+            isSelected = uiState.isFinal,
+            onClick = { onFinalChanged(!uiState.isFinal) },
+            kind = ESChoiceRowDefaults.Kind.MULTIPLE,
+        )
+    }
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
+
+    ESButton(
+        modifier = Modifier.fillMaxWidth(),
+        text = stringResource(Res.string.action_save_mission),
+        onClick = onSaveClicked,
+        style = ESButtonDefaults.Style.PRIMARY,
+        size = ESButtonDefaults.Size.LARGE,
+        isEnabled = uiState.canSave || uiState.isSaving,
+        isLoading = uiState.isSaving,
+    )
+
+    if (!uiState.isNew) {
+        Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+        ESButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.action_delete_mission),
+            onClick = onDeleteClicked,
+            style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
+            size = ESButtonDefaults.Size.MEDIUM,
+        )
+    }
+}
+
+@Composable
+private fun AnswersList(
+    uiState: EditMissionUIState,
+    onAnswerChanged: (index: Int, answer: String) -> Unit,
+    onAnswerAdded: () -> Unit,
+    onAnswerRemoved: (index: Int) -> Unit,
+) {
     TextList(
         values = uiState.answers,
         maxSize = MissionRules.ANSWERS_MAX,
@@ -243,9 +350,17 @@ private fun MissionForm(
         onAdded = onAnswerAdded,
         onRemoved = onAnswerRemoved,
     )
+}
 
-    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-
+@Composable
+private fun TriggerSection(
+    uiState: EditMissionUIState,
+    onTriggerChanged: (MissionTrigger) -> Unit,
+    onKeywordChanged: (index: Int, keyword: String) -> Unit,
+    onKeywordAdded: () -> Unit,
+    onKeywordRemoved: (index: Int) -> Unit,
+    onShareQrCodeClicked: (MissionQrCodeRole) -> Unit,
+) {
     SectionTitle(text = stringResource(Res.string.edit_mission_trigger))
 
     ESCard(modifier = Modifier.fillMaxWidth(), style = ESCardDefaults.Style.STANDARD) {
@@ -294,7 +409,28 @@ private fun MissionForm(
                 onClick = { onTriggerChanged(MissionTrigger.ChatKeyword(keywords = emptyList())) },
                 kind = ESChoiceRowDefaults.Kind.SINGLE,
             )
+            ESDivider()
+            ESChoiceRow(
+                label = stringResource(Res.string.edit_mission_trigger_qr),
+                supportingText = stringResource(Res.string.edit_mission_trigger_qr_help),
+                isSelected = uiState.trigger == MissionTrigger.QrScan,
+                onClick = { onTriggerChanged(MissionTrigger.QrScan) },
+                kind = ESChoiceRowDefaults.Kind.SINGLE,
+            )
         }
+    }
+
+    if (uiState.trigger == MissionTrigger.QrScan) {
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+        SectionTitle(text = stringResource(Res.string.edit_mission_qr_unlock))
+
+        QrCodePanel(
+            content = uiState.unlockQrCode,
+            title = uiState.title,
+            isScenario = uiState.isScenario,
+            onShareClicked = { onShareQrCodeClicked(MissionQrCodeRole.UNLOCK) },
+        )
     }
 
     if (uiState.trigger is MissionTrigger.ChatKeyword) {
@@ -314,41 +450,62 @@ private fun MissionForm(
             onRemoved = onKeywordRemoved,
         )
     }
+}
 
-    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
-
+/**
+ * A QR code of the mission, to print and hide: the code, that it stays the same, and the way to the
+ * share sheet; before the first save, that it comes then.
+ */
+@Composable
+private fun QrCodePanel(
+    content: String?,
+    title: String,
+    isScenario: Boolean,
+    onShareClicked: () -> Unit,
+) {
     ESCard(modifier = Modifier.fillMaxWidth(), style = ESCardDefaults.Style.STANDARD) {
-        ESChoiceRow(
-            label = stringResource(Res.string.edit_mission_final),
-            supportingText = stringResource(Res.string.edit_mission_final_help),
-            isSelected = uiState.isFinal,
-            onClick = { onFinalChanged(!uiState.isFinal) },
-            kind = ESChoiceRowDefaults.Kind.MULTIPLE,
-        )
-    }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(ESTheme.spacing.m),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (content == null) {
+                ESText(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(Res.string.edit_mission_qr_pending),
+                    style = ESTheme.typography.body,
+                    color = ESTheme.colors.textSecondary,
+                )
+                return@Column
+            }
 
-    Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
+            MissionQrCode(
+                content = content,
+                contentDescription = stringResource(Res.string.mission_qr_code_description, title.trim()),
+                size = 200.dp,
+            )
 
-    ESButton(
-        modifier = Modifier.fillMaxWidth(),
-        text = stringResource(Res.string.action_save_mission),
-        onClick = onSaveClicked,
-        style = ESButtonDefaults.Style.PRIMARY,
-        size = ESButtonDefaults.Size.LARGE,
-        isEnabled = uiState.canSave || uiState.isSaving,
-        isLoading = uiState.isSaving,
-    )
+            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
 
-    if (!uiState.isNew) {
-        Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+            ESText(
+                modifier = Modifier.fillMaxWidth(),
+                // Printed once for a scenario: each game made from it takes its codes
+                text = stringResource(if (isScenario) Res.string.edit_mission_qr_reuse else Res.string.edit_mission_qr_reuse_game),
+                style = ESTheme.typography.bodySmall,
+                color = ESTheme.colors.textSecondary,
+            )
 
-        ESButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.action_delete_mission),
-            onClick = onDeleteClicked,
-            style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
-            size = ESButtonDefaults.Size.MEDIUM,
-        )
+            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+            ESButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.action_share_qr_code),
+                onClick = onShareClicked,
+                style = ESButtonDefaults.Style.SECONDARY,
+                size = ESButtonDefaults.Size.MEDIUM,
+            )
+        }
     }
 }
 
@@ -438,6 +595,7 @@ private fun PreviewEditMissionScreen() {
             onKeywordAdded = {},
             onKeywordRemoved = {},
             onFinalChanged = {},
+            onShareQrCodeClicked = {},
             onSaveClicked = {},
             onDeleteClicked = {},
             onDeleteDismissed = {},

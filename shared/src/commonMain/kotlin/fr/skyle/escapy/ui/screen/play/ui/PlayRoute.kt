@@ -46,6 +46,7 @@ fun PlayRoute(
     navigateHome: () -> Unit,
     navigateToChat: () -> Unit,
     navigateToJournal: () -> Unit,
+    navigateToScan: () -> Unit,
     // A mission to change, or null for a new one
     navigateToEditMission: (missionId: String?) -> Unit,
     viewModel: PlayViewModel = koinViewModel(key = gameId) { parametersOf(gameId) },
@@ -181,6 +182,7 @@ fun PlayRoute(
             navigateToChat()
         },
         onJournalClicked = navigateToJournal,
+        onScanClicked = navigateToScan,
         onAnswerChanged = { missionId, answer ->
             answerDrafts[missionId] = answer
             if (wrongAnswer?.missionId == missionId) wrongAnswer = null

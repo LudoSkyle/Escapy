@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.map
 /** The missions the editor writes into: those of a game, or of a scenario. */
 interface MissionStore {
 
+    /** Whether the missions are those of a scenario, whose games take their QR codes. */
+    val isScenario: Boolean
+
     /** Every mission, answers and triggers included, in their order, then each change. */
     fun watchMissions(): Flow<List<Mission>>
 
@@ -31,6 +34,8 @@ class GameMissionStore(
     private val deleteMissionUseCase: DeleteMissionUseCase,
 ) : MissionStore {
 
+    override val isScenario: Boolean = false
+
     override fun watchMissions(): Flow<List<Mission>> = watchMissionsUseCase(gameId = gameId, isMaster = true)
 
     override suspend fun saveMission(draft: MissionDraft): String = saveMissionUseCase(gameId = gameId, draft = draft)
@@ -45,6 +50,8 @@ class ScenarioMissionStore(
     private val saveScenarioMissionUseCase: SaveScenarioMissionUseCase,
     private val deleteScenarioMissionUseCase: DeleteScenarioMissionUseCase,
 ) : MissionStore {
+
+    override val isScenario: Boolean = true
 
     override fun watchMissions(): Flow<List<Mission>> =
         watchScenarioUseCase(scenarioId = scenarioId).map { scenario -> scenario?.missions.orEmpty() }

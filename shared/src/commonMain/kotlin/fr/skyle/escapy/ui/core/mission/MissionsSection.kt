@@ -49,6 +49,7 @@ import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.platform.motion.isReduceMotionRequested
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add_mission
+import fr.skyle.escapy.resources.action_scan_mission_qr_code
 import fr.skyle.escapy.resources.action_submit_answer
 import fr.skyle.escapy.resources.action_unlock
 import fr.skyle.escapy.resources.action_validate
@@ -59,6 +60,7 @@ import fr.skyle.escapy.resources.mission_final
 import fr.skyle.escapy.resources.mission_state_active
 import fr.skyle.escapy.resources.mission_state_locked
 import fr.skyle.escapy.resources.mission_state_solved_by
+import fr.skyle.escapy.resources.mission_unknown_type
 import fr.skyle.escapy.resources.missions_empty_master
 import fr.skyle.escapy.resources.missions_empty_player
 import fr.skyle.escapy.resources.missions_title
@@ -89,6 +91,8 @@ fun MissionsSection(
     modifier: Modifier = Modifier,
     // The last wrong answer of the player, told under its mission until the answer changes
     wrongAnswer: WrongAnswer? = null,
+    // Opens the scan of the QR codes, from a QR mission
+    onScanClicked: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         ESText(
@@ -129,6 +133,7 @@ fun MissionsSection(
                             wrongAttempt = wrongAnswer?.takeIf { wrong -> wrong.missionId == mission.id }?.attempt,
                             onAnswerChanged = { answer -> onAnswerChanged(mission.id, answer) },
                             onAnswerSubmitted = { answer -> onAnswerSubmitted(mission.id, answer) },
+                            onScanClicked = onScanClicked,
                         )
                     }
                 }
@@ -226,6 +231,7 @@ private fun PlayerMissionCard(
     wrongAttempt: Int?,
     onAnswerChanged: (String) -> Unit,
     onAnswerSubmitted: (String) -> Unit,
+    onScanClicked: () -> Unit,
 ) {
     // A code shows its wheels at 0 until turned: that is the answer then
     val shownAnswer = if (mission.type == MissionType.CODE) answer.padEnd(mission.codeLength ?: 0, '0') else answer
@@ -282,6 +288,27 @@ private fun PlayerMissionCard(
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
+            // Nothing to write: its QR code, found in the house, solves it
+            if (mission.type == MissionType.QR) {
+                ESButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(Res.string.action_scan_mission_qr_code),
+                    onClick = onScanClicked,
+                    style = ESButtonDefaults.Style.PRIMARY,
+                    size = ESButtonDefaults.Size.LARGE,
+                )
+                return@Column
+            }
+            // A mission of a newer version: this one cannot answer it
+            if (mission.type == MissionType.UNKNOWN) {
+                ESText(
+                    text = stringResource(Res.string.mission_unknown_type),
+                    style = ESTheme.typography.bodySmall,
+                    color = ESTheme.colors.textSecondary,
+                )
+                return@Column
+            }
+
             Box(modifier = Modifier.graphicsLayer { translationX = shake.value }) {
                 when (mission.type) {
                     MissionType.CODE -> CombinationLock(
@@ -290,7 +317,7 @@ private fun PlayerMissionCard(
                         onDigitsChange = onAnswerChanged,
                         isEnabled = !isAnswering,
                     )
-                    MissionType.TEXT -> ESTextField(
+                    MissionType.TEXT, MissionType.QR, MissionType.UNKNOWN -> ESTextField(
                         modifier = Modifier.fillMaxWidth(),
                         value = answer,
                         onValueChange = onAnswerChanged,

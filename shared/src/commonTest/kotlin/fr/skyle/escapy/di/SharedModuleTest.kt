@@ -3,24 +3,26 @@ package fr.skyle.escapy.di
 import fr.skyle.escapy.domain.usecase.mission.DeleteMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.SaveMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
-import fr.skyle.escapy.fake.FakeDeleteMissionUseCase
-import fr.skyle.escapy.fake.FakeSaveMissionUseCase
-import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
-import fr.skyle.escapy.test.MainDispatcherTest
-import fr.skyle.escapy.ui.main.navigation.MissionTarget
-import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
-import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
-import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCase
 import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
+import fr.skyle.escapy.fake.FakeDeleteMissionUseCase
+import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
+import fr.skyle.escapy.fake.FakeImageSharer
+import fr.skyle.escapy.fake.FakeSaveMissionUseCase
+import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
+import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
+import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
+import fr.skyle.escapy.platform.share.ImageSharer
+import fr.skyle.escapy.test.MainDispatcherTest
+import fr.skyle.escapy.ui.main.navigation.MissionTarget
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel
-import org.koin.core.parameter.parametersOf
-import org.koin.dsl.koinApplication
-import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.koin.core.parameter.parametersOf
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 
 class SharedModuleTest : MainDispatcherTest() {
 
@@ -35,6 +37,7 @@ class SharedModuleTest : MainDispatcherTest() {
                 single<WatchScenarioUseCase> { FakeWatchScenarioUseCase() }
                 single<SaveScenarioMissionUseCase> { FakeSaveScenarioMissionUseCase() }
                 single<DeleteScenarioMissionUseCase> { FakeDeleteScenarioMissionUseCase() }
+                single<ImageSharer> { FakeImageSharer() }
             },
         )
     }.koin
