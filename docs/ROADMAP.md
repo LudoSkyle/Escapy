@@ -540,8 +540,13 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           verrouillée se lit comme un code inconnu ; le journal dit qui a scanné. Une mission d'un
           type ou d'un déclencheur à venir s'affiche sans se modifier. Vérifié sur l'émulateur
           Android (API 36) et le simulateur iOS contre les émulateurs Firebase (caméra simulée)
-    - [ ] 12b, **les règles automatiques** : un indice préparé envoyé seul après X minutes de jeu, à
-          X minutes de la fin, ou quand une mission est résolue
+    - [x] 12b, **les règles automatiques** (2026-12-01) : un indice préparé d'un scénario part seul
+          après un temps de jeu (pauses et temps ajouté à part), un temps avant la fin (que le temps
+          ajouté repousse), ou quand une mission est résolue. Le maître du jeu le choisit sur chaque
+          indice du scénario ; en jeu, il voit quand un indice partira. Une seule fonction du serveur
+          envoie les indices dus : après une mission résolue, au lancement, chaque minute pour les
+          parties en cours, et à l'heure dite quand l'app du maître du jeu le demande. Seuls les
+          indices préparés partent seuls, jamais un message
     - [ ] 12c, **les indices** : des paliers par énigme, un compteur visible des joueurs (« Indices :
           2 sur 5 ») avec une limite facultative qui bloque l'envoi, des messages tout prêts pour le
           maître du jeu

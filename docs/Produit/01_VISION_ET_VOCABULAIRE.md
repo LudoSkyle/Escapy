@@ -38,7 +38,8 @@ documentation.
    - le minuteur, avec pause, reprise et ajout de temps ;
    - l'état de chaque mission (verrouillée, active, réussie) ; il peut en débloquer une à la main, ou
      la valider à la place des joueurs s'ils ont trouvé « en vrai » ;
-   - l'envoi d'indices : préparés, en un geste, ou improvisés (texte, photo, galerie, audio) ;
+   - l'envoi d'indices : préparés, en un geste ou seuls à leur heure, ou improvisés (texte, photo,
+     galerie, audio) ;
    - le chat avec les joueurs, et la liste des joueurs, qu'il peut exclure ;
    - le journal de la partie.
 6. **Fin** : victoire (les missions finales réussies), défaite (temps écoulé) ou fin manuelle.
