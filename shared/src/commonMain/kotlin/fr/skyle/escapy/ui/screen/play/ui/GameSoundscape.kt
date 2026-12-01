@@ -8,18 +8,23 @@ import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.platform.sound.GameSound
 import fr.skyle.escapy.platform.sound.SoundPlayer
 import fr.skyle.escapy.platform.sound.SoundSettings
+import fr.skyle.escapy.platform.sound.sound
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
  * The sounds of a game for a player, from the state the screen reads: a mission solved, the last
- * minute, the victory or the time up. The first read tells nothing, as for the hints: only what
- * changes while the player is in the game. The game master hears none, nor a player who muted them.
+ * minute, the victory or the time up, the ambience of its scenario in a loop while it runs, the sound
+ * of its intro at the launch, the ambience after it. The first read tells nothing, as for the hints:
+ * only what changes while the player is in the game. The game master hears none, nor a player who
+ * muted them. [onIntroPlayed] is told when the sound of the intro starts: the ambience waits until
+ * [releaseAmbience].
  */
 internal class GameSoundscape(
     private val player: SoundPlayer,
     private val settings: SoundSettings,
+    private val onIntroPlayed: () -> Unit = {},
 ) {
 
     private var game: Game? = null
@@ -31,10 +36,69 @@ internal class GameSoundscape(
     private val isHeard: Boolean
         get() = game?.isMaster == false && !settings.isMuted.value
 
+    // The loop playing, if any; whether the ambience waits for the intro; whether the launch was told,
+    // and whether its intro waits for the game to be read
+    private var looping: GameSound? = null
+    private var isAmbienceHeld = false
+    private var isLaunched = false
+    private var isIntroPending = false
+
+    /**
+     * The screen opened at the launch of the game, once: the sound of its intro plays as soon as the
+     * game is read, if it has one, and the ambience waits until then.
+     */
+    fun onLaunched() {
+        if (isLaunched) return
+        isLaunched = true
+        isIntroPending = true
+        isAmbienceHeld = true
+        playPendingIntro()
+        updateAmbience()
+    }
+
+    private fun playPendingIntro() {
+        val game = game ?: return
+        if (!isIntroPending) return
+        isIntroPending = false
+        val sound = game.introSound?.sound?.takeIf { isHeard }
+        if (sound == null) {
+            isAmbienceHeld = false
+            return
+        }
+        player.play(sound)
+        onIntroPlayed()
+    }
+
+    /** The sound of the intro over: the ambience may play. */
+    fun releaseAmbience() {
+        isAmbienceHeld = false
+        updateAmbience()
+    }
+
+    /** The choice to mute changed: the ambience stops or plays again. */
+    fun onMuteChanged() = updateAmbience()
+
+    /** The game left, gone or no longer readable: nothing plays any more. */
+    fun stop() {
+        game = null
+        updateAmbience()
+    }
+
+    // The ambience plays while the game runs and the player hears it, the intro over
+    private fun updateAmbience() {
+        val game = game
+        val wanted = game?.ambience?.sound?.takeIf { isHeard && game.status == GameStatus.RUNNING && !isAmbienceHeld }
+        if (wanted == looping) return
+        looping = wanted
+        if (wanted == null) player.stopLoop() else player.loop(wanted)
+    }
+
     /** The game read again: its end, won or on time, has its sound; one ended by the game master has none. */
     fun onGame(game: Game) {
         val previous = this.game
         this.game = game
+        playPendingIntro()
+        updateAmbience()
         if (previous == null || previous.status == GameStatus.FINISHED || game.status != GameStatus.FINISHED || !isHeard) return
         when (game.end?.result) {
             GameResult.WON -> player.play(GameSound.VICTORY)

@@ -67,6 +67,10 @@ fun PlayRoute(
     var hintIdToView by rememberSaveable { mutableStateOf<String?>(null) }
     // Shown once at the launch, kept closed through a rotation or a return from the chat
     var isIntroShown by rememberSaveable { mutableStateOf(isLaunch) }
+    // At the launch, the sound of the intro, which the ViewModel plays once
+    LaunchedEffect(Unit) {
+        if (isLaunch) viewModel.onLaunched()
+    }
     val imagePicker = rememberImagePicker(
         onImagePicked = { jpeg ->
             hintImageFailure = null
