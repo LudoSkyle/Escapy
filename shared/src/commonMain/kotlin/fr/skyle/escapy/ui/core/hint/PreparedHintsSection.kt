@@ -29,6 +29,7 @@ import fr.skyle.escapy.resources.action_change_hint_trigger
 import fr.skyle.escapy.resources.action_remove_hint
 import fr.skyle.escapy.resources.action_send_prepared_hint
 import fr.skyle.escapy.resources.ic_close
+import fr.skyle.escapy.resources.ic_edit
 import fr.skyle.escapy.resources.prepared_hint_sent
 import fr.skyle.escapy.resources.prepared_hints_empty
 import fr.skyle.escapy.resources.prepared_hints_title
@@ -169,11 +170,13 @@ private fun PreparedHintCard(
                         style = ESTheme.typography.bodySmall,
                         color = ESTheme.colors.textSecondary,
                     )
-                    ESButton(
-                        text = stringResource(Res.string.action_change_hint_trigger),
+                    // An icon, named for the screen readers: the line stays for the label at any font size
+                    ESIconButton(
+                        icon = painterResource(Res.drawable.ic_edit),
+                        contentDescription = stringResource(Res.string.action_change_hint_trigger),
                         onClick = onTriggerClicked,
-                        style = ESButtonDefaults.Style.TEXT,
-                        size = ESButtonDefaults.Size.MEDIUM,
+                        style = ESIconButtonDefaults.Style.STANDARD,
+                        size = ESIconButtonDefaults.Size.MEDIUM,
                     )
                 }
             } else if (hint.trigger != null && !hint.isSent) {
