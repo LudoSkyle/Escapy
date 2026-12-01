@@ -579,13 +579,12 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             messages traduits au-dessus de son champ (« Vous chauffez ! », « Plus que cinq
             minutes ! »…) ; un geste en envoie un, comme s'il l'avait écrit. Vérifié sur l'émulateur
             Android (message envoyé d'un geste) et le simulateur iOS (messages en français)
-    - [x] 12d, **la mise en scène** (2026-12-01) : son ou vidéo d'intro, ambiance en boucle, effets sonores
+    - [x] 12d, **la mise en scène** (2026-12-01) : son ou vidéo d'intro, effets sonores
           (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à lettre. Décidé
           le 2026-12-01 : les sons sont fabriqués pour l'app (synthétisés, libres de droits), les mêmes
           pour toutes les parties ; l'intro gagne un son choisi dans le scénario parmi ceux de l'app ;
-          les sons et l'ambiance ne jouent que chez les joueurs, que chacun peut couper ; l'ambiance se
-          choisit dans le scénario, tourne pendant la partie, s'arrête en pause et à la fin. Une pull
-          request par partie
+          les sons ne jouent que chez les joueurs, que chacun peut couper. L'ambiance en boucle, un temps
+          faite, a été retirée le même jour : le maître du jeu passe sa propre musique sur une enceinte
       - [x] 12d-1, **les indices tapés** (2026-12-01) : chez un joueur, un indice qui arrive s'écrit
             lettre à lettre (2,5 s au plus), à sa place dès la première lettre, lu d'un coup par un
             lecteur d'écran ; un indice déjà là s'affiche entier. Vérifié sur l'émulateur Android,
@@ -600,18 +599,13 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             finale, défaite ; rien en mode silencieux) et le simulateur iOS (carillon, dernière minute,
             défaite), l'app en joueur d'une partie menée par un script ; personne n'a encore écouté les
             sons sur un vrai téléphone
-      - [x] 12d-3, **l'ambiance et le son d'intro** (2026-12-01) : le scénario choisit une ambiance
-            (mystère, tension, horlogerie) et un son d'intro (gong, suspense, cloches), qu'un choix fait
-            entendre ; une partie créée depuis lui les copie. Chez un joueur, le son d'intro joue au
-            lancement, puis l'ambiance tourne en boucle tant que la partie est en cours ; elle
-            s'arrête en pause, à la fin, quand le joueur coupe les sons ou quitte l'écran, et reprend
-            au retour de l'app. Un son d'une version plus récente reste tel quel. Vérifié sur
-            l'émulateur Android (le formulaire fait entendre l'intro et 5 s d'ambiance, le scénario
-            enregistré les garde ; chez le joueur : intro, puis ambiance, arrêtée en pause, reprise,
-            coupée par la sourdine, relancée à la remise du son, arrêtée à la fin) et le simulateur iOS
-            (intro, ambiance, pause, reprise, fin), l'app en joueur d'une partie menée par un script ;
-            la reprise de la boucle au retour de l'app reste à vérifier sur un vrai iPhone, le
-            simulateur ne l'arrêtant pas en arrière-plan
+      - [x] 12d-3, **le son d'intro** (2026-12-01) : le scénario choisit un son d'intro (gong,
+            suspense, cloches), qu'un choix fait entendre ; une partie créée depuis lui le copie. Chez
+            un joueur, il joue une fois au lancement, dès la première lecture de la partie. Un son d'une
+            version plus récente reste tel quel. Vérifié sur l'émulateur Android (le formulaire fait
+            entendre le son, le scénario enregistré le garde ; chez le joueur, le son au lancement, rien
+            en sourdine) et le simulateur iOS (le son au lancement), l'app en joueur d'une partie menée
+            par un script
 
 13. **Au-delà** : indices audio, notifications push, les liens qui ouvrent l'app (6c).
 
