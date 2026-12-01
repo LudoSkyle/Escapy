@@ -95,7 +95,7 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Permission caméra | ✅ `RequestPermission` | ✅ `AVCaptureDevice.requestAccess` | `expect` composable `rememberCameraPermissionState` | 6 |
 | Ouvrir l'app par le lien d'une partie | App Links | Universal Links | hôtes + route | 6 |
 | Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
-| Partager l'image du QR code d'une mission, pour l'imprimer | ✅ `ACTION_SEND` d'un PNG du cache (`shared_images/`), par le `FileProvider` de l'app | `UIActivityViewController` d'un PNG du dossier temporaire, livré ; à vérifier sur un appareil | interface `ImageSharer` | 12a |
+| Partager l'image du QR code d'une mission, pour l'imprimer | ✅ `ACTION_SEND` d'un PNG du cache (`shared_images/`), par le `FileProvider` de l'app | `UIActivityViewController` d'un PNG du dossier temporaire, livré ; à vérifier sur un appareil | interface `ShareSheet` | 12a |
 | Son et vibration à la réception d'un indice, son d'un message du chat | Son de notification (`RingtoneManager`, muet si le téléphone l'est) ; un indice ajoute deux impulsions (`Vibrator`, permission `VIBRATE`), livré | `AudioServicesPlayAlertSound` pour un indice (son et vibration, vibration seule en silencieux), `AudioServicesPlaySystemSound` pour un message, livré ; à vérifier sur un appareil | interface `GameAlert` | 9a |
 | Sons de la partie chez un joueur (effets, intro) | `MediaPlayer` sur le flux d'un jeu, fichier copié une fois dans le cache ; muet si la sonnerie l'est, livré | `AVAudioPlayer` dans la catégorie `ambient` (se mêle à la musique, muet en silencieux, arrêté en arrière-plan), chaque lecteur gardé tant qu'il joue, livré ; à vérifier sur un appareil | interface `SoundPlayer` | 12d |
 | Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
@@ -105,7 +105,7 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 
 ### L'image du QR code d'une mission
 
-- `ImageSharer` (`platform/share/`) donne une image à la feuille de partage du système, en PNG nommé
+- `ShareSheet` (`platform/share/`) donne une image à la feuille de partage du système, en PNG nommé
   par la mission et ce que fait le code (`missionQrCodeFileName`) : le maître du jeu l'imprime,
   l'enregistre ou l'envoie avec ce que le téléphone propose. C'est une interface, appelée par le
   ViewModel de l'éditeur de mission ; la Route dessine l'image (`missionQrCodeImage`, le code noir sur

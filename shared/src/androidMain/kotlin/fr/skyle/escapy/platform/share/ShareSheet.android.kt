@@ -15,9 +15,9 @@ import kotlinx.coroutines.withContext
  * The image written as a PNG in the cache (shared_images/), given to the share sheet by the
  * FileProvider of the app, which the receiving app reads once. Each share writes over the one before.
  */
-internal class AndroidImageSharer(
+internal class AndroidShareSheet(
     private val context: Context,
-) : ImageSharer {
+) : ShareSheet {
 
     override suspend fun sharePng(image: ImageBitmap, fileName: String) {
         val file = withContext(Dispatchers.IO) {
