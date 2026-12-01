@@ -209,6 +209,7 @@ fun PlayRoute(
         onHintImageClicked = { hintId -> hintIdToView = hintId },
         onHintImageRetried = viewModel::onHintImageRetried,
         onPreparedHintSendClicked = viewModel::onPreparedHintSendClicked,
+        onHintTyped = viewModel::onHintTyped,
         onCancelHintTriggerClicked = { hintId -> hintIdToCancelTrigger = hintId },
         onCancelHintTriggerDismissed = { if (!isActing) hintIdToCancelTrigger = null },
         onCancelHintTriggerConfirmed = { hintToCancelTrigger?.let { hint -> viewModel.onHintTriggerCancelConfirmed(hintId = hint.id) } },

@@ -58,6 +58,9 @@ fun HintsSection(
     // The hints the game may send at most, null for none, and those it sent: every member sees them
     hintLimit: Int? = null,
     sentHintCount: Int = 0,
+    // For a player: the hints just arrived, typed letter by letter, each told once typed
+    typedHintIds: Set<String> = emptySet(),
+    onHintTyped: (hintId: String) -> Unit = {},
 ) {
     val isLimitReached = hintLimit != null && sentHintCount >= hintLimit
     Column(modifier = modifier.fillMaxWidth()) {
@@ -120,6 +123,8 @@ fun HintsSection(
                         image = hintImages[hint.id],
                         isImageFailed = hint.id in failedHintImageIds,
                         isDeleting = deletingHintId == hint.id,
+                        isTyping = hint.id in typedHintIds,
+                        onTyped = { onHintTyped(hint.id) },
                         onDeleteClicked = if (isMaster) ({ onDeleteHintClicked(hint.id) }) else null,
                         onImageClicked = { onHintImageClicked(hint.id) },
                         onImageRetried = { onHintImageRetried(hint.id) },
@@ -140,6 +145,8 @@ private fun HintCard(
     onDeleteClicked: (() -> Unit)?,
     onImageClicked: () -> Unit,
     onImageRetried: () -> Unit,
+    isTyping: Boolean = false,
+    onTyped: () -> Unit = {},
 ) {
     ESCard(
         modifier = Modifier.fillMaxWidth(),
@@ -170,10 +177,12 @@ private fun HintCard(
                 }
                 // The caption of an image may be empty
                 if (hint.text.isNotEmpty()) {
-                    ESText(
+                    TypedText(
                         modifier = Modifier.padding(top = if (hint.imagePath != null) ESTheme.spacing.xs else 0.dp),
                         text = hint.text,
+                        isTyping = isTyping,
                         style = ESTheme.typography.body,
+                        onTyped = onTyped,
                     )
                 }
             }
