@@ -568,7 +568,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             palier ; en jeu, le prochain palier à envoyer ressort. Vérifié sur l'émulateur Android
             (réglage, groupes, palier suivant en jeu, palier envoyé hors ordre) et le simulateur iOS
             (groupes et paliers du scénario) contre les émulateurs Firebase
-      - [ ] 12c-2, le compteur et la limite
+      - [x] 12c-2, **le compteur et la limite** (2026-12-01) : une limite d'indices facultative, de 1 à
+            20, se règle dans le scénario et à la création de la partie, qui reprend celle du
+            scénario ; chaque membre lit « Indices : 2 sur 5 ». Une fois la limite atteinte, plus
+            rien ne part, à la main, préparé ou seul ; un indice retiré est rendu
       - [ ] 12c-3, les messages tout prêts
     - [ ] 12d, **la mise en scène** (plus tard) : son ou vidéo d'intro, ambiance en boucle, effets
           sonores (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à
