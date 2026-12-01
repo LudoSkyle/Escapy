@@ -40,26 +40,33 @@ import fr.skyle.escapy.resources.hint_trigger_delay_play
 import fr.skyle.escapy.resources.hint_trigger_manual
 import fr.skyle.escapy.resources.hint_trigger_message
 import fr.skyle.escapy.resources.hint_trigger_title
+import fr.skyle.escapy.resources.hint_settings_message
+import fr.skyle.escapy.resources.hint_settings_mission
+import fr.skyle.escapy.resources.hint_settings_mission_none
+import fr.skyle.escapy.resources.hint_settings_title
 import fr.skyle.escapy.ui.core.game.durationText
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * What sends a prepared hint of a scenario: by hand only, after a time of play, some time before the
- * end, or once a mission is solved, one row per mission; under a trigger of time, its minutes and the
- * mission that holds it back once solved, if any.
+ * The settings of a prepared hint of a scenario: the mission it helps with, if any, whose hints are its
+ * tiers; then what sends it: by hand only, after a time of play, some time before the end, or once a
+ * mission is solved, one row per mission; under a trigger of time, its minutes and the mission that
+ * holds it back once solved, if any.
  */
 @Composable
-fun HintTriggerSheet(
+fun HintSettingsSheet(
+    missionId: String?,
     trigger: HintTrigger?,
     missions: List<Mission>,
     // The most minutes a trigger of time waits
     minutesMax: Int,
     isSaving: Boolean,
     canSave: Boolean,
+    onMissionChosen: (missionId: String?) -> Unit,
     onManualChosen: () -> Unit,
     onAfterPlayChosen: () -> Unit,
     onBeforeEndChosen: () -> Unit,
-    onMissionChosen: (missionId: String) -> Unit,
+    onAfterMissionChosen: (missionId: String) -> Unit,
     onMinutesDecreased: () -> Unit,
     onMinutesIncreased: () -> Unit,
     onConditionChosen: (missionId: String?) -> Unit,
@@ -69,8 +76,8 @@ fun HintTriggerSheet(
 ) {
     ESBottomSheet(
         modifier = modifier,
-        title = stringResource(Res.string.hint_trigger_title),
-        message = stringResource(Res.string.hint_trigger_message),
+        title = stringResource(Res.string.hint_settings_title),
+        message = stringResource(Res.string.hint_settings_message),
         confirmText = stringResource(Res.string.action_save),
         onConfirm = onConfirm,
         dismissText = stringResource(Res.string.action_cancel),
@@ -79,13 +86,34 @@ fun HintTriggerSheet(
         isConfirmLoading = isSaving,
         isConfirmEnabled = canSave,
     ) {
+        if (missions.isNotEmpty()) {
+            HintMissionChoices(missionId = missionId, missions = missions, onMissionChosen = onMissionChosen)
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+        }
+
+        ESText(
+            text = stringResource(Res.string.hint_trigger_title),
+            style = ESTheme.typography.subtitle,
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+        ESText(
+            text = stringResource(Res.string.hint_trigger_message),
+            style = ESTheme.typography.bodySmall,
+            color = ESTheme.colors.textSecondary,
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
         HintTriggerChoices(
             trigger = trigger,
             missions = missions,
             onManualChosen = onManualChosen,
             onAfterPlayChosen = onAfterPlayChosen,
             onBeforeEndChosen = onBeforeEndChosen,
-            onMissionChosen = onMissionChosen,
+            onMissionChosen = onAfterMissionChosen,
         )
 
         if (trigger is HintTrigger.Timed) {
@@ -169,6 +197,37 @@ private fun HintTriggerChoices(
                         kind = ESChoiceRowDefaults.Kind.SINGLE,
                     )
                 }
+            }
+        }
+    }
+}
+
+/** The mission a hint helps with, whose hints are its tiers: none, or one row per mission. */
+@Composable
+private fun HintMissionChoices(missionId: String?, missions: List<Mission>, onMissionChosen: (missionId: String?) -> Unit) {
+    ESText(
+        text = stringResource(Res.string.hint_settings_mission),
+        style = ESTheme.typography.subtitle,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+    ESCard(modifier = Modifier.fillMaxWidth(), style = ESCardDefaults.Style.STANDARD) {
+        Column(modifier = Modifier.selectableGroup()) {
+            ESChoiceRow(
+                label = stringResource(Res.string.hint_settings_mission_none),
+                isSelected = missionId == null,
+                onClick = { onMissionChosen(null) },
+                kind = ESChoiceRowDefaults.Kind.SINGLE,
+            )
+            missions.forEach { mission ->
+                ESDivider()
+                ESChoiceRow(
+                    label = mission.title,
+                    isSelected = missionId == mission.id,
+                    onClick = { onMissionChosen(mission.id) },
+                    kind = ESChoiceRowDefaults.Kind.SINGLE,
+                )
             }
         }
     }

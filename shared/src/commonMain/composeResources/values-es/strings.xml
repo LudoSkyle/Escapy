@@ -18,7 +18,6 @@
     <string name="action_cancel">Cancelar</string>
     <string name="action_cancel_game">Cancelar la partida</string>
     <string name="action_cancel_hint_trigger">Cancelar el envío automático</string>
-    <string name="action_change_hint_trigger">Cambiar el envío</string>
     <string name="action_create">Crear la partida</string>
     <string name="action_create_game">Crear una partida</string>
     <string name="action_create_game_from_scenario">Crear una partida con él</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Quitar</string>
     <string name="action_delete_mission">Eliminar la misión</string>
     <string name="action_delete_scenario">Eliminar el escenario</string>
+    <string name="action_edit_hint_settings">Cambiar los ajustes de la pista</string>
     <string name="action_end_game">Terminar la partida</string>
     <string name="action_join">Unirse</string>
     <string name="action_keep_game">Conservarla</string>
@@ -254,6 +254,12 @@
     <string name="hint_image">Imagen de la pista</string>
     <string name="hint_image_progress">Enviando la imagen… %1$s %</string>
     <string name="hint_received">Nueva pista</string>
+    <string name="hint_settings_message">Unida a una misión, se convierte en uno de sus niveles, en su orden. También puede enviarse sola.</string>
+    <string name="hint_settings_mission">Misión con la que ayuda</string>
+    <string name="hint_settings_mission_none">Ninguna misión</string>
+    <string name="hint_settings_title">Ajustes de la pista</string>
+    <string name="hint_tier">Nivel %1$d</string>
+    <string name="hint_tier_next">Nivel %1$d · la siguiente</string>
     <string name="hint_trigger_after_mission">Cuando se resuelve una misión</string>
     <string name="hint_trigger_after_mission_none">Primero escribe una misión.</string>
     <string name="hint_trigger_after_play">Tras un tiempo de juego</string>
@@ -341,6 +347,7 @@
     <string name="play_won_title">¡Victoria!</string>
     <string name="prepared_hint_sent">Enviada</string>
     <string name="prepared_hints_empty">No hay pistas preparadas: el director del juego las envía con un solo toque durante la partida.</string>
+    <string name="prepared_hints_general">Pistas generales</string>
     <string name="prepared_hints_title">Pistas preparadas</string>
     <string name="profile_about">Acerca de</string>
     <string name="profile_account">Cuenta</string>

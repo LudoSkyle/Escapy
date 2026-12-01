@@ -8,7 +8,7 @@ import fr.skyle.escapy.fake.FakeAddScenarioHintUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioHintUseCase
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
 import fr.skyle.escapy.fake.preparedHint
-import fr.skyle.escapy.fake.FakeSaveScenarioHintTriggerUseCase
+import fr.skyle.escapy.fake.FakeSaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.fake.FakeSaveScenarioUseCase
 import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
 import fr.skyle.escapy.fake.scenario
@@ -31,7 +31,7 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     private val saveScenarioUseCase = FakeSaveScenarioUseCase()
     private val deleteScenarioUseCase = FakeDeleteScenarioUseCase()
     private val addScenarioHintUseCase = FakeAddScenarioHintUseCase()
-    private val saveScenarioHintTriggerUseCase = FakeSaveScenarioHintTriggerUseCase()
+    private val saveScenarioHintSettingsUseCase = FakeSaveScenarioHintSettingsUseCase()
     private val deleteScenarioHintUseCase = FakeDeleteScenarioHintUseCase()
     private val loadHintImageUseCase = FakeLoadHintImageUseCase()
 
@@ -46,7 +46,7 @@ class ScenarioViewModelTest : MainDispatcherTest() {
             saveScenarioUseCase = saveScenarioUseCase,
             deleteScenarioUseCase = deleteScenarioUseCase,
             addScenarioHintUseCase = addScenarioHintUseCase,
-            saveScenarioHintTriggerUseCase = saveScenarioHintTriggerUseCase,
+            saveScenarioHintSettingsUseCase = saveScenarioHintSettingsUseCase,
             deleteScenarioHintUseCase = deleteScenarioHintUseCase,
             loadHintImageUseCase = loadHintImageUseCase,
             clock = clock,
@@ -163,7 +163,7 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         viewModel.onTriggerMissionChosen(missionId = "safe")
         viewModel.onTriggerConfirmed()
         val afterSave = viewModel.uiState.value.triggerEditor
-        saveScenarioHintTriggerUseCase.failure = HintNotFoundException()
+        saveScenarioHintSettingsUseCase.failure = HintNotFoundException()
         viewModel.onHintTriggerClicked(hintId = "clock")
         viewModel.onTriggerConfirmed()
 
@@ -171,7 +171,7 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         assertEquals(expected = HintTrigger.Unknown, actual = unknownKept)
         assertFalse(canSaveUnknown)
         assertEquals(expected = null, actual = afterSave)
-        assertEquals(expected = listOf("manor:carpet:${HintTrigger.AfterMission(missionId = "safe")}", "manor:clock:null"), actual = saveScenarioHintTriggerUseCase.calls)
+        assertEquals(expected = listOf("manor:carpet:null:${HintTrigger.AfterMission(missionId = "safe")}", "manor:clock:null:null"), actual = saveScenarioHintSettingsUseCase.calls)
         assertEquals(expected = "clock", actual = viewModel.uiState.value.triggerEditor?.hintId)
         assertFalse(viewModel.uiState.value.triggerEditor!!.isSaving)
         assertTrue(viewModel.event.first() is ScenarioEvent.ShowError)
@@ -195,9 +195,29 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = HintTrigger.BeforeEnd(minutes = 10, unlessMissionId = "safe"), actual = switched)
         assertEquals(
-            expected = listOf("manor:carpet:${HintTrigger.BeforeEnd(minutes = 15, unlessMissionId = "safe")}"),
-            actual = saveScenarioHintTriggerUseCase.calls,
+            expected = listOf("manor:carpet:null:${HintTrigger.BeforeEnd(minutes = 15, unlessMissionId = "safe")}"),
+            actual = saveScenarioHintSettingsUseCase.calls,
         )
+    }
+
+    @Test
+    fun `a hint is attached to a mission of the scenario and saved with its trigger as they were`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(
+            scenario(id = "manor", hints = listOf(preparedHint(id = "carpet", trigger = HintTrigger.BeforeEnd(minutes = 5)))),
+        )
+        viewModel.onHintTriggerClicked(hintId = "carpet")
+
+        // When
+        viewModel.onHintMissionChosen(missionId = "gone")
+        val canSaveGone = viewModel.uiState.value.canSaveTrigger
+        viewModel.onHintMissionChosen(missionId = "safe")
+        viewModel.onTriggerConfirmed()
+
+        // Then
+        assertFalse(canSaveGone)
+        assertEquals(expected = listOf("manor:carpet:safe:${HintTrigger.BeforeEnd(minutes = 5)}"), actual = saveScenarioHintSettingsUseCase.calls)
     }
 
     @Test
@@ -228,7 +248,7 @@ class ScenarioViewModelTest : MainDispatcherTest() {
 
         // Then
         assertFalse(viewModel.uiState.value.canSaveTrigger)
-        assertTrue(saveScenarioHintTriggerUseCase.calls.isEmpty())
+        assertTrue(saveScenarioHintSettingsUseCase.calls.isEmpty())
     }
 
     @Test

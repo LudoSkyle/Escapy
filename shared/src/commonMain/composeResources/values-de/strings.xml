@@ -18,7 +18,6 @@
     <string name="action_cancel">Abbrechen</string>
     <string name="action_cancel_game">Spiel absagen</string>
     <string name="action_cancel_hint_trigger">Automatisches Senden abbrechen</string>
-    <string name="action_change_hint_trigger">Senden ändern</string>
     <string name="action_create">Spiel erstellen</string>
     <string name="action_create_game">Spiel erstellen</string>
     <string name="action_create_game_from_scenario">Spiel daraus erstellen</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Entfernen</string>
     <string name="action_delete_mission">Mission löschen</string>
     <string name="action_delete_scenario">Szenario löschen</string>
+    <string name="action_edit_hint_settings">Einstellungen des Hinweises ändern</string>
     <string name="action_end_game">Spiel beenden</string>
     <string name="action_join">Beitreten</string>
     <string name="action_keep_game">Behalten</string>
@@ -254,6 +254,12 @@
     <string name="hint_image">Bild des Hinweises</string>
     <string name="hint_image_progress">Bild wird gesendet… %1$s %</string>
     <string name="hint_received">Neuer Hinweis</string>
+    <string name="hint_settings_message">Einer Mission zugeordnet, wird er eine ihrer Stufen, in ihrer Reihenfolge. Er kann auch von selbst rausgehen.</string>
+    <string name="hint_settings_mission">Mission, bei der er hilft</string>
+    <string name="hint_settings_mission_none">Keine Mission</string>
+    <string name="hint_settings_title">Einstellungen des Hinweises</string>
+    <string name="hint_tier">Stufe %1$d</string>
+    <string name="hint_tier_next">Stufe %1$d · als Nächstes</string>
     <string name="hint_trigger_after_mission">Wenn eine Mission gelöst ist</string>
     <string name="hint_trigger_after_mission_none">Schreibe zuerst eine Mission.</string>
     <string name="hint_trigger_after_play">Nach einer Spielzeit</string>
@@ -341,6 +347,7 @@
     <string name="play_won_title">Sieg!</string>
     <string name="prepared_hint_sent">Gesendet</string>
     <string name="prepared_hints_empty">Keine Hinweise vorbereitet: Die Spielleitung sendet sie während des Spiels mit einem Fingertipp.</string>
+    <string name="prepared_hints_general">Allgemeine Hinweise</string>
     <string name="prepared_hints_title">Vorbereitete Hinweise</string>
     <string name="profile_about">Über Escapy</string>
     <string name="profile_account">Konto</string>

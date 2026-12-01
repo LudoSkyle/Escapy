@@ -26,21 +26,25 @@ import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add_prepared_hint
 import fr.skyle.escapy.resources.action_cancel_hint_trigger
-import fr.skyle.escapy.resources.action_change_hint_trigger
+import fr.skyle.escapy.resources.action_edit_hint_settings
 import fr.skyle.escapy.resources.action_remove_hint
 import fr.skyle.escapy.resources.action_send_prepared_hint
 import fr.skyle.escapy.resources.ic_close
+import fr.skyle.escapy.resources.hint_tier
+import fr.skyle.escapy.resources.hint_tier_next
 import fr.skyle.escapy.resources.hint_trigger_label_cancelled
 import fr.skyle.escapy.resources.hint_trigger_label_held_back
 import fr.skyle.escapy.resources.ic_edit
 import fr.skyle.escapy.resources.prepared_hint_sent
 import fr.skyle.escapy.resources.prepared_hints_empty
+import fr.skyle.escapy.resources.prepared_hints_general
 import fr.skyle.escapy.resources.prepared_hints_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The hints prepared ahead, in their order, each with what sends it: in a scenario, its owner adds and
+ * The hints prepared ahead, in their order and by mission, the hints of a mission its tiers, each with
+ * what sends it: in a scenario, its owner adds and
  * removes them and changes what sends them ([onAddClicked], [onRemoveClicked], [onTriggerClicked]); in
  * a game, its game master sends each in one gesture ([onSendClicked]), sees when it goes on its own,
  * and may cancel that ([onCancelTriggerClicked]).
@@ -56,7 +60,7 @@ fun PreparedHintsSection(
     onImageClicked: (hintId: String) -> Unit,
     onImageRetried: (hintId: String) -> Unit,
     modifier: Modifier = Modifier,
-    // The titles of the missions, by id, for a hint a mission sends
+    // The titles of the missions, by id and in their order: the groups of tiers, and a hint a mission sends
     missionTitles: Map<String, String> = emptyMap(),
     // In a game: the missions solved, which hold back the hints of their condition
     solvedMissionIds: Set<String> = emptySet(),
@@ -87,9 +91,25 @@ fun PreparedHintsSection(
             )
 
             else -> Column(verticalArrangement = Arrangement.spacedBy(ESTheme.spacing.s)) {
-                hints.forEach { hint ->
+                val groups = groupPreparedHints(hints = hints, missionIds = missionTitles.keys.toList())
+                // Without any mission, a list as it is, without titles nor tiers
+                val showsGroups = groups.any { group -> group.missionId != null }
+                groups.forEach { group ->
+                    if (showsGroups) {
+                        ESText(
+                            modifier = Modifier.padding(top = ESTheme.spacing.xs),
+                            text = group.missionId?.let { missionId -> missionTitles[missionId] }
+                                ?: stringResource(Res.string.prepared_hints_general),
+                            style = ESTheme.typography.body,
+                            color = ESTheme.colors.textSecondary,
+                        )
+                    }
+                    group.hints.forEachIndexed { index, hint ->
                     PreparedHintCard(
                         hint = hint,
+                        tier = (index + 1).takeIf { group.missionId != null },
+                        // In a game only: the tier to send next
+                        isNextTier = onSendClicked != null && group.missionId != null && group.nextHintId == hint.id,
                         image = hintImages[hint.id],
                         isImageFailed = hint.id in failedHintImageIds,
                         isActing = actingHintId == hint.id,
@@ -102,6 +122,7 @@ fun PreparedHintsSection(
                         onTriggerClicked = onTriggerClicked?.let { change -> { change(hint.id) } },
                         onCancelTriggerClicked = onCancelTriggerClicked?.let { cancel -> { cancel(hint.id) } },
                     )
+                    }
                 }
             }
         }
@@ -123,6 +144,9 @@ fun PreparedHintsSection(
 @Composable
 private fun PreparedHintCard(
     hint: PreparedHint,
+    // Its tier in the hints of its mission, if it has one; and whether it is the one to send next
+    tier: Int?,
+    isNextTier: Boolean,
     image: ByteArray?,
     isImageFailed: Boolean,
     isActing: Boolean,
@@ -140,6 +164,14 @@ private fun PreparedHintCard(
         style = ESCardDefaults.Style.STANDARD,
     ) {
         Column(modifier = Modifier.padding(ESTheme.spacing.m)) {
+            if (tier != null) {
+                ESText(
+                    modifier = Modifier.padding(bottom = ESTheme.spacing.xxs),
+                    text = if (isNextTier) stringResource(Res.string.hint_tier_next, tier) else stringResource(Res.string.hint_tier, tier),
+                    style = ESTheme.typography.caption,
+                    color = if (isNextTier) ESTheme.colors.primary else ESTheme.colors.textSecondary,
+                )
+            }
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
                     if (hint.imagePath != null) {
@@ -179,7 +211,7 @@ private fun PreparedHintCard(
                     // An icon, named for the screen readers: the line stays for the label at any font size
                     ESIconButton(
                         icon = painterResource(Res.drawable.ic_edit),
-                        contentDescription = stringResource(Res.string.action_change_hint_trigger),
+                        contentDescription = stringResource(Res.string.action_edit_hint_settings),
                         onClick = onTriggerClicked,
                         style = ESIconButtonDefaults.Style.STANDARD,
                         size = ESIconButtonDefaults.Size.MEDIUM,

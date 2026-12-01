@@ -18,7 +18,6 @@
     <string name="action_cancel">Отмена</string>
     <string name="action_cancel_game">Отменить игру</string>
     <string name="action_cancel_hint_trigger">Отменить автоотправку</string>
-    <string name="action_change_hint_trigger">Изменить отправку</string>
     <string name="action_create">Создать игру</string>
     <string name="action_create_game">Создать игру</string>
     <string name="action_create_game_from_scenario">Создать игру по сценарию</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Убрать</string>
     <string name="action_delete_mission">Удалить задание</string>
     <string name="action_delete_scenario">Удалить сценарий</string>
+    <string name="action_edit_hint_settings">Изменить настройки подсказки</string>
     <string name="action_end_game">Завершить игру</string>
     <string name="action_join">Войти в игру</string>
     <string name="action_keep_game">Оставить</string>
@@ -266,6 +266,12 @@
     <string name="hint_image">Изображение подсказки</string>
     <string name="hint_image_progress">Отправка изображения… %1$s %</string>
     <string name="hint_received">Новая подсказка</string>
+    <string name="hint_settings_message">Привязанная к заданию, она становится одной из его ступеней, по порядку. Она также может отправиться сама.</string>
+    <string name="hint_settings_mission">Задание, с которым она помогает</string>
+    <string name="hint_settings_mission_none">Без задания</string>
+    <string name="hint_settings_title">Настройки подсказки</string>
+    <string name="hint_tier">Ступень %1$d</string>
+    <string name="hint_tier_next">Ступень %1$d · следующая</string>
     <string name="hint_trigger_after_mission">Когда задание решено</string>
     <string name="hint_trigger_after_mission_none">Сначала создайте задание.</string>
     <string name="hint_trigger_after_play">Через время игры</string>
@@ -353,6 +359,7 @@
     <string name="play_won_title">Победа!</string>
     <string name="prepared_hint_sent">Отправлена</string>
     <string name="prepared_hints_empty">Заготовленных подсказок нет: ведущий отправляет их одним касанием во время игры.</string>
+    <string name="prepared_hints_general">Общие подсказки</string>
     <string name="prepared_hints_title">Заготовленные подсказки</string>
     <string name="profile_about">О приложении</string>
     <string name="profile_account">Аккаунт</string>

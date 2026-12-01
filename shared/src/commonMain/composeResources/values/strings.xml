@@ -18,7 +18,6 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_cancel_game">Cancel the game</string>
     <string name="action_cancel_hint_trigger">Cancel the sending on its own</string>
-    <string name="action_change_hint_trigger">Change sending</string>
     <string name="action_create">Create the game</string>
     <string name="action_create_game">Create a game</string>
     <string name="action_create_game_from_scenario">Create a game from it</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Remove</string>
     <string name="action_delete_mission">Delete the mission</string>
     <string name="action_delete_scenario">Delete the scenario</string>
+    <string name="action_edit_hint_settings">Change the settings of the hint</string>
     <string name="action_end_game">End the game</string>
     <string name="action_join">Join</string>
     <string name="action_keep_game">Keep it</string>
@@ -255,6 +255,12 @@
     <string name="hint_image">Image of the hint</string>
     <string name="hint_image_progress">Sending the image… %1$s%</string>
     <string name="hint_received">New hint</string>
+    <string name="hint_settings_message">Attached to a mission, it becomes one of its tiers, in their order. It can also go on its own.</string>
+    <string name="hint_settings_mission">Mission it helps with</string>
+    <string name="hint_settings_mission_none">No mission</string>
+    <string name="hint_settings_title">Hint settings</string>
+    <string name="hint_tier">Tier %1$d</string>
+    <string name="hint_tier_next">Tier %1$d · next</string>
     <string name="hint_trigger_after_mission">When a mission is solved</string>
     <string name="hint_trigger_after_mission_none">Write a mission first.</string>
     <string name="hint_trigger_after_play">After a time of play</string>
@@ -342,6 +348,7 @@
     <string name="play_won_title">Victory!</string>
     <string name="prepared_hint_sent">Sent</string>
     <string name="prepared_hints_empty">No hint prepared: the game master sends them in one gesture during the game.</string>
+    <string name="prepared_hints_general">General hints</string>
     <string name="prepared_hints_title">Prepared hints</string>
     <string name="profile_about">About</string>
     <string name="profile_account">Account</string>

@@ -18,7 +18,6 @@
     <string name="action_cancel">Annulla</string>
     <string name="action_cancel_game">Annulla la partita</string>
     <string name="action_cancel_hint_trigger">Annulla l’invio automatico</string>
-    <string name="action_change_hint_trigger">Modifica l’invio</string>
     <string name="action_create">Crea la partita</string>
     <string name="action_create_game">Crea una partita</string>
     <string name="action_create_game_from_scenario">Crea una partita da qui</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Rimuovi</string>
     <string name="action_delete_mission">Elimina la missione</string>
     <string name="action_delete_scenario">Elimina lo scenario</string>
+    <string name="action_edit_hint_settings">Modifica le impostazioni dell’indizio</string>
     <string name="action_end_game">Termina la partita</string>
     <string name="action_join">Entra</string>
     <string name="action_keep_game">Tienila</string>
@@ -254,6 +254,12 @@
     <string name="hint_image">Immagine dell’indizio</string>
     <string name="hint_image_progress">Invio dell’immagine… %1$s%</string>
     <string name="hint_received">Nuovo indizio</string>
+    <string name="hint_settings_message">Collegato a una missione, ne diventa un livello, nel loro ordine. Può anche partire da solo.</string>
+    <string name="hint_settings_mission">Missione che aiuta a risolvere</string>
+    <string name="hint_settings_mission_none">Nessuna missione</string>
+    <string name="hint_settings_title">Impostazioni dell’indizio</string>
+    <string name="hint_tier">Livello %1$d</string>
+    <string name="hint_tier_next">Livello %1$d · il prossimo</string>
     <string name="hint_trigger_after_mission">Quando una missione è risolta</string>
     <string name="hint_trigger_after_mission_none">Scrivi prima una missione.</string>
     <string name="hint_trigger_after_play">Dopo un tempo di gioco</string>
@@ -341,6 +347,7 @@
     <string name="play_won_title">Vittoria!</string>
     <string name="prepared_hint_sent">Inviato</string>
     <string name="prepared_hints_empty">Nessun indizio preparato: il game master li invia con un solo gesto durante la partita.</string>
+    <string name="prepared_hints_general">Indizi generali</string>
     <string name="prepared_hints_title">Indizi preparati</string>
     <string name="profile_about">Informazioni</string>
     <string name="profile_account">Account</string>
