@@ -571,7 +571,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
       - [x] 12c-2, **le compteur et la limite** (2026-12-01) : une limite d'indices facultative, de 1 à
             20, se règle dans le scénario et à la création de la partie, qui reprend celle du
             scénario ; chaque membre lit « Indices : 2 sur 5 ». Une fois la limite atteinte, plus
-            rien ne part, à la main, préparé ou seul ; un indice retiré est rendu
+            rien ne part, à la main, préparé ou seul ; un indice retiré est rendu. Vérifié sur
+            l'émulateur Android (limite du scénario reprise à la création, « 2 sur 2 » et envoi
+            grisé, un indice retiré rendu) et le simulateur iOS (limite reprise, compteur) contre les
+            émulateurs Firebase
       - [ ] 12c-3, les messages tout prêts
     - [ ] 12d, **la mise en scène** (plus tard) : son ou vidéo d'intro, ambiance en boucle, effets
           sonores (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à
