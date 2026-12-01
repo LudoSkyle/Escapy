@@ -1,6 +1,7 @@
 package fr.skyle.escapy.fake
 
 import fr.skyle.escapy.domain.model.HintTrigger
+import fr.skyle.escapy.domain.usecase.hint.CancelHintTriggerUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendDueHintsUseCase
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
@@ -79,6 +80,10 @@ class FakeSendPreparedHintUseCase : FakeAction(), SendPreparedHintUseCase {
     override suspend fun invoke(gameId: String, hintId: String) = record(hintId)
 }
 
+class FakeCancelHintTriggerUseCase : FakeAction(), CancelHintTriggerUseCase {
+    override suspend fun invoke(gameId: String, hintId: String) = record(hintId)
+}
+
 class FakeSendDueHintsUseCase : FakeAction(), SendDueHintsUseCase {
     override suspend fun invoke(gameId: String): List<String> {
         record(gameId)
@@ -86,8 +91,14 @@ class FakeSendDueHintsUseCase : FakeAction(), SendDueHintsUseCase {
     }
 }
 
-fun preparedHint(id: String, isSent: Boolean = false, imagePath: String? = null, trigger: HintTrigger? = null): PreparedHint =
-    PreparedHint(id = id, text = "Sous le tapis", imagePath = imagePath, isSent = isSent, trigger = trigger)
+fun preparedHint(
+    id: String,
+    isSent: Boolean = false,
+    imagePath: String? = null,
+    trigger: HintTrigger? = null,
+    isTriggerCancelled: Boolean = false,
+): PreparedHint =
+    PreparedHint(id = id, text = "Sous le tapis", imagePath = imagePath, isSent = isSent, trigger = trigger, isTriggerCancelled = isTriggerCancelled)
 
 /** Counts the alerts instead of ringing. */
 class FakeGameAlert : GameAlert {

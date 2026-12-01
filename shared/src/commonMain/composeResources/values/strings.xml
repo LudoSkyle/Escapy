@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">Back to the profile</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_cancel_game">Cancel the game</string>
+    <string name="action_cancel_hint_trigger">Cancel the sending on its own</string>
     <string name="action_change_hint_trigger">Change sending</string>
     <string name="action_create">Create the game</string>
     <string name="action_create_game">Create a game</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">End the game</string>
     <string name="action_join">Join</string>
     <string name="action_keep_game">Keep it</string>
+    <string name="action_keep_hint_trigger">Keep it</string>
     <string name="action_keep_mission">Keep it</string>
     <string name="action_keep_playing">Keep playing</string>
     <string name="action_keep_scenario">Keep it</string>
@@ -76,6 +78,8 @@
     <string name="avatar_label">Avatar %1$d</string>
     <string name="cancel_game_dialog_message">The game is deleted for everyone, and its code no longer works.</string>
     <string name="cancel_game_dialog_title">Cancel the game?</string>
+    <string name="cancel_hint_trigger_dialog_message">The hint won’t go on its own any more. You can still send it yourself.</string>
+    <string name="cancel_hint_trigger_dialog_title">Cancel the sending on its own?</string>
     <string name="change_email_action">Send the link</string>
     <string name="change_email_sent">A link has been sent to %1$s. The email of your account changes once you open it.</string>
     <string name="change_email_title">Change the email</string>
@@ -257,17 +261,22 @@
     <string name="hint_trigger_after_play_help">Pauses don’t count.</string>
     <string name="hint_trigger_before_end">Before the end</string>
     <string name="hint_trigger_before_end_help">Added time pushes it back.</string>
+    <string name="hint_trigger_condition">Unless a mission is solved by then</string>
+    <string name="hint_trigger_condition_none">No condition</string>
     <string name="hint_trigger_delay_end">Time before the end</string>
     <string name="hint_trigger_delay_play">Time of play</string>
     <string name="hint_trigger_label_after_mission">Goes on its own once “%1$s” is solved</string>
     <string name="hint_trigger_label_after_mission_gone">Goes on its own once its mission is solved</string>
     <string name="hint_trigger_label_after_play">Goes on its own after %1$s of play</string>
     <string name="hint_trigger_label_before_end">Goes on its own %1$s before the end</string>
+    <string name="hint_trigger_label_cancelled">Sending on its own cancelled</string>
+    <string name="hint_trigger_label_held_back">Won’t go on its own: “%1$s” is solved</string>
     <string name="hint_trigger_label_manual">Sent by you only</string>
     <string name="hint_trigger_label_unknown">Goes on its own, as set in a newer version of the app</string>
     <string name="hint_trigger_manual">Never: you send it</string>
     <string name="hint_trigger_message">The hint goes to the players on its own during the game, as if you sent it. You can still send it earlier.</string>
     <string name="hint_trigger_title">Send on its own</string>
+    <string name="hint_trigger_unless">Unless “%1$s” is solved</string>
     <string name="hints_empty_master">No hint sent yet.</string>
     <string name="hints_empty_player">No hint yet: the game master sends them during the game.</string>
     <string name="hints_title">Hints</string>

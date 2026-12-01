@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">返回个人资料</string>
     <string name="action_cancel">取消</string>
     <string name="action_cancel_game">取消游戏</string>
+    <string name="action_cancel_hint_trigger">取消自动发送</string>
     <string name="action_change_hint_trigger">更改发送方式</string>
     <string name="action_create">创建游戏</string>
     <string name="action_create_game">创建游戏</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">结束游戏</string>
     <string name="action_join">加入</string>
     <string name="action_keep_game">保留</string>
+    <string name="action_keep_hint_trigger">保留</string>
     <string name="action_keep_mission">保留</string>
     <string name="action_keep_playing">继续玩</string>
     <string name="action_keep_scenario">保留</string>
@@ -75,6 +77,8 @@
     <string name="avatar_label">头像 %1$d</string>
     <string name="cancel_game_dialog_message">游戏将对所有人删除，游戏码也将失效。</string>
     <string name="cancel_game_dialog_title">取消游戏？</string>
+    <string name="cancel_hint_trigger_dialog_message">提示将不再自动发送。你仍可以自己发送。</string>
+    <string name="cancel_hint_trigger_dialog_title">要取消自动发送吗？</string>
     <string name="change_email_action">发送链接</string>
     <string name="change_email_sent">链接已发送至 %1$s。打开链接后，你的账号邮箱即会更改。</string>
     <string name="change_email_title">更改邮箱</string>
@@ -250,17 +254,22 @@
     <string name="hint_trigger_after_play_help">暂停时间不计入。</string>
     <string name="hint_trigger_before_end">结束之前</string>
     <string name="hint_trigger_before_end_help">追加的时间会让它推迟。</string>
+    <string name="hint_trigger_condition">除非届时某个任务已解开</string>
+    <string name="hint_trigger_condition_none">无条件</string>
     <string name="hint_trigger_delay_end">距离结束的时间</string>
     <string name="hint_trigger_delay_play">游戏时长</string>
     <string name="hint_trigger_label_after_mission">“%1$s”解开后自动发送</string>
     <string name="hint_trigger_label_after_mission_gone">它的任务解开后自动发送</string>
     <string name="hint_trigger_label_after_play">游戏 %1$s 后自动发送</string>
     <string name="hint_trigger_label_before_end">结束前 %1$s 自动发送</string>
+    <string name="hint_trigger_label_cancelled">已取消自动发送</string>
+    <string name="hint_trigger_label_held_back">不会自动发送：“%1$s”已解开</string>
     <string name="hint_trigger_label_manual">仅由你发送</string>
     <string name="hint_trigger_label_unknown">自动发送（在较新版本的应用中设置）</string>
     <string name="hint_trigger_manual">从不：由你发送</string>
     <string name="hint_trigger_message">游戏中，提示会像你亲自发送一样自动发给玩家。你仍可以提前发送。</string>
     <string name="hint_trigger_title">自动发送</string>
+    <string name="hint_trigger_unless">除非“%1$s”已解开</string>
     <string name="hints_empty_master">还没有发送提示。</string>
     <string name="hints_empty_player">还没有提示：主持人会在游戏中发送。</string>
     <string name="hints_title">提示</string>

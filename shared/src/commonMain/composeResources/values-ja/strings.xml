@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">プロフィールに戻る</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_cancel_game">ゲームを中止</string>
+    <string name="action_cancel_hint_trigger">自動送信をキャンセル</string>
     <string name="action_change_hint_trigger">送信方法を変更</string>
     <string name="action_create">ゲームを作成</string>
     <string name="action_create_game">ゲームを作成</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">ゲームを終了</string>
     <string name="action_join">参加</string>
     <string name="action_keep_game">やめておく</string>
+    <string name="action_keep_hint_trigger">そのままにする</string>
     <string name="action_keep_mission">残す</string>
     <string name="action_keep_playing">続ける</string>
     <string name="action_keep_scenario">残す</string>
@@ -75,6 +77,8 @@
     <string name="avatar_label">アバター%1$d</string>
     <string name="cancel_game_dialog_message">ゲームは全員の画面から削除され、コードも使えなくなります。</string>
     <string name="cancel_game_dialog_title">ゲームを中止しますか？</string>
+    <string name="cancel_hint_trigger_dialog_message">ヒントはもう自動では送信されません。自分で送ることはできます。</string>
+    <string name="cancel_hint_trigger_dialog_title">自動送信をキャンセルしますか？</string>
     <string name="change_email_action">リンクを送信</string>
     <string name="change_email_sent">%1$sにリンクを送信しました。リンクを開くと、アカウントのメールアドレスが変更されます。</string>
     <string name="change_email_title">メールアドレスを変更</string>
@@ -250,17 +254,22 @@
     <string name="hint_trigger_after_play_help">一時停止中は数えません。</string>
     <string name="hint_trigger_before_end">終了前</string>
     <string name="hint_trigger_before_end_help">追加した時間の分だけ遅れます。</string>
+    <string name="hint_trigger_condition">その時点でミッションが解決されていなければ</string>
+    <string name="hint_trigger_condition_none">条件なし</string>
     <string name="hint_trigger_delay_end">終了までの時間</string>
     <string name="hint_trigger_delay_play">プレイ時間</string>
     <string name="hint_trigger_label_after_mission">「%1$s」が解決されると自動で送信</string>
     <string name="hint_trigger_label_after_mission_gone">ミッションが解決されると自動で送信</string>
     <string name="hint_trigger_label_after_play">プレイ%1$s後に自動で送信</string>
     <string name="hint_trigger_label_before_end">終了の%1$s前に自動で送信</string>
+    <string name="hint_trigger_label_cancelled">自動送信はキャンセルされました</string>
+    <string name="hint_trigger_label_held_back">自動では送信されません：「%1$s」は解決済み</string>
     <string name="hint_trigger_label_manual">あなたが送信する場合のみ</string>
     <string name="hint_trigger_label_unknown">自動で送信（新しいバージョンのアプリで設定）</string>
     <string name="hint_trigger_manual">しない：自分で送信する</string>
     <string name="hint_trigger_message">ゲーム中、あなたが送ったのと同じようにヒントが自動でプレイヤーに届きます。それより前に自分で送ることもできます。</string>
     <string name="hint_trigger_title">自動送信</string>
+    <string name="hint_trigger_unless">「%1$s」が解決されていなければ</string>
     <string name="hints_empty_master">まだヒントを送っていません。</string>
     <string name="hints_empty_player">まだヒントはありません。ゲーム中にゲームマスターが送ってくれます。</string>
     <string name="hints_title">ヒント</string>

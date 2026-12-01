@@ -62,6 +62,7 @@ fun PlayRoute(
     var isHintDialogShown by rememberSaveable { mutableStateOf(false) }
     var hintDraft by rememberSaveable { mutableStateOf("") }
     var hintIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    var hintIdToCancelTrigger by rememberSaveable { mutableStateOf<String?>(null) }
     var hintImageFailure by remember { mutableStateOf<ImagePickerFailure?>(null) }
     var hintIdToView by rememberSaveable { mutableStateOf<String?>(null) }
     // Shown once at the launch, kept closed through a rotation or a return from the chat
@@ -107,6 +108,7 @@ fun PlayRoute(
         missionIdToValidate = null
         isHintDialogShown = false
         hintIdToDelete = null
+        hintIdToCancelTrigger = null
     }
 
     ObserveEvents(viewModel.event) { event ->
@@ -151,6 +153,7 @@ fun PlayRoute(
 
     // A hint removed meanwhile is no longer to remove: the dialog goes with it
     val hintToDelete = uiState.hints?.firstOrNull { hint -> hint.id == hintIdToDelete }
+    val hintToCancelTrigger = uiState.preparedHints?.firstOrNull { hint -> hint.id == hintIdToCancelTrigger }
 
     PlayScreen(
         uiState = uiState,
@@ -162,6 +165,7 @@ fun PlayRoute(
         missionToValidate = missionToValidate,
         hintDraft = if (isHintDialogShown) hintDraft else null,
         hintToDelete = hintToDelete,
+        hintToCancelTrigger = hintToCancelTrigger,
         canTakePhoto = imagePicker.canTakePhoto,
         hintImageError = when (hintImageFailure) {
             ImagePickerFailure.UNREADABLE -> stringResource(Res.string.error_image_unreadable)
@@ -205,6 +209,9 @@ fun PlayRoute(
         onHintImageClicked = { hintId -> hintIdToView = hintId },
         onHintImageRetried = viewModel::onHintImageRetried,
         onPreparedHintSendClicked = viewModel::onPreparedHintSendClicked,
+        onCancelHintTriggerClicked = { hintId -> hintIdToCancelTrigger = hintId },
+        onCancelHintTriggerDismissed = { if (!isActing) hintIdToCancelTrigger = null },
+        onCancelHintTriggerConfirmed = { hintToCancelTrigger?.let { hint -> viewModel.onHintTriggerCancelConfirmed(hintId = hint.id) } },
         onHintImageDismissed = { hintIdToView = null },
         onHintDraftChanged = { text -> hintDraft = text },
         onSendHintDismissed = { if (!isActing) isHintDialogShown = false },

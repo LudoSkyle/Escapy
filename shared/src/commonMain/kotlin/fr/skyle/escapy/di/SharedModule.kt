@@ -152,6 +152,7 @@ val sharedModule = module {
             watchPreparedHintsUseCase = get(),
             sendPreparedHintUseCase = get(),
             sendDueHintsUseCase = get(),
+            cancelHintTriggerUseCase = get(),
             gameAlert = get(),
             clock = get(),
         )

@@ -121,6 +121,7 @@ fun ScenarioScreen(
     onTriggerMissionChosen: (missionId: String) -> Unit,
     onTriggerMinutesDecreased: () -> Unit,
     onTriggerMinutesIncreased: () -> Unit,
+    onTriggerConditionChosen: (missionId: String?) -> Unit,
     onTriggerConfirmed: () -> Unit,
     onTriggerDismissed: () -> Unit,
 ) {
@@ -188,6 +189,7 @@ fun ScenarioScreen(
             onMissionChosen = onTriggerMissionChosen,
             onMinutesDecreased = onTriggerMinutesDecreased,
             onMinutesIncreased = onTriggerMinutesIncreased,
+            onConditionChosen = onTriggerConditionChosen,
             onConfirm = onTriggerConfirmed,
             onDismiss = onTriggerDismissed,
         )
@@ -459,6 +461,7 @@ private fun PreviewScenarioScreen() {
             onTriggerMissionChosen = {},
             onTriggerMinutesDecreased = {},
             onTriggerMinutesIncreased = {},
+            onTriggerConditionChosen = {},
             onTriggerConfirmed = {},
             onTriggerDismissed = {},
             onHintImageDismissed = {},

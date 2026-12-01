@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">Terug naar profiel</string>
     <string name="action_cancel">Annuleren</string>
     <string name="action_cancel_game">Spel annuleren</string>
+    <string name="action_cancel_hint_trigger">Automatisch versturen annuleren</string>
     <string name="action_change_hint_trigger">Versturen wijzigen</string>
     <string name="action_create">Spel aanmaken</string>
     <string name="action_create_game">Spel aanmaken</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">Spel beëindigen</string>
     <string name="action_join">Meedoen</string>
     <string name="action_keep_game">Behouden</string>
+    <string name="action_keep_hint_trigger">Behouden</string>
     <string name="action_keep_mission">Behouden</string>
     <string name="action_keep_playing">Doorspelen</string>
     <string name="action_keep_scenario">Behouden</string>
@@ -75,6 +77,8 @@
     <string name="avatar_label">Avatar %1$d</string>
     <string name="cancel_game_dialog_message">Het spel wordt voor iedereen verwijderd en de code werkt niet meer.</string>
     <string name="cancel_game_dialog_title">Spel annuleren?</string>
+    <string name="cancel_hint_trigger_dialog_message">De hint gaat niet meer vanzelf. Je kunt hem nog steeds zelf versturen.</string>
+    <string name="cancel_hint_trigger_dialog_title">Automatisch versturen annuleren?</string>
     <string name="change_email_action">Link versturen</string>
     <string name="change_email_sent">Er is een link naar %1$s gestuurd. Het e-mailadres van je account verandert zodra je hem opent.</string>
     <string name="change_email_title">E-mailadres wijzigen</string>
@@ -256,17 +260,22 @@
     <string name="hint_trigger_after_play_help">Pauzes tellen niet mee.</string>
     <string name="hint_trigger_before_end">Voor het einde</string>
     <string name="hint_trigger_before_end_help">Extra tijd schuift hem op.</string>
+    <string name="hint_trigger_condition">Tenzij een missie tegen die tijd is opgelost</string>
+    <string name="hint_trigger_condition_none">Geen voorwaarde</string>
     <string name="hint_trigger_delay_end">Tijd voor het einde</string>
     <string name="hint_trigger_delay_play">Speeltijd</string>
     <string name="hint_trigger_label_after_mission">Gaat vanzelf zodra ‘%1$s’ is opgelost</string>
     <string name="hint_trigger_label_after_mission_gone">Gaat vanzelf zodra zijn missie is opgelost</string>
     <string name="hint_trigger_label_after_play">Gaat vanzelf na %1$s speeltijd</string>
     <string name="hint_trigger_label_before_end">Gaat vanzelf %1$s voor het einde</string>
+    <string name="hint_trigger_label_cancelled">Automatisch versturen geannuleerd</string>
+    <string name="hint_trigger_label_held_back">Gaat niet vanzelf: ‘%1$s’ is opgelost</string>
     <string name="hint_trigger_label_manual">Alleen door jou verstuurd</string>
     <string name="hint_trigger_label_unknown">Gaat vanzelf, ingesteld in een nieuwere versie van de app</string>
     <string name="hint_trigger_manual">Nooit: je verstuurt hem zelf</string>
     <string name="hint_trigger_message">De hint gaat tijdens het spel vanzelf naar de spelers, alsof jij hem verstuurt. Je kunt hem nog steeds eerder versturen.</string>
     <string name="hint_trigger_title">Automatisch versturen</string>
+    <string name="hint_trigger_unless">Tenzij ‘%1$s’ is opgelost</string>
     <string name="hints_empty_master">Nog geen hints verstuurd.</string>
     <string name="hints_empty_player">Nog geen hints: de spelleider verstuurt ze tijdens het spel.</string>
     <string name="hints_title">Hints</string>

@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">Profile dön</string>
     <string name="action_cancel">İptal</string>
     <string name="action_cancel_game">Oyunu iptal et</string>
+    <string name="action_cancel_hint_trigger">Otomatik gönderimi iptal et</string>
     <string name="action_change_hint_trigger">Gönderimi değiştir</string>
     <string name="action_create">Oyunu oluştur</string>
     <string name="action_create_game">Oyun oluştur</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">Oyunu bitir</string>
     <string name="action_join">Katıl</string>
     <string name="action_keep_game">Kalsın</string>
+    <string name="action_keep_hint_trigger">Kalsın</string>
     <string name="action_keep_mission">Kalsın</string>
     <string name="action_keep_playing">Oynamaya devam et</string>
     <string name="action_keep_scenario">Kalsın</string>
@@ -75,6 +77,8 @@
     <string name="avatar_label">Avatar %1$d</string>
     <string name="cancel_game_dialog_message">Oyun herkes için silinir ve kodu artık çalışmaz.</string>
     <string name="cancel_game_dialog_title">Oyun iptal edilsin mi?</string>
+    <string name="cancel_hint_trigger_dialog_message">İpucu artık kendiliğinden gitmeyecek. Yine de kendiniz gönderebilirsiniz.</string>
+    <string name="cancel_hint_trigger_dialog_title">Otomatik gönderim iptal edilsin mi?</string>
     <string name="change_email_action">Bağlantıyı gönder</string>
     <string name="change_email_sent">%1$s adresine bir bağlantı gönderildi. Bağlantıyı açtığınızda hesabınızın e-postası değişir.</string>
     <string name="change_email_title">E-postayı değiştir</string>
@@ -256,17 +260,22 @@
     <string name="hint_trigger_after_play_help">Duraklatmalar sayılmaz.</string>
     <string name="hint_trigger_before_end">Bitişten önce</string>
     <string name="hint_trigger_before_end_help">Eklenen süre onu erteler.</string>
+    <string name="hint_trigger_condition">O zamana kadar bir görev çözülmediyse</string>
+    <string name="hint_trigger_condition_none">Koşul yok</string>
     <string name="hint_trigger_delay_end">Bitişe kalan süre</string>
     <string name="hint_trigger_delay_play">Oyun süresi</string>
     <string name="hint_trigger_label_after_mission">“%1$s” çözülünce kendiliğinden gider</string>
     <string name="hint_trigger_label_after_mission_gone">Görevi çözülünce kendiliğinden gider</string>
     <string name="hint_trigger_label_after_play">%1$s oyundan sonra kendiliğinden gider</string>
     <string name="hint_trigger_label_before_end">Bitişten %1$s önce kendiliğinden gider</string>
+    <string name="hint_trigger_label_cancelled">Otomatik gönderim iptal edildi</string>
+    <string name="hint_trigger_label_held_back">Kendiliğinden gitmeyecek: “%1$s” çözüldü</string>
     <string name="hint_trigger_label_manual">Yalnızca siz gönderirsiniz</string>
     <string name="hint_trigger_label_unknown">Kendiliğinden gider, uygulamanın daha yeni bir sürümünde ayarlandı</string>
     <string name="hint_trigger_manual">Asla: siz gönderirsiniz</string>
     <string name="hint_trigger_message">İpucu oyun sırasında, sanki siz göndermişsiniz gibi oyunculara kendiliğinden gider. Yine de daha önce gönderebilirsiniz.</string>
     <string name="hint_trigger_title">Otomatik gönderim</string>
+    <string name="hint_trigger_unless">“%1$s” çözülmediyse</string>
     <string name="hints_empty_master">Henüz ipucu gönderilmedi.</string>
     <string name="hints_empty_player">Henüz ipucu yok: oyun ustası ipuçlarını oyun sırasında gönderir.</string>
     <string name="hints_title">İpuçları</string>
