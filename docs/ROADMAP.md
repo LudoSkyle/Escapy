@@ -558,7 +558,18 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           sur l'émulateur par son code
     - [ ] 12c, **les indices** : des paliers par énigme, un compteur visible des joueurs (« Indices :
           2 sur 5 ») avec une limite facultative qui bloque l'envoi, des messages tout prêts pour le
-          maître du jeu
+          maître du jeu. Décidé le 2026-12-01 : l'ordre des paliers est suggéré, pas imposé ; la limite
+          se règle dans le scénario et à la création de la partie, sans limite par défaut ; les indices
+          qui partent seuls comptent et s'arrêtent à la limite ; les messages sont une liste traduite
+          fournie par l'app. Une pull request par partie
+      - [x] 12c-1, **les paliers** (2026-12-01) : un indice préparé se rattache à une mission du
+            scénario, dans ses réglages, à côté de son envoi automatique ; les indices d'une mission sont
+            ses paliers, dans leur ordre. Les indices préparés se montrent par mission, chacun avec son
+            palier ; en jeu, le prochain palier à envoyer ressort. Vérifié sur l'émulateur Android
+            (réglage, groupes, palier suivant en jeu, palier envoyé hors ordre) et le simulateur iOS
+            (groupes et paliers du scénario) contre les émulateurs Firebase
+      - [ ] 12c-2, le compteur et la limite
+      - [ ] 12c-3, les messages tout prêts
     - [ ] 12d, **la mise en scène** (plus tard) : son ou vidéo d'intro, ambiance en boucle, effets
           sonores (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à
           lettre
