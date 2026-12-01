@@ -7,8 +7,14 @@ import kotlin.test.assertNull
 class JoinCodeQrTest {
 
     @Test
-    fun `the QR code of a game holds its code and reads back`() {
+    fun `the QR code of a game holds its link and reads back`() {
+        assertEquals(expected = "https://escapy-6bbda.web.app/join/ABC234", actual = JoinCodeQr.contentOf(joinCode = "ABC234"))
         assertEquals(expected = "ABC234", actual = JoinCodeQr.joinCodeOf(JoinCodeQr.contentOf(joinCode = "ABC234")))
+    }
+
+    @Test
+    fun `a link of the scheme of the app is read`() {
+        assertEquals(expected = "ABC234", actual = JoinCodeQr.joinCodeOf("escapy://join/abc234"))
     }
 
     @Test
@@ -32,5 +38,6 @@ class JoinCodeQrTest {
         assertNull(JoinCodeQr.joinCodeOf("ABC2340"))
         assertNull(JoinCodeQr.joinCodeOf("ABCDE0"))
         assertNull(JoinCodeQr.joinCodeOf("geo:48.85,2.35"))
+        assertNull(JoinCodeQr.joinCodeOf("escapy://ABC234"))
     }
 }
