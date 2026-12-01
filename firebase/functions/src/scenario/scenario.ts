@@ -21,13 +21,15 @@ export const INTRO_MAX_LENGTH = 3000;
 export const SCENARIO_HINTS_LIMIT = 20;
 
 /**
- * A hint prepared in a scenario: a text, or an image with a caption that may be empty, and what sends
- * it on its own in a game, if anything.
+ * A hint prepared in a scenario: a text, or an image with a caption that may be empty, the mission it
+ * helps with, if any (its hints are its tiers, in their order), and what sends it on its own in a
+ * game, if anything.
  */
 export interface ScenarioHint extends DocumentData {
   id: string;
   text: string;
   hasImage: boolean;
+  missionId?: string | null;
   trigger?: HintTrigger | null;
 }
 

@@ -126,6 +126,7 @@ function copyScenario(
     transaction.create(preparedHintOf(game, hint.id), {
       text: hint.text,
       hasImage: hint.hasImage,
+      missionId: hint.missionId ?? null,
       trigger: hint.trigger ?? null,
       createdAt: timeAt(index),
       sentAt: null,
