@@ -17,6 +17,8 @@ internal fun StoredScenario.toScenario(currentUserId: String): Scenario =
         title = title,
         durationMinutes = durationMinutes,
         hintLimit = hintLimit,
+        ambience = ambience,
+        introSound = introSound,
         intro = intro,
         missions = missions.map { mission -> mission.toMission(currentUserId = currentUserId) },
         hints = hints.map { hint -> hint.toPreparedHint() },

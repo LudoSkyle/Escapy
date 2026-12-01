@@ -24,6 +24,9 @@ data class Game(
     // The hints the game may send at most, null for none, and those it sent and kept: every member sees them
     val hintLimit: Int? = null,
     val sentHintCount: Int = 0,
+    // The sounds of its scenario, which the phones of the players play; maybe of a newer version
+    val ambience: GameAmbience? = null,
+    val introSound: IntroSound? = null,
 ) {
     /** Whether the game sent all the hints its game master allowed: it sends no more. */
     val isHintLimitReached: Boolean
@@ -87,3 +90,17 @@ data class GameMember(
     val avatarId: Int,
     val isCurrentUser: Boolean,
 )
+
+/** An ambience of the app, played in a loop on the phones of the players while a game runs. */
+enum class GameAmbience {
+    MYSTERY,
+    TENSION,
+    CLOCKWORK,
+}
+
+/** A sound of the app, played with the intro on the phones of the players when a game starts. */
+enum class IntroSound {
+    GONG,
+    SUSPENSE,
+    BELLS,
+}

@@ -6,6 +6,7 @@ import fr.skyle.escapy.data.model.StoredSession
 import fr.skyle.escapy.domain.fake.FakeGameRepository
 import fr.skyle.escapy.domain.fake.FakeSessionRepository
 import fr.skyle.escapy.domain.fake.storedGame
+import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.GameEnd
 import fr.skyle.escapy.domain.model.GameMember
 import fr.skyle.escapy.domain.model.GameResult
@@ -67,6 +68,20 @@ class WatchGameUseCaseImplTest {
         // Then
         assertEquals(expected = 3, actual = game.hintLimit)
         assertEquals(expected = 2, actual = game.sentHintCount)
+    }
+
+    @Test
+    fun `a game comes with the sounds of its scenario and one of a newer version reads as none`() = runTest {
+        // Given
+        gameRepository.game = flowOf(storedGame(status = "RUNNING").copy(ambience = "TENSION", introSound = "THUNDER"))
+        gameRepository.players = flowOf(listOf(player))
+
+        // When
+        val game = assertIs<GameState.Available>(watchGameUseCase(gameId = "game").toList().single()).game
+
+        // Then
+        assertEquals(expected = GameAmbience.TENSION, actual = game.ambience)
+        assertEquals(expected = null, actual = game.introSound)
     }
 
     @Test
