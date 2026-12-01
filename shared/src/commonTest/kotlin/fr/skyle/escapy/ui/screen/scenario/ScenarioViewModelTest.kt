@@ -2,7 +2,9 @@ package fr.skyle.escapy.ui.screen.scenario
 
 import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
+import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.HintTrigger
+import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.fake.FakeDeleteScenarioUseCase
 import fr.skyle.escapy.fake.FakeAddScenarioHintUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioHintUseCase
@@ -10,17 +12,22 @@ import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
 import fr.skyle.escapy.fake.preparedHint
 import fr.skyle.escapy.fake.FakeSaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.fake.FakeSaveScenarioUseCase
+import fr.skyle.escapy.fake.FakeSoundPlayer
 import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
 import fr.skyle.escapy.fake.scenario
+import fr.skyle.escapy.platform.sound.GameSound
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel.ScenarioEvent
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -34,6 +41,7 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     private val saveScenarioHintSettingsUseCase = FakeSaveScenarioHintSettingsUseCase()
     private val deleteScenarioHintUseCase = FakeDeleteScenarioHintUseCase()
     private val loadHintImageUseCase = FakeLoadHintImageUseCase()
+    private val soundPlayer = FakeSoundPlayer()
 
     private val clock = object : Clock {
         override fun now(): Instant = Instant.fromEpochMilliseconds(1_000_000_000L)
@@ -49,6 +57,7 @@ class ScenarioViewModelTest : MainDispatcherTest() {
             saveScenarioHintSettingsUseCase = saveScenarioHintSettingsUseCase,
             deleteScenarioHintUseCase = deleteScenarioHintUseCase,
             loadHintImageUseCase = loadHintImageUseCase,
+            soundPlayer = soundPlayer,
             clock = clock,
         )
 
@@ -84,6 +93,50 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = 2, actual = filled)
         assertEquals(expected = null, actual = saveScenarioUseCase.drafts.single().hintLimit)
+    }
+
+    @Test
+    fun `a sound chosen is heard and saved and an ambience stops after a few seconds`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor").copy(ambience = "MYSTERY", introSound = "RAIN"))
+        val filled = viewModel.uiState.value
+
+        // When
+        viewModel.onIntroSoundChosen(IntroSound.BELLS)
+        viewModel.onAmbienceChosen(GameAmbience.CLOCKWORK)
+        val heard = soundPlayer.loop
+        advanceTimeBy(5_100)
+        runCurrent()
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = "MYSTERY", actual = filled.ambience)
+        assertEquals(expected = "RAIN", actual = filled.introSound)
+        assertEquals(expected = listOf(GameSound.INTRO_BELLS), actual = soundPlayer.played)
+        assertEquals(expected = GameSound.AMBIENCE_CLOCKWORK, actual = heard)
+        assertNull(soundPlayer.loop)
+        val draft = saveScenarioUseCase.drafts.single()
+        assertEquals(expected = "CLOCKWORK", actual = draft.ambience)
+        assertEquals(expected = "BELLS", actual = draft.introSound)
+    }
+
+    @Test
+    fun `a sound of a newer version is saved as it is and none clears it`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor").copy(ambience = "RAIN", introSound = "RAIN"))
+
+        // When
+        viewModel.onAmbienceChosen(null)
+        viewModel.onSaveClicked()
+
+        // Then
+        val draft = saveScenarioUseCase.drafts.single()
+        assertNull(draft.ambience)
+        assertEquals(expected = "RAIN", actual = draft.introSound)
+        assertNull(soundPlayer.loop)
+        assertTrue(soundPlayer.played.isEmpty())
     }
 
     @Test
