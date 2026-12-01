@@ -114,5 +114,5 @@ résultat.
 
 - Un indice préparé rattaché à une mission : le MJ voit « mission bloquée depuis 10 min, envoyer
   l'indice ? ». L'envoi automatique est fait (lot 12b) : un indice préparé part seul quand une
-  mission est résolue, ou après un temps de jeu, ou avant la fin ; une condition « sauf si la mission
-  est déjà résolue » reste à décider.
+  mission est résolue, ou après un temps de jeu, ou avant la fin, sauf si une mission est résolue
+  d'ici là ; le maître du jeu peut annuler un envoi automatique en cours de partie.
