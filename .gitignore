@@ -43,3 +43,6 @@ release/
 vendor/bundle/
 fastlane/report.xml
 fastlane/README.md
+
+# The fingerprints of the signing keys, made by scripts/hosting_assetlinks.sh
+firebase/hosting/.well-known/

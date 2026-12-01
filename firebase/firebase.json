@@ -6,6 +6,24 @@
   "storage": {
     "rules": "storage.rules"
   },
+  "hosting": {
+    "public": "hosting",
+    "ignore": ["firebase.json", "**/node_modules/**"],
+    "predeploy": ["test -s \"$PROJECT_DIR/hosting/.well-known/assetlinks.json\" || (echo 'Run scripts/hosting_assetlinks.sh first: the links of a game would not open the app' >&2 && exit 1)"],
+    "redirects": [{ "source": "/", "destination": "https://ludoskyle.github.io/Escapy/", "type": 302 }],
+    "rewrites": [{ "source": "/join/**", "destination": "/join.html" }],
+    "headers": [
+      { "source": "/.well-known/assetlinks.json", "headers": [{ "key": "Content-Type", "value": "application/json" }] },
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+          { "key": "Referrer-Policy", "value": "no-referrer" },
+          { "key": "X-Content-Type-Options", "value": "nosniff" }
+        ]
+      }
+    ]
+  },
   "functions": [
     {
       "source": "functions",
@@ -19,6 +37,7 @@
     "firestore": { "host": "0.0.0.0", "port": 8080 },
     "functions": { "host": "0.0.0.0", "port": 5001 },
     "storage": { "host": "0.0.0.0", "port": 9199 },
+    "hosting": { "host": "0.0.0.0", "port": 5005 },
     "ui": { "enabled": true, "port": 4000 },
     "singleProjectMode": true
   }
