@@ -17,6 +17,7 @@ import { MISSION_STATE_LOCKED, masterMissionOf } from "./missionData";
 import { hintsOf, missionsOf, readOwnedScenario, scenarioHintImagePath, validateScenarioId } from "../scenario/scenario";
 import { bucket } from "../core/storage";
 import { hintImagePath, preparedHintOf } from "./hint";
+import { hasTriggers, HINT_TRIGGERS_PENDING } from "./hintTrigger";
 import { logger } from "firebase-functions/v2";
 
 /** A clash among 31^6 codes is rare: a few tries are plenty. */
@@ -89,6 +90,7 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
         joinCode,
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
+        ...(scenario !== null && hasTriggers(hintsOf(scenario)) ? { [HINT_TRIGGERS_PENDING]: true } : {}),
       });
       if (scenario !== null) {
         imageHintIds = copyScenario(transaction, game, scenario);
@@ -105,7 +107,7 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
 
 /**
  * The missions of a scenario as the locked missions of a game, and its hints as the hints the game
- * master sends in one gesture, all in their order: each a microsecond after the one before, as they
+ * master sends in one gesture or that go on their own, all in their order: each a microsecond after the one before, as they
  * are read by their creation time. Its intro waits for the start. Returns the hints with an image.
  */
 function copyScenario(
@@ -121,7 +123,13 @@ function copyScenario(
   });
   const hints = hintsOf(scenario);
   hints.forEach((hint, index) => {
-    transaction.create(preparedHintOf(game, hint.id), { text: hint.text, hasImage: hint.hasImage, createdAt: timeAt(index), sentAt: null });
+    transaction.create(preparedHintOf(game, hint.id), {
+      text: hint.text,
+      hasImage: hint.hasImage,
+      trigger: hint.trigger ?? null,
+      createdAt: timeAt(index),
+      sentAt: null,
+    });
   });
   const intro = (scenario.intro as string | undefined) ?? "";
   if (intro.length > 0) {

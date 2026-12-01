@@ -1,6 +1,7 @@
 import { DocumentData, DocumentReference, Timestamp, Transaction } from "firebase-admin/firestore";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
+import { HintTrigger } from "../game/hintTrigger";
 
 /**
  * scenarios/{scenarioId}: a game prepared ahead, read by its owner only. One document, missions and
@@ -19,11 +20,15 @@ export const INTRO_MAX_LENGTH = 3000;
 /** The hints a scenario prepares at most, reserved images included: each image is a file. */
 export const SCENARIO_HINTS_LIMIT = 20;
 
-/** A hint prepared in a scenario: a text, or an image with a caption that may be empty. */
+/**
+ * A hint prepared in a scenario: a text, or an image with a caption that may be empty, and what sends
+ * it on its own in a game, if anything.
+ */
 export interface ScenarioHint extends DocumentData {
   id: string;
   text: string;
   hasImage: boolean;
+  trigger?: HintTrigger | null;
 }
 
 /** Where the image of a hint of a scenario is, in Storage: from the ids, never from a client. */
