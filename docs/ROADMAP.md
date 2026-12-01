@@ -556,7 +556,7 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           relus et remis à « jamais », l'indice parti après une minute de jeu, à la bonne réponse et
           cinq minutes avant la fin ; la fonction planifiée, que l'émulateur ne lance pas, est testée
           sur l'émulateur par son code
-    - [ ] 12c, **les indices** : des paliers par énigme, un compteur visible des joueurs (« Indices :
+    - [x] 12c, **les indices** : des paliers par énigme, un compteur visible des joueurs (« Indices :
           2 sur 5 ») avec une limite facultative qui bloque l'envoi, des messages tout prêts pour le
           maître du jeu. Décidé le 2026-12-01 : l'ordre des paliers est suggéré, pas imposé ; la limite
           se règle dans le scénario et à la création de la partie, sans limite par défaut ; les indices
@@ -575,7 +575,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             l'émulateur Android (limite du scénario reprise à la création, « 2 sur 2 » et envoi
             grisé, un indice retiré rendu) et le simulateur iOS (limite reprise, compteur) contre les
             émulateurs Firebase
-      - [ ] 12c-3, les messages tout prêts
+      - [x] 12c-3, **les messages tout prêts** (2026-12-01) : dans le chat, le maître du jeu trouve dix
+            messages traduits au-dessus de son champ (« Vous chauffez ! », « Plus que cinq
+            minutes ! »…) ; un geste en envoie un, comme s'il l'avait écrit. Vérifié sur l'émulateur
+            Android (message envoyé d'un geste) et le simulateur iOS (messages en français)
     - [ ] 12d, **la mise en scène** (plus tard) : son ou vidéo d'intro, ambiance en boucle, effets
           sonores (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à
           lettre
