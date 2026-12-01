@@ -4,10 +4,10 @@ import fr.skyle.escapy.data.repository.mission.api.MissionRepository
 import fr.skyle.escapy.domain.exception.InvalidMissionException
 import fr.skyle.escapy.domain.mapper.triggerKeywords
 import fr.skyle.escapy.domain.mapper.triggerMissionId
-import fr.skyle.escapy.domain.usecase.newId
 import fr.skyle.escapy.domain.mapper.triggerType
 import fr.skyle.escapy.domain.mapper.withDomainExceptions
 import fr.skyle.escapy.domain.model.MissionDraft
+import fr.skyle.escapy.domain.usecase.newId
 import fr.skyle.escapy.domain.validation.MissionRules
 
 internal class SaveMissionUseCaseImpl(
@@ -24,7 +24,7 @@ internal class SaveMissionUseCaseImpl(
                 title = draft.title.trim(),
                 statement = draft.statement.trim(),
                 type = draft.type.name,
-                answers = MissionRules.cleanAnswers(draft.answers),
+                answers = MissionRules.answersOf(draft),
                 triggerType = draft.triggerType,
                 triggerMissionId = draft.triggerMissionId,
                 triggerKeywords = draft.triggerKeywords,

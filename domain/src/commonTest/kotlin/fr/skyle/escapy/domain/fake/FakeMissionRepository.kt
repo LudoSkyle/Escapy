@@ -1,6 +1,7 @@
 package fr.skyle.escapy.domain.fake
 
 import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredQrScan
 import fr.skyle.escapy.data.repository.mission.api.MissionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -12,6 +13,9 @@ class FakeMissionRepository : MissionRepository {
 
     /** What submitAnswer answers. */
     var isCorrect = false
+
+    /** What scanQrCode answers. */
+    var qrScan = StoredQrScan(result = "SOLVED", missionId = "poster", missionTitle = "Mission poster")
 
     /** Thrown by the next calls when set. */
     var failure: Exception? = null
@@ -53,6 +57,11 @@ class FakeMissionRepository : MissionRepository {
     override suspend fun submitAnswer(gameId: String, missionId: String, answer: String): Boolean {
         record("submit:$missionId:$answer")
         return isCorrect
+    }
+
+    override suspend fun scanQrCode(gameId: String, code: String): StoredQrScan {
+        record("scan:$code")
+        return qrScan
     }
 
     private fun record(call: String) {

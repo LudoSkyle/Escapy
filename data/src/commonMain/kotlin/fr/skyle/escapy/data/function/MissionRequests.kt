@@ -36,6 +36,20 @@ internal data class SubmitAnswerRequest(
     val answer: String,
 )
 
+@Serializable
+internal data class ScanQrCodeRequest(
+    val gameId: String,
+    val code: String,
+)
+
+/** The answer of scanQrCode: SOLVED, UNLOCKED, ALREADY_SOLVED or ALREADY_UNLOCKED, and the mission. */
+@Serializable
+internal data class ScanQrCodeResponse(
+    val result: String = "",
+    val missionId: String = "",
+    val missionTitle: String = "",
+)
+
 /** The answer of submitAnswer: right or wrong, nothing more. */
 @Serializable
 internal data class SubmitAnswerResponse(

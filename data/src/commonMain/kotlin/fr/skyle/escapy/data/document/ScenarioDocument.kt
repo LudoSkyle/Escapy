@@ -37,4 +37,6 @@ internal data class ScenarioMissionDocument(
     val codeLength: Int? = null,
     val trigger: TriggerDocument = TriggerDocument(),
     val isFinal: Boolean = false,
+    val solveQrToken: String? = null,
+    val unlockQrToken: String? = null,
 )

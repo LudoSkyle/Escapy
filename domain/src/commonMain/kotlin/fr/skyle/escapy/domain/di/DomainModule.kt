@@ -56,48 +56,34 @@ import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchGameUseCaseImpl
 import fr.skyle.escapy.domain.usecase.game.WatchMyGamesUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchMyGamesUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
+import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
+import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCaseImpl
+import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
+import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.DeleteMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.DeleteMissionUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.SaveMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.SaveMissionUseCaseImpl
+import fr.skyle.escapy.domain.usecase.mission.ScanMissionQrCodeUseCase
+import fr.skyle.escapy.domain.usecase.mission.ScanMissionQrCodeUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
 import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCaseImpl
-import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
-import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCaseImpl
-import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
-import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCaseImpl
-import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
-import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
-import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCaseImpl
-import fr.skyle.escapy.domain.usecase.hint.SendHintUseCaseImpl
-import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
-import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCaseImpl
-import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCase
-import fr.skyle.escapy.domain.usecase.journal.WatchJournalUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.WatchScenariosUseCase
-import fr.skyle.escapy.domain.usecase.scenario.WatchScenariosUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
-import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCase
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
-import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCase
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
-import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
-import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCaseImpl
-import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
-import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCaseImpl
-import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
-import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCaseImpl
-import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
-import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.profile.EnsureProfileUseCase
@@ -108,13 +94,29 @@ import fr.skyle.escapy.domain.usecase.profile.UpdateUsernameUseCase
 import fr.skyle.escapy.domain.usecase.profile.UpdateUsernameUseCaseImpl
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
+import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.WatchScenariosUseCase
+import fr.skyle.escapy.domain.usecase.scenario.WatchScenariosUseCaseImpl
 import fr.skyle.escapy.domain.usecase.session.IsSessionRevokedUseCase
 import fr.skyle.escapy.domain.usecase.session.IsSessionRevokedUseCaseImpl
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCaseImpl
-import org.koin.core.module.dsl.factoryOf
 import kotlin.time.Clock
 import kotlin.time.TimeSource
+import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -168,6 +170,7 @@ val domainModule = module {
     // Missions
     factoryOf(::DeleteMissionUseCaseImpl) bind DeleteMissionUseCase::class
     factoryOf(::SaveMissionUseCaseImpl) bind SaveMissionUseCase::class
+    factoryOf(::ScanMissionQrCodeUseCaseImpl) bind ScanMissionQrCodeUseCase::class
     factoryOf(::SubmitAnswerUseCaseImpl) bind SubmitAnswerUseCase::class
     factoryOf(::UnlockMissionUseCaseImpl) bind UnlockMissionUseCase::class
     factoryOf(::ValidateMissionUseCaseImpl) bind ValidateMissionUseCase::class

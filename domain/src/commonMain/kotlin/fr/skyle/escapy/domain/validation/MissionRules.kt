@@ -31,26 +31,35 @@ object MissionRules {
     fun isValidKeyword(keyword: String): Boolean =
         keyword.trim().length in 1..KEYWORD_MAX_LENGTH && keyword.any { character -> character.isLetterOrDigit() }
 
+    /** The answers [draft] sends: none for a QR mission, which its scan solves. */
+    fun answersOf(draft: MissionDraft): List<String> =
+        if (draft.type == MissionType.QR) emptyList() else cleanAnswers(draft.answers)
+
     /** The answers as sent: trimmed, without the empty ones nor the same one twice. */
     fun cleanAnswers(answers: List<String>): List<String> =
         answers.map { answer -> answer.trim() }.filter { answer -> answer.isNotEmpty() }.distinct()
 
     /**
-     * Whether the server would take [draft]: a title, 1 to 10 answers, codes of one length, and 1 to
-     * 10 keywords for a chat trigger. The keywords are cleaned as the answers are.
+     * Whether the server would take [draft]: a title, 1 to 10 answers (none for a QR mission), codes
+     * of one length, and 1 to 10 keywords for a chat trigger. The keywords are cleaned as the answers
+     * are. A type or a trigger of a newer version is never sent.
      */
     fun isValid(draft: MissionDraft): Boolean {
-        val answers = cleanAnswers(draft.answers)
         if (!isValidTitle(draft.title) || draft.statement.trim().length > STATEMENT_MAX_LENGTH) return false
         val trigger = draft.trigger
+        if (trigger == MissionTrigger.Unknown) return false
         if (trigger is MissionTrigger.ChatKeyword) {
             val keywords = cleanAnswers(trigger.keywords)
             if (keywords.isEmpty() || keywords.size > KEYWORDS_MAX || !keywords.all(::isValidKeyword)) return false
         }
+        if (draft.type == MissionType.QR) return true
+        val answers = cleanAnswers(draft.answers)
         if (answers.isEmpty() || answers.size > ANSWERS_MAX) return false
         return when (draft.type) {
             MissionType.CODE -> answers.all(::isValidCode) && answers.map { answer -> answer.length }.distinct().size == 1
             MissionType.TEXT -> answers.all(::isValidTextAnswer)
+            MissionType.QR -> true
+            MissionType.UNKNOWN -> false
         }
     }
 }

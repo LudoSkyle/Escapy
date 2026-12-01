@@ -29,6 +29,9 @@ internal data class MasterMissionDocument(
     val state: String = "",
     val createdAt: Timestamp? = null,
     val solvedBy: SolverDocument? = null,
+    // The QR code that solves a QR mission, and the one that unlocks a mission its scan triggers
+    val solveQrToken: String? = null,
+    val unlockQrToken: String? = null,
 )
 
 /** Who solved a mission: a player, or the game master in their place. */

@@ -4,17 +4,19 @@ import fr.skyle.escapy.data.exception.AccessDeniedException
 import fr.skyle.escapy.data.model.StoredSession
 import fr.skyle.escapy.domain.fake.FakeScenarioRepository
 import fr.skyle.escapy.domain.fake.FakeSessionRepository
+import fr.skyle.escapy.domain.fake.storedMission
 import fr.skyle.escapy.domain.fake.storedScenario
 import fr.skyle.escapy.domain.model.MissionTrigger
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
+import fr.skyle.escapy.domain.model.MissionType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 class WatchScenariosUseCaseImplTest {
 
@@ -42,6 +44,23 @@ class WatchScenariosUseCaseImplTest {
         assertEquals(expected = listOf("watchScenarios:owner"), actual = scenarioRepository.calls)
         assertEquals(expected = listOf("kept"), actual = scenarios.map { scenario -> scenario.id })
         assertEquals(expected = MissionTrigger.OnStart, actual = scenarios.single().missions.single().trigger)
+    }
+
+    @Test
+    fun `a QR mission of a scenario shows its codes to the owner`() = runTest {
+        // Given
+        val poster = storedMission(id = "poster", state = "LOCKED", triggerType = "QR_SCAN")
+            .copy(type = "QR", solveQrToken = "ABCDEFGH23456789", unlockQrToken = "BCDEFGH234567892")
+        scenarioRepository.scenario = flowOf(storedScenario(id = "manor", expiresAtMs = NOW_MS + 1).copy(missions = listOf(poster)))
+
+        // When
+        val scenario = WatchScenarioUseCaseImpl(sessionRepository, scenarioRepository, clock)(scenarioId = "manor").toList().single()
+
+        // Then
+        val mission = scenario!!.missions.single()
+        assertEquals(expected = MissionType.QR, actual = mission.type)
+        assertEquals(expected = "ESCAPY-MISSION:ABCDEFGH23456789", actual = mission.solveQrCode)
+        assertEquals(expected = "ESCAPY-MISSION:BCDEFGH234567892", actual = mission.unlockQrCode)
     }
 
     @Test

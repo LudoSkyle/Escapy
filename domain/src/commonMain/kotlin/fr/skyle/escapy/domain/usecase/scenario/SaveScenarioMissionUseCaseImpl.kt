@@ -24,7 +24,7 @@ internal class SaveScenarioMissionUseCaseImpl(
                 title = draft.title.trim(),
                 statement = draft.statement.trim(),
                 type = draft.type.name,
-                answers = MissionRules.cleanAnswers(draft.answers),
+                answers = MissionRules.answersOf(draft),
                 triggerType = draft.triggerType,
                 triggerMissionId = draft.triggerMissionId,
                 triggerKeywords = draft.triggerKeywords,

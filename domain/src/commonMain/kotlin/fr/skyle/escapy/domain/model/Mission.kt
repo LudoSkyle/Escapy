@@ -19,6 +19,11 @@ data class Mission(
     val answers: List<String>,
     // For the game master only: null for a player
     val trigger: MissionTrigger?,
+    // For the game master only, null for a player: what the QR code that solves a QR mission holds
+    val solveQrCode: String? = null,
+    // For the game master only, null for a player: what the QR code that unlocks it holds, for a
+    // mission its scan triggers
+    val unlockQrCode: String? = null,
 )
 
 enum class MissionType {
@@ -27,6 +32,12 @@ enum class MissionType {
 
     // A word or a sentence, compared without case, accents nor extra spaces
     TEXT,
+
+    // The scan of its QR code, printed and hidden by the game master: nothing to write
+    QR,
+
+    // A type of a newer version of the app: shown, never answered nor changed here
+    UNKNOWN,
 }
 
 enum class MissionState {
@@ -55,6 +66,28 @@ sealed interface MissionTrigger {
 
     // When a player writes one of [keywords] in the chat, while the game runs
     data class ChatKeyword(val keywords: List<String>) : MissionTrigger
+
+    // When a member scans the QR code that unlocks it, while the game runs
+    data object QrScan : MissionTrigger
+
+    // A trigger of a newer version of the app: shown, never changed here
+    data object Unknown : MissionTrigger
+}
+
+/** What the scan of the QR code of a mission did, and to which mission. */
+data class QrScan(
+    val result: QrScanResult,
+    val missionId: String,
+    val missionTitle: String,
+)
+
+enum class QrScanResult {
+    SOLVED,
+    UNLOCKED,
+
+    // Scanned before: nothing more happened
+    ALREADY_SOLVED,
+    ALREADY_UNLOCKED,
 }
 
 /** A mission as the game master writes it: [missionId] is null for a new one. */

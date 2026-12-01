@@ -4,6 +4,8 @@ import fr.skyle.escapy.data.exception.AuthFailure
 import fr.skyle.escapy.data.exception.AuthFailureException
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.FunctionFailureException
+import fr.skyle.escapy.data.exception.NetworkUnavailableException as DataNetworkUnavailableException
+import fr.skyle.escapy.data.exception.StorageFailureException
 import fr.skyle.escapy.domain.exception.AccountExistsWithPasswordException
 import fr.skyle.escapy.domain.exception.AccountUnavailableException
 import fr.skyle.escapy.domain.exception.EmailAlreadyInUseException
@@ -15,34 +17,33 @@ import fr.skyle.escapy.domain.exception.GameNotJoinableException
 import fr.skyle.escapy.domain.exception.GameNotStartedException
 import fr.skyle.escapy.domain.exception.GamePausedException
 import fr.skyle.escapy.domain.exception.GoogleAccountAlreadyInUseException
+import fr.skyle.escapy.domain.exception.HintImageFailedException
+import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.InvalidAddedTimeException
 import fr.skyle.escapy.domain.exception.InvalidCredentialsException
 import fr.skyle.escapy.domain.exception.InvalidEmailException
 import fr.skyle.escapy.domain.exception.InvalidGameTitleException
+import fr.skyle.escapy.domain.exception.InvalidHintException
 import fr.skyle.escapy.domain.exception.InvalidJoinCodeException
 import fr.skyle.escapy.domain.exception.InvalidMissionException
+import fr.skyle.escapy.domain.exception.InvalidScenarioException
 import fr.skyle.escapy.domain.exception.InvalidUsernameException
 import fr.skyle.escapy.domain.exception.MissionNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.NotGameMasterException
+import fr.skyle.escapy.domain.exception.QrCodeUnknownException
 import fr.skyle.escapy.domain.exception.RecentSignInRequiredException
-import fr.skyle.escapy.domain.exception.TooManyAnswersException
-import fr.skyle.escapy.domain.exception.TooManyHintsException
-import fr.skyle.escapy.domain.exception.HintImageFailedException
-import fr.skyle.escapy.domain.exception.HintNotFoundException
-import fr.skyle.escapy.domain.exception.InvalidScenarioException
 import fr.skyle.escapy.domain.exception.ScenarioNotFoundException
-import fr.skyle.escapy.domain.exception.TooManyScenariosException
-import fr.skyle.escapy.data.exception.StorageFailureException
-import fr.skyle.escapy.domain.exception.InvalidHintException
+import fr.skyle.escapy.domain.exception.TooManyAnswersException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
+import fr.skyle.escapy.domain.exception.TooManyHintsException
 import fr.skyle.escapy.domain.exception.TooManyMissionsException
+import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.domain.exception.WeakPasswordException
 import fr.skyle.escapy.domain.exception.WrongGoogleAccountException
 import fr.skyle.escapy.domain.validation.PasswordRule
 import kotlinx.coroutines.CancellationException
-import fr.skyle.escapy.data.exception.NetworkUnavailableException as DataNetworkUnavailableException
 
 /** The exception of the domain for an exception of data; any other is left as is. */
 internal fun Throwable.toDomainException(): Throwable =
@@ -85,6 +86,7 @@ internal fun Throwable.toDomainException(): Throwable =
             "MISSION_NOT_FOUND" -> MissionNotFoundException(cause = this)
             "TOO_MANY_MISSIONS" -> TooManyMissionsException(cause = this)
             "TOO_MANY_ANSWERS" -> TooManyAnswersException(cause = this)
+            "QR_CODE_UNKNOWN" -> QrCodeUnknownException(cause = this)
             "HINT_INVALID" -> InvalidHintException(cause = this)
             "TOO_MANY_HINTS" -> TooManyHintsException(cause = this)
             // The image did not reach Storage before the hint was sent

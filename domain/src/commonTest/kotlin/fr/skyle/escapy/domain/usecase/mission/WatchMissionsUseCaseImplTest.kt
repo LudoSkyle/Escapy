@@ -8,14 +8,14 @@ import fr.skyle.escapy.domain.fake.storedMission
 import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 class WatchMissionsUseCaseImplTest {
 
@@ -64,6 +64,31 @@ class WatchMissionsUseCaseImplTest {
             actual = missions.map { mission -> mission.trigger },
         )
         assertEquals(expected = listOf("0427"), actual = missions.first().answers)
+    }
+
+    @Test
+    fun `the game master reads the QR codes of a mission and a type or trigger of a newer version as unknown`() = runTest {
+        // Given
+        missionRepository.masterMissions = flowOf(
+            listOf(
+                storedMission(id = "poster", state = "LOCKED", triggerType = "QR_SCAN")
+                    .copy(type = "QR", solveQrToken = "ABCDEFGH23456789", unlockQrToken = "BCDEFGH234567892"),
+                storedMission(id = "later", state = "LOCKED", triggerType = "SOMETHING_NEW").copy(type = "PHOTO"),
+            ),
+        )
+
+        // When
+        val missions = watchMissionsUseCase(gameId = "game", isMaster = true).toList().single()
+
+        // Then
+        val poster = missions.first()
+        assertEquals(expected = MissionType.QR, actual = poster.type)
+        assertEquals(expected = MissionTrigger.QrScan, actual = poster.trigger)
+        assertEquals(expected = "ESCAPY-MISSION:ABCDEFGH23456789", actual = poster.solveQrCode)
+        assertEquals(expected = "ESCAPY-MISSION:BCDEFGH234567892", actual = poster.unlockQrCode)
+        assertEquals(expected = MissionType.UNKNOWN, actual = missions.last().type)
+        assertEquals(expected = MissionTrigger.Unknown, actual = missions.last().trigger)
+        assertNull(missions.last().solveQrCode)
     }
 
     @Test

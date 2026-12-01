@@ -54,6 +54,9 @@ class TooManyMissionsException(cause: Throwable? = null) : Exception("Too many m
 /** Too many answers were sent to this mission this minute, by all the players together. */
 class TooManyAnswersException(cause: Throwable? = null) : Exception("Too many answers", cause)
 
+/** No mission the players of this game see has this QR code, or what was scanned is no code of a mission. */
+class QrCodeUnknownException(cause: Throwable? = null) : Exception("QR code unknown", cause)
+
 /** The hint written breaks a rule of HintRules. */
 class InvalidHintException(cause: Throwable? = null) : Exception("Invalid hint", cause)
 

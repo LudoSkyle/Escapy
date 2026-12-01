@@ -16,4 +16,8 @@ data class StoredMission(
     val triggerType: String?,
     val triggerMissionId: String?,
     val triggerKeywords: List<String>,
+    // For the game master only, null for a player: the token of the QR code that solves a QR mission,
+    // and of the one that unlocks a mission its scan triggers
+    val solveQrToken: String? = null,
+    val unlockQrToken: String? = null,
 )
