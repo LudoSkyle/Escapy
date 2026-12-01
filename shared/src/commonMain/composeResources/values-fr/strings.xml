@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">Retour au profil</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_cancel_game">Annuler la partie</string>
+    <string name="action_cancel_hint_trigger">Annuler l’envoi automatique</string>
     <string name="action_change_hint_trigger">Modifier l’envoi</string>
     <string name="action_create">Créer la partie</string>
     <string name="action_create_game">Créer une partie</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">Terminer la partie</string>
     <string name="action_join">Rejoindre</string>
     <string name="action_keep_game">La garder</string>
+    <string name="action_keep_hint_trigger">Le garder</string>
     <string name="action_keep_mission">La garder</string>
     <string name="action_keep_playing">Continuer</string>
     <string name="action_keep_scenario">Le garder</string>
@@ -75,6 +77,8 @@
     <string name="avatar_label">Avatar %1$d</string>
     <string name="cancel_game_dialog_message">La partie est supprimée pour tout le monde, et son code ne fonctionnera plus.</string>
     <string name="cancel_game_dialog_title">Annuler la partie ?</string>
+    <string name="cancel_hint_trigger_dialog_message">L’indice ne partira plus tout seul. Vous pourrez toujours l’envoyer vous-même.</string>
+    <string name="cancel_hint_trigger_dialog_title">Annuler l’envoi automatique ?</string>
     <string name="change_email_action">Envoyer le lien</string>
     <string name="change_email_sent">Un lien a été envoyé à %1$s. L’e-mail de votre compte change dès que vous l’ouvrez.</string>
     <string name="change_email_title">Changer d’e-mail</string>
@@ -256,17 +260,22 @@
     <string name="hint_trigger_after_play_help">Les pauses ne comptent pas.</string>
     <string name="hint_trigger_before_end">Avant la fin</string>
     <string name="hint_trigger_before_end_help">Le temps ajouté le repousse.</string>
+    <string name="hint_trigger_condition">Sauf si une mission est résolue d’ici là</string>
+    <string name="hint_trigger_condition_none">Sans condition</string>
     <string name="hint_trigger_delay_end">Temps avant la fin</string>
     <string name="hint_trigger_delay_play">Temps de jeu</string>
     <string name="hint_trigger_label_after_mission">Part tout seul une fois « %1$s » résolue</string>
     <string name="hint_trigger_label_after_mission_gone">Part tout seul une fois sa mission résolue</string>
     <string name="hint_trigger_label_after_play">Part tout seul après %1$s de jeu</string>
     <string name="hint_trigger_label_before_end">Part tout seul %1$s avant la fin</string>
+    <string name="hint_trigger_label_cancelled">Envoi automatique annulé</string>
+    <string name="hint_trigger_label_held_back">Ne partira pas seul : « %1$s » est résolue</string>
     <string name="hint_trigger_label_manual">Envoyé par vous seulement</string>
     <string name="hint_trigger_label_unknown">Part tout seul, réglé dans une version plus récente de l’app</string>
     <string name="hint_trigger_manual">Jamais : vous l’envoyez</string>
     <string name="hint_trigger_message">L’indice part tout seul vers les joueurs pendant la partie, comme si vous l’envoyiez. Vous pouvez toujours l’envoyer avant.</string>
     <string name="hint_trigger_title">Envoi automatique</string>
+    <string name="hint_trigger_unless">Sauf si « %1$s » est résolue</string>
     <string name="hints_empty_master">Aucun indice envoyé pour l’instant.</string>
     <string name="hints_empty_player">Aucun indice pour l’instant : le maître du jeu les envoie pendant la partie.</string>
     <string name="hints_title">Indices</string>

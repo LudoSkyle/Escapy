@@ -25,10 +25,13 @@ import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add_prepared_hint
+import fr.skyle.escapy.resources.action_cancel_hint_trigger
 import fr.skyle.escapy.resources.action_change_hint_trigger
 import fr.skyle.escapy.resources.action_remove_hint
 import fr.skyle.escapy.resources.action_send_prepared_hint
 import fr.skyle.escapy.resources.ic_close
+import fr.skyle.escapy.resources.hint_trigger_label_cancelled
+import fr.skyle.escapy.resources.hint_trigger_label_held_back
 import fr.skyle.escapy.resources.ic_edit
 import fr.skyle.escapy.resources.prepared_hint_sent
 import fr.skyle.escapy.resources.prepared_hints_empty
@@ -39,7 +42,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The hints prepared ahead, in their order, each with what sends it: in a scenario, its owner adds and
  * removes them and changes what sends them ([onAddClicked], [onRemoveClicked], [onTriggerClicked]); in
- * a game, its game master sends each in one gesture ([onSendClicked]), or sees when it goes on its own.
+ * a game, its game master sends each in one gesture ([onSendClicked]), sees when it goes on its own,
+ * and may cancel that ([onCancelTriggerClicked]).
  */
 @Composable
 fun PreparedHintsSection(
@@ -54,7 +58,10 @@ fun PreparedHintsSection(
     modifier: Modifier = Modifier,
     // The titles of the missions, by id, for a hint a mission sends
     missionTitles: Map<String, String> = emptyMap(),
+    // In a game: the missions solved, which hold back the hints of their condition
+    solvedMissionIds: Set<String> = emptySet(),
     onAddClicked: (() -> Unit)? = null,
+    onCancelTriggerClicked: ((hintId: String) -> Unit)? = null,
     onTriggerClicked: ((hintId: String) -> Unit)? = null,
     onRemoveClicked: ((hintId: String) -> Unit)? = null,
     onSendClicked: ((hintId: String) -> Unit)? = null,
@@ -87,11 +94,13 @@ fun PreparedHintsSection(
                         isImageFailed = hint.id in failedHintImageIds,
                         isActing = actingHintId == hint.id,
                         missionTitles = missionTitles,
+                        solvedMissionIds = solvedMissionIds,
                         onImageClicked = { onImageClicked(hint.id) },
                         onImageRetried = { onImageRetried(hint.id) },
                         onRemoveClicked = onRemoveClicked?.let { remove -> { remove(hint.id) } },
                         onSendClicked = onSendClicked?.let { send -> { send(hint.id) } },
                         onTriggerClicked = onTriggerClicked?.let { change -> { change(hint.id) } },
+                        onCancelTriggerClicked = onCancelTriggerClicked?.let { cancel -> { cancel(hint.id) } },
                     )
                 }
             }
@@ -118,11 +127,13 @@ private fun PreparedHintCard(
     isImageFailed: Boolean,
     isActing: Boolean,
     missionTitles: Map<String, String>,
+    solvedMissionIds: Set<String>,
     onImageClicked: () -> Unit,
     onImageRetried: () -> Unit,
     onRemoveClicked: (() -> Unit)?,
     onSendClicked: (() -> Unit)?,
     onTriggerClicked: (() -> Unit)?,
+    onCancelTriggerClicked: (() -> Unit)?,
 ) {
     ESCard(
         modifier = Modifier.fillMaxWidth(),
@@ -164,12 +175,7 @@ private fun PreparedHintCard(
                 Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ESText(
-                        modifier = Modifier.weight(1f),
-                        text = hintTriggerText(trigger = hint.trigger, missionTitles = missionTitles),
-                        style = ESTheme.typography.bodySmall,
-                        color = ESTheme.colors.textSecondary,
-                    )
+                    TriggerLines(modifier = Modifier.weight(1f), trigger = hint.trigger, missionTitles = missionTitles)
                     // An icon, named for the screen readers: the line stays for the label at any font size
                     ESIconButton(
                         icon = painterResource(Res.drawable.ic_edit),
@@ -180,13 +186,8 @@ private fun PreparedHintCard(
                     )
                 }
             } else if (hint.trigger != null && !hint.isSent) {
-                // In a game: when it goes, unless sent before
-                ESText(
-                    modifier = Modifier.padding(top = ESTheme.spacing.xs),
-                    text = hintTriggerText(trigger = hint.trigger, missionTitles = missionTitles),
-                    style = ESTheme.typography.bodySmall,
-                    color = ESTheme.colors.textSecondary,
-                )
+                // In a game: when it goes, unless sent before, cancelled or held back
+                GameTrigger(hint = hint, missionTitles = missionTitles, solvedMissionIds = solvedMissionIds, onCancelClicked = onCancelTriggerClicked)
             }
             if (onSendClicked != null) {
                 Spacer(modifier = Modifier.height(ESTheme.spacing.s))
@@ -213,6 +214,66 @@ private fun PreparedHintCard(
     }
 }
 
+/** What sends a hint, and its condition under it, if any. */
+@Composable
+private fun TriggerLines(trigger: HintTrigger?, missionTitles: Map<String, String>, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        ESText(
+            text = hintTriggerText(trigger = trigger, missionTitles = missionTitles),
+            style = ESTheme.typography.bodySmall,
+            color = ESTheme.colors.textSecondary,
+        )
+        hintConditionText(trigger = trigger, missionTitles = missionTitles)?.let { condition ->
+            ESText(
+                text = condition,
+                style = ESTheme.typography.bodySmall,
+                color = ESTheme.colors.textSecondary,
+            )
+        }
+    }
+}
+
+/**
+ * What becomes of a hint of a game not sent yet: cancelled, held back by its mission solved, or going
+ * on its own, which its game master may cancel ([onCancelClicked]).
+ */
+@Composable
+private fun GameTrigger(
+    hint: PreparedHint,
+    missionTitles: Map<String, String>,
+    solvedMissionIds: Set<String>,
+    onCancelClicked: (() -> Unit)?,
+) {
+    val heldBackBy = (hint.trigger as? HintTrigger.Timed)?.unlessMissionId?.takeIf { missionId -> missionId in solvedMissionIds }
+    when {
+        hint.isTriggerCancelled -> ESText(
+            modifier = Modifier.padding(top = ESTheme.spacing.xs),
+            text = stringResource(Res.string.hint_trigger_label_cancelled),
+            style = ESTheme.typography.bodySmall,
+            color = ESTheme.colors.textSecondary,
+        )
+
+        heldBackBy != null -> ESText(
+            modifier = Modifier.padding(top = ESTheme.spacing.xs),
+            text = stringResource(Res.string.hint_trigger_label_held_back, missionTitles[heldBackBy].orEmpty()),
+            style = ESTheme.typography.bodySmall,
+            color = ESTheme.colors.textSecondary,
+        )
+
+        else -> Column {
+            TriggerLines(modifier = Modifier.padding(top = ESTheme.spacing.xs), trigger = hint.trigger, missionTitles = missionTitles)
+            if (onCancelClicked != null && hint.trigger != HintTrigger.Unknown) {
+                ESButton(
+                    text = stringResource(Res.string.action_cancel_hint_trigger),
+                    onClick = onCancelClicked,
+                    style = ESButtonDefaults.Style.TEXT,
+                    size = ESButtonDefaults.Size.MEDIUM,
+                )
+            }
+        }
+    }
+}
+
 @Preview
 @Composable
 private fun PreviewPreparedHintsSectionInAGame() {
@@ -225,7 +286,7 @@ private fun PreviewPreparedHintsSectionInAGame() {
                     text = "L'horloge retarde de dix minutes.",
                     imagePath = null,
                     isSent = false,
-                    trigger = HintTrigger.BeforeEnd(minutes = 10),
+                    trigger = HintTrigger.BeforeEnd(minutes = 10, unlessMissionId = "safe"),
                 ),
             ),
             hintImages = emptyMap(),

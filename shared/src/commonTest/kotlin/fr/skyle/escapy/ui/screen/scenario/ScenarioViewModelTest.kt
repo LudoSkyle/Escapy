@@ -178,6 +178,44 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a condition stays from one trigger of time to the other and is saved`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor", hints = listOf(preparedHint(id = "carpet"))))
+        viewModel.onHintTriggerClicked(hintId = "carpet")
+
+        // When
+        viewModel.onTriggerAfterPlayChosen()
+        viewModel.onTriggerConditionChosen(missionId = "safe")
+        viewModel.onTriggerBeforeEndChosen()
+        val switched = viewModel.uiState.value.triggerEditor?.trigger
+        viewModel.onTriggerMinutesIncreased()
+        viewModel.onTriggerConfirmed()
+
+        // Then
+        assertEquals(expected = HintTrigger.BeforeEnd(minutes = 10, unlessMissionId = "safe"), actual = switched)
+        assertEquals(
+            expected = listOf("manor:carpet:${HintTrigger.BeforeEnd(minutes = 15, unlessMissionId = "safe")}"),
+            actual = saveScenarioHintTriggerUseCase.calls,
+        )
+    }
+
+    @Test
+    fun `a condition on a mission not in the scenario cannot be saved`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor", hints = listOf(preparedHint(id = "carpet"))))
+        viewModel.onHintTriggerClicked(hintId = "carpet")
+
+        // When
+        viewModel.onTriggerAfterPlayChosen()
+        viewModel.onTriggerConditionChosen(missionId = "gone")
+
+        // Then
+        assertFalse(viewModel.uiState.value.canSaveTrigger)
+    }
+
+    @Test
     fun `a trigger of a mission not in the scenario cannot be saved`() = runTest {
         // Given
         val viewModel = viewModel(scenarioId = "manor")

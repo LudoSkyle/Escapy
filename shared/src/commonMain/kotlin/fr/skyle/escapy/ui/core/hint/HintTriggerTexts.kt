@@ -9,6 +9,7 @@ import fr.skyle.escapy.resources.hint_trigger_label_after_play
 import fr.skyle.escapy.resources.hint_trigger_label_before_end
 import fr.skyle.escapy.resources.hint_trigger_label_manual
 import fr.skyle.escapy.resources.hint_trigger_label_unknown
+import fr.skyle.escapy.resources.hint_trigger_unless
 import fr.skyle.escapy.ui.core.game.durationText
 import org.jetbrains.compose.resources.stringResource
 
@@ -27,3 +28,14 @@ fun hintTriggerText(trigger: HintTrigger?, missionTitles: Map<String, String>): 
             ?: stringResource(Res.string.hint_trigger_label_after_mission_gone)
         HintTrigger.Unknown -> stringResource(Res.string.hint_trigger_label_unknown)
     }
+
+/**
+ * The condition of a trigger of time, in a line: the mission that holds it back once solved, among
+ * [missionTitles]; none without condition, or once its mission is gone, when it holds nothing back.
+ */
+@Composable
+fun hintConditionText(trigger: HintTrigger?, missionTitles: Map<String, String>): String? {
+    val missionId = (trigger as? HintTrigger.Timed)?.unlessMissionId ?: return null
+    val title = missionTitles[missionId] ?: return null
+    return stringResource(Res.string.hint_trigger_unless, title)
+}

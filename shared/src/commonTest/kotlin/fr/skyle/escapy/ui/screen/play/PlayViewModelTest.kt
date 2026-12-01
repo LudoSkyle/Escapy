@@ -3,6 +3,7 @@ package fr.skyle.escapy.ui.screen.play
 import androidx.lifecycle.viewModelScope
 import fr.skyle.escapy.domain.exception.GameFinishedException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
+import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
@@ -24,6 +25,7 @@ import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
 import fr.skyle.escapy.fake.FakeDeleteHintUseCase
 import fr.skyle.escapy.fake.FakeGameAlert
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
+import fr.skyle.escapy.fake.FakeCancelHintTriggerUseCase
 import fr.skyle.escapy.fake.FakeSendDueHintsUseCase
 import fr.skyle.escapy.fake.FakeSendPreparedHintUseCase
 import fr.skyle.escapy.fake.FakeWatchPreparedHintsUseCase
@@ -86,6 +88,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val watchPreparedHintsUseCase = FakeWatchPreparedHintsUseCase()
     private val sendPreparedHintUseCase = FakeSendPreparedHintUseCase()
     private val sendDueHintsUseCase = FakeSendDueHintsUseCase()
+    private val cancelHintTriggerUseCase = FakeCancelHintTriggerUseCase()
 
     // The device clock moves with the virtual time of the test, as delay() does
     private val clock = object : Clock {
@@ -123,6 +126,7 @@ class PlayViewModelTest : MainDispatcherTest() {
             watchPreparedHintsUseCase = watchPreparedHintsUseCase,
             sendPreparedHintUseCase = sendPreparedHintUseCase,
             sendDueHintsUseCase = sendDueHintsUseCase,
+            cancelHintTriggerUseCase = cancelHintTriggerUseCase,
             gameAlert = gameAlert,
             clock = clock,
         ).also { viewModel -> viewModels += viewModel }
@@ -603,6 +607,42 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertEquals(expected = 1, actual = callsAtItsTime)
         assertEquals(expected = 1, actual = callsSoonAfter)
         assertEquals(expected = 3, actual = sendDueHintsUseCase.calls.size)
+    }
+
+    @Test
+    fun `a hint cancelled or held back by its mission solved is asked for by nobody`() = playTest {
+        // Given: both past their time
+        val viewModel = viewModel()
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        watchGameUseCase.states.emit(running(endsIn = 4.minutes))
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "safe", state = MissionState.SOLVED)))
+        watchPreparedHintsUseCase.preparedHints.emit(
+            listOf(
+                preparedHint(id = "clock", trigger = HintTrigger.BeforeEnd(minutes = 5), isTriggerCancelled = true),
+                preparedHint(id = "carpet", trigger = HintTrigger.BeforeEnd(minutes = 5, unlessMissionId = "safe")),
+            ),
+        )
+
+        // When
+        advanceTimeBy(5_000)
+
+        // Then
+        assertTrue(sendDueHintsUseCase.calls.isEmpty())
+        assertEquals(expected = setOf("safe"), actual = viewModel.uiState.value.solvedMissionIds)
+    }
+
+    @Test
+    fun `the game master cancels the sending on its own of a hint`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes))
+
+        // When
+        viewModel.onHintTriggerCancelConfirmed(hintId = "clock")
+
+        // Then
+        assertEquals(expected = listOf("clock"), actual = cancelHintTriggerUseCase.calls)
+        assertEquals(expected = PlayEvent.ActionFinished, actual = viewModel.event.first())
     }
 
     @Test

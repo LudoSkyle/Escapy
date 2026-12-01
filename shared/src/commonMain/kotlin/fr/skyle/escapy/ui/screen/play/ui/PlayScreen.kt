@@ -65,6 +65,11 @@ import fr.skyle.escapy.domain.model.GameTimer
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.validation.HintRules
+import fr.skyle.escapy.resources.cancel_hint_trigger_dialog_message
+import fr.skyle.escapy.resources.cancel_hint_trigger_dialog_title
+import fr.skyle.escapy.resources.action_cancel_hint_trigger
+import fr.skyle.escapy.resources.action_keep_hint_trigger
+import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add
 import fr.skyle.escapy.resources.action_add_time
@@ -166,6 +171,8 @@ fun PlayScreen(
     hintDraft: String?,
     // The hint the removal dialog is about, or null when it is closed
     hintToDelete: Hint?,
+    // The prepared hint whose sending on its own the cancel dialog is about, or null when it is closed
+    hintToCancelTrigger: PreparedHint?,
     // Whether the device has a camera for the image of a hint, and why the last image did not come
     canTakePhoto: Boolean,
     hintImageError: String?,
@@ -208,6 +215,9 @@ fun PlayScreen(
     onHintImageRetried: (hintId: String) -> Unit,
     onHintImageDismissed: () -> Unit,
     onPreparedHintSendClicked: (hintId: String) -> Unit,
+    onCancelHintTriggerClicked: (hintId: String) -> Unit,
+    onCancelHintTriggerDismissed: () -> Unit,
+    onCancelHintTriggerConfirmed: () -> Unit,
     onPauseClicked: () -> Unit,
     onResumeClicked: () -> Unit,
     onAddTimeClicked: () -> Unit,
@@ -324,6 +334,7 @@ fun PlayScreen(
                                 onValidateClicked = onValidateClicked,
                                 onSendHintClicked = onSendHintClicked,
                                 onPreparedHintSendClicked = onPreparedHintSendClicked,
+                                onCancelHintTriggerClicked = onCancelHintTriggerClicked,
                                 onDeleteHintClicked = onDeleteHintClicked,
                                 onHintImageClicked = onHintImageClicked,
                                 onHintImageRetried = onHintImageRetried,
@@ -434,6 +445,19 @@ fun PlayScreen(
         )
     }
 
+    if (hintToCancelTrigger != null) {
+        ESDialog(
+            title = stringResource(Res.string.cancel_hint_trigger_dialog_title),
+            message = stringResource(Res.string.cancel_hint_trigger_dialog_message),
+            confirmText = stringResource(Res.string.action_cancel_hint_trigger),
+            onConfirm = onCancelHintTriggerConfirmed,
+            dismissText = stringResource(Res.string.action_keep_hint_trigger),
+            onDismiss = onCancelHintTriggerDismissed,
+            style = ESDialogDefaults.Style.STANDARD,
+            isConfirmLoading = uiState.action == PlayAction.CANCEL_HINT_TRIGGER,
+        )
+    }
+
     PlayDialogs(
         uiState = uiState,
         playerToKick = playerToKick,
@@ -487,6 +511,7 @@ private fun PlayContent(
     onValidateClicked: (missionId: String) -> Unit,
     onSendHintClicked: () -> Unit,
     onPreparedHintSendClicked: (hintId: String) -> Unit,
+    onCancelHintTriggerClicked: (hintId: String) -> Unit,
     onDeleteHintClicked: (hintId: String) -> Unit,
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
@@ -542,7 +567,7 @@ private fun PlayContent(
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
-        // A game made from a scenario: its hints prepared, sent in one gesture
+        // A game made from a scenario: its hints prepared, sent in one gesture or on their own
         if (!uiState.preparedHints.isNullOrEmpty()) {
             PreparedHintsSection(
                 hints = uiState.preparedHints,
@@ -552,7 +577,9 @@ private fun PlayContent(
                 onImageClicked = onHintImageClicked,
                 onImageRetried = onHintImageRetried,
                 missionTitles = uiState.missions.orEmpty().associate { mission -> mission.id to mission.title },
+                solvedMissionIds = uiState.solvedMissionIds,
                 onSendClicked = onPreparedHintSendClicked,
+                onCancelTriggerClicked = onCancelHintTriggerClicked,
             )
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -1154,6 +1181,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             onScanClicked = {},
             hintDraft = null,
             hintToDelete = null,
+            hintToCancelTrigger = null,
             onSendHintClicked = {},
             onHintDraftChanged = {},
             onSendHintDismissed = {},
@@ -1174,6 +1202,9 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             onHintImageRetried = {},
             onHintImageDismissed = {},
             onPreparedHintSendClicked = {},
+            onCancelHintTriggerClicked = {},
+            onCancelHintTriggerDismissed = {},
+            onCancelHintTriggerConfirmed = {},
             onAnswerChanged = { _, _ -> },
             onAnswerSubmitted = { _, _ -> },
             onAddMissionClicked = {},

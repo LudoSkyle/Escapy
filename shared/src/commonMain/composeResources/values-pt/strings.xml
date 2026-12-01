@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">Voltar ao perfil</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_cancel_game">Cancelar a partida</string>
+    <string name="action_cancel_hint_trigger">Cancelar o envio automático</string>
     <string name="action_change_hint_trigger">Mudar o envio</string>
     <string name="action_create">Criar a partida</string>
     <string name="action_create_game">Criar uma partida</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">Encerrar a partida</string>
     <string name="action_join">Entrar</string>
     <string name="action_keep_game">Manter</string>
+    <string name="action_keep_hint_trigger">Manter</string>
     <string name="action_keep_mission">Manter</string>
     <string name="action_keep_playing">Continuar jogando</string>
     <string name="action_keep_scenario">Manter</string>
@@ -75,6 +77,8 @@
     <string name="avatar_label">Avatar %1$d</string>
     <string name="cancel_game_dialog_message">A partida é excluída para todos, e o código dela deixa de funcionar.</string>
     <string name="cancel_game_dialog_title">Cancelar a partida?</string>
+    <string name="cancel_hint_trigger_dialog_message">A dica não será mais enviada sozinha. Você ainda pode enviá-la.</string>
+    <string name="cancel_hint_trigger_dialog_title">Cancelar o envio automático?</string>
     <string name="change_email_action">Enviar o link</string>
     <string name="change_email_sent">Um link foi enviado para %1$s. O e-mail da sua conta muda assim que você abri-lo.</string>
     <string name="change_email_title">Alterar o e-mail</string>
@@ -256,17 +260,22 @@
     <string name="hint_trigger_after_play_help">As pausas não contam.</string>
     <string name="hint_trigger_before_end">Antes do fim</string>
     <string name="hint_trigger_before_end_help">O tempo adicionado a adia.</string>
+    <string name="hint_trigger_condition">A menos que uma missão esteja resolvida até lá</string>
+    <string name="hint_trigger_condition_none">Sem condição</string>
     <string name="hint_trigger_delay_end">Tempo antes do fim</string>
     <string name="hint_trigger_delay_play">Tempo de jogo</string>
     <string name="hint_trigger_label_after_mission">É enviada sozinha quando “%1$s” é resolvida</string>
     <string name="hint_trigger_label_after_mission_gone">É enviada sozinha quando a missão dela é resolvida</string>
     <string name="hint_trigger_label_after_play">É enviada sozinha após %1$s de jogo</string>
     <string name="hint_trigger_label_before_end">É enviada sozinha %1$s antes do fim</string>
+    <string name="hint_trigger_label_cancelled">Envio automático cancelado</string>
+    <string name="hint_trigger_label_held_back">Não será enviada sozinha: “%1$s” está resolvida</string>
     <string name="hint_trigger_label_manual">Só você a envia</string>
     <string name="hint_trigger_label_unknown">É enviada sozinha, conforme uma versão mais recente do app</string>
     <string name="hint_trigger_manual">Nunca: você a envia</string>
     <string name="hint_trigger_message">A dica chega sozinha aos jogadores durante a partida, como se você a enviasse. Você ainda pode enviá-la antes.</string>
     <string name="hint_trigger_title">Envio automático</string>
+    <string name="hint_trigger_unless">A menos que “%1$s” esteja resolvida</string>
     <string name="hints_empty_master">Nenhuma dica enviada ainda.</string>
     <string name="hints_empty_player">Nenhuma dica ainda: o mestre do jogo as envia durante a partida.</string>
     <string name="hints_title">Dicas</string>

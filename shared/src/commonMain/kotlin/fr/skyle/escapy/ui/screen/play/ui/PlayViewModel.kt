@@ -10,6 +10,7 @@ import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.model.JournalEntry
 import fr.skyle.escapy.domain.model.Mission
+import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
@@ -22,6 +23,7 @@ import fr.skyle.escapy.domain.usecase.game.LeaveGameUseCase
 import fr.skyle.escapy.domain.usecase.game.PauseGameUseCase
 import fr.skyle.escapy.domain.usecase.game.ResumeGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
+import fr.skyle.escapy.domain.usecase.hint.CancelHintTriggerUseCase
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
@@ -98,6 +100,7 @@ class PlayViewModel(
     private val watchPreparedHintsUseCase: WatchPreparedHintsUseCase,
     private val sendPreparedHintUseCase: SendPreparedHintUseCase,
     private val sendDueHintsUseCase: SendDueHintsUseCase,
+    private val cancelHintTriggerUseCase: CancelHintTriggerUseCase,
     private val gameAlert: GameAlert,
     private val clock: Clock,
 ) : ViewModel() {
@@ -235,6 +238,13 @@ class PlayViewModel(
     }
 
     /** Sends a prepared hint to the players, in one gesture, for the game master. */
+    /** Cancels for good the sending on its own of a prepared hint: it goes by hand only. */
+    fun onHintTriggerCancelConfirmed(hintId: String) {
+        runAction(action = PlayAction.CANCEL_HINT_TRIGGER, failureMessage = "Failed to cancel the sending of a hint", hintId = hintId) {
+            cancelHintTriggerUseCase(gameId = gameId, hintId = hintId)
+        }
+    }
+
     fun onPreparedHintSendClicked(hintId: String) {
         runAction(action = PlayAction.SEND_PREPARED_HINT, failureMessage = "Failed to send a prepared hint", hintId = hintId) {
             sendPreparedHintUseCase(gameId = gameId, hintId = hintId)
@@ -498,9 +508,12 @@ class PlayViewModel(
         val lastCall = lastDueHintsAt
         if (lastCall != null && serverNow - lastCall < DUE_HINTS_RETRY) return
         // Keyed by hint and time: added time moves a trigger before the end, which is tried again
+        // Neither a hint cancelled nor one held back by its mission solved: the server would send none
+        val solvedMissionIds = _uiState.value.solvedMissionIds
         val due = _uiState.value.preparedHints.orEmpty().mapNotNull { hint ->
+            if (!HintRules.mayGoOnItsOwn(hint = hint, solvedMissionIds = solvedMissionIds)) return@mapNotNull null
             val dueAt = hint.trigger?.let { trigger -> HintRules.dueAt(trigger = trigger, game = game) } ?: return@mapNotNull null
-            "${hint.id}@$dueAt".takeIf { key -> !hint.isSent && serverNow >= dueAt && (dueHintTries[key] ?: 0) < DUE_HINTS_TRIES }
+            "${hint.id}@$dueAt".takeIf { key -> serverNow >= dueAt && (dueHintTries[key] ?: 0) < DUE_HINTS_TRIES }
         }
         if (due.isEmpty()) return
         due.forEach { key -> dueHintTries[key] = (dueHintTries[key] ?: 0) + 1 }
@@ -667,7 +680,11 @@ class PlayViewModel(
         val hintUploadProgress: Float? = null,
         // For the game master: the hints prepared in the scenario of the game; null until read
         val preparedHints: List<PreparedHint>? = null,
-    )
+    ) {
+        /** The missions solved, which hold back the prepared hints of their condition. */
+        val solvedMissionIds: Set<String>
+            get() = missions.orEmpty().filter { mission -> mission.state == MissionState.SOLVED }.mapTo(mutableSetOf()) { mission -> mission.id }
+    }
 
     enum class PlayAction {
         PAUSE,
@@ -681,6 +698,7 @@ class PlayViewModel(
         VALIDATE,
         SEND_HINT,
         SEND_PREPARED_HINT,
+        CANCEL_HINT_TRIGGER,
         DELETE_HINT,
     }
 

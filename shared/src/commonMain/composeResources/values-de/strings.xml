@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">Zum Profil</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_cancel_game">Spiel absagen</string>
+    <string name="action_cancel_hint_trigger">Automatisches Senden abbrechen</string>
     <string name="action_change_hint_trigger">Senden ändern</string>
     <string name="action_create">Spiel erstellen</string>
     <string name="action_create_game">Spiel erstellen</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">Spiel beenden</string>
     <string name="action_join">Beitreten</string>
     <string name="action_keep_game">Behalten</string>
+    <string name="action_keep_hint_trigger">Behalten</string>
     <string name="action_keep_mission">Behalten</string>
     <string name="action_keep_playing">Weiterspielen</string>
     <string name="action_keep_scenario">Behalten</string>
@@ -75,6 +77,8 @@
     <string name="avatar_label">Avatar %1$d</string>
     <string name="cancel_game_dialog_message">Das Spiel wird für alle gelöscht, und sein Code funktioniert nicht mehr.</string>
     <string name="cancel_game_dialog_title">Spiel absagen?</string>
+    <string name="cancel_hint_trigger_dialog_message">Der Hinweis geht nicht mehr von selbst raus. Du kannst ihn trotzdem selbst senden.</string>
+    <string name="cancel_hint_trigger_dialog_title">Automatisches Senden abbrechen?</string>
     <string name="change_email_action">Link senden</string>
     <string name="change_email_sent">Ein Link wurde an %1$s gesendet. Die E-Mail-Adresse deines Kontos ändert sich, sobald du ihn öffnest.</string>
     <string name="change_email_title">E-Mail ändern</string>
@@ -256,17 +260,22 @@
     <string name="hint_trigger_after_play_help">Pausen zählen nicht.</string>
     <string name="hint_trigger_before_end">Vor dem Ende</string>
     <string name="hint_trigger_before_end_help">Zusätzliche Zeit verschiebt ihn nach hinten.</string>
+    <string name="hint_trigger_condition">Außer eine Mission ist bis dahin gelöst</string>
+    <string name="hint_trigger_condition_none">Ohne Bedingung</string>
     <string name="hint_trigger_delay_end">Zeit vor dem Ende</string>
     <string name="hint_trigger_delay_play">Spielzeit</string>
     <string name="hint_trigger_label_after_mission">Geht von selbst raus, sobald „%1$s“ gelöst ist</string>
     <string name="hint_trigger_label_after_mission_gone">Geht von selbst raus, sobald seine Mission gelöst ist</string>
     <string name="hint_trigger_label_after_play">Geht nach %1$s Spielzeit von selbst raus</string>
     <string name="hint_trigger_label_before_end">Geht %1$s vor dem Ende von selbst raus</string>
+    <string name="hint_trigger_label_cancelled">Automatisches Senden abgebrochen</string>
+    <string name="hint_trigger_label_held_back">Geht nicht von selbst raus: „%1$s“ ist gelöst</string>
     <string name="hint_trigger_label_manual">Nur von dir gesendet</string>
     <string name="hint_trigger_label_unknown">Geht von selbst raus, eingestellt in einer neueren Version der App</string>
     <string name="hint_trigger_manual">Nie: Du sendest ihn</string>
     <string name="hint_trigger_message">Der Hinweis geht während des Spiels von selbst an die Spieler, als hättest du ihn gesendet. Du kannst ihn trotzdem vorher senden.</string>
     <string name="hint_trigger_title">Automatisch senden</string>
+    <string name="hint_trigger_unless">Außer „%1$s“ ist gelöst</string>
     <string name="hints_empty_master">Noch kein Hinweis gesendet.</string>
     <string name="hints_empty_player">Noch keine Hinweise: Die Spielleitung sendet sie während des Spiels.</string>
     <string name="hints_title">Hinweise</string>

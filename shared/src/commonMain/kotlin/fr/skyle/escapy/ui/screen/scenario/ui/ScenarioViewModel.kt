@@ -179,14 +179,29 @@ class ScenarioViewModel(
 
     fun onTriggerManualChosen() = updateTrigger { null }
 
-    /** After a time of play: the minutes chosen before, if any, or ten. */
+    /** After a time of play: the minutes and the condition chosen before, if any, or ten minutes. */
     fun onTriggerAfterPlayChosen() = updateTrigger { trigger ->
-        HintTrigger.AfterPlay(minutes = minutesOf(trigger) ?: DEFAULT_AFTER_PLAY_MINUTES.coerceAtMost(_uiState.value.triggerMinutesMax))
+        HintTrigger.AfterPlay(
+            minutes = (trigger as? HintTrigger.Timed)?.minutes ?: DEFAULT_AFTER_PLAY_MINUTES.coerceAtMost(_uiState.value.triggerMinutesMax),
+            unlessMissionId = (trigger as? HintTrigger.Timed)?.unlessMissionId,
+        )
     }
 
-    /** Before the end: the minutes chosen before, if any, or five. */
+    /** Before the end: the minutes and the condition chosen before, if any, or five minutes. */
     fun onTriggerBeforeEndChosen() = updateTrigger { trigger ->
-        HintTrigger.BeforeEnd(minutes = minutesOf(trigger) ?: DEFAULT_BEFORE_END_MINUTES.coerceAtMost(_uiState.value.triggerMinutesMax))
+        HintTrigger.BeforeEnd(
+            minutes = (trigger as? HintTrigger.Timed)?.minutes ?: DEFAULT_BEFORE_END_MINUTES.coerceAtMost(_uiState.value.triggerMinutesMax),
+            unlessMissionId = (trigger as? HintTrigger.Timed)?.unlessMissionId,
+        )
+    }
+
+    /** The mission that holds back a trigger of time once solved, or none. */
+    fun onTriggerConditionChosen(missionId: String?) = updateTrigger { trigger ->
+        when (trigger) {
+            is HintTrigger.AfterPlay -> trigger.copy(unlessMissionId = missionId)
+            is HintTrigger.BeforeEnd -> trigger.copy(unlessMissionId = missionId)
+            else -> trigger
+        }
     }
 
     fun onTriggerMissionChosen(missionId: String) = updateTrigger { HintTrigger.AfterMission(missionId = missionId) }
@@ -236,13 +251,6 @@ class ScenarioViewModel(
             else -> trigger
         }
     }
-
-    private fun minutesOf(trigger: HintTrigger?): Int? =
-        when (trigger) {
-            is HintTrigger.AfterPlay -> trigger.minutes
-            is HintTrigger.BeforeEnd -> trigger.minutes
-            else -> null
-        }
 
     fun onTitleChanged(title: String) = _uiState.update { uiState -> uiState.copy(title = title.take(GameRules.TITLE_MAX_LENGTH)) }
 

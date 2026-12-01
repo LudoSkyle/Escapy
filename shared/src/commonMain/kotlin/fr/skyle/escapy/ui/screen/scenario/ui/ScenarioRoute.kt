@@ -121,6 +121,7 @@ fun ScenarioRoute(
         onTriggerMissionChosen = viewModel::onTriggerMissionChosen,
         onTriggerMinutesDecreased = viewModel::onTriggerMinutesDecreased,
         onTriggerMinutesIncreased = viewModel::onTriggerMinutesIncreased,
+        onTriggerConditionChosen = viewModel::onTriggerConditionChosen,
         onTriggerConfirmed = viewModel::onTriggerConfirmed,
         onTriggerDismissed = viewModel::onTriggerDismissed,
     )

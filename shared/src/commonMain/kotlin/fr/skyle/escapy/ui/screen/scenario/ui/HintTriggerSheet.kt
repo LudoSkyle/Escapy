@@ -17,6 +17,7 @@ import fr.skyle.escapy.designsystem.core.choice.ESChoiceRowDefaults
 import fr.skyle.escapy.designsystem.core.divider.ESDivider
 import fr.skyle.escapy.designsystem.core.stepper.ESStepper
 import fr.skyle.escapy.designsystem.core.stepper.ESStepperDefaults
+import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.Mission
@@ -32,6 +33,8 @@ import fr.skyle.escapy.resources.hint_trigger_after_play
 import fr.skyle.escapy.resources.hint_trigger_after_play_help
 import fr.skyle.escapy.resources.hint_trigger_before_end
 import fr.skyle.escapy.resources.hint_trigger_before_end_help
+import fr.skyle.escapy.resources.hint_trigger_condition
+import fr.skyle.escapy.resources.hint_trigger_condition_none
 import fr.skyle.escapy.resources.hint_trigger_delay_end
 import fr.skyle.escapy.resources.hint_trigger_delay_play
 import fr.skyle.escapy.resources.hint_trigger_manual
@@ -42,7 +45,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * What sends a prepared hint of a scenario: by hand only, after a time of play, some time before the
- * end, or once a mission is solved, one row per mission; the minutes under a trigger of time.
+ * end, or once a mission is solved, one row per mission; under a trigger of time, its minutes and the
+ * mission that holds it back once solved, if any.
  */
 @Composable
 fun HintTriggerSheet(
@@ -58,6 +62,7 @@ fun HintTriggerSheet(
     onMissionChosen: (missionId: String) -> Unit,
     onMinutesDecreased: () -> Unit,
     onMinutesIncreased: () -> Unit,
+    onConditionChosen: (missionId: String?) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -83,12 +88,8 @@ fun HintTriggerSheet(
             onMissionChosen = onMissionChosen,
         )
 
-        val minutes = when (trigger) {
-            is HintTrigger.AfterPlay -> trigger.minutes
-            is HintTrigger.BeforeEnd -> trigger.minutes
-            else -> null
-        }
-        if (minutes != null) {
+        if (trigger is HintTrigger.Timed) {
+            val minutes = trigger.minutes
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
             ESStepper(
@@ -103,6 +104,12 @@ fun HintTriggerSheet(
                 isDecreaseEnabled = minutes > HintRules.TRIGGER_MINUTES_MIN,
                 isIncreaseEnabled = minutes < minutesMax,
             )
+
+            if (missions.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+                HintConditionChoices(unlessMissionId = trigger.unlessMissionId, missions = missions, onConditionChosen = onConditionChosen)
+            }
         }
     }
 }
@@ -162,6 +169,37 @@ private fun HintTriggerChoices(
                         kind = ESChoiceRowDefaults.Kind.SINGLE,
                     )
                 }
+            }
+        }
+    }
+}
+
+/** The mission that holds back a trigger of time once solved: none, or one row per mission. */
+@Composable
+private fun HintConditionChoices(unlessMissionId: String?, missions: List<Mission>, onConditionChosen: (missionId: String?) -> Unit) {
+    ESText(
+        text = stringResource(Res.string.hint_trigger_condition),
+        style = ESTheme.typography.subtitle,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+    ESCard(modifier = Modifier.fillMaxWidth(), style = ESCardDefaults.Style.STANDARD) {
+        Column(modifier = Modifier.selectableGroup()) {
+            ESChoiceRow(
+                label = stringResource(Res.string.hint_trigger_condition_none),
+                isSelected = unlessMissionId == null,
+                onClick = { onConditionChosen(null) },
+                kind = ESChoiceRowDefaults.Kind.SINGLE,
+            )
+            missions.forEach { mission ->
+                ESDivider()
+                ESChoiceRow(
+                    label = mission.title,
+                    isSelected = unlessMissionId == mission.id,
+                    onClick = { onConditionChosen(mission.id) },
+                    kind = ESChoiceRowDefaults.Kind.SINGLE,
+                )
             }
         }
     }

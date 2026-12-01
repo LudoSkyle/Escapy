@@ -17,6 +17,7 @@
     <string name="action_back_to_profile">Назад в профиль</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_cancel_game">Отменить игру</string>
+    <string name="action_cancel_hint_trigger">Отменить автоотправку</string>
     <string name="action_change_hint_trigger">Изменить отправку</string>
     <string name="action_create">Создать игру</string>
     <string name="action_create_game">Создать игру</string>
@@ -29,6 +30,7 @@
     <string name="action_end_game">Завершить игру</string>
     <string name="action_join">Войти в игру</string>
     <string name="action_keep_game">Оставить</string>
+    <string name="action_keep_hint_trigger">Оставить</string>
     <string name="action_keep_mission">Оставить</string>
     <string name="action_keep_playing">Играть дальше</string>
     <string name="action_keep_scenario">Оставить</string>
@@ -75,6 +77,8 @@
     <string name="avatar_label">Аватар %1$d</string>
     <string name="cancel_game_dialog_message">Игра будет удалена для всех, а её код перестанет работать.</string>
     <string name="cancel_game_dialog_title">Отменить игру?</string>
+    <string name="cancel_hint_trigger_dialog_message">Подсказка больше не отправится сама. Вы всё равно можете отправить её сами.</string>
+    <string name="cancel_hint_trigger_dialog_title">Отменить автоотправку?</string>
     <string name="change_email_action">Отправить ссылку</string>
     <string name="change_email_sent">Ссылка отправлена на %1$s. Адрес почты вашего аккаунта изменится, как только вы по ней перейдёте.</string>
     <string name="change_email_title">Смена почты</string>
@@ -268,17 +272,22 @@
     <string name="hint_trigger_after_play_help">Паузы не считаются.</string>
     <string name="hint_trigger_before_end">Перед концом</string>
     <string name="hint_trigger_before_end_help">Добавленное время сдвигает её.</string>
+    <string name="hint_trigger_condition">Если к тому времени задание не решено</string>
+    <string name="hint_trigger_condition_none">Без условия</string>
     <string name="hint_trigger_delay_end">Время до конца</string>
     <string name="hint_trigger_delay_play">Время игры</string>
     <string name="hint_trigger_label_after_mission">Отправится сама, когда «%1$s» будет решено</string>
     <string name="hint_trigger_label_after_mission_gone">Отправится сама, когда её задание будет решено</string>
     <string name="hint_trigger_label_after_play">Отправится сама через %1$s игры</string>
     <string name="hint_trigger_label_before_end">Отправится сама за %1$s до конца</string>
+    <string name="hint_trigger_label_cancelled">Автоотправка отменена</string>
+    <string name="hint_trigger_label_held_back">Не отправится сама: «%1$s» решено</string>
     <string name="hint_trigger_label_manual">Отправляете только вы</string>
     <string name="hint_trigger_label_unknown">Отправится сама, по настройке новой версии приложения</string>
     <string name="hint_trigger_manual">Никогда: отправляете вы</string>
     <string name="hint_trigger_message">Подсказка сама придёт игрокам во время игры, как если бы её отправили вы. Вы всё равно можете отправить её раньше.</string>
     <string name="hint_trigger_title">Автоматическая отправка</string>
+    <string name="hint_trigger_unless">Если «%1$s» не решено</string>
     <string name="hints_empty_master">Вы ещё не отправили ни одной подсказки.</string>
     <string name="hints_empty_player">Подсказок пока нет: ведущий отправляет их во время игры.</string>
     <string name="hints_title">Подсказки</string>
