@@ -18,7 +18,6 @@
     <string name="action_cancel">Annuler</string>
     <string name="action_cancel_game">Annuler la partie</string>
     <string name="action_cancel_hint_trigger">Annuler l’envoi automatique</string>
-    <string name="action_change_hint_trigger">Modifier l’envoi</string>
     <string name="action_create">Créer la partie</string>
     <string name="action_create_game">Créer une partie</string>
     <string name="action_create_game_from_scenario">Créer une partie depuis ce scénario</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Retirer</string>
     <string name="action_delete_mission">Supprimer la mission</string>
     <string name="action_delete_scenario">Supprimer le scénario</string>
+    <string name="action_edit_hint_settings">Modifier les réglages de l’indice</string>
     <string name="action_end_game">Terminer la partie</string>
     <string name="action_join">Rejoindre</string>
     <string name="action_keep_game">La garder</string>
@@ -254,6 +254,12 @@
     <string name="hint_image">Image de l’indice</string>
     <string name="hint_image_progress">Envoi de l’image… %1$s %</string>
     <string name="hint_received">Nouvel indice</string>
+    <string name="hint_settings_message">Rattaché à une mission, il en devient un palier, dans leur ordre. Il peut aussi partir tout seul.</string>
+    <string name="hint_settings_mission">Mission qu’il aide à résoudre</string>
+    <string name="hint_settings_mission_none">Aucune mission</string>
+    <string name="hint_settings_title">Réglages de l’indice</string>
+    <string name="hint_tier">Palier %1$d</string>
+    <string name="hint_tier_next">Palier %1$d · le prochain</string>
     <string name="hint_trigger_after_mission">Quand une mission est résolue</string>
     <string name="hint_trigger_after_mission_none">Écrivez d’abord une mission.</string>
     <string name="hint_trigger_after_play">Après un temps de jeu</string>
@@ -341,6 +347,7 @@
     <string name="play_won_title">Victoire !</string>
     <string name="prepared_hint_sent">Envoyé</string>
     <string name="prepared_hints_empty">Aucun indice préparé : le maître du jeu les envoie en un geste pendant la partie.</string>
+    <string name="prepared_hints_general">Indices généraux</string>
     <string name="prepared_hints_title">Indices préparés</string>
     <string name="profile_about">À propos</string>
     <string name="profile_account">Compte</string>

@@ -18,7 +18,6 @@
     <string name="action_cancel">İptal</string>
     <string name="action_cancel_game">Oyunu iptal et</string>
     <string name="action_cancel_hint_trigger">Otomatik gönderimi iptal et</string>
-    <string name="action_change_hint_trigger">Gönderimi değiştir</string>
     <string name="action_create">Oyunu oluştur</string>
     <string name="action_create_game">Oyun oluştur</string>
     <string name="action_create_game_from_scenario">Bu senaryodan oyun oluştur</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Kaldır</string>
     <string name="action_delete_mission">Görevi sil</string>
     <string name="action_delete_scenario">Senaryoyu sil</string>
+    <string name="action_edit_hint_settings">İpucu ayarlarını değiştir</string>
     <string name="action_end_game">Oyunu bitir</string>
     <string name="action_join">Katıl</string>
     <string name="action_keep_game">Kalsın</string>
@@ -254,6 +254,12 @@
     <string name="hint_image">İpucu görseli</string>
     <string name="hint_image_progress">Görsel gönderiliyor… %%1$s</string>
     <string name="hint_received">Yeni ipucu</string>
+    <string name="hint_settings_message">Bir göreve bağlanınca, sırasıyla onun kademelerinden biri olur. Kendiliğinden de gidebilir.</string>
+    <string name="hint_settings_mission">Yardım ettiği görev</string>
+    <string name="hint_settings_mission_none">Görev yok</string>
+    <string name="hint_settings_title">İpucu ayarları</string>
+    <string name="hint_tier">Kademe %1$d</string>
+    <string name="hint_tier_next">Kademe %1$d · sıradaki</string>
     <string name="hint_trigger_after_mission">Bir görev çözüldüğünde</string>
     <string name="hint_trigger_after_mission_none">Önce bir görev yazın.</string>
     <string name="hint_trigger_after_play">Bir oyun süresinden sonra</string>
@@ -341,6 +347,7 @@
     <string name="play_won_title">Zafer!</string>
     <string name="prepared_hint_sent">Gönderildi</string>
     <string name="prepared_hints_empty">Hazır ipucu yok: oyun ustası ipuçlarını oyun sırasında tek dokunuşla gönderir.</string>
+    <string name="prepared_hints_general">Genel ipuçları</string>
     <string name="prepared_hints_title">Hazır ipuçları</string>
     <string name="profile_about">Hakkında</string>
     <string name="profile_account">Hesap</string>

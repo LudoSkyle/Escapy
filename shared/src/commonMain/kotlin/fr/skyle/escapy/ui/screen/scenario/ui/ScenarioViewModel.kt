@@ -9,7 +9,7 @@ import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
 import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintTriggerUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.domain.model.Scenario
 import fr.skyle.escapy.domain.model.ScenarioDraft
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
@@ -42,7 +42,7 @@ class ScenarioViewModel(
     private val saveScenarioUseCase: SaveScenarioUseCase,
     private val deleteScenarioUseCase: DeleteScenarioUseCase,
     private val addScenarioHintUseCase: AddScenarioHintUseCase,
-    private val saveScenarioHintTriggerUseCase: SaveScenarioHintTriggerUseCase,
+    private val saveScenarioHintSettingsUseCase: SaveScenarioHintSettingsUseCase,
     private val deleteScenarioHintUseCase: DeleteScenarioHintUseCase,
     private val loadHintImageUseCase: LoadHintImageUseCase,
     private val clock: Clock,
@@ -174,7 +174,15 @@ class ScenarioViewModel(
      */
     fun onHintTriggerClicked(hintId: String) {
         val hint = _uiState.value.hints.find { candidate -> candidate.id == hintId } ?: return
-        _uiState.update { uiState -> uiState.copy(triggerEditor = HintTriggerEditor(hintId = hintId, trigger = hint.trigger)) }
+        _uiState.update { uiState ->
+            uiState.copy(triggerEditor = HintTriggerEditor(hintId = hintId, missionId = hint.missionId, trigger = hint.trigger))
+        }
+    }
+
+    /** The mission the hint helps with, whose hints are its tiers, or none. */
+    fun onHintMissionChosen(missionId: String?) = _uiState.update { uiState ->
+        val editor = uiState.triggerEditor ?: return@update uiState
+        if (editor.isSaving) uiState else uiState.copy(triggerEditor = editor.copy(missionId = missionId))
     }
 
     fun onTriggerManualChosen() = updateTrigger { null }
@@ -224,7 +232,7 @@ class ScenarioViewModel(
         viewModelScope.launch {
             _uiState.update { current -> current.copy(triggerEditor = current.triggerEditor?.copy(isSaving = true)) }
             try {
-                saveScenarioHintTriggerUseCase(scenarioId = id, hintId = editor.hintId, trigger = editor.trigger)
+                saveScenarioHintSettingsUseCase(scenarioId = id, hintId = editor.hintId, missionId = editor.missionId, trigger = editor.trigger)
 
                 _uiState.update { current -> current.copy(triggerEditor = null) }
             } catch (exception: CancellationException) {
@@ -350,6 +358,7 @@ class ScenarioViewModel(
         val canSaveTrigger: Boolean
             get() = triggerEditor?.let { editor ->
                 !editor.isSaving &&
+                    (editor.missionId == null || missions.any { mission -> mission.id == editor.missionId }) &&
                     (editor.trigger == null || HintRules.isValidTrigger(trigger = editor.trigger, missionIds = missions.map { it.id }))
             } ?: false
 
@@ -363,9 +372,13 @@ class ScenarioViewModel(
             copy(title = scenario.title, durationMinutes = scenario.durationMinutes, intro = scenario.intro)
     }
 
-    /** What sends the prepared hint [hintId], as chosen in its sheet; null: by hand only. */
+    /**
+     * The settings of the prepared hint [hintId], as chosen in its sheet: the mission it helps with,
+     * if any, and what sends it; null: by hand only.
+     */
     data class HintTriggerEditor(
         val hintId: String,
+        val missionId: String?,
         val trigger: HintTrigger?,
         val isSaving: Boolean = false,
     )

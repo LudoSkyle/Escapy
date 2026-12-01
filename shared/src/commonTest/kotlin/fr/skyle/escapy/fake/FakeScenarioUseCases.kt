@@ -1,7 +1,7 @@
 package fr.skyle.escapy.fake
 
 import fr.skyle.escapy.domain.model.HintTrigger
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintTriggerUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.domain.model.MissionDraft
 import fr.skyle.escapy.domain.model.Scenario
 import fr.skyle.escapy.domain.model.ScenarioDraft
@@ -61,8 +61,9 @@ class FakeAddScenarioHintUseCase : AddScenarioHintUseCase {
     }
 }
 
-class FakeSaveScenarioHintTriggerUseCase : FakeAction(), SaveScenarioHintTriggerUseCase {
-    override suspend fun invoke(scenarioId: String, hintId: String, trigger: HintTrigger?) = record("$scenarioId:$hintId:$trigger")
+class FakeSaveScenarioHintSettingsUseCase : FakeAction(), SaveScenarioHintSettingsUseCase {
+    override suspend fun invoke(scenarioId: String, hintId: String, missionId: String?, trigger: HintTrigger?) =
+        record("$scenarioId:$hintId:$missionId:$trigger")
 }
 
 class FakeDeleteScenarioHintUseCase : FakeAction(), DeleteScenarioHintUseCase {

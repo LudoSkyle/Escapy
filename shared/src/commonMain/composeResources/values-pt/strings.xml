@@ -18,7 +18,6 @@
     <string name="action_cancel">Cancelar</string>
     <string name="action_cancel_game">Cancelar a partida</string>
     <string name="action_cancel_hint_trigger">Cancelar o envio automático</string>
-    <string name="action_change_hint_trigger">Mudar o envio</string>
     <string name="action_create">Criar a partida</string>
     <string name="action_create_game">Criar uma partida</string>
     <string name="action_create_game_from_scenario">Criar uma partida com ele</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Remover</string>
     <string name="action_delete_mission">Excluir a missão</string>
     <string name="action_delete_scenario">Excluir o cenário</string>
+    <string name="action_edit_hint_settings">Mudar as configurações da dica</string>
     <string name="action_end_game">Encerrar a partida</string>
     <string name="action_join">Entrar</string>
     <string name="action_keep_game">Manter</string>
@@ -254,6 +254,12 @@
     <string name="hint_image">Imagem da dica</string>
     <string name="hint_image_progress">Enviando a imagem… %1$s%</string>
     <string name="hint_received">Nova dica</string>
+    <string name="hint_settings_message">Ligada a uma missão, ela se torna um de seus níveis, na ordem deles. Também pode ser enviada sozinha.</string>
+    <string name="hint_settings_mission">Missão que ela ajuda a resolver</string>
+    <string name="hint_settings_mission_none">Nenhuma missão</string>
+    <string name="hint_settings_title">Configurações da dica</string>
+    <string name="hint_tier">Nível %1$d</string>
+    <string name="hint_tier_next">Nível %1$d · a próxima</string>
     <string name="hint_trigger_after_mission">Quando uma missão é resolvida</string>
     <string name="hint_trigger_after_mission_none">Escreva uma missão primeiro.</string>
     <string name="hint_trigger_after_play">Após um tempo de jogo</string>
@@ -341,6 +347,7 @@
     <string name="play_won_title">Vitória!</string>
     <string name="prepared_hint_sent">Enviada</string>
     <string name="prepared_hints_empty">Nenhuma dica preparada: o mestre do jogo as envia com um toque durante a partida.</string>
+    <string name="prepared_hints_general">Dicas gerais</string>
     <string name="prepared_hints_title">Dicas preparadas</string>
     <string name="profile_about">Sobre</string>
     <string name="profile_account">Conta</string>

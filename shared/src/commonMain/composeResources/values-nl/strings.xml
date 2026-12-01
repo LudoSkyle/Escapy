@@ -18,7 +18,6 @@
     <string name="action_cancel">Annuleren</string>
     <string name="action_cancel_game">Spel annuleren</string>
     <string name="action_cancel_hint_trigger">Automatisch versturen annuleren</string>
-    <string name="action_change_hint_trigger">Versturen wijzigen</string>
     <string name="action_create">Spel aanmaken</string>
     <string name="action_create_game">Spel aanmaken</string>
     <string name="action_create_game_from_scenario">Spel aanmaken met dit scenario</string>
@@ -27,6 +26,7 @@
     <string name="action_delete_hint">Verwijderen</string>
     <string name="action_delete_mission">Missie verwijderen</string>
     <string name="action_delete_scenario">Scenario verwijderen</string>
+    <string name="action_edit_hint_settings">Instellingen van de hint wijzigen</string>
     <string name="action_end_game">Spel beëindigen</string>
     <string name="action_join">Meedoen</string>
     <string name="action_keep_game">Behouden</string>
@@ -254,6 +254,12 @@
     <string name="hint_image">Afbeelding van de hint</string>
     <string name="hint_image_progress">Afbeelding versturen… %1$s%</string>
     <string name="hint_received">Nieuwe hint</string>
+    <string name="hint_settings_message">Gekoppeld aan een missie wordt hij een van haar niveaus, in hun volgorde. Hij kan ook vanzelf gaan.</string>
+    <string name="hint_settings_mission">Missie waarbij hij helpt</string>
+    <string name="hint_settings_mission_none">Geen missie</string>
+    <string name="hint_settings_title">Instellingen van de hint</string>
+    <string name="hint_tier">Niveau %1$d</string>
+    <string name="hint_tier_next">Niveau %1$d · de volgende</string>
     <string name="hint_trigger_after_mission">Als een missie is opgelost</string>
     <string name="hint_trigger_after_mission_none">Schrijf eerst een missie.</string>
     <string name="hint_trigger_after_play">Na een speeltijd</string>
@@ -341,6 +347,7 @@
     <string name="play_won_title">Gewonnen!</string>
     <string name="prepared_hint_sent">Verstuurd</string>
     <string name="prepared_hints_empty">Geen voorbereide hints: de spelleider verstuurt ze tijdens het spel met één tik.</string>
+    <string name="prepared_hints_general">Algemene hints</string>
     <string name="prepared_hints_title">Voorbereide hints</string>
     <string name="profile_about">Over</string>
     <string name="profile_account">Account</string>

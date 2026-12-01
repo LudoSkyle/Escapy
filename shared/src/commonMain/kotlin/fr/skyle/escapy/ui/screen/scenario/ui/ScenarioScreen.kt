@@ -115,6 +115,7 @@ fun ScenarioScreen(
     onHintImageRetried: (hintId: String) -> Unit,
     onHintImageDismissed: () -> Unit,
     onHintTriggerClicked: (hintId: String) -> Unit,
+    onHintMissionChosen: (missionId: String?) -> Unit,
     onTriggerManualChosen: () -> Unit,
     onTriggerAfterPlayChosen: () -> Unit,
     onTriggerBeforeEndChosen: () -> Unit,
@@ -177,16 +178,18 @@ fun ScenarioScreen(
     }
 
     uiState.triggerEditor?.let { editor ->
-        HintTriggerSheet(
+        HintSettingsSheet(
+            missionId = editor.missionId,
             trigger = editor.trigger,
             missions = uiState.missions,
             minutesMax = uiState.triggerMinutesMax,
             isSaving = editor.isSaving,
             canSave = uiState.canSaveTrigger,
+            onMissionChosen = onHintMissionChosen,
             onManualChosen = onTriggerManualChosen,
             onAfterPlayChosen = onTriggerAfterPlayChosen,
             onBeforeEndChosen = onTriggerBeforeEndChosen,
-            onMissionChosen = onTriggerMissionChosen,
+            onAfterMissionChosen = onTriggerMissionChosen,
             onMinutesDecreased = onTriggerMinutesDecreased,
             onMinutesIncreased = onTriggerMinutesIncreased,
             onConditionChosen = onTriggerConditionChosen,
@@ -455,6 +458,7 @@ private fun PreviewScenarioScreen() {
             onHintImageClicked = {},
             onHintImageRetried = {},
             onHintTriggerClicked = {},
+            onHintMissionChosen = {},
             onTriggerManualChosen = {},
             onTriggerAfterPlayChosen = {},
             onTriggerBeforeEndChosen = {},
