@@ -224,6 +224,18 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
            chemin de la caméra (session, aperçu, lecture), que le simulateur ne peut pas exécuter
    - 6c, **les liens qui ouvrent l'app** (App Links, liens universels) : demande un domaine, et sur
      iOS un compte Apple payant (Associated Domains). Reporté en v1.1 (décidé le 2026-11-30).
+     Décidé le 2026-12-01 : le domaine est celui de Firebase Hosting du projet (gratuit, changeable
+     plus tard pour un vrai domaine) ; un lien `https://…/join/<code>` ouvre l'app et rejoint la
+     partie ; sur iPhone, en attendant le compte Apple, il ouvre une page qui propose « Ouvrir
+     Escapy » (schéma `escapy://`) ; le maître du jeu partage le lien depuis la salle d'attente, le QR
+     code de la partie le porte, et sans l'app la page montre le code et mène au store.
+     - [x] 6c-1, **le site des liens** (2026-12-01) : Firebase Hosting sert la page d'un lien de
+           partie (`/join/<code>`, en douze langues : le code, « Ouvrir dans Escapy », l'installation)
+           et le fichier de vérification des App Links, fait depuis `private/` et jamais commité. Le
+           lien vers Google Play ne mène à rien tant que l'app n'y est pas. Vérifié sur l'émulateur
+           Hosting (fichiers, réécriture, redirection de la racine, en-têtes) et dans un navigateur
+           (lien valide, code en minuscules, lien invalide)
+     - [ ] 6c-2, l'app ouvre les liens, les partage, et le QR code les porte
 7. **Partie en cours**, en deux pull requests :
    - 7a, **lancer, minuteur, fin** : le maître du jeu lance la partie ; minuteur tenu par le serveur
      (pause, reprise, ajout de temps), affiché d'après l'écart estimé entre l'horloge de l'appareil
@@ -522,7 +534,9 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             en français ; la politique de confidentialité complète. Pas encore lancée : les secrets
             sont à ajouter, et le premier bundle s'envoie à la main dans la Play Console
       - [ ] 11c-3, la première sortie : `develop` vers `main`, les secrets, le premier bundle en test
-            interne, une vraie partie, puis la production
+            interne, une vraie partie, puis la production ; ajouter alors l'empreinte de la clé de
+            Google Play (App Signing) à `scripts/hosting_assetlinks.sh`, pour que les liens d'une
+            partie ouvrent l'app installée depuis le store
     - [x] Retouches après un premier essai sur un téléphone (2026-11-27) : les transitions de la
           première version (glissements, fondu entre les deux côtés de la session) ; l'accueil qui
           souhaite la bienvenue par le pseudo, avec les anneaux de la première version en fond ; la
@@ -607,7 +621,9 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             en sourdine) et le simulateur iOS (le son au lancement), l'app en joueur d'une partie menée
             par un script
 
-13. **Au-delà** : indices audio, notifications push, les liens qui ouvrent l'app (6c).
+13. **Au-delà**, dans cet ordre (décidé le 2026-12-01, la première sortie attendant la v1.1 ou
+    plus) : les liens qui ouvrent l'app (6c), les notifications push, d'autres touches de mise en
+    scène ; plus tard, les indices audio.
 
 ## Décisions prises
 
