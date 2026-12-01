@@ -194,6 +194,7 @@
     <string name="error_google_account_already_in_use">Ce compte Google a déjà un compte. Pour l’utiliser, déconnectez-vous, puis continuez avec Google : votre compte invité sera supprimé.</string>
     <string name="error_hint_image">L’image n’a pas pu être envoyée ou lue. Réessayez.</string>
     <string name="error_hint_invalid">Un indice fait de 1 à 1 000 caractères.</string>
+    <string name="error_hint_limit_reached">La partie a atteint sa limite d’indices.</string>
     <string name="error_hint_not_found">Cet indice n’existe plus.</string>
     <string name="error_image_unreadable">Cette image n’a pas pu être lue.</string>
     <string name="error_invalid_credentials">E-mail ou mot de passe incorrect.</string>
@@ -250,9 +251,15 @@
     <string name="game_summary_master">Vous la menez</string>
     <string name="game_summary_player">Menée par %1$s</string>
     <string name="hint_caption_field">Légende (facultative)</string>
+    <string name="hint_counter">Indices : %1$d sur %2$d</string>
     <string name="hint_field">Indice</string>
     <string name="hint_image">Image de l’indice</string>
     <string name="hint_image_progress">Envoi de l’image… %1$s %</string>
+    <string name="hint_limit">Indices au maximum</string>
+    <string name="hint_limit_fewer">Moins d’indices</string>
+    <string name="hint_limit_help">Ceux qui partent seuls comptent aussi.</string>
+    <string name="hint_limit_more">Plus d’indices</string>
+    <string name="hint_limit_reached">Tous les indices permis sont envoyés.</string>
     <string name="hint_received">Nouvel indice</string>
     <string name="hint_settings_message">Rattaché à une mission, il en devient un palier, dans leur ordre. Il peut aussi partir tout seul.</string>
     <string name="hint_settings_mission">Mission qu’il aide à résoudre</string>

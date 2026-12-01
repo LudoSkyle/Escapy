@@ -202,6 +202,7 @@
     <string name="error_google_account_already_in_use">Этот аккаунт Google уже используется другим аккаунтом. Чтобы войти с ним, выйдите и продолжите с Google: ваш гостевой аккаунт будет удалён.</string>
     <string name="error_hint_image">Не удалось отправить или прочитать изображение. Попробуйте ещё раз.</string>
     <string name="error_hint_invalid">Подсказка должна содержать от 1 до 1000 символов.</string>
+    <string name="error_hint_limit_reached">Игра достигла предела подсказок.</string>
     <string name="error_hint_not_found">Этой подсказки больше нет.</string>
     <string name="error_image_unreadable">Не удалось прочитать это изображение.</string>
     <string name="error_invalid_credentials">Неверная почта или пароль.</string>
@@ -262,9 +263,15 @@
     <string name="game_summary_master">Вы ведущий</string>
     <string name="game_summary_player">Ведущий: %1$s</string>
     <string name="hint_caption_field">Подпись (необязательно)</string>
+    <string name="hint_counter">Подсказки: %1$d из %2$d</string>
     <string name="hint_field">Подсказка</string>
     <string name="hint_image">Изображение подсказки</string>
     <string name="hint_image_progress">Отправка изображения… %1$s %</string>
+    <string name="hint_limit">Подсказок не больше</string>
+    <string name="hint_limit_fewer">Меньше подсказок</string>
+    <string name="hint_limit_help">Автоматические тоже считаются.</string>
+    <string name="hint_limit_more">Больше подсказок</string>
+    <string name="hint_limit_reached">Все разрешённые подсказки отправлены.</string>
     <string name="hint_received">Новая подсказка</string>
     <string name="hint_settings_message">Привязанная к заданию, она становится одной из его ступеней, по порядку. Она также может отправиться сама.</string>
     <string name="hint_settings_mission">Задание, с которым она помогает</string>

@@ -194,6 +194,7 @@
     <string name="error_google_account_already_in_use">Dit Google-account hoort al bij een account. Wil je het gebruiken, log dan uit en ga verder met Google: je gastaccount wordt dan verwijderd.</string>
     <string name="error_hint_image">De afbeelding kon niet worden verstuurd of gelezen. Probeer het opnieuw.</string>
     <string name="error_hint_invalid">Een hint heeft 1 tot 1.000 tekens.</string>
+    <string name="error_hint_limit_reached">Het spel heeft zijn hintlimiet bereikt.</string>
     <string name="error_hint_not_found">Deze hint bestaat niet meer.</string>
     <string name="error_image_unreadable">Deze afbeelding kon niet worden gelezen.</string>
     <string name="error_invalid_credentials">Onjuist e-mailadres of wachtwoord.</string>
@@ -250,9 +251,15 @@
     <string name="game_summary_master">Jij leidt het</string>
     <string name="game_summary_player">Geleid door %1$s</string>
     <string name="hint_caption_field">Bijschrift (optioneel)</string>
+    <string name="hint_counter">Hints: %1$d van %2$d</string>
     <string name="hint_field">Hint</string>
     <string name="hint_image">Afbeelding van de hint</string>
     <string name="hint_image_progress">Afbeelding versturen… %1$s%</string>
+    <string name="hint_limit">Hints maximaal</string>
+    <string name="hint_limit_fewer">Minder hints</string>
+    <string name="hint_limit_help">Vanzelf verstuurde hints tellen ook.</string>
+    <string name="hint_limit_more">Meer hints</string>
+    <string name="hint_limit_reached">Alle toegestane hints zijn verstuurd.</string>
     <string name="hint_received">Nieuwe hint</string>
     <string name="hint_settings_message">Gekoppeld aan een missie wordt hij een van haar niveaus, in hun volgorde. Hij kan ook vanzelf gaan.</string>
     <string name="hint_settings_mission">Missie waarbij hij helpt</string>

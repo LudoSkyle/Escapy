@@ -194,6 +194,7 @@
     <string name="error_google_account_already_in_use">Esta cuenta de Google ya tiene una cuenta. Para usarla, cierra sesión y continúa con Google: tu cuenta de invitado se eliminará.</string>
     <string name="error_hint_image">No se pudo enviar o leer la imagen. Inténtalo de nuevo.</string>
     <string name="error_hint_invalid">Una pista tiene de 1 a 1000 caracteres.</string>
+    <string name="error_hint_limit_reached">La partida alcanzó su límite de pistas.</string>
     <string name="error_hint_not_found">Esta pista ya no existe.</string>
     <string name="error_image_unreadable">No se pudo leer esta imagen.</string>
     <string name="error_invalid_credentials">Correo o contraseña incorrectos.</string>
@@ -250,9 +251,15 @@
     <string name="game_summary_master">La diriges tú</string>
     <string name="game_summary_player">Dirigida por %1$s</string>
     <string name="hint_caption_field">Leyenda (opcional)</string>
+    <string name="hint_counter">Pistas: %1$d de %2$d</string>
     <string name="hint_field">Pista</string>
     <string name="hint_image">Imagen de la pista</string>
     <string name="hint_image_progress">Enviando la imagen… %1$s %</string>
+    <string name="hint_limit">Pistas como máximo</string>
+    <string name="hint_limit_fewer">Menos pistas</string>
+    <string name="hint_limit_help">Las que se envían solas también cuentan.</string>
+    <string name="hint_limit_more">Más pistas</string>
+    <string name="hint_limit_reached">Se enviaron todas las pistas permitidas.</string>
     <string name="hint_received">Nueva pista</string>
     <string name="hint_settings_message">Unida a una misión, se convierte en uno de sus niveles, en su orden. También puede enviarse sola.</string>
     <string name="hint_settings_mission">Misión con la que ayuda</string>

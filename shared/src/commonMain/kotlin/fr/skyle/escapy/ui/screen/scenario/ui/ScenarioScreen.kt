@@ -23,6 +23,7 @@ import fr.skyle.escapy.designsystem.core.card.ESCard
 import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
 import fr.skyle.escapy.designsystem.core.dialog.ESDialog
 import fr.skyle.escapy.designsystem.core.dialog.ESDialogDefaults
+import fr.skyle.escapy.designsystem.core.divider.ESDivider
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
 import fr.skyle.escapy.designsystem.core.row.ESRow
@@ -70,6 +71,7 @@ import fr.skyle.escapy.resources.scenario_new_title
 import fr.skyle.escapy.resources.scenario_title
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.hint.HintComposer
+import fr.skyle.escapy.ui.core.hint.HintLimitStepper
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
 import fr.skyle.escapy.ui.core.hint.PreparedHintsSection
 import fr.skyle.escapy.ui.core.scenario.expiryText
@@ -94,6 +96,8 @@ fun ScenarioScreen(
     onIntroChanged: (String) -> Unit,
     onDurationDecreased: () -> Unit,
     onDurationIncreased: () -> Unit,
+    onHintLimitDecreased: () -> Unit,
+    onHintLimitIncreased: () -> Unit,
     onSaveClicked: () -> Unit,
     onMissionClicked: (missionId: String) -> Unit,
     onAddMissionClicked: () -> Unit,
@@ -162,6 +166,8 @@ fun ScenarioScreen(
                     onIntroChanged = onIntroChanged,
                     onDurationDecreased = onDurationDecreased,
                     onDurationIncreased = onDurationIncreased,
+                    onHintLimitDecreased = onHintLimitDecreased,
+                    onHintLimitIncreased = onHintLimitIncreased,
                     onSaveClicked = onSaveClicked,
                     onMissionClicked = onMissionClicked,
                     onAddMissionClicked = onAddMissionClicked,
@@ -265,6 +271,8 @@ private fun ScenarioForm(
     onIntroChanged: (String) -> Unit,
     onDurationDecreased: () -> Unit,
     onDurationIncreased: () -> Unit,
+    onHintLimitDecreased: () -> Unit,
+    onHintLimitIncreased: () -> Unit,
     onSaveClicked: () -> Unit,
     onMissionClicked: (missionId: String) -> Unit,
     onAddMissionClicked: () -> Unit,
@@ -311,6 +319,10 @@ private fun ScenarioForm(
             isDecreaseEnabled = uiState.canShorten,
             isIncreaseEnabled = uiState.canLengthen,
         )
+
+        ESDivider()
+
+        HintLimitStepper(limit = uiState.hintLimit, onDecrease = onHintLimitDecreased, onIncrease = onHintLimitIncreased)
     }
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.m))
@@ -433,6 +445,8 @@ private fun PreviewScenarioScreen() {
             onIntroChanged = {},
             onDurationDecreased = {},
             onDurationIncreased = {},
+            onHintLimitDecreased = {},
+            onHintLimitIncreased = {},
             onSaveClicked = {},
             onMissionClicked = {},
             onAddMissionClicked = {},

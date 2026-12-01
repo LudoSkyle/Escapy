@@ -28,6 +28,8 @@ import fr.skyle.escapy.resources.action_remove_hint
 import fr.skyle.escapy.resources.action_send_hint
 import fr.skyle.escapy.resources.hints_empty_master
 import fr.skyle.escapy.resources.hints_empty_player
+import fr.skyle.escapy.resources.hint_counter
+import fr.skyle.escapy.resources.hint_limit_reached
 import fr.skyle.escapy.resources.hints_title
 import fr.skyle.escapy.resources.ic_close
 import fr.skyle.escapy.ui.core.journal.timeOfDay
@@ -53,12 +55,25 @@ fun HintsSection(
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
     modifier: Modifier = Modifier,
+    // The hints the game may send at most, null for none, and those it sent: every member sees them
+    hintLimit: Int? = null,
+    sentHintCount: Int = 0,
 ) {
+    val isLimitReached = hintLimit != null && sentHintCount >= hintLimit
     Column(modifier = modifier.fillMaxWidth()) {
         ESText(
             text = stringResource(Res.string.hints_title),
             style = ESTheme.typography.subtitle,
         )
+
+        if (hintLimit != null) {
+            ESText(
+                modifier = Modifier.padding(top = ESTheme.spacing.xxs),
+                text = stringResource(Res.string.hint_counter, sentHintCount, hintLimit),
+                style = ESTheme.typography.bodySmall,
+                color = ESTheme.colors.textSecondary,
+            )
+        }
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
 
@@ -71,7 +86,17 @@ fun HintsSection(
                 onClick = onSendHintClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
+                isEnabled = !isLimitReached,
             )
+
+            if (isLimitReached) {
+                ESText(
+                    modifier = Modifier.padding(top = ESTheme.spacing.xs),
+                    text = stringResource(Res.string.hint_limit_reached),
+                    style = ESTheme.typography.bodySmall,
+                    color = ESTheme.colors.textSecondary,
+                )
+            }
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
         }

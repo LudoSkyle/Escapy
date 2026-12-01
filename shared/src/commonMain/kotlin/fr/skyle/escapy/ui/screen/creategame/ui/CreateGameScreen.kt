@@ -44,6 +44,7 @@ import fr.skyle.escapy.resources.create_game_no_limit
 import fr.skyle.escapy.resources.create_game_shorter
 import fr.skyle.escapy.resources.create_game_title_help
 import fr.skyle.escapy.resources.field_game_title
+import fr.skyle.escapy.ui.core.hint.HintLimitStepper
 import fr.skyle.escapy.ui.core.error.message
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.screen.creategame.ui.CreateGameViewModel.CreateGameUIState
@@ -60,6 +61,8 @@ fun CreateGameScreen(
     onDurationIncreased: () -> Unit,
     onMaxPlayersDecreased: () -> Unit,
     onMaxPlayersIncreased: () -> Unit,
+    onHintLimitDecreased: () -> Unit,
+    onHintLimitIncreased: () -> Unit,
     onCreateClicked: () -> Unit,
 ) {
     ESScreenStructure(
@@ -140,6 +143,15 @@ fun CreateGameScreen(
                     isDecreaseEnabled = uiState.canLowerMaxPlayers && !uiState.isCreating,
                     isIncreaseEnabled = uiState.canRaiseMaxPlayers && !uiState.isCreating,
                 )
+
+                ESDivider()
+
+                HintLimitStepper(
+                    limit = uiState.hintLimit,
+                    onDecrease = onHintLimitDecreased,
+                    onIncrease = onHintLimitIncreased,
+                    isEnabled = !uiState.isCreating,
+                )
             }
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -171,6 +183,8 @@ private fun PreviewCreateGameScreen() {
             onDurationIncreased = {},
             onMaxPlayersDecreased = {},
             onMaxPlayersIncreased = {},
+            onHintLimitDecreased = {},
+            onHintLimitIncreased = {},
             onCreateClicked = {},
         )
     }

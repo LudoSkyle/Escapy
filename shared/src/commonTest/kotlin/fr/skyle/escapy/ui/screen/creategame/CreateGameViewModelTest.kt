@@ -126,6 +126,21 @@ class CreateGameViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a game from a scenario offers its limit of hints which the user changes`() = runTest {
+        // Given
+        val fromScenario = CreateGameViewModel(scenarioId = "manor", createGameUseCase = createGameUseCase, watchScenarioUseCase = watchScenarioUseCase)
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor").copy(hintLimit = 3))
+        fromScenario.event.first()
+
+        // When
+        fromScenario.onHintLimitIncreased()
+        fromScenario.onCreateClicked(title = "Le manoir")
+
+        // Then
+        assertEquals(expected = listOf("Le manoir:45:null:hints=4:manor"), actual = createGameUseCase.calls)
+    }
+
+    @Test
     fun `a scenario gone is told and no game is created from it`() = runTest {
         // Given
         val fromScenario = CreateGameViewModel(scenarioId = "gone", createGameUseCase = createGameUseCase, watchScenarioUseCase = watchScenarioUseCase)

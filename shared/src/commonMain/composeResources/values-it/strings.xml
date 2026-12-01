@@ -194,6 +194,7 @@
     <string name="error_google_account_already_in_use">Questo account Google ha già un account. Per usarlo, esci e poi continua con Google: il tuo account ospite verrà eliminato.</string>
     <string name="error_hint_image">Impossibile inviare o leggere l’immagine. Riprova.</string>
     <string name="error_hint_invalid">Un indizio ha da 1 a 1.000 caratteri.</string>
+    <string name="error_hint_limit_reached">La partita ha raggiunto il limite di indizi.</string>
     <string name="error_hint_not_found">Questo indizio non esiste più.</string>
     <string name="error_image_unreadable">Impossibile leggere questa immagine.</string>
     <string name="error_invalid_credentials">Email o password errati.</string>
@@ -250,9 +251,15 @@
     <string name="game_summary_master">La conduci tu</string>
     <string name="game_summary_player">Condotta da %1$s</string>
     <string name="hint_caption_field">Didascalia (facoltativa)</string>
+    <string name="hint_counter">Indizi: %1$d su %2$d</string>
     <string name="hint_field">Indizio</string>
     <string name="hint_image">Immagine dell’indizio</string>
     <string name="hint_image_progress">Invio dell’immagine… %1$s%</string>
+    <string name="hint_limit">Indizi al massimo</string>
+    <string name="hint_limit_fewer">Meno indizi</string>
+    <string name="hint_limit_help">Contano anche quelli inviati da soli.</string>
+    <string name="hint_limit_more">Più indizi</string>
+    <string name="hint_limit_reached">Tutti gli indizi permessi sono stati inviati.</string>
     <string name="hint_received">Nuovo indizio</string>
     <string name="hint_settings_message">Collegato a una missione, ne diventa un livello, nel loro ordine. Può anche partire da solo.</string>
     <string name="hint_settings_mission">Missione che aiuta a risolvere</string>

@@ -194,6 +194,7 @@
     <string name="error_google_account_already_in_use">Bu Google hesabına bağlı bir hesap zaten var. Onu kullanmak için çıkış yapın, ardından Google ile devam edin: misafir hesabınız silinecek.</string>
     <string name="error_hint_image">Görsel gönderilemedi veya okunamadı. Tekrar deneyin.</string>
     <string name="error_hint_invalid">Bir ipucu 1 ile 1.000 karakter arasında olmalı.</string>
+    <string name="error_hint_limit_reached">Oyun ipucu sınırına ulaştı.</string>
     <string name="error_hint_not_found">Bu ipucu artık yok.</string>
     <string name="error_image_unreadable">Bu görsel okunamadı.</string>
     <string name="error_invalid_credentials">E-posta veya şifre hatalı.</string>
@@ -250,9 +251,15 @@
     <string name="game_summary_master">Siz yönetiyorsunuz</string>
     <string name="game_summary_player">Yöneten: %1$s</string>
     <string name="hint_caption_field">Açıklama (isteğe bağlı)</string>
+    <string name="hint_counter">İpuçları: %1$d / %2$d</string>
     <string name="hint_field">İpucu</string>
     <string name="hint_image">İpucu görseli</string>
     <string name="hint_image_progress">Görsel gönderiliyor… %%1$s</string>
+    <string name="hint_limit">En fazla ipucu</string>
+    <string name="hint_limit_fewer">Daha az ipucu</string>
+    <string name="hint_limit_help">Kendiliğinden gidenler de sayılır.</string>
+    <string name="hint_limit_more">Daha fazla ipucu</string>
+    <string name="hint_limit_reached">İzin verilen tüm ipuçları gönderildi.</string>
     <string name="hint_received">Yeni ipucu</string>
     <string name="hint_settings_message">Bir göreve bağlanınca, sırasıyla onun kademelerinden biri olur. Kendiliğinden de gidebilir.</string>
     <string name="hint_settings_mission">Yardım ettiği görev</string>

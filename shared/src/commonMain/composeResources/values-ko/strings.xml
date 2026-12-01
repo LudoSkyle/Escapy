@@ -190,6 +190,7 @@
     <string name="error_google_account_already_in_use">이 Google 계정은 이미 다른 계정에 연결되어 있어요. 사용하려면 로그아웃한 뒤 Google로 계속해 주세요. 게스트 계정은 삭제돼요.</string>
     <string name="error_hint_image">이미지를 보내거나 읽지 못했어요. 다시 시도해 주세요.</string>
     <string name="error_hint_invalid">힌트는 1~1,000자여야 해요.</string>
+    <string name="error_hint_limit_reached">게임이 힌트 한도에 도달했어요.</string>
     <string name="error_hint_not_found">이 힌트는 더 이상 없어요.</string>
     <string name="error_image_unreadable">이 이미지를 읽을 수 없어요.</string>
     <string name="error_invalid_credentials">이메일 또는 비밀번호가 틀렸어요.</string>
@@ -244,9 +245,15 @@
     <string name="game_summary_master">내가 진행</string>
     <string name="game_summary_player">진행: %1$s 님</string>
     <string name="hint_caption_field">설명 (선택)</string>
+    <string name="hint_counter">힌트: %1$d / %2$d</string>
     <string name="hint_field">힌트</string>
     <string name="hint_image">힌트 이미지</string>
     <string name="hint_image_progress">이미지 보내는 중… %1$s%</string>
+    <string name="hint_limit">최대 힌트 수</string>
+    <string name="hint_limit_fewer">힌트 줄이기</string>
+    <string name="hint_limit_help">자동으로 보낸 힌트도 포함돼요.</string>
+    <string name="hint_limit_more">힌트 늘리기</string>
+    <string name="hint_limit_reached">허용된 힌트를 모두 보냈어요.</string>
     <string name="hint_received">새 힌트</string>
     <string name="hint_settings_message">미션에 연결하면 그 미션의 단계 중 하나가 돼요(순서대로). 자동으로 보낼 수도 있어요.</string>
     <string name="hint_settings_mission">도움을 주는 미션</string>
