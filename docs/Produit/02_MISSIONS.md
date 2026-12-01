@@ -1,7 +1,7 @@
 ## Missions
 
 Une mission est une épreuve que les joueurs résolvent dans l'app. Ce document fixe ses règles. Tout
-est codé (lots 8a et 8b, voir [../ROADMAP.md](../ROADMAP.md)). Le contrat des fonctions est dans
+est codé (lots 8a, 8b et 12a, voir [../ROADMAP.md](../ROADMAP.md)). Le contrat des fonctions est dans
 [../Backend/README.md](../Backend/README.md).
 
 **Toute la logique d'une mission vit sur le serveur** (voir
@@ -17,12 +17,13 @@ modifié ne peut donc ni lire une réponse ni voir une mission avant l'heure.
 |---|---|---|
 | `CODE` | De 3 à 6 chiffres, de longueur fixe, sur des molettes façon cadenas | Exacte, comme une chaîne : les zéros de tête comptent |
 | `TEXT` | Un mot ou une phrase | Normalisée : sans casse, sans accents, sans ponctuation autour des mots, espaces réduits, apostrophes typographiques et ligatures ramenées |
+| `QR` | Le scan du QR code de la mission, imprimé et caché par le MJ | Le jeton du code, comparé sur le serveur ; une mission `QR` n'a pas de réponse à écrire |
 
 - Une mission accepte **plusieurs réponses** (synonymes, orthographes), dix au plus ; les codes d'une
   mission ont tous la même longueur.
 - Le client peut vérifier une saisie pour l'ergonomie (la longueur d'un code, un champ vide), jamais
   décider qu'elle est juste.
-- Plus tard : choix multiple, scan d'un QR code physique caché dans la pièce, photo validée par le MJ.
+- Plus tard : choix multiple, photo validée par le MJ.
 
 ### Déclencheurs
 
@@ -32,6 +33,7 @@ modifié ne peut donc ni lire une réponse ni voir une mission avant l'heure.
 | `ON_START` | au lancement de la partie |
 | `AFTER_MISSION(missionId)` | quand la mission ciblée est réussie |
 | `CHAT_KEYWORD(mots)` | quand un joueur écrit un des mots ou une des phrases dans le chat, partie en cours |
+| `QR_SCAN` | quand un membre scanne le QR code qui la déclenche, partie en cours |
 
 Le MJ peut toujours débloquer une mission à la main, quel que soit son déclencheur, et la valider à
 la place des joueurs s'ils ont trouvé « en vrai ».
@@ -52,6 +54,28 @@ la place des joueurs s'ils ont trouvé « en vrai ».
   1 à 10 mots-clés, de 50 caractères au plus. Un mot-clé déjà écrit avant que la mission ne soit
   créée ne compte pas : seul un nouveau message la débloque.
 
+### QR codes
+
+Le MJ imprime les QR codes de ses missions et les cache dans la maison : un code **résout** une
+mission `QR`, un autre **débloque** une mission déclenchée par `QR_SCAN`. Une mission `QR`
+déclenchée par `QR_SCAN` a les deux.
+
+- Le serveur tire chaque code au hasard à la création de la mission et le garde tant qu'elle existe,
+  même modifiée. Une partie créée depuis un scénario reprend ses codes : imprimés une fois, ils
+  servent à chaque partie du scénario.
+- Le code ne contient pas la partie : `ESCAPY-MISSION:` suivi du jeton. Il se lit avec le scanner de
+  l'écran de jeu, jamais avec celui de l'accueil, qui lit les codes des parties.
+- Seul le MJ voit les codes, dans l'éditeur de mission, une fois la mission enregistrée. Il les
+  partage en image, le code et sous lui le titre de la mission et ce qu'il fait, pour l'imprimer,
+  l'enregistrer ou l'envoyer. Les joueurs ne les reçoivent jamais.
+- Les joueurs scannent depuis l'écran de jeu : le bouton de la barre du haut, toujours là pendant la
+  partie (un code qui débloque n'a pas de carte), ou celui de la carte d'une mission `QR`. Le scanner
+  dit ce que le code a fait (« Mission résolue », « Nouvelle mission »), ou qu'il a déjà servi. Le
+  code d'une partie ou un code étranger se disent sans être envoyés au serveur.
+- Le code d'une mission encore verrouillée se lit comme un code inconnu : un joueur qui le trouve
+  trop tôt n'apprend rien. Scanné de nouveau, un code ne fait rien de plus.
+- Le journal du MJ dit qui a scanné quoi.
+
 ### États
 
 Une mission est **verrouillée** (elle n'existe pas encore côté partie), **active** (visible, à
@@ -67,13 +91,15 @@ sur le temps ou à la main.
 ### Anti-force brute
 
 10 réponses par minute et par mission au plus, tous joueurs confondus, côté serveur : une réponse
-fausse compte. Une partie en pause refuse les réponses.
+fausse compte. Une partie en pause refuse les réponses et les scans. Un QR code porte 80 bits tirés
+au hasard : il ne se devine pas, un scan ne compte pas les essais.
 
 ### Journal du MJ
 
 Le MJ lit le journal de la partie, dans un écran à part ouvert depuis son écran de jeu : chaque
 réponse envoyée (qui, le texte, juste ou fausse), chaque mission débloquée et pourquoi (au lancement,
-après une autre, à la main, par un mot-clé et qui l'a écrit), chaque validation, avec l'heure. Les
+après une autre, à la main, par un mot-clé et qui l'a écrit, par un QR code et qui l'a scanné),
+chaque mission résolue par un scan, chaque validation, avec l'heure. Les
 joueurs ne le lisent pas : il contient les réponses tentées. Le journal complet de la partie (indices,
 temps ajouté, fin) viendra en v1.1.
 
