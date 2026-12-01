@@ -22,7 +22,7 @@ class SaveScenarioHintTriggerUseCaseImplTest {
     fun `each trigger is saved as stored and none is saved as null`() = runTest {
         // When
         saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "carpet", trigger = HintTrigger.AfterPlay(minutes = 10))
-        saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "clock", trigger = HintTrigger.BeforeEnd(minutes = 5))
+        saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "clock", trigger = HintTrigger.BeforeEnd(minutes = 5, unlessMissionId = "safe"))
         saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "safe", trigger = HintTrigger.AfterMission(missionId = "safe"))
         saveScenarioHintTriggerUseCase(scenarioId = "manor", hintId = "none", trigger = null)
 
@@ -30,7 +30,7 @@ class SaveScenarioHintTriggerUseCaseImplTest {
         assertEquals(
             expected = listOf(
                 "saveHintTrigger:carpet:${StoredHintTrigger(type = "AFTER_PLAY", minutes = 10, missionId = null)}",
-                "saveHintTrigger:clock:${StoredHintTrigger(type = "BEFORE_END", minutes = 5, missionId = null)}",
+                "saveHintTrigger:clock:${StoredHintTrigger(type = "BEFORE_END", minutes = 5, missionId = null, unlessMissionId = "safe")}",
                 "saveHintTrigger:safe:${StoredHintTrigger(type = "AFTER_MISSION", minutes = null, missionId = "safe")}",
                 "saveHintTrigger:none:null",
             ),

@@ -71,7 +71,7 @@ class WatchScenariosUseCaseImplTest {
         // Given
         val hints = listOf(
             StoredHintTrigger(type = "AFTER_PLAY", minutes = 10, missionId = null),
-            StoredHintTrigger(type = "BEFORE_END", minutes = 5, missionId = null),
+            StoredHintTrigger(type = "BEFORE_END", minutes = 5, missionId = null, unlessMissionId = "safe"),
             StoredHintTrigger(type = "AFTER_MISSION", minutes = null, missionId = "safe"),
             StoredHintTrigger(type = "WHEN_STUCK", minutes = 3, missionId = null),
             StoredHintTrigger(type = "AFTER_PLAY", minutes = null, missionId = null),
@@ -86,7 +86,7 @@ class WatchScenariosUseCaseImplTest {
         assertEquals(
             expected = listOf(
                 HintTrigger.AfterPlay(minutes = 10),
-                HintTrigger.BeforeEnd(minutes = 5),
+                HintTrigger.BeforeEnd(minutes = 5, unlessMissionId = "safe"),
                 HintTrigger.AfterMission(missionId = "safe"),
                 HintTrigger.Unknown,
                 HintTrigger.Unknown,

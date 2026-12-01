@@ -88,6 +88,7 @@ internal class HintRepositoryImpl(
                         imagePath = if (hint.hasImage) "$GAMES/$gameId/$HINTS/${document.id}$JPEG_EXTENSION" else null,
                         isSent = hint.sentAt != null,
                         trigger = hint.trigger?.toStoredHintTrigger(),
+                        isTriggerCancelled = hint.triggerCancelled,
                     )
                 }
             }
@@ -102,6 +103,11 @@ internal class HintRepositoryImpl(
     override suspend fun sendDueHints(gameId: String): List<String> {
         val callable = services().functions.httpsCallable(SEND_DUE_HINTS)
         return functionCall { callable.invoke(GameRequest(gameId = gameId)).data<SendDueHintsResponse>().sentHintIds }
+    }
+
+    override suspend fun cancelHintTrigger(gameId: String, hintId: String) {
+        val callable = services().functions.httpsCallable(CANCEL_HINT_TRIGGER)
+        functionCall { callable.invoke(HintRequest(gameId = gameId, hintId = hintId)) }
     }
 
     override suspend fun readHintImage(imagePath: String): ByteArray {
@@ -135,6 +141,7 @@ internal class HintRepositoryImpl(
         const val DELETE_HINT = "deleteHint"
         const val SEND_PREPARED_HINT = "sendPreparedHint"
         const val SEND_DUE_HINTS = "sendDueHints"
+        const val CANCEL_HINT_TRIGGER = "cancelHintTrigger"
         const val PREPARED_HINTS = "preparedHints"
         const val CREATED_AT = "createdAt"
         const val JPEG_EXTENSION = ".jpg"

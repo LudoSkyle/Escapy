@@ -41,15 +41,22 @@ internal val MissionDraft.triggerKeywords: List<String>
     get() = (trigger as? MissionTrigger.ChatKeyword)?.let { chat -> MissionRules.cleanAnswers(chat.keywords) }.orEmpty()
 
 internal fun StoredPreparedHint.toPreparedHint(): PreparedHint =
-    PreparedHint(id = id, text = text, imagePath = imagePath, isSent = isSent, trigger = trigger?.toHintTrigger())
+    PreparedHint(
+        id = id,
+        text = text,
+        imagePath = imagePath,
+        isSent = isSent,
+        trigger = trigger?.toHintTrigger(),
+        isTriggerCancelled = isTriggerCancelled,
+    )
 
 /** A trigger as stored: one whose type or values this version does not know reads as unknown. */
 internal fun StoredHintTrigger.toHintTrigger(): HintTrigger {
     val minutes = minutes
     val missionId = missionId
     return when {
-        type == AFTER_PLAY && minutes != null -> HintTrigger.AfterPlay(minutes = minutes)
-        type == BEFORE_END && minutes != null -> HintTrigger.BeforeEnd(minutes = minutes)
+        type == AFTER_PLAY && minutes != null -> HintTrigger.AfterPlay(minutes = minutes, unlessMissionId = unlessMissionId)
+        type == BEFORE_END && minutes != null -> HintTrigger.BeforeEnd(minutes = minutes, unlessMissionId = unlessMissionId)
         type == AFTER_MISSION && missionId != null -> HintTrigger.AfterMission(missionId = missionId)
         else -> HintTrigger.Unknown
     }
@@ -58,8 +65,8 @@ internal fun StoredHintTrigger.toHintTrigger(): HintTrigger {
 /** A trigger as stored; an unknown one is never saved. */
 internal fun HintTrigger.toStoredHintTrigger(): StoredHintTrigger =
     when (this) {
-        is HintTrigger.AfterPlay -> StoredHintTrigger(type = AFTER_PLAY, minutes = minutes, missionId = null)
-        is HintTrigger.BeforeEnd -> StoredHintTrigger(type = BEFORE_END, minutes = minutes, missionId = null)
+        is HintTrigger.AfterPlay -> StoredHintTrigger(type = AFTER_PLAY, minutes = minutes, missionId = null, unlessMissionId = unlessMissionId)
+        is HintTrigger.BeforeEnd -> StoredHintTrigger(type = BEFORE_END, minutes = minutes, missionId = null, unlessMissionId = unlessMissionId)
         is HintTrigger.AfterMission -> StoredHintTrigger(type = AFTER_MISSION, minutes = null, missionId = missionId)
         HintTrigger.Unknown -> throw IllegalArgumentException("An unknown trigger is never saved")
     }

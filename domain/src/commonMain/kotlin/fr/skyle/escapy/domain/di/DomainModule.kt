@@ -66,6 +66,8 @@ import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCaseImpl
+import fr.skyle.escapy.domain.usecase.hint.CancelHintTriggerUseCase
+import fr.skyle.escapy.domain.usecase.hint.CancelHintTriggerUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.SendDueHintsUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendDueHintsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
@@ -189,6 +191,7 @@ val domainModule = module {
     factoryOf(::WatchPreparedHintsUseCaseImpl) bind WatchPreparedHintsUseCase::class
     factoryOf(::SendPreparedHintUseCaseImpl) bind SendPreparedHintUseCase::class
     factoryOf(::SendDueHintsUseCaseImpl) bind SendDueHintsUseCase::class
+    factoryOf(::CancelHintTriggerUseCaseImpl) bind CancelHintTriggerUseCase::class
     factoryOf(::WatchScenariosUseCaseImpl) bind WatchScenariosUseCase::class
     factoryOf(::WatchScenarioUseCaseImpl) bind WatchScenarioUseCase::class
     factoryOf(::SaveScenarioUseCaseImpl) bind SaveScenarioUseCase::class

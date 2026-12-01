@@ -3,6 +3,7 @@ package fr.skyle.escapy.domain.validation
 import fr.skyle.escapy.domain.model.Game
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.HintTrigger
+import fr.skyle.escapy.domain.model.PreparedHint
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -22,16 +23,27 @@ object HintRules {
     const val TRIGGER_MINUTES_MAX = GameRules.DURATION_MAX_MINUTES
 
     /**
-     * Whether a trigger may be saved: minutes in range, or a mission among [missionIds]; an unknown
-     * one never is.
+     * Whether a trigger may be saved: minutes in range and maybe a condition, or a mission; each
+     * mission among [missionIds]. An unknown one never is.
      */
     fun isValidTrigger(trigger: HintTrigger, missionIds: Collection<String>): Boolean =
         when (trigger) {
-            is HintTrigger.AfterPlay -> trigger.minutes in TRIGGER_MINUTES_MIN..TRIGGER_MINUTES_MAX
-            is HintTrigger.BeforeEnd -> trigger.minutes in TRIGGER_MINUTES_MIN..TRIGGER_MINUTES_MAX
+            is HintTrigger.Timed -> trigger.minutes in TRIGGER_MINUTES_MIN..TRIGGER_MINUTES_MAX &&
+                (trigger.unlessMissionId == null || trigger.unlessMissionId in missionIds)
             is HintTrigger.AfterMission -> trigger.missionId in missionIds
             HintTrigger.Unknown -> false
         }
+
+    /**
+     * Whether a prepared hint not sent yet may still go on its own in a game, as the server decides:
+     * not without trigger, once cancelled, once the mission of its condition is solved ([solvedMissionIds]),
+     * nor with a trigger of a newer version, which this app cannot tell.
+     */
+    fun mayGoOnItsOwn(hint: PreparedHint, solvedMissionIds: Set<String>): Boolean {
+        val trigger = hint.trigger ?: return false
+        if (hint.isSent || hint.isTriggerCancelled || trigger == HintTrigger.Unknown) return false
+        return trigger !is HintTrigger.Timed || trigger.unlessMissionId !in solvedMissionIds
+    }
 
     /**
      * When a trigger of time comes in a running game, by the clock of the server, as the server

@@ -22,15 +22,23 @@ data class PreparedHint(
     val isSent: Boolean,
     // What sends it on its own; null: the game master sends it by hand only
     val trigger: HintTrigger? = null,
+    // In a game: whether its game master cancelled its sending on its own, for good
+    val isTriggerCancelled: Boolean = false,
 )
 
 /** What sends a prepared hint on its own, in a game made from its scenario. */
 sealed interface HintTrigger {
+    /** A trigger of time, held back once the mission [unlessMissionId] is solved, if any. */
+    sealed interface Timed : HintTrigger {
+        val minutes: Int
+        val unlessMissionId: String?
+    }
+
     /** After [minutes] of play, pauses and added time apart. */
-    data class AfterPlay(val minutes: Int) : HintTrigger
+    data class AfterPlay(override val minutes: Int, override val unlessMissionId: String? = null) : Timed
 
     /** When [minutes] are left before the end. */
-    data class BeforeEnd(val minutes: Int) : HintTrigger
+    data class BeforeEnd(override val minutes: Int, override val unlessMissionId: String? = null) : Timed
 
     /** Once the mission [missionId] is solved. */
     data class AfterMission(val missionId: String) : HintTrigger
