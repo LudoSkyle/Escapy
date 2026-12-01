@@ -1,11 +1,14 @@
 package fr.skyle.escapy.domain.usecase.scenario
 
 import fr.skyle.escapy.data.exception.AccessDeniedException
+import fr.skyle.escapy.data.model.StoredHintTrigger
+import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.model.StoredSession
 import fr.skyle.escapy.domain.fake.FakeScenarioRepository
 import fr.skyle.escapy.domain.fake.FakeSessionRepository
 import fr.skyle.escapy.domain.fake.storedMission
 import fr.skyle.escapy.domain.fake.storedScenario
+import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
 import kotlin.test.Test
@@ -61,6 +64,36 @@ class WatchScenariosUseCaseImplTest {
         assertEquals(expected = MissionType.QR, actual = mission.type)
         assertEquals(expected = "ESCAPY-MISSION:ABCDEFGH23456789", actual = mission.solveQrCode)
         assertEquals(expected = "ESCAPY-MISSION:BCDEFGH234567892", actual = mission.unlockQrCode)
+    }
+
+    @Test
+    fun `the triggers of the hints of a scenario are read and one this version does not know reads as unknown`() = runTest {
+        // Given
+        val hints = listOf(
+            StoredHintTrigger(type = "AFTER_PLAY", minutes = 10, missionId = null),
+            StoredHintTrigger(type = "BEFORE_END", minutes = 5, missionId = null),
+            StoredHintTrigger(type = "AFTER_MISSION", minutes = null, missionId = "safe"),
+            StoredHintTrigger(type = "WHEN_STUCK", minutes = 3, missionId = null),
+            StoredHintTrigger(type = "AFTER_PLAY", minutes = null, missionId = null),
+            null,
+        ).mapIndexed { index, trigger -> StoredPreparedHint(id = "h$index", text = "Indice", imagePath = null, isSent = false, trigger = trigger) }
+        scenarioRepository.scenario = flowOf(storedScenario(id = "manor", expiresAtMs = NOW_MS + 1).copy(hints = hints))
+
+        // When
+        val scenario = WatchScenarioUseCaseImpl(sessionRepository, scenarioRepository, clock)(scenarioId = "manor").toList().single()
+
+        // Then
+        assertEquals(
+            expected = listOf(
+                HintTrigger.AfterPlay(minutes = 10),
+                HintTrigger.BeforeEnd(minutes = 5),
+                HintTrigger.AfterMission(missionId = "safe"),
+                HintTrigger.Unknown,
+                HintTrigger.Unknown,
+                null,
+            ),
+            actual = scenario!!.hints.map { hint -> hint.trigger },
+        )
     }
 
     @Test

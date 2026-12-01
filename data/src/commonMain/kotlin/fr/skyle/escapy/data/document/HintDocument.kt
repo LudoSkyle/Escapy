@@ -1,6 +1,7 @@
 package fr.skyle.escapy.data.document
 
 import dev.gitlive.firebase.firestore.Timestamp
+import fr.skyle.escapy.data.model.StoredHintTrigger
 import kotlinx.serialization.Serializable
 
 /** games/{gameId}/preparedHints/{hintId}: a hint prepared in the scenario of a game, for its game master. */
@@ -8,9 +9,25 @@ import kotlinx.serialization.Serializable
 internal data class PreparedHintDocument(
     val text: String = "",
     val hasImage: Boolean = false,
+    // What sends it on its own, if anything
+    val trigger: HintTriggerDocument? = null,
     // Null until sent
     val sentAt: Timestamp? = null,
 )
+
+/**
+ * What sends a prepared hint on its own: AFTER_PLAY or BEFORE_END with its [minutes], AFTER_MISSION
+ * with its [missionId]. An app reads a type it does not know as unknown, and keeps it as it is.
+ */
+@Serializable
+internal data class HintTriggerDocument(
+    val type: String = "",
+    val minutes: Int? = null,
+    val missionId: String? = null,
+)
+
+internal fun HintTriggerDocument.toStoredHintTrigger(): StoredHintTrigger =
+    StoredHintTrigger(type = type, minutes = minutes, missionId = missionId)
 
 /** games/{gameId}/hints/{hintId}: a hint the game master sent, read by every member. */
 @Serializable

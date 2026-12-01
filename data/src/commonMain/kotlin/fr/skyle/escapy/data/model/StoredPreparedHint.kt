@@ -6,6 +6,15 @@ data class StoredPreparedHint(
     val text: String,
     // Where its image is in Storage, for an image hint
     val imagePath: String?,
-    // In a game: whether the game master sent it
+    // In a game: whether the game master sent it, or its trigger
     val isSent: Boolean,
+    // What sends it on its own, if anything
+    val trigger: StoredHintTrigger? = null,
+)
+
+/** What sends a prepared hint on its own, as stored: its type, and its minutes or its mission. */
+data class StoredHintTrigger(
+    val type: String,
+    val minutes: Int?,
+    val missionId: String?,
 )

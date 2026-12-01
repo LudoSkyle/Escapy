@@ -1,5 +1,6 @@
 package fr.skyle.escapy.data.repository.scenario.api
 
+import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredScenario
 import kotlinx.coroutines.flow.Flow
 
@@ -43,6 +44,9 @@ interface ScenarioRepository {
 
     /** Adds a hint to a scenario, its image sent first for [hasImage], or changes its text. */
     suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean)
+
+    /** Sets what sends a hint of a scenario on its own in its games, or nothing ([trigger] null). */
+    suspend fun saveScenarioHintTrigger(scenarioId: String, hintId: String, trigger: StoredHintTrigger?)
 
     suspend fun deleteScenarioHint(scenarioId: String, hintId: String)
 }

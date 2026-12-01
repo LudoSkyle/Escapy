@@ -21,6 +21,27 @@ internal data class SaveScenarioHintRequest(
     val hasImage: Boolean,
 )
 
+/** The data of saveScenarioHintTrigger: the trigger of a hint of a scenario, or none. */
+@Serializable
+internal data class SaveScenarioHintTriggerRequest(
+    val scenarioId: String,
+    val hintId: String,
+    val trigger: HintTriggerRequest?,
+)
+
+@Serializable
+internal data class HintTriggerRequest(
+    val type: String,
+    val minutes: Int? = null,
+    val missionId: String? = null,
+)
+
+/** The answer of sendDueHints: the hints the server sent. */
+@Serializable
+internal data class SendDueHintsResponse(
+    val sentHintIds: List<String> = emptyList(),
+)
+
 /** The data of reserveScenarioHintImage and deleteScenarioHint. */
 @Serializable
 internal data class ScenarioHintRequest(
