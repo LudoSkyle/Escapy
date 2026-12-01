@@ -34,12 +34,22 @@ internal class AndroidSoundPlayer(private val context: Context) : SoundPlayer {
             object : Application.ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) {
                     startedActivities += 1
-                    if (startedActivities == 1) loopPlayer?.takeIf { !it.isPlaying }?.start()
+                    if (startedActivities == 1) {
+                        loopPlayer?.takeIf { !it.isPlaying }?.let { player ->
+                            Logger.i { "Resuming the loop" }
+                            player.start()
+                        }
+                    }
                 }
 
                 override fun onActivityStopped(activity: Activity) {
                     startedActivities = (startedActivities - 1).coerceAtLeast(0)
-                    if (startedActivities == 0) loopPlayer?.takeIf { it.isPlaying }?.pause()
+                    if (startedActivities == 0) {
+                        loopPlayer?.takeIf { it.isPlaying }?.let { player ->
+                            Logger.i { "Pausing the loop" }
+                            player.pause()
+                        }
+                    }
                 }
 
                 override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
