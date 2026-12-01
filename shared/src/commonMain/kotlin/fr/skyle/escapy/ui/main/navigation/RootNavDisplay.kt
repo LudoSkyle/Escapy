@@ -44,6 +44,8 @@ fun RootNavDisplay(
     // A session refused at the launch and ended, which the welcome screen tells once
     isSessionExpired: Boolean,
     onSessionExpiredShown: () -> Unit,
+    // The link of a game that opened the app, which the home screen joins
+    hasOpenedGameLink: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val root = rootRoute(isSignedIn = isSignedIn)
@@ -55,6 +57,15 @@ fun RootNavDisplay(
         if (backStack.firstOrNull() != root) {
             backStack.clear()
             backStack.add(root)
+        }
+    }
+
+    // A link of a game that opened the app leads home, whatever screen is shown, where it is joined;
+    // signed out, it waits for the sign-in, which leads home too
+    LaunchedEffect(hasOpenedGameLink, root) {
+        if (hasOpenedGameLink && root == Route.Home && backStack.size > 1) {
+            backStack.clear()
+            backStack.add(Route.Home)
         }
     }
 

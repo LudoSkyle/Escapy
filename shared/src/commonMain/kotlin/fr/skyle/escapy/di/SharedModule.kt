@@ -16,6 +16,7 @@ import fr.skyle.escapy.ui.screen.editmission.ui.GameMissionStore
 import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
 import fr.skyle.escapy.ui.screen.editusername.ui.EditUsernameViewModel
 import fr.skyle.escapy.ui.screen.forgotpassword.ui.ForgotPasswordViewModel
+import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
 import fr.skyle.escapy.ui.screen.journal.ui.JournalViewModel
 import fr.skyle.escapy.ui.screen.linkaccount.ui.LinkAccountViewModel
@@ -39,6 +40,9 @@ val sharedModule = module {
 
     // The choice to mute the sounds of a game, for as long as the app runs
     single { SoundSettings() }
+
+    // The link of a game that opened the app, until it is joined
+    single { OpenedGameLinks() }
 
     viewModelOf(::MainViewModel)
     viewModelOf(::WelcomeViewModel)

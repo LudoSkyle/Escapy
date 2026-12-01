@@ -10,6 +10,7 @@ import fr.skyle.escapy.fake.FakeWatchProfileUseCase
 import fr.skyle.escapy.fake.FakeWatchSessionUseCase
 import fr.skyle.escapy.fake.gameSummary
 import fr.skyle.escapy.test.MainDispatcherTest
+import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeEvent
@@ -32,11 +33,13 @@ class HomeViewModelTest : MainDispatcherTest() {
     private val watchSessionUseCase = FakeWatchSessionUseCase()
     private val watchProfileUseCase = FakeWatchProfileUseCase()
 
+    private val openedGameLinks = OpenedGameLinks()
     private val viewModel = HomeViewModel(
         watchMyGamesUseCase = watchMyGamesUseCase,
         joinGameUseCase = joinGameUseCase,
         watchSessionUseCase = watchSessionUseCase,
         watchProfileUseCase = watchProfileUseCase,
+        openedGameLinks = openedGameLinks,
     )
 
     @Test
@@ -127,6 +130,22 @@ class HomeViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = listOf("ABC234"), actual = joinGameUseCase.calls)
         assertEquals(expected = HomeEvent.OpenGame(gameId = "game"), actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `the link of a game that opened the app is joined once shown and then done with`() = runTest {
+        // Given
+        openedGameLinks.open(url = "https://escapy-6bbda.web.app/join/ABC234")
+        val opened = viewModel.openedJoinCode.value
+
+        // When
+        viewModel.onOpenedLinkShown(code = "ABC234")
+
+        // Then
+        assertEquals(expected = "ABC234", actual = opened)
+        assertEquals(expected = listOf("ABC234"), actual = joinGameUseCase.calls)
+        assertEquals(expected = HomeEvent.OpenGame(gameId = "game"), actual = viewModel.event.first())
+        assertEquals(expected = null, actual = viewModel.openedJoinCode.value)
     }
 
     @Test

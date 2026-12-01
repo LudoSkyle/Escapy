@@ -1,5 +1,6 @@
 package fr.skyle.escapy.ui
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -10,6 +11,7 @@ import fr.skyle.escapy.BuildConfig
 import fr.skyle.escapy.EscapyApp
 import fr.skyle.escapy.EscapyDesignSystemCatalog
 import fr.skyle.escapy.platform.camera.SimulatedQrCode
+import fr.skyle.escapy.ui.main.link.openGameLink
 
 class MainActivity : ComponentActivity() {
 
@@ -30,6 +32,11 @@ class MainActivity : ComponentActivity() {
             SimulatedQrCode.content = intent.getStringExtra(EXTRA_SIMULATED_QR)
         }
 
+        // A link of a game that opened the app; not again when the activity is recreated
+        if (savedInstanceState == null) {
+            intent.data?.let { link -> openGameLink(url = link.toString()) }
+        }
+
         setContent {
             if (showsCatalog) {
                 EscapyDesignSystemCatalog()
@@ -37,6 +44,13 @@ class MainActivity : ComponentActivity() {
                 EscapyApp()
             }
         }
+    }
+
+    // The app already open: singleTask brings it back with the link
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.data?.let { link -> openGameLink(url = link.toString()) }
     }
 
     private companion object {

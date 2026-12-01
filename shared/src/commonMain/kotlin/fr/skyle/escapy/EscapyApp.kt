@@ -19,6 +19,7 @@ fun EscapyApp() {
     val viewModel = koinViewModel<MainViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isSessionExpired by viewModel.isSessionExpired.collectAsStateWithLifecycle()
+    val hasOpenedGameLink by viewModel.hasOpenedGameLink.collectAsStateWithLifecycle()
 
     ESTheme {
         // The launch, the screens and an unavailable profile fade into each other. Signed in or out,
@@ -33,6 +34,7 @@ fun EscapyApp() {
                     isSignedIn = uiState == MainUIState.SignedIn,
                     isSessionExpired = isSessionExpired,
                     onSessionExpiredShown = viewModel::onSessionExpiredShown,
+                    hasOpenedGameLink = hasOpenedGameLink,
                 )
                 AppScreen.PROFILE_UNAVAILABLE -> ProfileUnavailableScreen(
                     onRetryClicked = viewModel::onRetryClicked,
