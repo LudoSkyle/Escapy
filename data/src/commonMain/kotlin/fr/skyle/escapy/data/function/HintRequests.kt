@@ -34,6 +34,7 @@ internal data class HintTriggerRequest(
     val type: String,
     val minutes: Int? = null,
     val missionId: String? = null,
+    val unlessMissionId: String? = null,
 )
 
 /** The answer of sendDueHints: the hints the server sent. */
@@ -49,7 +50,7 @@ internal data class ScenarioHintRequest(
     val hintId: String,
 )
 
-/** The data of deleteHint, reserveHintImage and sendPreparedHint. */
+/** The data of deleteHint, reserveHintImage, sendPreparedHint and cancelHintTrigger. */
 @Serializable
 internal data class HintRequest(
     val gameId: String,

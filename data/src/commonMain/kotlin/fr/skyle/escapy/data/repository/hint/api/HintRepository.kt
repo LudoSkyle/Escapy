@@ -45,6 +45,12 @@ interface HintRepository {
      */
     suspend fun sendDueHints(gameId: String): List<String>
 
+    /**
+     * Cancels for good the sending on its own of a prepared hint of a game, for its game master: it
+     * goes by hand only. Cancelled again, or already sent, it is left as it is.
+     */
+    suspend fun cancelHintTrigger(gameId: String, hintId: String)
+
     /** Removes a hint; a hint already removed is no error. */
     suspend fun deleteHint(gameId: String, hintId: String)
 }

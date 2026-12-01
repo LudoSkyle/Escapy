@@ -5,6 +5,7 @@ import fr.skyle.escapy.domain.model.GameMember
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
 import fr.skyle.escapy.domain.model.HintTrigger
+import fr.skyle.escapy.domain.model.PreparedHint
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -41,6 +42,24 @@ class HintTriggerRulesTest {
         assertTrue(HintRules.isValidTrigger(trigger = HintTrigger.AfterMission(missionId = "safe"), missionIds = listOf("safe")))
         assertFalse(HintRules.isValidTrigger(trigger = HintTrigger.AfterMission(missionId = "other"), missionIds = listOf("safe")))
         assertFalse(HintRules.isValidTrigger(trigger = HintTrigger.Unknown, missionIds = listOf("safe")))
+    }
+
+    @Test
+    fun `a condition follows a mission that exists`() {
+        assertTrue(HintRules.isValidTrigger(trigger = HintTrigger.AfterPlay(minutes = 10, unlessMissionId = "safe"), missionIds = listOf("safe")))
+        assertFalse(HintRules.isValidTrigger(trigger = HintTrigger.BeforeEnd(minutes = 5, unlessMissionId = "gone"), missionIds = listOf("safe")))
+    }
+
+    @Test
+    fun `a hint goes on its own unless sent or cancelled or held back by a mission solved`() {
+        val hint = PreparedHint(id = "carpet", text = "Sous le tapis", imagePath = null, isSent = false, trigger = HintTrigger.AfterPlay(minutes = 10, unlessMissionId = "safe"))
+        assertTrue(HintRules.mayGoOnItsOwn(hint = hint, solvedMissionIds = emptySet()))
+        assertFalse(HintRules.mayGoOnItsOwn(hint = hint, solvedMissionIds = setOf("safe")))
+        assertFalse(HintRules.mayGoOnItsOwn(hint = hint.copy(isTriggerCancelled = true), solvedMissionIds = emptySet()))
+        assertFalse(HintRules.mayGoOnItsOwn(hint = hint.copy(isSent = true), solvedMissionIds = emptySet()))
+        assertFalse(HintRules.mayGoOnItsOwn(hint = hint.copy(trigger = null), solvedMissionIds = emptySet()))
+        assertFalse(HintRules.mayGoOnItsOwn(hint = hint.copy(trigger = HintTrigger.Unknown), solvedMissionIds = emptySet()))
+        assertTrue(HintRules.mayGoOnItsOwn(hint = hint.copy(trigger = HintTrigger.AfterMission(missionId = "safe")), solvedMissionIds = setOf("safe")))
     }
 
     @Test

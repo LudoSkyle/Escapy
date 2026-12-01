@@ -8,13 +8,18 @@ data class StoredPreparedHint(
     val imagePath: String?,
     // In a game: whether the game master sent it, or its trigger
     val isSent: Boolean,
-    // What sends it on its own, if anything
+    // What sends it on its own, if anything, and in a game whether its game master cancelled that
     val trigger: StoredHintTrigger? = null,
+    val isTriggerCancelled: Boolean = false,
 )
 
-/** What sends a prepared hint on its own, as stored: its type, and its minutes or its mission. */
+/**
+ * What sends a prepared hint on its own, as stored: its type, and its minutes or its mission, and the
+ * mission that holds back a trigger of time once solved.
+ */
 data class StoredHintTrigger(
     val type: String,
     val minutes: Int?,
     val missionId: String?,
+    val unlessMissionId: String? = null,
 )

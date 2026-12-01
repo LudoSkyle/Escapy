@@ -114,7 +114,7 @@ internal class ScenarioRepositoryImpl(
         val request = SaveScenarioHintTriggerRequest(
             scenarioId = scenarioId,
             hintId = hintId,
-            trigger = trigger?.let { HintTriggerRequest(type = it.type, minutes = it.minutes, missionId = it.missionId) },
+            trigger = trigger?.let { HintTriggerRequest(type = it.type, minutes = it.minutes, missionId = it.missionId, unlessMissionId = it.unlessMissionId) },
         )
         functionCall { callable.invoke(request) }
     }
