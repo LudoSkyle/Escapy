@@ -94,11 +94,25 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Permission caméra | ✅ `RequestPermission` | ✅ `AVCaptureDevice.requestAccess` | `expect` composable `rememberCameraPermissionState` | 6 |
 | Ouvrir l'app par le lien d'une partie | App Links | Universal Links | hôtes + route | 6 |
 | Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
+| Partager l'image du QR code d'une mission, pour l'imprimer | ✅ `ACTION_SEND` d'un PNG du cache (`shared_images/`), par le `FileProvider` de l'app | `UIActivityViewController` d'un PNG du dossier temporaire, livré ; à vérifier sur un appareil | interface `ImageSharer` | 12a |
 | Son et vibration à la réception d'un indice, son d'un message du chat | Son de notification (`RingtoneManager`, muet si le téléphone l'est) ; un indice ajoute deux impulsions (`Vibrator`, permission `VIBRATE`), livré | `AudioServicesPlayAlertSound` pour un indice (son et vibration, vibration seule en silencieux), `AudioServicesPlaySystemSound` pour un message, livré ; à vérifier sur un appareil | interface `GameAlert` | 9a |
 | Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
 | Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
 | Notifications push | Firebase Messaging | Firebase Messaging, APNs | à décider | 12 |
+
+### L'image du QR code d'une mission
+
+- `ImageSharer` (`platform/share/`) donne une image à la feuille de partage du système, en PNG nommé
+  par la mission et ce que fait le code (`missionQrCodeFileName`) : le maître du jeu l'imprime,
+  l'enregistre ou l'envoie avec ce que le téléphone propose. C'est une interface, appelée par le
+  ViewModel de l'éditeur de mission ; la Route dessine l'image (`missionQrCodeImage`, le code noir sur
+  blanc, puis le titre de la mission et son rôle), car la mesure du texte vient de la composition.
+- Android : le PNG s'écrit dans le cache (`shared_images/`, vidé à chaque partage), servi par le même
+  `FileProvider` que la photo d'un indice. L'URI passe aussi en `ClipData` : sans elle, la feuille de
+  partage n'a pas le droit de lire le fichier pour son aperçu.
+- iOS : le PNG s'écrit dans le dossier temporaire, sous son nom, et la feuille reçoit le fichier ; le
+  contrôleur qui la présente se cherche au moment du partage.
 
 ### L'alerte d'un indice ou d'un message
 
@@ -146,6 +160,11 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
   se met en pause avant tout appel, un contenu qui n'est pas celui d'une partie n'est jamais envoyé au
   serveur, et un contenu refusé n'est plus envoyé tant que l'écran reste ouvert. Le serveur compte
   les codes inconnus d'un utilisateur, et la caméra lit le même code plusieurs fois par seconde.
+- Deux scanners partagent l'écran `QrScanScreen` (`ui/core/scan/`), avec leurs textes : celui de
+  l'accueil, qui rejoint une partie, et celui de l'écran de jeu (`ScanMissionViewModel`), qui envoie
+  le QR code d'une mission (`MissionQrCode`, module `domain`) à `scanQrCode`. Chacun refuse le code de
+  l'autre sans l'envoyer, avec un message qui dit où le scanner. En jeu, un code inconnu n'est mis de
+  côté que quelques secondes : celui d'une mission encore verrouillée vaudra une fois débloquée.
 - Le contenu du QR code est fabriqué et lu par `JoinCodeQr` (module `domain`) : le code de la partie
   aujourd'hui, un lien au lot 6c. La lecture accepte déjà les deux.
 - **Caméra simulée** : le simulateur iOS n'a pas de caméra, et celle de l'émulateur Android ne montre

@@ -37,6 +37,8 @@ Chaque lot est livré par une pull request vers `develop` (voir la section Git d
 - [x] Missions « code » et « mot ou phrase », avec leurs déclencheurs : manuel, dès le début, après
       une autre mission, mot ou phrase écrit dans le chat (voir
       [Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md))
+- [x] Missions par QR code, imprimé et caché par le maître du jeu : un code résout une mission, un
+      autre en débloque une (lot 12a)
 - [ ] Indices envoyés à tout moment : texte et image (v1), audio (v1.1) ; le texte est fait (lot 9a)
 - [x] Fin de partie : victoire, défaite ou fin manuelle, et son récapitulatif
 - [x] Scénarios : une partie préparée et réutilisable, gardée un temps limité (48 h après sa dernière
@@ -522,8 +524,27 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           souhaite la bienvenue par le pseudo, avec les anneaux de la première version en fond ; la
           politique de confidentialité dans « À propos » seulement. Vérifié sur un Galaxy S21 FE
           (Android) contre les émulateurs
-12. **v1.1 et au-delà** : indices audio, notifications push, indices liés aux missions, les liens qui
-    ouvrent l'app (6c).
+12. **v1.1, l'enrichissement** (décidé le 2026-11-30, après un tour des logiciels d'escape game) :
+    rester sur le téléphone, sans écran ni accessoire dans la pièce, et donner au maître du jeu ce
+    que ces logiciels ont. Une pull request par enrichissement.
+    - [x] 12a, **les missions par QR code** (2026-12-01) : le type « QR code », que le scan de son
+          code résout, et le déclencheur « QR code scanné », que le scan de son code débloque. Le
+          serveur tire les codes (80 bits), les garde quand la mission change et les copie du
+          scénario dans la partie : imprimés une fois, ils servent à chaque partie. Le maître du jeu
+          les voit dans l'éditeur et les partage en image à imprimer (le code, le titre de la mission
+          et son rôle) ; les joueurs scannent depuis l'écran de jeu. Le code d'une mission
+          verrouillée se lit comme un code inconnu ; le journal dit qui a scanné. Une mission d'un
+          type ou d'un déclencheur à venir s'affiche sans se modifier. Vérifié sur l'émulateur
+          Android (API 36) et le simulateur iOS contre les émulateurs Firebase (caméra simulée)
+    - [ ] 12b, **les règles automatiques** : un indice préparé envoyé seul après X minutes de jeu, à
+          X minutes de la fin, ou quand une mission est résolue
+    - [ ] 12c, **les indices** : des paliers par énigme, un compteur visible des joueurs (« Indices :
+          2 sur 5 ») avec une limite facultative qui bloque l'envoi, des messages tout prêts pour le
+          maître du jeu
+    - [ ] 12d, **la mise en scène** (plus tard) : son ou vidéo d'intro, ambiance en boucle, effets
+          sonores (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à
+          lettre
+13. **Au-delà** : indices audio, notifications push, les liens qui ouvrent l'app (6c).
 
 ## Décisions prises
 
@@ -551,6 +572,11 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   et à l'action principale. Le trou de serrure est la seule forme de signature. L'écran de jeu du
   maître du jeu est réorganisé autour des indices et du chat ; l'ajout d'un indice passe dans une
   feuille du bas.
+- **La v1.1 enrichit le jeu sans quitter le téléphone** (décidé le 2026-11-30) : les missions par
+  QR code (12a), dans les deux sens (un code résout une mission, un autre en débloque une) ; les
+  règles automatiques (12b), qui n'envoient que des indices préparés ; les indices (12c), avec une
+  limite facultative qui bloque l'envoi ; puis une passe de mise en scène (12d). Ni écran ni
+  accessoire dans la pièce. La v1 peut sortir avant ou après : l'utilisateur décide.
 - **Lot 11 découpé en 11a, 11b et 11c** (décidé le 2026-11-30) : les crashs, puis l'accessibilité,
   les animations et le soin visuel, puis les langues et la publication. **Crashlytics collecte en
   release, sans réglage** pour l'utilisateur ; aucun identifiant d'utilisateur ne lui est donné.
