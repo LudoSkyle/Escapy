@@ -12,6 +12,8 @@ import fr.skyle.escapy.domain.usecase.account.LinkGuestAccountUseCase
 import fr.skyle.escapy.domain.usecase.account.LinkGuestAccountUseCaseImpl
 import fr.skyle.escapy.domain.usecase.account.LinkGuestWithGoogleUseCase
 import fr.skyle.escapy.domain.usecase.account.LinkGuestWithGoogleUseCaseImpl
+import fr.skyle.escapy.domain.usecase.account.SignOutGuestUseCase
+import fr.skyle.escapy.domain.usecase.account.SignOutGuestUseCaseImpl
 import fr.skyle.escapy.domain.usecase.auth.SendPasswordResetUseCase
 import fr.skyle.escapy.domain.usecase.auth.SendPasswordResetUseCaseImpl
 import fr.skyle.escapy.domain.usecase.auth.SignInAsGuestUseCase
@@ -151,6 +153,7 @@ val domainModule = module {
     factoryOf(::ChangeEmailUseCaseImpl) bind ChangeEmailUseCase::class
     factoryOf(::ChangePasswordUseCaseImpl) bind ChangePasswordUseCase::class
     factoryOf(::DeleteAccountUseCaseImpl) bind DeleteAccountUseCase::class
+    factoryOf(::SignOutGuestUseCaseImpl) bind SignOutGuestUseCase::class
 
     // Games
     factoryOf(::WatchMyGamesUseCaseImpl) bind WatchMyGamesUseCase::class

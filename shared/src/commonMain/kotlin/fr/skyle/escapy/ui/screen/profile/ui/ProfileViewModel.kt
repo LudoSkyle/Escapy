@@ -4,9 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import fr.skyle.escapy.domain.model.Profile
-import fr.skyle.escapy.domain.model.Reauthentication
 import fr.skyle.escapy.domain.model.Session
-import fr.skyle.escapy.domain.usecase.account.DeleteAccountUseCase
+import fr.skyle.escapy.domain.usecase.account.SignOutGuestUseCase
 import fr.skyle.escapy.domain.usecase.auth.SignOutUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
@@ -31,7 +30,7 @@ class ProfileViewModel(
     private val watchSessionUseCase: WatchSessionUseCase,
     private val watchProfileUseCase: WatchProfileUseCase,
     private val signOutUseCase: SignOutUseCase,
-    private val deleteAccountUseCase: DeleteAccountUseCase,
+    private val signOutGuestUseCase: SignOutGuestUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUIState())
@@ -101,7 +100,7 @@ class ProfileViewModel(
                 // A guest account nobody can sign in to again is deleted, not left on the server.
                 // The session changes: the app opens the welcome screen
                 if (_uiState.value.isGuest) {
-                    deleteAccountUseCase(reauthentication = Reauthentication.None)
+                    signOutGuestUseCase()
                 } else {
                     signOutUseCase()
                 }
