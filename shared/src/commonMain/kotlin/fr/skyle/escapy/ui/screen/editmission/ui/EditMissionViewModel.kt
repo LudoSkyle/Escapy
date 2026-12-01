@@ -9,7 +9,7 @@ import fr.skyle.escapy.domain.model.MissionDraft
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.domain.validation.MissionRules
-import fr.skyle.escapy.platform.share.ImageSharer
+import fr.skyle.escapy.platform.share.ShareSheet
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
 import kotlinx.coroutines.CancellationException
@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 class EditMissionViewModel(
     private val missionId: String?,
     private val store: MissionStore,
-    private val imageSharer: ImageSharer,
+    private val shareSheet: ShareSheet,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditMissionUIState(isNew = missionId == null, isScenario = store.isScenario))
@@ -125,7 +125,7 @@ class EditMissionViewModel(
     fun onShareQrCodeClicked(image: ImageBitmap, fileName: String) {
         viewModelScope.launch {
             try {
-                imageSharer.sharePng(image = image, fileName = fileName)
+                shareSheet.sharePng(image = image, fileName = fileName)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

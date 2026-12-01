@@ -25,7 +25,7 @@ import platform.UIKit.UIWindowScene
  * The image written as a PNG in the temporary directory, under its name, and handed to the share
  * sheet as a file: printing, saving to the photos or the files, sending.
  */
-internal class IosImageSharer : ImageSharer {
+internal class IosShareSheet : ShareSheet {
 
     override suspend fun sharePng(image: ImageBitmap, fileName: String) {
         val url = withContext(Dispatchers.Default) { writePng(image = image, fileName = fileName) }

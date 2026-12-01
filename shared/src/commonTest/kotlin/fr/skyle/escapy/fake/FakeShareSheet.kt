@@ -1,9 +1,9 @@
 package fr.skyle.escapy.fake
 
 import androidx.compose.ui.graphics.ImageBitmap
-import fr.skyle.escapy.platform.share.ImageSharer
+import fr.skyle.escapy.platform.share.ShareSheet
 
-class FakeImageSharer : ImageSharer {
+class FakeShareSheet : ShareSheet {
 
     /** The names of the files shared. */
     val calls = mutableListOf<String>()

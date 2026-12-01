@@ -7,7 +7,7 @@ import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.fake.FakeDeleteMissionUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
 import fr.skyle.escapy.fake.FakeImageBitmap
-import fr.skyle.escapy.fake.FakeImageSharer
+import fr.skyle.escapy.fake.FakeShareSheet
 import fr.skyle.escapy.fake.FakeSaveMissionUseCase
 import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
 import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
@@ -32,7 +32,7 @@ class EditMissionViewModelTest : MainDispatcherTest() {
     private val watchMissionsUseCase = FakeWatchMissionsUseCase()
     private val saveMissionUseCase = FakeSaveMissionUseCase()
     private val deleteMissionUseCase = FakeDeleteMissionUseCase()
-    private val imageSharer = FakeImageSharer()
+    private val shareSheet = FakeShareSheet()
 
     private fun viewModel(missionId: String?) =
         EditMissionViewModel(
@@ -43,7 +43,7 @@ class EditMissionViewModelTest : MainDispatcherTest() {
                 saveMissionUseCase = saveMissionUseCase,
                 deleteMissionUseCase = deleteMissionUseCase,
             ),
-            imageSharer = imageSharer,
+            shareSheet = shareSheet,
         )
 
     @Test
@@ -59,7 +59,7 @@ class EditMissionViewModelTest : MainDispatcherTest() {
                 saveScenarioMissionUseCase = saveScenarioMissionUseCase,
                 deleteScenarioMissionUseCase = FakeDeleteScenarioMissionUseCase(),
             ),
-            imageSharer = imageSharer,
+            shareSheet = shareSheet,
         )
         watchScenarioUseCase.scenario.emit(scenario(id = "manor", missionIds = listOf("safe")))
 
@@ -141,7 +141,7 @@ class EditMissionViewModelTest : MainDispatcherTest() {
         viewModel.onShareQrCodeClicked(image = image, fileName = "L’affiche - Résout la mission.png")
 
         // Then
-        assertEquals(expected = listOf("L’affiche - Résout la mission.png"), actual = imageSharer.calls)
+        assertEquals(expected = listOf("L’affiche - Résout la mission.png"), actual = shareSheet.calls)
     }
 
     @Test

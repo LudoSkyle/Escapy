@@ -8,13 +8,13 @@ import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCase
 import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
 import fr.skyle.escapy.fake.FakeDeleteMissionUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
-import fr.skyle.escapy.fake.FakeImageSharer
+import fr.skyle.escapy.fake.FakeShareSheet
 import fr.skyle.escapy.fake.FakeSoundPlayer
 import fr.skyle.escapy.fake.FakeSaveMissionUseCase
 import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
 import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
 import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
-import fr.skyle.escapy.platform.share.ImageSharer
+import fr.skyle.escapy.platform.share.ShareSheet
 import fr.skyle.escapy.platform.sound.SoundPlayer
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.main.navigation.MissionTarget
@@ -39,7 +39,7 @@ class SharedModuleTest : MainDispatcherTest() {
                 single<WatchScenarioUseCase> { FakeWatchScenarioUseCase() }
                 single<SaveScenarioMissionUseCase> { FakeSaveScenarioMissionUseCase() }
                 single<DeleteScenarioMissionUseCase> { FakeDeleteScenarioMissionUseCase() }
-                single<ImageSharer> { FakeImageSharer() }
+                single<ShareSheet> { FakeShareSheet() }
                 single<SoundPlayer> { FakeSoundPlayer() }
             },
         )

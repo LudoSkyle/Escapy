@@ -95,7 +95,7 @@ val sharedModule = module {
                     deleteScenarioMissionUseCase = get(),
                 )
             },
-            imageSharer = get(),
+            shareSheet = get(),
         )
     }
     viewModelOf(::ScenariosViewModel)
