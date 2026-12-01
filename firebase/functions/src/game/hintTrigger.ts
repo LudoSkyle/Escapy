@@ -11,12 +11,17 @@ import { finish, isTimeUp, MINUTE_MS, playedMsOf, remainingMsOf } from "./timer"
 
 /**
  * What sends a prepared hint on its own: minutes of play (pauses apart, added time apart), minutes
- * left before the end, or a mission solved. None: the game master sends it by hand only.
+ * left before the end, or a mission solved. None: the game master sends it by hand only. A trigger of
+ * time may hold a condition: unless a mission is solved by then, when the hint is no use any more.
+ * Without a condition, the field is left out.
  */
 export type HintTrigger =
-  | { type: "AFTER_PLAY"; minutes: number }
-  | { type: "BEFORE_END"; minutes: number }
+  | { type: "AFTER_PLAY"; minutes: number; unlessMissionId?: string }
+  | { type: "BEFORE_END"; minutes: number; unlessMissionId?: string }
   | { type: "AFTER_MISSION"; missionId: string };
+
+/** The field of a prepared hint of a game whose sending on its own the game master cancelled. */
+export const TRIGGER_CANCELLED = "triggerCancelled";
 
 export const HINT_TRIGGER_MINUTES_MIN = 1;
 export const HINT_TRIGGER_MINUTES_MAX = GAME_DURATION_MAX_MINUTES;
@@ -29,8 +34,9 @@ export const HINT_TRIGGER_MINUTES_MAX = GAME_DURATION_MAX_MINUTES;
 export const HINT_TRIGGERS_PENDING = "hintTriggersPending";
 
 /**
- * The trigger of a prepared hint as sent by the app, checked: none (null), or minutes in range, or a
- * mission among [missionIds]. The minutes are not checked against a duration: a game chooses its own.
+ * The trigger of a prepared hint as sent by the app, checked: none (null), or minutes in range, and
+ * maybe a condition, or a mission; each mission among [missionIds]. A null field reads as none. The
+ * minutes are not checked against a duration: a game chooses its own.
  */
 export function validateHintTrigger(raw: unknown, missionIds: string[]): HintTrigger | null {
   if (raw === null || raw === undefined) return null;
@@ -48,7 +54,12 @@ export function validateHintTrigger(raw: unknown, missionIds: string[]): HintTri
       ) {
         invalid(`A trigger waits ${HINT_TRIGGER_MINUTES_MIN} to ${HINT_TRIGGER_MINUTES_MAX} minutes`);
       }
-      return { type: trigger.type, minutes };
+      const unlessMissionId = trigger.unlessMissionId;
+      if (unlessMissionId === null || unlessMissionId === undefined) return { type: trigger.type, minutes };
+      if (typeof unlessMissionId !== "string" || !missionIds.includes(unlessMissionId)) {
+        invalid("A condition names a mission of the scenario");
+      }
+      return { type: trigger.type, minutes, unlessMissionId };
     }
     case "AFTER_MISSION": {
       const missionId = trigger.missionId;
@@ -66,10 +77,15 @@ function invalid(message: string): never {
   throw failure("invalid-argument", "HINT_INVALID", message);
 }
 
-/** Whether a trigger names [missionId]: a mission deleted takes the triggers that follow it. */
-export function triggerFollows(trigger: unknown, missionId: string): boolean {
-  const candidate = trigger as { type?: unknown; missionId?: unknown } | null | undefined;
-  return candidate?.type === "AFTER_MISSION" && candidate.missionId === missionId;
+/**
+ * A trigger once the mission [missionId] is deleted: one that follows it goes, a condition on it goes
+ * and its trigger stays, any other stays as it is.
+ */
+export function triggerWithout(trigger: HintTrigger | null | undefined, missionId: string): HintTrigger | null {
+  if (trigger == null) return null;
+  if (trigger.type === "AFTER_MISSION") return trigger.missionId === missionId ? null : trigger;
+  if (trigger.unlessMissionId !== missionId) return trigger;
+  return { type: trigger.type, minutes: trigger.minutes };
 }
 
 function stateOf(missions: StoredMission[], missionId: string): MissionState | null {
@@ -92,9 +108,25 @@ export function isTriggerDue(trigger: HintTrigger, game: DocumentData, missions:
   }
 }
 
-/** Whether a trigger not due yet may still happen: a mission deleted meanwhile never will. */
-function mayHappen(trigger: HintTrigger, missions: StoredMission[]): boolean {
-  return trigger.type !== "AFTER_MISSION" || stateOf(missions, trigger.missionId) !== null;
+/** What becomes of a prepared hint not sent yet: it goes now, it waits, or it never goes on its own. */
+export type HintVerdict = "SEND" | "WAIT" | "NEVER";
+
+/**
+ * What becomes of a prepared hint not sent yet ([prepared], its document) in a started game at
+ * [nowMs]: never on its own without a trigger, once cancelled, once the mission of its condition is
+ * solved, or once the mission it follows is deleted; otherwise it goes once its trigger happened. A
+ * mission of a condition deleted in the game is never solved: the hint goes.
+ */
+export function hintVerdict(prepared: DocumentData, game: DocumentData, missions: StoredMission[], nowMs: number): HintVerdict {
+  const trigger = prepared.trigger as HintTrigger | null | undefined;
+  if (trigger == null || prepared[TRIGGER_CANCELLED] === true) return "NEVER";
+  if (trigger.type === "AFTER_MISSION") {
+    const state = stateOf(missions, trigger.missionId);
+    if (state === null) return "NEVER";
+    return state === "SOLVED" ? "SEND" : "WAIT";
+  }
+  if (trigger.unlessMissionId != null && stateOf(missions, trigger.unlessMissionId) === "SOLVED") return "NEVER";
+  return isTriggerDue(trigger, game, missions, nowMs) ? "SEND" : "WAIT";
 }
 
 /** Whether the prepared hints of a scenario hold a trigger, for the game made from it. */
@@ -105,8 +137,8 @@ export function hasTriggers(hints: DocumentData[]): boolean {
 /**
  * Sends the prepared hints of a game whose trigger happened and which nobody sent yet, as the game
  * master would by hand: counted with the hints of the game, never past their limit. A game running or
- * paused only; a game whose time is up is finished first. Neither a hint whose image is missing nor
- * one whose mission was deleted fails the others: each is left out. Then tells, on the game, whether
+ * paused only; a game whose time is up is finished first. A hint that never goes on its own (see
+ * hintVerdict) is left out, and neither a hint whose image is missing fails the others. Then tells, on the game, whether
  * a hint may still go. Safe to call again and at once: a hint goes once. Returns the hints sent.
  */
 export async function sendDueHints(game: DocumentReference): Promise<string[]> {
@@ -130,10 +162,10 @@ export async function sendDueHints(game: DocumentReference): Promise<string[]> {
     const sent: string[] = [];
     let pending = false;
     for (const prepared of unsent.docs) {
-      const trigger = prepared.data().trigger as HintTrigger | null | undefined;
-      if (trigger == null) continue;
-      if (!isTriggerDue(trigger, data, missions, nowMs)) {
-        pending ||= mayHappen(trigger, missions);
+      const verdict = hintVerdict(prepared.data(), data, missions, nowMs);
+      if (verdict === "NEVER") continue;
+      if (verdict === "WAIT") {
+        pending = true;
         continue;
       }
       if (count >= HINTS_PER_GAME_LIMIT) {

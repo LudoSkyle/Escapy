@@ -2,13 +2,14 @@ import { FieldValue } from "firebase-admin/firestore";
 import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { db } from "../core/firestore";
-import { triggerFollows } from "../game/hintTrigger";
+import { triggerWithout } from "../game/hintTrigger";
 import { follows, validateMissionId } from "../game/mission";
 import { expiresAtFrom, hintsOf, missionsOf, readOwnedScenario, scenarioOf, validateScenarioId } from "./scenario";
 
 /**
  * Deletes a mission of a scenario of the user who calls; the missions that followed it are unlocked
- * by hand from then on, and the hints it sent are sent by hand. Safe to call again. Keeps the scenario 48 hours more.
+ * by hand from then on, the hints it sent are sent by hand, and the hints it held back lose that
+ * condition. Safe to call again. Keeps the scenario 48 hours more.
  */
 export const deleteScenarioMission = onCall(async (request): Promise<{ deleted: true }> => {
   const uid = requireUid(request);
@@ -26,7 +27,7 @@ export const deleteScenarioMission = onCall(async (request): Promise<{ deleted: 
       .map((mission) => (follows(mission.trigger, missionId) ? { ...mission, trigger: { type: "MANUAL" } } : mission));
     transaction.update(scenarioOf(scenarioId), {
       missions: kept,
-      hints: hintsOf(scenario).map((hint) => (triggerFollows(hint.trigger, missionId) ? { ...hint, trigger: null } : hint)),
+      hints: hintsOf(scenario).map((hint) => (hint.trigger == null ? hint : { ...hint, trigger: triggerWithout(hint.trigger, missionId) })),
       updatedAt: FieldValue.serverTimestamp(),
       expiresAt: expiresAtFrom(nowMs),
     });
