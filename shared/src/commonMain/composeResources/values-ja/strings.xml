@@ -190,6 +190,7 @@
     <string name="error_google_account_already_in_use">この Google アカウントはすでに別のアカウントで使われています。使うには、ログアウトしてから Google で続けてください。ゲストアカウントは削除されます。</string>
     <string name="error_hint_image">画像を送信または読み込みできませんでした。もう一度お試しください。</string>
     <string name="error_hint_invalid">ヒントは1〜1,000文字です。</string>
+    <string name="error_hint_limit_reached">このゲームはヒントの上限に達しました。</string>
     <string name="error_hint_not_found">このヒントはもう存在しません。</string>
     <string name="error_image_unreadable">この画像を読み込めませんでした。</string>
     <string name="error_invalid_credentials">メールアドレスまたはパスワードが違います。</string>
@@ -244,9 +245,15 @@
     <string name="game_summary_master">あなたがゲームマスター</string>
     <string name="game_summary_player">ゲームマスター：%1$s</string>
     <string name="hint_caption_field">キャプション（任意）</string>
+    <string name="hint_counter">ヒント：%1$d / %2$d</string>
     <string name="hint_field">ヒント</string>
     <string name="hint_image">ヒントの画像</string>
     <string name="hint_image_progress">画像を送信中…%1$s%</string>
+    <string name="hint_limit">ヒントの上限</string>
+    <string name="hint_limit_fewer">ヒントを減らす</string>
+    <string name="hint_limit_help">自動送信のヒントも数えます。</string>
+    <string name="hint_limit_more">ヒントを増やす</string>
+    <string name="hint_limit_reached">許可されたヒントはすべて送信済みです。</string>
     <string name="hint_received">新しいヒント</string>
     <string name="hint_settings_message">ミッションに紐づけると、その段階のひとつになります（順番どおり）。自動で送ることもできます。</string>
     <string name="hint_settings_mission">役立つミッション</string>

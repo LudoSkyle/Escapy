@@ -20,6 +20,8 @@ import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.domain.validation.ScenarioRules
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
+import fr.skyle.escapy.ui.core.hint.lowerHintLimit
+import fr.skyle.escapy.ui.core.hint.raiseHintLimit
 import fr.skyle.escapy.ui.core.scenario.hoursLeft
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -264,6 +266,10 @@ class ScenarioViewModel(
 
     fun onIntroChanged(intro: String) = _uiState.update { uiState -> uiState.copy(intro = intro) }
 
+    fun onHintLimitDecreased() = _uiState.update { uiState -> uiState.copy(hintLimit = lowerHintLimit(uiState.hintLimit)) }
+
+    fun onHintLimitIncreased() = _uiState.update { uiState -> uiState.copy(hintLimit = raiseHintLimit(uiState.hintLimit)) }
+
     fun onDurationDecreased() = _uiState.update { uiState ->
         uiState.copy(durationMinutes = (uiState.durationMinutes - GameRules.DURATION_STEP_MINUTES).coerceAtLeast(GameRules.DURATION_MIN_MINUTES))
     }
@@ -325,6 +331,8 @@ class ScenarioViewModel(
         val title: String = "",
         val durationMinutes: Int = GameRules.DURATION_DEFAULT_MINUTES,
         val intro: String = "",
+        // The hints a game made from it may send at most, null for none
+        val hintLimit: Int? = null,
         val missions: List<Mission> = emptyList(),
         // The hints prepared, their images read, and those that failed
         val hints: List<PreparedHint> = emptyList(),
@@ -343,7 +351,7 @@ class ScenarioViewModel(
         val isDeleting: Boolean = false,
     ) {
         fun draft(scenarioId: String?): ScenarioDraft =
-            ScenarioDraft(scenarioId = scenarioId, title = title, durationMinutes = durationMinutes, intro = intro)
+            ScenarioDraft(scenarioId = scenarioId, title = title, durationMinutes = durationMinutes, intro = intro, hintLimit = hintLimit)
 
         val canSave: Boolean
             get() = isLoaded && !isMissing && !isSaving && !isDeleting && ScenarioRules.isValid(draft(scenarioId = null))
@@ -369,7 +377,7 @@ class ScenarioViewModel(
             get() = durationMinutes < GameRules.DURATION_MAX_MINUTES
 
         fun filledWith(scenario: Scenario): ScenarioUIState =
-            copy(title = scenario.title, durationMinutes = scenario.durationMinutes, intro = scenario.intro)
+            copy(title = scenario.title, durationMinutes = scenario.durationMinutes, intro = scenario.intro, hintLimit = scenario.hintLimit)
     }
 
     /**

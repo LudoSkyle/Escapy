@@ -194,6 +194,7 @@
     <string name="error_google_account_already_in_use">Esta conta Google já tem uma conta. Para usá-la, saia e depois continue com o Google: sua conta de convidado será excluída.</string>
     <string name="error_hint_image">Não foi possível enviar ou ler a imagem. Tente de novo.</string>
     <string name="error_hint_invalid">Uma dica tem de 1 a 1.000 caracteres.</string>
+    <string name="error_hint_limit_reached">A partida atingiu o limite de dicas.</string>
     <string name="error_hint_not_found">Esta dica não existe mais.</string>
     <string name="error_image_unreadable">Não foi possível ler esta imagem.</string>
     <string name="error_invalid_credentials">E-mail ou senha incorretos.</string>
@@ -250,9 +251,15 @@
     <string name="game_summary_master">Você conduz</string>
     <string name="game_summary_player">Conduzida por %1$s</string>
     <string name="hint_caption_field">Legenda (opcional)</string>
+    <string name="hint_counter">Dicas: %1$d de %2$d</string>
     <string name="hint_field">Dica</string>
     <string name="hint_image">Imagem da dica</string>
     <string name="hint_image_progress">Enviando a imagem… %1$s%</string>
+    <string name="hint_limit">Dicas no máximo</string>
+    <string name="hint_limit_fewer">Menos dicas</string>
+    <string name="hint_limit_help">As enviadas sozinhas também contam.</string>
+    <string name="hint_limit_more">Mais dicas</string>
+    <string name="hint_limit_reached">Todas as dicas permitidas foram enviadas.</string>
     <string name="hint_received">Nova dica</string>
     <string name="hint_settings_message">Ligada a uma missão, ela se torna um de seus níveis, na ordem deles. Também pode ser enviada sozinha.</string>
     <string name="hint_settings_mission">Missão que ela ajuda a resolver</string>

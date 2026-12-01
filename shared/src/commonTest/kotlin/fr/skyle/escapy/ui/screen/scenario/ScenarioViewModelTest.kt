@@ -71,6 +71,22 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a scenario fills its limit of hints which goes down to none and is saved`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor").copy(hintLimit = 2))
+        val filled = viewModel.uiState.value.hintLimit
+
+        // When
+        repeat(3) { viewModel.onHintLimitDecreased() }
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = 2, actual = filled)
+        assertEquals(expected = null, actual = saveScenarioUseCase.drafts.single().hintLimit)
+    }
+
+    @Test
     fun `a scenario fills the form once and shows its missions as they change`() = runTest {
         // Given
         val viewModel = viewModel(scenarioId = "manor")

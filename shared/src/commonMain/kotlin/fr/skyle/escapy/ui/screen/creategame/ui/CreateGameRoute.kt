@@ -49,6 +49,8 @@ fun CreateGameRoute(
         onDurationIncreased = viewModel::onDurationIncreased,
         onMaxPlayersDecreased = viewModel::onMaxPlayersDecreased,
         onMaxPlayersIncreased = viewModel::onMaxPlayersIncreased,
+        onHintLimitDecreased = viewModel::onHintLimitDecreased,
+        onHintLimitIncreased = viewModel::onHintLimitIncreased,
         onCreateClicked = { viewModel.onCreateClicked(title = title) },
     )
 }

@@ -26,6 +26,7 @@ import fr.skyle.escapy.domain.exception.TooManyAnswersException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
 import fr.skyle.escapy.domain.exception.TooManyHintsException
+import fr.skyle.escapy.domain.exception.HintLimitReachedException
 import fr.skyle.escapy.domain.exception.TooManyMissionsException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.resources.Res
@@ -58,6 +59,7 @@ import fr.skyle.escapy.resources.error_too_many_answers
 import fr.skyle.escapy.resources.error_too_many_attempts
 import fr.skyle.escapy.resources.error_too_many_games
 import fr.skyle.escapy.resources.error_too_many_hints
+import fr.skyle.escapy.resources.error_hint_limit_reached
 import fr.skyle.escapy.resources.error_too_many_missions
 import fr.skyle.escapy.resources.error_too_many_scenarios
 import fr.skyle.escapy.resources.error_unknown
@@ -84,6 +86,7 @@ enum class GameError {
     TOO_MANY_ANSWERS,
     INVALID_HINT,
     TOO_MANY_HINTS,
+    HINT_LIMIT_REACHED,
     HINT_IMAGE_FAILED,
     SCENARIO_NOT_FOUND,
     INVALID_SCENARIO,
@@ -129,6 +132,7 @@ internal fun Throwable.toGameError(): GameError =
         is TooManyAnswersException -> GameError.TOO_MANY_ANSWERS
         is InvalidHintException -> GameError.INVALID_HINT
         is TooManyHintsException -> GameError.TOO_MANY_HINTS
+        is HintLimitReachedException -> GameError.HINT_LIMIT_REACHED
         is HintImageFailedException -> GameError.HINT_IMAGE_FAILED
         is ScenarioNotFoundException -> GameError.SCENARIO_NOT_FOUND
         is InvalidScenarioException -> GameError.INVALID_SCENARIO
@@ -163,6 +167,7 @@ internal fun GameError.message(): String =
             GameError.TOO_MANY_ANSWERS -> Res.string.error_too_many_answers
             GameError.INVALID_HINT -> Res.string.error_hint_invalid
             GameError.TOO_MANY_HINTS -> Res.string.error_too_many_hints
+            GameError.HINT_LIMIT_REACHED -> Res.string.error_hint_limit_reached
             GameError.HINT_IMAGE_FAILED -> Res.string.error_hint_image
             GameError.SCENARIO_NOT_FOUND -> Res.string.error_scenario_not_found
             GameError.INVALID_SCENARIO -> Res.string.error_scenario_invalid

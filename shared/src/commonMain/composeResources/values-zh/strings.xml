@@ -190,6 +190,7 @@
     <string name="error_google_account_already_in_use">此 Google 账号已有对应账号。如需使用，请先退出登录，再选择“使用 Google 继续”：你的游客账号将被删除。</string>
     <string name="error_hint_image">图片无法发送或读取，请重试。</string>
     <string name="error_hint_invalid">提示需为 1 到 1000 个字符。</string>
+    <string name="error_hint_limit_reached">本局已达到提示上限。</string>
     <string name="error_hint_not_found">此提示已不存在。</string>
     <string name="error_image_unreadable">无法读取此图片。</string>
     <string name="error_invalid_credentials">邮箱或密码错误。</string>
@@ -244,9 +245,15 @@
     <string name="game_summary_master">由你主持</string>
     <string name="game_summary_player">主持人：%1$s</string>
     <string name="hint_caption_field">说明（可选）</string>
+    <string name="hint_counter">提示：%1$d / %2$d</string>
     <string name="hint_field">提示</string>
     <string name="hint_image">提示图片</string>
     <string name="hint_image_progress">正在发送图片… %1$s%</string>
+    <string name="hint_limit">最多提示数</string>
+    <string name="hint_limit_fewer">减少提示</string>
+    <string name="hint_limit_help">自动发送的也计入。</string>
+    <string name="hint_limit_more">增加提示</string>
+    <string name="hint_limit_reached">允许的提示已全部发送。</string>
     <string name="hint_received">新提示</string>
     <string name="hint_settings_message">关联到任务后，它会按顺序成为该任务的一个阶段。它也可以自动发送。</string>
     <string name="hint_settings_mission">它帮助解开的任务</string>

@@ -194,6 +194,7 @@
     <string name="error_google_account_already_in_use">Zu diesem Google-Konto gibt es schon ein Konto. Um es zu nutzen, melde dich ab und fahre dann mit Google fort: Dein Gastkonto wird gelöscht.</string>
     <string name="error_hint_image">Das Bild konnte nicht gesendet oder gelesen werden. Versuche es noch einmal.</string>
     <string name="error_hint_invalid">Ein Hinweis hat 1 bis 1.000 Zeichen.</string>
+    <string name="error_hint_limit_reached">Das Spiel hat seine Hinweisgrenze erreicht.</string>
     <string name="error_hint_not_found">Dieser Hinweis existiert nicht mehr.</string>
     <string name="error_image_unreadable">Dieses Bild konnte nicht gelesen werden.</string>
     <string name="error_invalid_credentials">E-Mail oder Passwort falsch.</string>
@@ -250,9 +251,15 @@
     <string name="game_summary_master">Du leitest es</string>
     <string name="game_summary_player">Geleitet von %1$s</string>
     <string name="hint_caption_field">Bildunterschrift (optional)</string>
+    <string name="hint_counter">Hinweise: %1$d von %2$d</string>
     <string name="hint_field">Hinweis</string>
     <string name="hint_image">Bild des Hinweises</string>
     <string name="hint_image_progress">Bild wird gesendet… %1$s %</string>
+    <string name="hint_limit">Hinweise höchstens</string>
+    <string name="hint_limit_fewer">Weniger Hinweise</string>
+    <string name="hint_limit_help">Automatisch gesendete zählen auch.</string>
+    <string name="hint_limit_more">Mehr Hinweise</string>
+    <string name="hint_limit_reached">Alle erlaubten Hinweise sind gesendet.</string>
     <string name="hint_received">Neuer Hinweis</string>
     <string name="hint_settings_message">Einer Mission zugeordnet, wird er eine ihrer Stufen, in ihrer Reihenfolge. Er kann auch von selbst rausgehen.</string>
     <string name="hint_settings_mission">Mission, bei der er hilft</string>

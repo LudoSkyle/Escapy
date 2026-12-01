@@ -195,6 +195,7 @@
     <string name="error_google_account_already_in_use">This Google account already has an account. To use it, sign out, then continue with Google: your guest account will be deleted.</string>
     <string name="error_hint_image">The image could not be sent or read. Try again.</string>
     <string name="error_hint_invalid">A hint has 1 to 1,000 characters.</string>
+    <string name="error_hint_limit_reached">The game reached its limit of hints.</string>
     <string name="error_hint_not_found">This hint no longer exists.</string>
     <string name="error_image_unreadable">This image could not be read.</string>
     <string name="error_invalid_credentials">Wrong email or password.</string>
@@ -251,9 +252,15 @@
     <string name="game_summary_master">You run it</string>
     <string name="game_summary_player">Run by %1$s</string>
     <string name="hint_caption_field">Caption (optional)</string>
+    <string name="hint_counter">Hints: %1$d of %2$d</string>
     <string name="hint_field">Hint</string>
     <string name="hint_image">Image of the hint</string>
     <string name="hint_image_progress">Sending the image… %1$s%</string>
+    <string name="hint_limit">Hints at most</string>
+    <string name="hint_limit_fewer">Fewer hints</string>
+    <string name="hint_limit_help">Those sent on their own count too.</string>
+    <string name="hint_limit_more">More hints</string>
+    <string name="hint_limit_reached">All the hints allowed were sent.</string>
     <string name="hint_received">New hint</string>
     <string name="hint_settings_message">Attached to a mission, it becomes one of its tiers, in their order. It can also go on its own.</string>
     <string name="hint_settings_mission">Mission it helps with</string>

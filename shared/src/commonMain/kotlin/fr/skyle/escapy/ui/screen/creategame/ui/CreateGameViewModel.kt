@@ -7,6 +7,8 @@ import fr.skyle.escapy.domain.usecase.game.CreateGameUseCase
 import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
 import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.ui.core.error.GameError
+import fr.skyle.escapy.ui.core.hint.lowerHintLimit
+import fr.skyle.escapy.ui.core.hint.raiseHintLimit
 import fr.skyle.escapy.ui.core.error.toGameError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -35,7 +37,7 @@ class CreateGameViewModel(
     private val _event = Channel<CreateGameEvent>(Channel.BUFFERED)
     val event = _event.receiveAsFlow()
 
-    // The title and duration of the scenario are offered once: later changes do not erase the typing
+    // The title, duration and limit of hints of the scenario are offered once: later changes do not erase the typing
     private var isPrefilled = false
 
     init {
@@ -54,6 +56,7 @@ class CreateGameViewModel(
                             scenarioTitle = scenario?.title,
                             isScenarioMissing = scenario == null,
                             durationMinutes = if (scenario != null && !isPrefilled) scenario.durationMinutes else uiState.durationMinutes,
+                            hintLimit = if (scenario != null && !isPrefilled) scenario.hintLimit else uiState.hintLimit,
                         )
                     }
                     if (scenario != null && !isPrefilled) {
@@ -109,6 +112,10 @@ class CreateGameViewModel(
         }
     }
 
+    fun onHintLimitDecreased() = _uiState.update { uiState -> uiState.copy(hintLimit = lowerHintLimit(uiState.hintLimit)) }
+
+    fun onHintLimitIncreased() = _uiState.update { uiState -> uiState.copy(hintLimit = raiseHintLimit(uiState.hintLimit)) }
+
     // The title being written stays in the screen, where each key is shown at once: given on creating
     fun onCreateClicked(title: String) {
         if (title.isBlank() || _uiState.value.isCreating) return
@@ -122,6 +129,7 @@ class CreateGameViewModel(
                     title = title,
                     durationMinutes = _uiState.value.durationMinutes,
                     maxPlayers = _uiState.value.maxPlayers,
+                    hintLimit = _uiState.value.hintLimit,
                     scenarioId = scenarioId,
                 )
 
@@ -151,6 +159,8 @@ class CreateGameViewModel(
         val durationMinutes: Int = GameRules.DURATION_DEFAULT_MINUTES,
         // Null for no maximum: the server lets in up to GameRules.PLAYER_LIMIT players
         val maxPlayers: Int? = null,
+        // The hints the game may send at most, null for none; that of its scenario at first
+        val hintLimit: Int? = null,
         val titleError: GameError? = null,
         val isCreating: Boolean = false,
         // From a scenario: its title once read, and whether it is gone (deleted, expired)
