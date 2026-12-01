@@ -93,7 +93,7 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
         [HINT_LIMIT]: hintLimit,
         [SENT_HINT_COUNT]: 0,
         // The sounds of its scenario, which the phones of the players play
-        ...(scenario === null ? {} : { ambience: scenario.ambience ?? null, introSound: scenario.introSound ?? null }),
+        ...(scenario === null ? {} : { introSound: scenario.introSound ?? null }),
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
         ...(scenario !== null && hasTriggers(hintsOf(scenario)) ? { [HINT_TRIGGERS_PENDING]: true } : {}),

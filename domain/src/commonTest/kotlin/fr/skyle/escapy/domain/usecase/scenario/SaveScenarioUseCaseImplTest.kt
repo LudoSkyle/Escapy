@@ -32,14 +32,14 @@ class SaveScenarioUseCaseImplTest {
     }
 
     @Test
-    fun `the limit of hints and the sounds of a scenario are sent with it as read`() = runTest {
+    fun `the limit of hints and the sound of the intro of a scenario are sent with it as read`() = runTest {
         // When
         SaveScenarioUseCaseImpl(scenarioRepository = scenarioRepository)(
-            draft = draft.copy(scenarioId = "manor", hintLimit = 3, ambience = "MYSTERY", introSound = "THUNDER"),
+            draft = draft.copy(scenarioId = "manor", hintLimit = 3, introSound = "THUNDER"),
         )
 
         // Then
-        assertEquals(expected = listOf("save:manor:Le manoir:45:Minuit sonne.:3:MYSTERY:THUNDER"), actual = scenarioRepository.calls)
+        assertEquals(expected = listOf("save:manor:Le manoir:45:Minuit sonne.:3:THUNDER"), actual = scenarioRepository.calls)
     }
 
     @Test

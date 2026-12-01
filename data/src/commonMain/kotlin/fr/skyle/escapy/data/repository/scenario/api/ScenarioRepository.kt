@@ -22,7 +22,6 @@ interface ScenarioRepository {
         durationMinutes: Int,
         intro: String,
         hintLimit: Int?,
-        ambience: String?,
         introSound: String?,
     )
 

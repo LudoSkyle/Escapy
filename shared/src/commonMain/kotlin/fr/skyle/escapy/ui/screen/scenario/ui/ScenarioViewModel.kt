@@ -3,7 +3,6 @@ package fr.skyle.escapy.ui.screen.scenario.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.Mission
@@ -28,8 +27,6 @@ import fr.skyle.escapy.ui.core.hint.lowerHintLimit
 import fr.skyle.escapy.ui.core.hint.raiseHintLimit
 import fr.skyle.escapy.ui.core.scenario.hoursLeft
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,12 +36,11 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * A scenario of the user, new ([scenarioId] null) or to change: its title, its duration, its intro
- * and its sounds, then, once created, its missions and the games made from it. A sound chosen is
- * heard at once, an ambience for a few seconds.
+ * and the sound of its intro, heard once chosen, then, once created, its missions and the games made
+ * from it.
  */
 class ScenarioViewModel(
     private val scenarioId: String?,
@@ -70,9 +66,6 @@ class ScenarioViewModel(
 
     // The images of the hints being read, so that each is read once at a time
     private val loadingHintImageIds = mutableSetOf<String>()
-
-    // The end of the ambience being heard
-    private var ambiencePreview: Job? = null
 
     init {
         if (scenarioId != null) watch(scenarioId = scenarioId)
@@ -278,31 +271,10 @@ class ScenarioViewModel(
 
     fun onIntroChanged(intro: String) = _uiState.update { uiState -> uiState.copy(intro = intro) }
 
-    /** The ambience of the games made from the scenario, or none: heard for a few seconds. */
-    fun onAmbienceChosen(ambience: GameAmbience?) {
-        _uiState.update { uiState -> uiState.copy(ambience = ambience?.name) }
-        ambiencePreview?.cancel()
-        if (ambience == null) {
-            soundPlayer.stopLoop()
-            return
-        }
-        soundPlayer.loop(ambience.sound)
-        ambiencePreview = viewModelScope.launch {
-            delay(AMBIENCE_PREVIEW_LENGTH)
-            soundPlayer.stopLoop()
-        }
-    }
-
     /** The sound of the intro of the games made from the scenario, or none: heard at once. */
     fun onIntroSoundChosen(introSound: IntroSound?) {
         _uiState.update { uiState -> uiState.copy(introSound = introSound?.name) }
         introSound?.let { sound -> soundPlayer.play(sound.sound) }
-    }
-
-    // An ambience heard stops with the screen
-    override fun onCleared() {
-        if (ambiencePreview?.isActive == true) soundPlayer.stopLoop()
-        super.onCleared()
     }
 
     fun onHintLimitDecreased() = _uiState.update { uiState -> uiState.copy(hintLimit = lowerHintLimit(uiState.hintLimit)) }
@@ -372,8 +344,7 @@ class ScenarioViewModel(
         val intro: String = "",
         // The hints a game made from it may send at most, null for none
         val hintLimit: Int? = null,
-        // The sounds of the games made from it, as stored: a name of a newer version stays as it is
-        val ambience: String? = null,
+        // The sound of the intro of the games made from it, as stored: a name of a newer version stays as it is
         val introSound: String? = null,
         val missions: List<Mission> = emptyList(),
         // The hints prepared, their images read, and those that failed
@@ -399,7 +370,6 @@ class ScenarioViewModel(
                 durationMinutes = durationMinutes,
                 intro = intro,
                 hintLimit = hintLimit,
-                ambience = ambience,
                 introSound = introSound,
             )
 
@@ -432,7 +402,6 @@ class ScenarioViewModel(
                 durationMinutes = scenario.durationMinutes,
                 intro = scenario.intro,
                 hintLimit = scenario.hintLimit,
-                ambience = scenario.ambience,
                 introSound = scenario.introSound,
             )
     }
@@ -470,6 +439,5 @@ class ScenarioViewModel(
         const val DEFAULT_BEFORE_END_MINUTES = 5
         const val MINUTE_STEP_LIMIT = 10
         const val LARGE_MINUTE_STEP = 5
-        val AMBIENCE_PREVIEW_LENGTH = 5.seconds
     }
 }

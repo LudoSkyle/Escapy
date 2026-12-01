@@ -8,7 +8,6 @@ import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
-import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.fake.FakeAddTimeUseCase
 import fr.skyle.escapy.fake.FakeCancelGameUseCase
@@ -534,21 +533,17 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `the launch plays the intro once the game is read then its ambience`() = playTest {
+    fun `the launch plays the intro once the game is read`() = playTest {
         // Given
         val viewModel = viewModel()
         viewModel.onLaunched()
         val game = running(endsIn = 10.minutes, isMaster = false)
 
         // When
-        watchGameUseCase.states.emit(game.copy(game = game.game.copy(ambience = GameAmbience.MYSTERY, introSound = IntroSound.SUSPENSE)))
-        val duringIntro = soundPlayer.loop
-        advanceTimeBy(5_100)
+        watchGameUseCase.states.emit(game.copy(game = game.game.copy(introSound = IntroSound.SUSPENSE)))
 
         // Then
         assertEquals(expected = listOf(GameSound.INTRO_SUSPENSE), actual = soundPlayer.played)
-        assertNull(duringIntro)
-        assertEquals(expected = GameSound.AMBIENCE_MYSTERY, actual = soundPlayer.loop)
     }
 
     @Test

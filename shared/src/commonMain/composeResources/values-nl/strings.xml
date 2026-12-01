@@ -399,12 +399,6 @@
     <string name="scan_qr_code_camera_unavailable">Er is geen camera beschikbaar. Typ de spelcode in op het startscherm.</string>
     <string name="scan_qr_code_help">Richt op de QR code die de spelleider laat zien.</string>
     <string name="scan_qr_code_title">QR code scannen</string>
-    <string name="scenario_ambience">Sfeer</string>
-    <string name="scenario_ambience_clockwork">Uurwerk</string>
-    <string name="scenario_ambience_help">Speelt tijdens het spel in een lus op de telefoons van de spelers. Kies er een om te luisteren.</string>
-    <string name="scenario_ambience_mystery">Mysterie</string>
-    <string name="scenario_ambience_none">Geen</string>
-    <string name="scenario_ambience_tension">Spanning</string>
     <string name="scenario_expires_in">Verloopt over %1$s u</string>
     <string name="scenario_expires_soon">Verloopt binnen het uur</string>
     <string name="scenario_intro_field">Intro (optioneel)</string>

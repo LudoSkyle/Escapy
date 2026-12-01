@@ -399,12 +399,6 @@
     <string name="scan_qr_code_camera_unavailable">Aucune caméra n’est disponible. Saisissez le code de la partie sur l’accueil.</string>
     <string name="scan_qr_code_help">Visez le QR code affiché par le maître du jeu.</string>
     <string name="scan_qr_code_title">Scanner un QR code</string>
-    <string name="scenario_ambience">Ambiance</string>
-    <string name="scenario_ambience_clockwork">Horlogerie</string>
-    <string name="scenario_ambience_help">Jouée en boucle sur le téléphone des joueurs pendant la partie. Choisissez-en une pour l’écouter.</string>
-    <string name="scenario_ambience_mystery">Mystère</string>
-    <string name="scenario_ambience_none">Aucune</string>
-    <string name="scenario_ambience_tension">Tension</string>
     <string name="scenario_expires_in">Expire dans %1$s h</string>
     <string name="scenario_expires_soon">Expire dans l’heure</string>
     <string name="scenario_intro_field">Intro (facultative)</string>

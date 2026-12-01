@@ -5,7 +5,6 @@ import fr.skyle.escapy.data.model.StoredGameEntry
 import fr.skyle.escapy.data.model.StoredMember
 import fr.skyle.escapy.data.model.StoredMessage
 import fr.skyle.escapy.data.model.StoredMission
-import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.Game
@@ -46,7 +45,6 @@ internal fun StoredGame.toGame(currentUserId: String): Game =
         hintLimit = hintLimit,
         sentHintCount = sentHintCount,
         // A sound of a newer version plays nothing here
-        ambience = GameAmbience.entries.firstOrNull { it.name == ambience },
         introSound = IntroSound.entries.firstOrNull { it.name == introSound },
     )
 

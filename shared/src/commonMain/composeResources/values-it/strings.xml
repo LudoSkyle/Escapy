@@ -399,12 +399,6 @@
     <string name="scan_qr_code_camera_unavailable">Nessuna fotocamera disponibile. Digita il codice della partita nella schermata home.</string>
     <string name="scan_qr_code_help">Inquadra il QR code mostrato dal game master.</string>
     <string name="scan_qr_code_title">Scansiona un QR code</string>
-    <string name="scenario_ambience">Atmosfera</string>
-    <string name="scenario_ambience_clockwork">Orologeria</string>
-    <string name="scenario_ambience_help">Suona in loop sui telefoni dei giocatori durante la partita. Scegline una per ascoltarla.</string>
-    <string name="scenario_ambience_mystery">Mistero</string>
-    <string name="scenario_ambience_none">Nessuna</string>
-    <string name="scenario_ambience_tension">Tensione</string>
     <string name="scenario_expires_in">Scade tra %1$s h</string>
     <string name="scenario_expires_soon">Scade entro un’ora</string>
     <string name="scenario_intro_field">Intro (facoltativa)</string>

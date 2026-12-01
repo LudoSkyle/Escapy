@@ -400,12 +400,6 @@
     <string name="scan_qr_code_camera_unavailable">No camera is available. Type the code of the game on the home screen.</string>
     <string name="scan_qr_code_help">Aim at the QR code shown by the game master.</string>
     <string name="scan_qr_code_title">Scan a QR code</string>
-    <string name="scenario_ambience">Ambience</string>
-    <string name="scenario_ambience_clockwork">Clockwork</string>
-    <string name="scenario_ambience_help">Plays in a loop on the players’ phones during the game. Pick one to hear it.</string>
-    <string name="scenario_ambience_mystery">Mystery</string>
-    <string name="scenario_ambience_none">None</string>
-    <string name="scenario_ambience_tension">Tension</string>
     <string name="scenario_expires_in">Expires in %1$s h</string>
     <string name="scenario_expires_soon">Expires within the hour</string>
     <string name="scenario_intro_field">Intro (optional)</string>

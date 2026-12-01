@@ -11,8 +11,7 @@ internal data class SaveScenarioRequest(
     val intro: String,
     // The hints a game made from it may send at most, null for none
     val hintLimit: Int?,
-    // Its sounds, as read when not changed: the server keeps one it already holds, even unknown to it
-    val ambience: String?,
+    // The sound of its intro, as read when not changed: the server keeps one it already holds, even unknown to it
     val introSound: String?,
 )
 

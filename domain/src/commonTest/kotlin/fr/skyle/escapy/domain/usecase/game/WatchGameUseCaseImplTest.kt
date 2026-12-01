@@ -6,13 +6,13 @@ import fr.skyle.escapy.data.model.StoredSession
 import fr.skyle.escapy.domain.fake.FakeGameRepository
 import fr.skyle.escapy.domain.fake.FakeSessionRepository
 import fr.skyle.escapy.domain.fake.storedGame
-import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.GameEnd
 import fr.skyle.escapy.domain.model.GameMember
 import fr.skyle.escapy.domain.model.GameResult
+import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
-import fr.skyle.escapy.domain.model.GameState
+import fr.skyle.escapy.domain.model.IntroSound
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
@@ -71,17 +71,16 @@ class WatchGameUseCaseImplTest {
     }
 
     @Test
-    fun `a game comes with the sounds of its scenario and one of a newer version reads as none`() = runTest {
+    fun `a game comes with the sound of the intro of its scenario and one of a newer version reads as none`() = runTest {
         // Given
-        gameRepository.game = flowOf(storedGame(status = "RUNNING").copy(ambience = "TENSION", introSound = "THUNDER"))
+        gameRepository.game = flowOf(storedGame(status = "RUNNING").copy(introSound = "BELLS"), storedGame(status = "RUNNING").copy(introSound = "THUNDER"))
         gameRepository.players = flowOf(listOf(player))
 
         // When
-        val game = assertIs<GameState.Available>(watchGameUseCase(gameId = "game").toList().single()).game
+        val games = watchGameUseCase(gameId = "game").toList().map { state -> assertIs<GameState.Available>(state).game }
 
         // Then
-        assertEquals(expected = GameAmbience.TENSION, actual = game.ambience)
-        assertEquals(expected = null, actual = game.introSound)
+        assertEquals(expected = listOf(IntroSound.BELLS, null), actual = games.map { game -> game.introSound })
     }
 
     @Test

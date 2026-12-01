@@ -2,7 +2,6 @@ package fr.skyle.escapy.ui.screen.scenario
 
 import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
-import fr.skyle.escapy.domain.model.GameAmbience
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.fake.FakeDeleteScenarioUseCase
@@ -21,13 +20,10 @@ import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel.ScenarioEvent
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -96,47 +92,23 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `a sound chosen is heard and saved and an ambience stops after a few seconds`() = runTest {
+    fun `a sound of the intro chosen is heard and saved and one of a newer version is saved as it is`() = runTest {
         // Given
         val viewModel = viewModel(scenarioId = "manor")
-        watchScenarioUseCase.scenario.emit(scenario(id = "manor").copy(ambience = "MYSTERY", introSound = "RAIN"))
-        val filled = viewModel.uiState.value
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor").copy(introSound = "RAIN"))
+        val filled = viewModel.uiState.value.introSound
 
         // When
+        viewModel.onSaveClicked()
         viewModel.onIntroSoundChosen(IntroSound.BELLS)
-        viewModel.onAmbienceChosen(GameAmbience.CLOCKWORK)
-        val heard = soundPlayer.loop
-        advanceTimeBy(5_100)
-        runCurrent()
+        viewModel.onSaveClicked()
+        viewModel.onIntroSoundChosen(null)
         viewModel.onSaveClicked()
 
         // Then
-        assertEquals(expected = "MYSTERY", actual = filled.ambience)
-        assertEquals(expected = "RAIN", actual = filled.introSound)
+        assertEquals(expected = "RAIN", actual = filled)
         assertEquals(expected = listOf(GameSound.INTRO_BELLS), actual = soundPlayer.played)
-        assertEquals(expected = GameSound.AMBIENCE_CLOCKWORK, actual = heard)
-        assertNull(soundPlayer.loop)
-        val draft = saveScenarioUseCase.drafts.single()
-        assertEquals(expected = "CLOCKWORK", actual = draft.ambience)
-        assertEquals(expected = "BELLS", actual = draft.introSound)
-    }
-
-    @Test
-    fun `a sound of a newer version is saved as it is and none clears it`() = runTest {
-        // Given
-        val viewModel = viewModel(scenarioId = "manor")
-        watchScenarioUseCase.scenario.emit(scenario(id = "manor").copy(ambience = "RAIN", introSound = "RAIN"))
-
-        // When
-        viewModel.onAmbienceChosen(null)
-        viewModel.onSaveClicked()
-
-        // Then
-        val draft = saveScenarioUseCase.drafts.single()
-        assertNull(draft.ambience)
-        assertEquals(expected = "RAIN", actual = draft.introSound)
-        assertNull(soundPlayer.loop)
-        assertTrue(soundPlayer.played.isEmpty())
+        assertEquals(expected = listOf("RAIN", "BELLS", null), actual = saveScenarioUseCase.drafts.map { draft -> draft.introSound })
     }
 
     @Test
