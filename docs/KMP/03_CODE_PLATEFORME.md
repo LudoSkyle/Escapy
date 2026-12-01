@@ -97,7 +97,7 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
 | Partager l'image du QR code d'une mission, pour l'imprimer | ✅ `ACTION_SEND` d'un PNG du cache (`shared_images/`), par le `FileProvider` de l'app | `UIActivityViewController` d'un PNG du dossier temporaire, livré ; à vérifier sur un appareil | interface `ImageSharer` | 12a |
 | Son et vibration à la réception d'un indice, son d'un message du chat | Son de notification (`RingtoneManager`, muet si le téléphone l'est) ; un indice ajoute deux impulsions (`Vibrator`, permission `VIBRATE`), livré | `AudioServicesPlayAlertSound` pour un indice (son et vibration, vibration seule en silencieux), `AudioServicesPlaySystemSound` pour un message, livré ; à vérifier sur un appareil | interface `GameAlert` | 9a |
-| Sons de la partie chez un joueur (effets, ambiance en boucle, intro) | `MediaPlayer` sur le flux d'un jeu, fichier copié une fois dans le cache ; muet si la sonnerie l'est ; la boucle s'arrête quand aucun écran de l'app n'est démarré, livré | `AVAudioPlayer` dans la catégorie `ambient` (se mêle à la musique, muet en silencieux, arrêté en arrière-plan, la boucle relancée au retour), chaque lecteur gardé tant qu'il joue, livré ; à vérifier sur un appareil | interface `SoundPlayer` | 12d |
+| Sons de la partie chez un joueur (effets, intro) | `MediaPlayer` sur le flux d'un jeu, fichier copié une fois dans le cache ; muet si la sonnerie l'est, livré | `AVAudioPlayer` dans la catégorie `ambient` (se mêle à la musique, muet en silencieux, arrêté en arrière-plan), chaque lecteur gardé tant qu'il joue, livré ; à vérifier sur un appareil | interface `SoundPlayer` | 12d |
 | Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
 | Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
@@ -118,20 +118,15 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 
 ### Les sons de la partie
 
-- `SoundPlayer` (`platform/sound/`) joue un son de l'app une fois (`play`) ou en boucle (`loop`,
-  `stopLoop`). Les sons sont fabriqués par `scripts/generate_sounds.py`, sans source extérieure, et
-  rangés dans les ressources Compose (`files/sounds/`) : AAC pour les effets, WAV pour les boucles, car
-  l'AAC ajoute un silence au début du fichier que la boucle jouerait à chaque tour. Chaque plateforme
-  lit les octets par `Res.readBytes`.
+- `SoundPlayer` (`platform/sound/`) joue un son de l'app une fois (`play`). Les sons sont fabriqués
+  par `scripts/generate_sounds.py`, sans source extérieure, et rangés en AAC dans les ressources
+  Compose (`files/sounds/`). Chaque plateforme lit les octets par `Res.readBytes`. Pas de musique
+  d'ambiance : le maître du jeu en passe une sur son enceinte s'il le souhaite.
 - `GameSoundscape` (écran de jeu) tire les sons de l'état lu : la première lecture ne dit rien, le
   maître du jeu n'entend rien, ni un joueur qui a coupé le son (`SoundSettings`, un choix pour toutes
-  les parties, tant que l'app tourne). L'ambiance de la partie tourne en boucle tant qu'elle est en
-  cours, s'arrête en pause, à la fin et quand l'écran se ferme ; au lancement, le son de l'intro joue
-  dès la première lecture de la partie, et l'ambiance l'attend (5 s).
-- La boucle survit à un passage en arrière-plan : Android la met en pause quand aucun écran de l'app
-  n'est démarré et la reprend au retour, iOS la relance au retour au premier plan
-  (`UIApplicationWillEnterForegroundNotification`).
-- Le formulaire du scénario fait entendre le son choisi : l'intro une fois, l'ambiance 5 s.
+  les parties, tant que l'app tourne). Au lancement, le son de l'intro joue dès la première lecture de
+  la partie, une fois.
+- Le formulaire du scénario fait entendre le son d'intro choisi.
 
 ### L'alerte d'un indice ou d'un message
 
