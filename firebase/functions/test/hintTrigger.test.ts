@@ -252,6 +252,47 @@ describe("hint triggers", () => {
       expect(data.hintTriggersPending).toBe(false);
     });
 
+    test("a hint whose image is missing is left out and the others go", async () => {
+      // Given
+      const owner = await user();
+      const player = await user();
+      await scenario(owner, {
+        photo: { type: "AFTER_MISSION", missionId: "safe" },
+        clock: { type: "AFTER_MISSION", missionId: "safe" },
+      });
+      const gameId = await startedGame(owner, player);
+      // As if the copy of its image had failed
+      await game(gameId).collection("preparedHints").doc("photo").update({ hasImage: true });
+
+      // When
+      await player.call("submitAnswer", { gameId, missionId: "safe", answer: "0427" });
+
+      // Then
+      expect(await sentHintIds(gameId)).toEqual(["clock"]);
+      const data = (await game(gameId).get()).data()!;
+      expect(data.hintCount).toBe(1);
+      expect(data.hintTriggersPending).toBe(false);
+    });
+
+    test("a mission deleted in the game and a game full of hints leave nothing to wait for", async () => {
+      // Given
+      const owner = await user();
+      const player = await user();
+      await scenario(owner, { late: { type: "AFTER_MISSION", missionId: "final" }, carpet: { type: "AFTER_PLAY", minutes: 10 } });
+      const gameId = await startedGame(owner, player);
+      await owner.call("deleteMission", { gameId, missionId: "final" });
+      await game(gameId).update({ hintCount: 100 });
+      await endsIn(gameId, 30);
+
+      // When
+      const sent = await owner.call<{ sentHintIds: string[] }>("sendDueHints", { gameId });
+
+      // Then
+      expect(sent.sentHintIds).toEqual([]);
+      expect(await sentHintIds(gameId)).toEqual([]);
+      expect((await game(gameId).get()).data()!.hintTriggersPending).toBe(false);
+    });
+
     test("a hint whose minutes before the end are more than the game has goes at the start", async () => {
       // Given
       const owner = await user();
