@@ -1,8 +1,9 @@
 # CLAUDE.md — backend Firebase
 
 Périmètre : le backend (`firebase/`) — règles Firestore et Storage, index, Cloud Functions
-(`functions/`, TypeScript), configuration de l'émulateur. Ne couvre pas l'app, qui appelle ce
-backend depuis le module `data` (voir [../docs/KMP/01_MODULE_DATA.md](../docs/KMP/01_MODULE_DATA.md)).
+(`functions/`, TypeScript), site Hosting (`hosting/`), configuration de l'émulateur. Ne couvre pas
+l'app, qui appelle ce backend depuis le module `data` (voir
+[../docs/KMP/01_MODULE_DATA.md](../docs/KMP/01_MODULE_DATA.md)).
 Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](../docs/Backend/README.md).
 
 ## Règles
@@ -67,6 +68,15 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   donnée du client. Tout fichier part avec ce qui le porte (l'indice, la partie, le scénario) : une
   suppression Firestore ne touche pas Storage. Une lecture se donne par `get`, jamais par `list`. Sur les émulateurs, le bucket est `demo-escapy.appspot.com`
   (`adminBucket()` dans les tests).
+- **Hosting** (`hosting/`) : le site du projet, à son adresse par défaut (`escapy-6bbda.web.app`),
+  sert les liens d'une partie (`/join/<code>`, réécrits vers `join.html`) et le fichier qui permet à
+  Android de les ouvrir dans l'app (`/.well-known/assetlinks.json`). Ce fichier porte les empreintes
+  des clés de signature : il est fait par `scripts/hosting_assetlinks.sh` depuis `private/`, ignoré
+  par git, et le déploiement de Hosting échoue sans lui (`predeploy`). La page n'a aucun script tiers,
+  vérifie le code comme l'app, ne l'écrit qu'en texte, et n'ouvre l'app (`escapy://join/<code>`) que
+  sur un geste. La racine renvoie vers le site public (GitHub Pages). Une politique de sécurité
+  stricte (`Content-Security-Policy`) n'admet que les fichiers du site : pas de script ni de style
+  dans la page. L'émulateur sert le site sur le port 5005.
 - **TTL** : la politique TTL d'un champ se déclare dans `firestore.indexes.json` (`fieldOverrides`,
   `"ttl": true`) et se déploie avec les index. Le TTL supprime en retard (jusqu'à 24 h) et l'émulateur
   ne l'applique pas : le code tient lui-même un document expiré pour absent, et les tests écrivent une
@@ -90,6 +100,8 @@ cd firebase/functions && npm run typecheck    # types, tests compris
 cd firebase/functions && npm test             # build, émulateurs, tests, arrêt
 cd firebase/functions && npm run test:aside   # pareil, sur des émulateurs à part (ports 1xxxx) : ceux de l'app gardent leurs comptes
 cd firebase/functions && npx firebase --config ../firebase.json deploy --only firestore,storage,functions --project prod   # sur demande seulement : règles et index Firestore compris
+./scripts/hosting_assetlinks.sh               # depuis la racine, avant de déployer Hosting
+cd firebase/functions && npx firebase --config ../firebase.json deploy --only hosting --project prod   # le site des liens
 ```
 
 L'interface de l'émulateur s'ouvre sur http://localhost:4000.

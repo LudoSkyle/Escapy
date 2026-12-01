@@ -329,3 +329,8 @@ Jamais depuis la CI, et seulement avec `--project prod`. Tant que l'app n'est pa
 backend se déploie librement depuis `develop` à jour ; après la publication, seulement à la demande
 de l'utilisateur (voir [firebase/CLAUDE.md](../../firebase/CLAUDE.md)). Dernier déploiement : le
 2026-11-30, tout le backend des lots 1 à 10.
+
+Le site Hosting (les liens d'une partie, voir [firebase/CLAUDE.md](../../firebase/CLAUDE.md)) se
+déploie à part, `--only hosting`, après `scripts/hosting_assetlinks.sh`, qui écrit depuis `private/`
+le fichier de vérification des App Links. Quand Google Play signera l'app (App Signing), l'empreinte
+de sa clé s'y ajoutera, sans quoi les liens n'ouvriront pas l'app installée depuis le store.
