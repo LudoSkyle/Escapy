@@ -1,5 +1,7 @@
 package fr.skyle.escapy.platform.sound
 
+import fr.skyle.escapy.domain.model.GameAmbience
+import fr.skyle.escapy.domain.model.IntroSound
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +23,22 @@ enum class GameSound(val file: String) {
     INTRO_SUSPENSE("files/sounds/intro_suspense.m4a"),
     INTRO_BELLS("files/sounds/intro_bells.m4a"),
 }
+
+/** The loop of an ambience. */
+val GameAmbience.sound: GameSound
+    get() = when (this) {
+        GameAmbience.MYSTERY -> GameSound.AMBIENCE_MYSTERY
+        GameAmbience.TENSION -> GameSound.AMBIENCE_TENSION
+        GameAmbience.CLOCKWORK -> GameSound.AMBIENCE_CLOCKWORK
+    }
+
+/** The sound of an intro. */
+val IntroSound.sound: GameSound
+    get() = when (this) {
+        IntroSound.GONG -> GameSound.INTRO_GONG
+        IntroSound.SUSPENSE -> GameSound.INTRO_SUSPENSE
+        IntroSound.BELLS -> GameSound.INTRO_BELLS
+    }
 
 /**
  * Plays the sounds of a game on the phone of a player: once over what plays, or one in a loop at a
