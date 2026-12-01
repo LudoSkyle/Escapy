@@ -3,6 +3,7 @@ package fr.skyle.escapy.ui.screen.play
 import androidx.lifecycle.viewModelScope
 import fr.skyle.escapy.domain.exception.GameFinishedException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
+import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
@@ -23,6 +24,7 @@ import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
 import fr.skyle.escapy.fake.FakeDeleteHintUseCase
 import fr.skyle.escapy.fake.FakeGameAlert
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
+import fr.skyle.escapy.fake.FakeSendDueHintsUseCase
 import fr.skyle.escapy.fake.FakeSendPreparedHintUseCase
 import fr.skyle.escapy.fake.FakeWatchPreparedHintsUseCase
 import fr.skyle.escapy.fake.preparedHint
@@ -83,6 +85,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val loadHintImageUseCase = FakeLoadHintImageUseCase()
     private val watchPreparedHintsUseCase = FakeWatchPreparedHintsUseCase()
     private val sendPreparedHintUseCase = FakeSendPreparedHintUseCase()
+    private val sendDueHintsUseCase = FakeSendDueHintsUseCase()
 
     // The device clock moves with the virtual time of the test, as delay() does
     private val clock = object : Clock {
@@ -119,6 +122,7 @@ class PlayViewModelTest : MainDispatcherTest() {
             loadHintImageUseCase = loadHintImageUseCase,
             watchPreparedHintsUseCase = watchPreparedHintsUseCase,
             sendPreparedHintUseCase = sendPreparedHintUseCase,
+            sendDueHintsUseCase = sendDueHintsUseCase,
             gameAlert = gameAlert,
             clock = clock,
         ).also { viewModel -> viewModels += viewModel }
@@ -573,6 +577,50 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertEquals(expected = PlayEvent.ActionFinished, actual = masterViewModel.event.first())
         assertEquals(expected = listOf("games/game/hints/photo.jpg"), actual = loadHintImageUseCase.calls)
         assertEquals(expected = listOf("game"), actual = watchPreparedHintsUseCase.calls)
+    }
+
+    @Test
+    fun `the game master asks for a hint once its time comes then a few times more while it is not sent`() = playTest {
+        // Given: 10 minutes of play in 2 seconds, out of 60
+        val viewModel = viewModel()
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        watchGameUseCase.states.emit(running(endsIn = 50.minutes + 2.seconds))
+        watchPreparedHintsUseCase.preparedHints.emit(
+            listOf(preparedHint(id = "carpet", trigger = HintTrigger.AfterPlay(minutes = 10)), preparedHint(id = "clock", trigger = HintTrigger.BeforeEnd(minutes = 5))),
+        )
+
+        // When
+        advanceTimeBy(1_500)
+        val callsBefore = sendDueHintsUseCase.calls.size
+        advanceTimeBy(1_000)
+        val callsAtItsTime = sendDueHintsUseCase.calls.size
+        advanceTimeBy(1_000)
+        val callsSoonAfter = sendDueHintsUseCase.calls.size
+        advanceTimeBy(30_000)
+
+        // Then
+        assertEquals(expected = 0, actual = callsBefore)
+        assertEquals(expected = 1, actual = callsAtItsTime)
+        assertEquals(expected = 1, actual = callsSoonAfter)
+        assertEquals(expected = 3, actual = sendDueHintsUseCase.calls.size)
+    }
+
+    @Test
+    fun `a hint sent already and the app of a player ask for nothing`() = playTest {
+        // Given
+        val masterViewModel = viewModel()
+        backgroundScope.launch { masterViewModel.uiState.collect {} }
+        watchGameUseCase.states.emit(running(endsIn = 4.minutes))
+        watchPreparedHintsUseCase.preparedHints.emit(listOf(preparedHint(id = "clock", isSent = true, trigger = HintTrigger.BeforeEnd(minutes = 5))))
+
+        // When
+        advanceTimeBy(5_000)
+        watchGameUseCase.states.emit(running(endsIn = 4.minutes, isMaster = false))
+        watchPreparedHintsUseCase.preparedHints.emit(listOf(preparedHint(id = "clock", trigger = HintTrigger.BeforeEnd(minutes = 5))))
+        advanceTimeBy(5_000)
+
+        // Then
+        assertTrue(sendDueHintsUseCase.calls.isEmpty())
     }
 
     @Test

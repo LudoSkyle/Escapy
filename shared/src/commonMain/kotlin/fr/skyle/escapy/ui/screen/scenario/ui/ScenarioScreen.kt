@@ -114,6 +114,15 @@ fun ScenarioScreen(
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
     onHintImageDismissed: () -> Unit,
+    onHintTriggerClicked: (hintId: String) -> Unit,
+    onTriggerManualChosen: () -> Unit,
+    onTriggerAfterPlayChosen: () -> Unit,
+    onTriggerBeforeEndChosen: () -> Unit,
+    onTriggerMissionChosen: (missionId: String) -> Unit,
+    onTriggerMinutesDecreased: () -> Unit,
+    onTriggerMinutesIncreased: () -> Unit,
+    onTriggerConfirmed: () -> Unit,
+    onTriggerDismissed: () -> Unit,
 ) {
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
@@ -160,9 +169,28 @@ fun ScenarioScreen(
                     onRemoveHintClicked = onRemoveHintClicked,
                     onHintImageClicked = onHintImageClicked,
                     onHintImageRetried = onHintImageRetried,
+                    onHintTriggerClicked = onHintTriggerClicked,
                 )
             }
         }
+    }
+
+    uiState.triggerEditor?.let { editor ->
+        HintTriggerSheet(
+            trigger = editor.trigger,
+            missions = uiState.missions,
+            minutesMax = uiState.triggerMinutesMax,
+            isSaving = editor.isSaving,
+            canSave = uiState.canSaveTrigger,
+            onManualChosen = onTriggerManualChosen,
+            onAfterPlayChosen = onTriggerAfterPlayChosen,
+            onBeforeEndChosen = onTriggerBeforeEndChosen,
+            onMissionChosen = onTriggerMissionChosen,
+            onMinutesDecreased = onTriggerMinutesDecreased,
+            onMinutesIncreased = onTriggerMinutesIncreased,
+            onConfirm = onTriggerConfirmed,
+            onDismiss = onTriggerDismissed,
+        )
     }
 
     if (isDeleteDialogShown) {
@@ -241,6 +269,7 @@ private fun ScenarioForm(
     onRemoveHintClicked: (hintId: String) -> Unit,
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
+    onHintTriggerClicked: (hintId: String) -> Unit,
 ) {
     expiryText(hoursLeft = uiState.hoursLeft)?.let { expiry ->
         ESText(
@@ -321,6 +350,8 @@ private fun ScenarioForm(
         onImageRetried = onHintImageRetried,
         onAddClicked = onAddHintClicked,
         onRemoveClicked = onRemoveHintClicked,
+        missionTitles = uiState.missions.associate { mission -> mission.id to mission.title },
+        onTriggerClicked = onHintTriggerClicked,
     )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
@@ -421,6 +452,15 @@ private fun PreviewScenarioScreen() {
             onRemoveHintConfirmed = {},
             onHintImageClicked = {},
             onHintImageRetried = {},
+            onHintTriggerClicked = {},
+            onTriggerManualChosen = {},
+            onTriggerAfterPlayChosen = {},
+            onTriggerBeforeEndChosen = {},
+            onTriggerMissionChosen = {},
+            onTriggerMinutesDecreased = {},
+            onTriggerMinutesIncreased = {},
+            onTriggerConfirmed = {},
+            onTriggerDismissed = {},
             onHintImageDismissed = {},
         )
     }

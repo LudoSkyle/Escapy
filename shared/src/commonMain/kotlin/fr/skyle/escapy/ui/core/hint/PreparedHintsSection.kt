@@ -21,9 +21,11 @@ import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
 import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.theme.ESTheme
+import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add_prepared_hint
+import fr.skyle.escapy.resources.action_change_hint_trigger
 import fr.skyle.escapy.resources.action_remove_hint
 import fr.skyle.escapy.resources.action_send_prepared_hint
 import fr.skyle.escapy.resources.ic_close
@@ -34,9 +36,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The hints prepared ahead, in their order: in a scenario, its owner adds and removes them
- * ([onAddClicked], [onRemoveClicked]); in a game, its game master sends each in one gesture
- * ([onSendClicked]).
+ * The hints prepared ahead, in their order, each with what sends it: in a scenario, its owner adds and
+ * removes them and changes what sends them ([onAddClicked], [onRemoveClicked], [onTriggerClicked]); in
+ * a game, its game master sends each in one gesture ([onSendClicked]), or sees when it goes on its own.
  */
 @Composable
 fun PreparedHintsSection(
@@ -49,7 +51,10 @@ fun PreparedHintsSection(
     onImageClicked: (hintId: String) -> Unit,
     onImageRetried: (hintId: String) -> Unit,
     modifier: Modifier = Modifier,
+    // The titles of the missions, by id, for a hint a mission sends
+    missionTitles: Map<String, String> = emptyMap(),
     onAddClicked: (() -> Unit)? = null,
+    onTriggerClicked: ((hintId: String) -> Unit)? = null,
     onRemoveClicked: ((hintId: String) -> Unit)? = null,
     onSendClicked: ((hintId: String) -> Unit)? = null,
 ) {
@@ -80,10 +85,12 @@ fun PreparedHintsSection(
                         image = hintImages[hint.id],
                         isImageFailed = hint.id in failedHintImageIds,
                         isActing = actingHintId == hint.id,
+                        missionTitles = missionTitles,
                         onImageClicked = { onImageClicked(hint.id) },
                         onImageRetried = { onImageRetried(hint.id) },
                         onRemoveClicked = onRemoveClicked?.let { remove -> { remove(hint.id) } },
                         onSendClicked = onSendClicked?.let { send -> { send(hint.id) } },
+                        onTriggerClicked = onTriggerClicked?.let { change -> { change(hint.id) } },
                     )
                 }
             }
@@ -109,10 +116,12 @@ private fun PreparedHintCard(
     image: ByteArray?,
     isImageFailed: Boolean,
     isActing: Boolean,
+    missionTitles: Map<String, String>,
     onImageClicked: () -> Unit,
     onImageRetried: () -> Unit,
     onRemoveClicked: (() -> Unit)?,
     onSendClicked: (() -> Unit)?,
+    onTriggerClicked: (() -> Unit)?,
 ) {
     ESCard(
         modifier = Modifier.fillMaxWidth(),
@@ -150,6 +159,32 @@ private fun PreparedHintCard(
                     }
                 }
             }
+            if (onTriggerClicked != null) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ESText(
+                        modifier = Modifier.weight(1f),
+                        text = hintTriggerText(trigger = hint.trigger, missionTitles = missionTitles),
+                        style = ESTheme.typography.bodySmall,
+                        color = ESTheme.colors.textSecondary,
+                    )
+                    ESButton(
+                        text = stringResource(Res.string.action_change_hint_trigger),
+                        onClick = onTriggerClicked,
+                        style = ESButtonDefaults.Style.TEXT,
+                        size = ESButtonDefaults.Size.MEDIUM,
+                    )
+                }
+            } else if (hint.trigger != null && !hint.isSent) {
+                // In a game: when it goes, unless sent before
+                ESText(
+                    modifier = Modifier.padding(top = ESTheme.spacing.xs),
+                    text = hintTriggerText(trigger = hint.trigger, missionTitles = missionTitles),
+                    style = ESTheme.typography.bodySmall,
+                    color = ESTheme.colors.textSecondary,
+                )
+            }
             if (onSendClicked != null) {
                 Spacer(modifier = Modifier.height(ESTheme.spacing.s))
 
@@ -182,7 +217,13 @@ private fun PreviewPreparedHintsSectionInAGame() {
         PreparedHintsSection(
             hints = listOf(
                 PreparedHint(id = "carpet", text = "Regardez sous le tapis.", imagePath = null, isSent = true),
-                PreparedHint(id = "clock", text = "L'horloge retarde de dix minutes.", imagePath = null, isSent = false),
+                PreparedHint(
+                    id = "clock",
+                    text = "L'horloge retarde de dix minutes.",
+                    imagePath = null,
+                    isSent = false,
+                    trigger = HintTrigger.BeforeEnd(minutes = 10),
+                ),
             ),
             hintImages = emptyMap(),
             failedHintImageIds = emptySet(),

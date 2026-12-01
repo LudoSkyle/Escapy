@@ -26,6 +26,7 @@ import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendDueHintsUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
@@ -34,6 +35,7 @@ import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
+import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.platform.alert.GameAlert
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
@@ -95,6 +97,7 @@ class PlayViewModel(
     private val loadHintImageUseCase: LoadHintImageUseCase,
     private val watchPreparedHintsUseCase: WatchPreparedHintsUseCase,
     private val sendPreparedHintUseCase: SendPreparedHintUseCase,
+    private val sendDueHintsUseCase: SendDueHintsUseCase,
     private val gameAlert: GameAlert,
     private val clock: Clock,
 ) : ViewModel() {
@@ -135,6 +138,13 @@ class PlayViewModel(
     // estimated server time
     private var expiring: Job? = null
     private var lastExpiryAt: Instant? = null
+
+    // The prepared hints whose time came, asked for as the time up is: never two calls at once, then a
+    // few tries per hint and time, the estimated clock being maybe ahead of the server's. The planned
+    // function of the server sends what these miss
+    private var sendingDueHints: Job? = null
+    private var lastDueHintsAt: Instant? = null
+    private val dueHintTries = mutableMapOf<String, Int>()
 
     private var hasResumedOnce = false
 
@@ -449,6 +459,7 @@ class PlayViewModel(
         val remaining = if (game.status == GameStatus.RUNNING) {
             val offset = clockOffset ?: return
             val serverNow = clock.now() + offset
+            sendDueHints(game = game, serverNow = serverNow)
             game.remainingAt(serverNow).also { remaining ->
                 if (remaining == Duration.ZERO) expire(serverNow = serverNow)
             }
@@ -478,6 +489,30 @@ class PlayViewModel(
             } finally {
                 // The wait before trying again counts from the answer
                 lastExpiryAt = clock.now() + (clockOffset ?: Duration.ZERO)
+            }
+        }
+    }
+
+    private fun sendDueHints(game: Game, serverNow: Instant) {
+        if (!game.isMaster || sendingDueHints?.isActive == true) return
+        val lastCall = lastDueHintsAt
+        if (lastCall != null && serverNow - lastCall < DUE_HINTS_RETRY) return
+        // Keyed by hint and time: added time moves a trigger before the end, which is tried again
+        val due = _uiState.value.preparedHints.orEmpty().mapNotNull { hint ->
+            val dueAt = hint.trigger?.let { trigger -> HintRules.dueAt(trigger = trigger, game = game) } ?: return@mapNotNull null
+            "${hint.id}@$dueAt".takeIf { key -> !hint.isSent && serverNow >= dueAt && (dueHintTries[key] ?: 0) < DUE_HINTS_TRIES }
+        }
+        if (due.isEmpty()) return
+        due.forEach { key -> dueHintTries[key] = (dueHintTries[key] ?: 0) + 1 }
+        sendingDueHints = viewModelScope.launch {
+            try {
+                sendDueHintsUseCase(gameId = gameId)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { "Failed to ask for the hints whose time came" }
+            } finally {
+                lastDueHintsAt = clock.now() + (clockOffset ?: Duration.ZERO)
             }
         }
     }
@@ -671,6 +706,8 @@ class PlayViewModel(
         // Shorter than a second: the timer changes second as soon as it should
         val TICK = 200.milliseconds
         val EXPIRY_RETRY = 2.seconds
+        val DUE_HINTS_RETRY = 3.seconds
+        const val DUE_HINTS_TRIES = 3
     }
 }
 
