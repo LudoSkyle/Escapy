@@ -7,6 +7,8 @@ data class Scenario(
     val id: String,
     val title: String,
     val durationMinutes: Int,
+    // The hints a game made from it may send at most, null for none
+    val hintLimit: Int? = null,
     // Shown to every member when the game starts; may be empty
     val intro: String,
     // In their order, answers and triggers included
@@ -23,4 +25,6 @@ data class ScenarioDraft(
     val title: String,
     val durationMinutes: Int,
     val intro: String,
+    // The hints a game made from it may send at most, null for none
+    val hintLimit: Int? = null,
 )

@@ -55,9 +55,9 @@ internal class ScenarioRepositoryImpl(
             .distinctUntilChanged()
             .withFirestoreErrors()
 
-    override suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String) {
+    override suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String, hintLimit: Int?) {
         val callable = services().functions.httpsCallable(SAVE_SCENARIO)
-        val request = SaveScenarioRequest(scenarioId = scenarioId, title = title, durationMinutes = durationMinutes, intro = intro)
+        val request = SaveScenarioRequest(scenarioId = scenarioId, title = title, durationMinutes = durationMinutes, intro = intro, hintLimit = hintLimit)
         functionCall { callable.invoke(request) }
     }
 
@@ -151,6 +151,7 @@ private fun DocumentSnapshot.toStoredScenario(): StoredScenario {
         title = scenario.title,
         durationMinutes = scenario.durationMinutes,
         intro = scenario.intro,
+        hintLimit = scenario.hintLimit,
         missions = scenario.missions.map { mission -> mission.toStoredMission() },
         hints = scenario.hints.map { hint ->
             StoredPreparedHint(

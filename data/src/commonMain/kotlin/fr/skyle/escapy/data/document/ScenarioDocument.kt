@@ -10,6 +10,8 @@ internal data class ScenarioDocument(
     val title: String = "",
     val durationMinutes: Int = 0,
     val intro: String = "",
+    // The hints a game made from it may send at most, null for none
+    val hintLimit: Int? = null,
     // In their order
     val missions: List<ScenarioMissionDocument> = emptyList(),
     // The hints prepared, in their order

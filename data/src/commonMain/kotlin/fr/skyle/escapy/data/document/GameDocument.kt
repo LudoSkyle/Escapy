@@ -23,6 +23,9 @@ internal data class GameDocument(
     // The intro of the scenario the game was made from, once the game started
     val intro: String? = null,
     val playedMs: Long? = null,
+    // The hints the game may send at most, none by default, and those it sent and kept
+    val hintLimit: Int? = null,
+    val sentHintCount: Int = 0,
 )
 
 /** A member of a game as the others see them: copied from their profile. */

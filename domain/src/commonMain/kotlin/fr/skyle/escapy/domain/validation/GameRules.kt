@@ -18,6 +18,10 @@ object GameRules {
     const val PLAYER_LIMIT = 20
     const val MAX_PLAYERS_MIN = 2
 
+    /** The hints a game may send at most, when its game master chooses a limit. */
+    const val HINT_LIMIT_MIN = 1
+    const val HINT_LIMIT_MAX = 20
+
     const val JOIN_CODE_LENGTH = 6
 
     /** The characters of a code: neither 0 and O nor 1, I and L, read aloud and typed by hand. */

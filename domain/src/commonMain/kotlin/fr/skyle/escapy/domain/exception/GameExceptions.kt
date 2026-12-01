@@ -77,3 +77,6 @@ class HintNotFoundException(cause: Throwable? = null) : Exception("Hint not foun
 
 /** The game has as many hints as it may. */
 class TooManyHintsException(cause: Throwable? = null) : Exception("Too many hints", cause)
+
+/** The game sent all the hints its game master allowed. */
+class HintLimitReachedException(cause: Throwable? = null) : Exception("Hint limit reached", cause)

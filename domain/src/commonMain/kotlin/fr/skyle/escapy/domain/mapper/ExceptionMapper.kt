@@ -18,6 +18,7 @@ import fr.skyle.escapy.domain.exception.GameNotStartedException
 import fr.skyle.escapy.domain.exception.GamePausedException
 import fr.skyle.escapy.domain.exception.GoogleAccountAlreadyInUseException
 import fr.skyle.escapy.domain.exception.HintImageFailedException
+import fr.skyle.escapy.domain.exception.HintLimitReachedException
 import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.InvalidAddedTimeException
 import fr.skyle.escapy.domain.exception.InvalidCredentialsException
@@ -89,6 +90,7 @@ internal fun Throwable.toDomainException(): Throwable =
             "QR_CODE_UNKNOWN" -> QrCodeUnknownException(cause = this)
             "HINT_INVALID" -> InvalidHintException(cause = this)
             "TOO_MANY_HINTS" -> TooManyHintsException(cause = this)
+            "HINT_LIMIT_REACHED" -> HintLimitReachedException(cause = this)
             // The image did not reach Storage before the hint was sent
             "HINT_IMAGE_MISSING" -> HintImageFailedException(cause = this)
             "SCENARIO_NOT_FOUND" -> ScenarioNotFoundException(cause = this)

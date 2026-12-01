@@ -20,7 +20,7 @@ interface GameRepository {
     fun watchPlayers(gameId: String): Flow<List<StoredMember>>
 
     /** Creates a waiting game run by the signed-in user, and returns its id. */
-    suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?, scenarioId: String?): String
+    suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?, hintLimit: Int?, scenarioId: String?): String
 
     /** Lets the signed-in user into the game of [code], and returns its id. */
     suspend fun joinGame(code: String): String

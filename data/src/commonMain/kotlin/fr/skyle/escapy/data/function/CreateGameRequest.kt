@@ -11,5 +11,7 @@ internal data class CreateGameRequest(
     val title: String,
     val durationMinutes: Int,
     val maxPlayers: Int?,
+    // The hints the game may send at most, null for none
+    val hintLimit: Int?,
     val scenarioId: String? = null,
 )
