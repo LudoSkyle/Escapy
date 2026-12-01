@@ -5,31 +5,34 @@ import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.fake.FakeDeleteMissionUseCase
+import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
+import fr.skyle.escapy.fake.FakeImageBitmap
+import fr.skyle.escapy.fake.FakeImageSharer
 import fr.skyle.escapy.fake.FakeSaveMissionUseCase
+import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
 import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
+import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
 import fr.skyle.escapy.fake.mission
+import fr.skyle.escapy.fake.scenario
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel
+import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel.EditMissionEvent
 import fr.skyle.escapy.ui.screen.editmission.ui.GameMissionStore
 import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
-import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
-import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
-import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
-import fr.skyle.escapy.fake.scenario
-import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel.EditMissionEvent
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 
 class EditMissionViewModelTest : MainDispatcherTest() {
 
     private val watchMissionsUseCase = FakeWatchMissionsUseCase()
     private val saveMissionUseCase = FakeSaveMissionUseCase()
     private val deleteMissionUseCase = FakeDeleteMissionUseCase()
+    private val imageSharer = FakeImageSharer()
 
     private fun viewModel(missionId: String?) =
         EditMissionViewModel(
@@ -40,6 +43,7 @@ class EditMissionViewModelTest : MainDispatcherTest() {
                 saveMissionUseCase = saveMissionUseCase,
                 deleteMissionUseCase = deleteMissionUseCase,
             ),
+            imageSharer = imageSharer,
         )
 
     @Test
@@ -55,6 +59,7 @@ class EditMissionViewModelTest : MainDispatcherTest() {
                 saveScenarioMissionUseCase = saveScenarioMissionUseCase,
                 deleteScenarioMissionUseCase = FakeDeleteScenarioMissionUseCase(),
             ),
+            imageSharer = imageSharer,
         )
         watchScenarioUseCase.scenario.emit(scenario(id = "manor", missionIds = listOf("safe")))
 
@@ -85,6 +90,58 @@ class EditMissionViewModelTest : MainDispatcherTest() {
         assertEquals(expected = "Le coffre", actual = viewModel.uiState.value.title)
         assertEquals(expected = listOf("0427"), actual = viewModel.uiState.value.answers)
         assertEquals(expected = MissionTrigger.OnStart, actual = viewModel.uiState.value.trigger)
+    }
+
+    @Test
+    fun `a QR mission shows the codes the server drew and is saved without answers`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "poster")
+        val poster = mission(id = "poster", trigger = MissionTrigger.QrScan)
+            .copy(type = MissionType.QR, solveQrCode = "ESCAPY-MISSION:ABCDEFGH23456789", unlockQrCode = "ESCAPY-MISSION:BCDEFGH234567892")
+
+        // When
+        watchMissionsUseCase.missions.emit(listOf(poster))
+
+        // Then
+        val uiState = viewModel.uiState.value
+        assertEquals(expected = MissionType.QR, actual = uiState.type)
+        assertEquals(expected = MissionTrigger.QrScan, actual = uiState.trigger)
+        assertEquals(expected = "ESCAPY-MISSION:ABCDEFGH23456789", actual = uiState.solveQrCode)
+        assertEquals(expected = "ESCAPY-MISSION:BCDEFGH234567892", actual = uiState.unlockQrCode)
+        assertTrue(uiState.canSave)
+    }
+
+    @Test
+    fun `a mission of a newer version is shown and never saved`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "later")
+
+        // When
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "later", trigger = MissionTrigger.Unknown).copy(type = MissionType.UNKNOWN)))
+        viewModel.onSaveClicked()
+        // Even turned into a mission this version knows: saving it would erase what the newer one wrote
+        viewModel.onTypeChanged(MissionType.CODE)
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+        viewModel.onTriggerChanged(MissionTrigger.OnStart)
+        viewModel.onSaveClicked()
+
+        // Then
+        assertTrue(viewModel.uiState.value.isUnknown)
+        assertFalse(viewModel.uiState.value.canSave)
+        assertTrue(saveMissionUseCase.calls.isEmpty())
+    }
+
+    @Test
+    fun `a QR code is handed to the share sheet under its name`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "poster")
+        val image = FakeImageBitmap()
+
+        // When
+        viewModel.onShareQrCodeClicked(image = image, fileName = "L’affiche - Résout la mission.png")
+
+        // Then
+        assertEquals(expected = listOf("L’affiche - Résout la mission.png"), actual = imageSharer.calls)
     }
 
     @Test

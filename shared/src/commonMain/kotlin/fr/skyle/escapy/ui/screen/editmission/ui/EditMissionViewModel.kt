@@ -1,5 +1,6 @@
 package fr.skyle.escapy.ui.screen.editmission.ui
 
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -8,6 +9,7 @@ import fr.skyle.escapy.domain.model.MissionDraft
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.domain.validation.MissionRules
+import fr.skyle.escapy.platform.share.ImageSharer
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
 import kotlinx.coroutines.CancellationException
@@ -28,9 +30,10 @@ import kotlinx.coroutines.launch
 class EditMissionViewModel(
     private val missionId: String?,
     private val store: MissionStore,
+    private val imageSharer: ImageSharer,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(EditMissionUIState(isNew = missionId == null))
+    private val _uiState = MutableStateFlow(EditMissionUIState(isNew = missionId == null, isScenario = store.isScenario))
     val uiState: StateFlow<EditMissionUIState> = _uiState.asStateFlow()
 
     private val _event = Channel<EditMissionEvent>(Channel.BUFFERED)
@@ -53,6 +56,9 @@ class EditMissionViewModel(
                             isLoaded = true,
                             isMissing = missionId != null && mission == null,
                             followableMissions = followable(missions = missions),
+                            // Drawn by the server at the first save, then kept: read from each change
+                            solveQrCode = mission?.solveQrCode,
+                            unlockQrCode = mission?.unlockQrCode,
                         )
                     }
                     if (mission != null) isFilled = true
@@ -115,6 +121,21 @@ class EditMissionViewModel(
 
     fun onFinalChanged(isFinal: Boolean) = _uiState.update { uiState -> uiState.copy(isFinal = isFinal) }
 
+    /** Hands the QR code of the mission, drawn as a page to print, to the share sheet of the phone. */
+    fun onShareQrCodeClicked(image: ImageBitmap, fileName: String) {
+        viewModelScope.launch {
+            try {
+                imageSharer.sharePng(image = image, fileName = fileName)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { "Failed to share the QR code of a mission" }
+
+                _event.send(EditMissionEvent.ShowError(error = GameError.UNKNOWN))
+            }
+        }
+    }
+
     fun onSaveClicked() {
         val uiState = _uiState.value
         if (!uiState.canSave) return
@@ -160,6 +181,8 @@ class EditMissionViewModel(
 
     data class EditMissionUIState(
         val isNew: Boolean,
+        // A mission of a scenario: its QR codes serve each game made from it
+        val isScenario: Boolean = false,
         // False until the missions of the game are read
         val isLoaded: Boolean = false,
         // The mission was deleted meanwhile
@@ -176,6 +199,12 @@ class EditMissionViewModel(
         val keywords: List<String> = listOf(""),
         val isFinal: Boolean = false,
         val followableMissions: List<Mission> = emptyList(),
+        // What the QR codes of the mission hold, once saved: the one that solves a QR mission, and
+        // the one that unlocks a mission its scan triggers
+        val solveQrCode: String? = null,
+        val unlockQrCode: String? = null,
+        // Written with a newer version: shown, never saved here
+        val isUnknown: Boolean = false,
         val isSaving: Boolean = false,
         val isDeleting: Boolean = false,
     ) {
@@ -198,7 +227,7 @@ class EditMissionViewModel(
             )
 
         val canSave: Boolean
-            get() = isLoaded && !isMissing && !isSaving && !isDeleting && MissionRules.isValid(draft(missionId = null))
+            get() = isLoaded && !isMissing && !isUnknown && !isSaving && !isDeleting && MissionRules.isValid(draft(missionId = null))
 
         fun filledWith(mission: Mission): EditMissionUIState =
             copy(
@@ -208,6 +237,7 @@ class EditMissionViewModel(
                 codeAnswers = if (mission.type == MissionType.CODE) mission.answers.ifEmpty { listOf("") } else listOf(""),
                 textAnswers = if (mission.type == MissionType.TEXT) mission.answers.ifEmpty { listOf("") } else listOf(""),
                 trigger = mission.trigger ?: MissionTrigger.Manual,
+                isUnknown = mission.type == MissionType.UNKNOWN || mission.trigger == MissionTrigger.Unknown,
                 keywords = (mission.trigger as? MissionTrigger.ChatKeyword)?.keywords?.ifEmpty { null } ?: listOf(""),
                 isFinal = mission.isFinal,
             )

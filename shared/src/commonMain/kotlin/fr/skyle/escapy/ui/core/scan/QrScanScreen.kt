@@ -1,8 +1,9 @@
-package fr.skyle.escapy.ui.screen.scancode.ui
+package fr.skyle.escapy.ui.core.scan
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,28 +38,52 @@ import fr.skyle.escapy.resources.scan_qr_code_camera_needed
 import fr.skyle.escapy.resources.scan_qr_code_camera_unavailable
 import fr.skyle.escapy.resources.scan_qr_code_help
 import fr.skyle.escapy.resources.scan_qr_code_title
-import fr.skyle.escapy.ui.screen.scancode.ui.ScanCodeViewModel.ScanCodeUIState
 import org.jetbrains.compose.resources.stringResource
+
+/** What a scan screen says: its title, where to aim, and why the camera is needed or missing. */
+data class QrScanTexts(
+    val title: String,
+    val help: String,
+    val cameraNeeded: String,
+    val cameraDenied: String,
+    val cameraUnavailable: String,
+)
+
+/** The texts of the scan of the QR code of a game, from the home screen. */
+@Composable
+fun gameQrScanTexts(): QrScanTexts =
+    QrScanTexts(
+        title = stringResource(Res.string.scan_qr_code_title),
+        help = stringResource(Res.string.scan_qr_code_help),
+        cameraNeeded = stringResource(Res.string.scan_qr_code_camera_needed),
+        cameraDenied = stringResource(Res.string.scan_qr_code_camera_denied),
+        cameraUnavailable = stringResource(Res.string.scan_qr_code_camera_unavailable),
+    )
 
 /**
  * The camera, once allowed, under a frame to aim with; else why it is not there and the way to it.
- * The [camera] is given by the route: the preview of the device, which a preview cannot show.
+ * The [camera] is given by the route: the preview of the device, which a preview cannot show. While
+ * [isBusy] (a code read is sent), a veil and a spinner cover it; [overlay] covers it all, for what a
+ * code did.
  */
 @Composable
-fun ScanCodeScreen(
-    uiState: ScanCodeUIState,
+fun QrScanScreen(
+    texts: QrScanTexts,
+    isBusy: Boolean,
+    isCameraUnavailable: Boolean,
     cameraPermissionStatus: CameraPermissionStatus,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
     onAllowCameraClicked: () -> Unit,
     onOpenSettingsClicked: () -> Unit,
     camera: @Composable (Modifier) -> Unit,
+    overlay: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
         topBar = {
             ESTopAppBar(
-                title = stringResource(Res.string.scan_qr_code_title),
+                title = texts.title,
                 onBackClick = onBackClicked,
             )
         },
@@ -70,34 +95,38 @@ fun ScanCodeScreen(
                 .padding(padding),
         ) {
             when {
-                uiState.isCameraUnavailable -> ScanCodeMessage(
-                    message = stringResource(Res.string.scan_qr_code_camera_unavailable),
+                isCameraUnavailable -> ScanMessage(
+                    message = texts.cameraUnavailable,
                 )
 
-                cameraPermissionStatus == CameraPermissionStatus.GRANTED -> ScanCodeCamera(
-                    isJoining = uiState.isJoining,
+                cameraPermissionStatus == CameraPermissionStatus.GRANTED -> ScanCamera(
+                    help = texts.help,
+                    isBusy = isBusy,
                     camera = camera,
                 )
 
-                cameraPermissionStatus == CameraPermissionStatus.DENIED_FOREVER -> ScanCodeMessage(
-                    message = stringResource(Res.string.scan_qr_code_camera_denied),
+                cameraPermissionStatus == CameraPermissionStatus.DENIED_FOREVER -> ScanMessage(
+                    message = texts.cameraDenied,
                     actionText = stringResource(Res.string.action_open_settings),
                     onActionClicked = onOpenSettingsClicked,
                 )
 
-                else -> ScanCodeMessage(
-                    message = stringResource(Res.string.scan_qr_code_camera_needed),
+                else -> ScanMessage(
+                    message = texts.cameraNeeded,
                     actionText = stringResource(Res.string.action_allow_camera),
                     onActionClicked = onAllowCameraClicked,
                 )
             }
+
+            overlay?.invoke(this)
         }
     }
 }
 
 @Composable
-private fun ScanCodeCamera(
-    isJoining: Boolean,
+private fun ScanCamera(
+    help: String,
+    isBusy: Boolean,
     camera: @Composable (Modifier) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -117,13 +146,13 @@ private fun ScanCodeCamera(
                 .fillMaxWidth()
                 .background(Color.Black.copy(alpha = 0.6f))
                 .padding(ESTheme.spacing.l),
-            text = stringResource(Res.string.scan_qr_code_help),
+            text = help,
             style = ESTheme.typography.body,
             color = Color.White,
             textAlign = TextAlign.Center,
         )
 
-        if (isJoining) {
+        if (isBusy) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -140,7 +169,7 @@ private fun ScanCodeCamera(
 }
 
 @Composable
-private fun ScanCodeMessage(
+private fun ScanMessage(
     message: String,
     actionText: String? = null,
     onActionClicked: () -> Unit = {},
@@ -172,10 +201,12 @@ private fun ScanCodeMessage(
 
 @Preview
 @Composable
-private fun PreviewScanCodeScreen() {
+private fun PreviewQrScanScreen() {
     ESTheme {
-        ScanCodeScreen(
-            uiState = ScanCodeUIState(),
+        QrScanScreen(
+            texts = gameQrScanTexts(),
+            isBusy = false,
+            isCameraUnavailable = false,
             cameraPermissionStatus = CameraPermissionStatus.GRANTED,
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
@@ -188,10 +219,12 @@ private fun PreviewScanCodeScreen() {
 
 @Preview
 @Composable
-private fun PreviewScanCodeScreenDenied() {
+private fun PreviewQrScanScreenDenied() {
     ESTheme {
-        ScanCodeScreen(
-            uiState = ScanCodeUIState(),
+        QrScanScreen(
+            texts = gameQrScanTexts(),
+            isBusy = false,
+            isCameraUnavailable = false,
             cameraPermissionStatus = CameraPermissionStatus.DENIED_FOREVER,
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},

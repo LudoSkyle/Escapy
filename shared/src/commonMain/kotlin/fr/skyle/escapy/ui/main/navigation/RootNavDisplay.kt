@@ -14,20 +14,21 @@ import fr.skyle.escapy.ui.screen.about.entry.aboutRouteEntry
 import fr.skyle.escapy.ui.screen.changeemail.entry.changeEmailRouteEntry
 import fr.skyle.escapy.ui.screen.changepassword.entry.changePasswordRouteEntry
 import fr.skyle.escapy.ui.screen.chat.entry.chatRouteEntry
-import fr.skyle.escapy.ui.screen.scenario.entry.scenarioRouteEntry
-import fr.skyle.escapy.ui.screen.scenarios.entry.scenariosRouteEntry
-import fr.skyle.escapy.ui.screen.journal.entry.journalRouteEntry
 import fr.skyle.escapy.ui.screen.creategame.entry.createGameRouteEntry
 import fr.skyle.escapy.ui.screen.deleteaccount.entry.deleteAccountRouteEntry
 import fr.skyle.escapy.ui.screen.editavatar.entry.editAvatarRouteEntry
 import fr.skyle.escapy.ui.screen.editmission.entry.editMissionRouteEntry
 import fr.skyle.escapy.ui.screen.editusername.entry.editUsernameRouteEntry
+import fr.skyle.escapy.ui.screen.forgotpassword.entry.forgotPasswordRouteEntry
+import fr.skyle.escapy.ui.screen.home.entry.homeRouteEntry
+import fr.skyle.escapy.ui.screen.journal.entry.journalRouteEntry
 import fr.skyle.escapy.ui.screen.linkaccount.entry.linkAccountRouteEntry
 import fr.skyle.escapy.ui.screen.play.entry.playRouteEntry
 import fr.skyle.escapy.ui.screen.profile.entry.profileRouteEntry
-import fr.skyle.escapy.ui.screen.forgotpassword.entry.forgotPasswordRouteEntry
-import fr.skyle.escapy.ui.screen.home.entry.homeRouteEntry
 import fr.skyle.escapy.ui.screen.scancode.entry.scanCodeRouteEntry
+import fr.skyle.escapy.ui.screen.scanmission.entry.scanMissionRouteEntry
+import fr.skyle.escapy.ui.screen.scenario.entry.scenarioRouteEntry
+import fr.skyle.escapy.ui.screen.scenarios.entry.scenariosRouteEntry
 import fr.skyle.escapy.ui.screen.signin.entry.signInRouteEntry
 import fr.skyle.escapy.ui.screen.signup.entry.signUpRouteEntry
 import fr.skyle.escapy.ui.screen.waitingroom.entry.waitingRoomRouteEntry
@@ -99,6 +100,7 @@ fun RootNavDisplay(
             playRouteEntry(backStack = backStack)
             chatRouteEntry(backStack = backStack)
             journalRouteEntry(backStack = backStack)
+            scanMissionRouteEntry(backStack = backStack)
             editMissionRouteEntry(backStack = backStack)
 
             profileRouteEntry(backStack = backStack)

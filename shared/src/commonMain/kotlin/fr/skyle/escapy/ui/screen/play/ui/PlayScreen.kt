@@ -40,6 +40,8 @@ import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
 import fr.skyle.escapy.designsystem.core.dialog.ESDialog
 import fr.skyle.escapy.designsystem.core.dialog.ESDialogDefaults
 import fr.skyle.escapy.designsystem.core.divider.ESDivider
+import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButton
+import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButtonDefaults
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
 import fr.skyle.escapy.designsystem.core.row.ESRow
@@ -80,6 +82,7 @@ import fr.skyle.escapy.resources.action_leave_game
 import fr.skyle.escapy.resources.action_pause
 import fr.skyle.escapy.resources.action_read_intro
 import fr.skyle.escapy.resources.action_resume
+import fr.skyle.escapy.resources.action_scan_mission_qr_code
 import fr.skyle.escapy.resources.action_send
 import fr.skyle.escapy.resources.action_send_hint
 import fr.skyle.escapy.resources.action_validate
@@ -90,8 +93,8 @@ import fr.skyle.escapy.resources.add_time_more
 import fr.skyle.escapy.resources.chat_preview_empty
 import fr.skyle.escapy.resources.chat_preview_empty_master
 import fr.skyle.escapy.resources.chat_preview_message
-import fr.skyle.escapy.resources.chat_unread
 import fr.skyle.escapy.resources.chat_title
+import fr.skyle.escapy.resources.chat_unread
 import fr.skyle.escapy.resources.delete_game_dialog_message
 import fr.skyle.escapy.resources.delete_game_dialog_title
 import fr.skyle.escapy.resources.delete_hint_dialog_message
@@ -99,6 +102,7 @@ import fr.skyle.escapy.resources.delete_hint_dialog_title
 import fr.skyle.escapy.resources.end_game_dialog_message
 import fr.skyle.escapy.resources.end_game_dialog_title
 import fr.skyle.escapy.resources.game_status_paused
+import fr.skyle.escapy.resources.ic_qr_code_scanner
 import fr.skyle.escapy.resources.journal_preview_empty
 import fr.skyle.escapy.resources.journal_title
 import fr.skyle.escapy.resources.kick_player_dialog_message
@@ -137,6 +141,7 @@ import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayUIState
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -180,6 +185,7 @@ fun PlayScreen(
     onHomeClicked: () -> Unit,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
+    onScanClicked: () -> Unit,
     onAnswerChanged: (missionId: String, answer: String) -> Unit,
     onAnswerSubmitted: (missionId: String, answer: String) -> Unit,
     onAddMissionClicked: () -> Unit,
@@ -226,9 +232,22 @@ fun PlayScreen(
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
         topBar = {
+            val playedGame = (state as? GameState.Available)?.game
             ESTopAppBar(
-                title = (state as? GameState.Available)?.game?.title.orEmpty(),
+                title = playedGame?.title.orEmpty(),
                 onBackClick = onBackClicked,
+                actions = {
+                    // A QR code found in the house, of a mission or of what unlocks one, scanned here
+                    if (playedGame != null && playedGame.status != GameStatus.FINISHED) {
+                        ESIconButton(
+                            icon = painterResource(Res.drawable.ic_qr_code_scanner),
+                            contentDescription = stringResource(Res.string.action_scan_mission_qr_code),
+                            onClick = onScanClicked,
+                            style = ESIconButtonDefaults.Style.STANDARD,
+                            size = ESIconButtonDefaults.Size.MEDIUM,
+                        )
+                    }
+                },
             )
         },
         snackbarState = snackbarState,
@@ -295,6 +314,7 @@ fun PlayScreen(
                                 hintsBringIntoViewRequester = hintsBringIntoViewRequester,
                                 onChatClicked = onChatClicked,
                                 onJournalClicked = onJournalClicked,
+                                onScanClicked = onScanClicked,
                                 onReadIntroClicked = onReadIntroClicked,
                                 onAnswerChanged = onAnswerChanged,
                                 onAnswerSubmitted = onAnswerSubmitted,
@@ -457,6 +477,7 @@ private fun PlayContent(
     hintsBringIntoViewRequester: BringIntoViewRequester,
     onChatClicked: () -> Unit,
     onJournalClicked: () -> Unit,
+    onScanClicked: () -> Unit,
     onReadIntroClicked: () -> Unit,
     onAnswerChanged: (missionId: String, answer: String) -> Unit,
     onAnswerSubmitted: (missionId: String, answer: String) -> Unit,
@@ -489,6 +510,7 @@ private fun PlayContent(
             onMissionClicked = onMissionClicked,
             onUnlockClicked = onUnlockClicked,
             onValidateClicked = onValidateClicked,
+            onScanClicked = onScanClicked,
             wrongAnswer = wrongAnswer,
         )
     }
@@ -1128,6 +1150,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             onHomeClicked = {},
             onChatClicked = {},
             onJournalClicked = {},
+            onScanClicked = {},
             hintDraft = null,
             hintToDelete = null,
             onSendHintClicked = {},

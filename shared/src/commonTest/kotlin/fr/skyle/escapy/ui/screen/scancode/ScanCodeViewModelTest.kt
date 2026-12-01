@@ -68,6 +68,16 @@ class ScanCodeViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `the QR code of a mission is told to be scanned in its game and never sent to join one`() = runTest {
+        // When
+        viewModel.onQrCodeRead(content = "ESCAPY-MISSION:ABCDEFGH23456789")
+
+        // Then
+        assertEquals(expected = ScanCodeEvent.ShowError(error = GameError.MISSION_QR_CODE_AT_HOME), actual = viewModel.event.first())
+        assertTrue(joinGameUseCase.calls.isEmpty())
+    }
+
+    @Test
     fun `a game refused is told and its code is not sent again while it stays in front of the camera`() = runTest {
         // Given
         joinGameUseCase.failure = GameFullException()

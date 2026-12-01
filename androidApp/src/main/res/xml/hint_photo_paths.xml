@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The photo a game master takes for a hint, in the cache, shared with the camera app -->
+<!-- The photo a game master takes for a hint, shared with the camera app, and the QR code of a
+     mission shared to print it: both in the cache -->
 <paths>
     <cache-path
         name="hint_photos"
         path="hint_photos/" />
+    <cache-path
+        name="shared_images"
+        path="shared_images/" />
 </paths>

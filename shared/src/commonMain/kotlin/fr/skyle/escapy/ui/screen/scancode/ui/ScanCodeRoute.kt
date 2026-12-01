@@ -10,6 +10,8 @@ import fr.skyle.escapy.platform.camera.QrCodeCamera
 import fr.skyle.escapy.platform.camera.rememberCameraPermissionState
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
 import fr.skyle.escapy.ui.core.event.ObserveEvents
+import fr.skyle.escapy.ui.core.scan.QrScanScreen
+import fr.skyle.escapy.ui.core.scan.gameQrScanTexts
 import fr.skyle.escapy.ui.screen.scancode.ui.ScanCodeViewModel.ScanCodeEvent
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -38,8 +40,10 @@ fun ScanCodeRoute(
         }
     }
 
-    ScanCodeScreen(
-        uiState = uiState,
+    QrScanScreen(
+        texts = gameQrScanTexts(),
+        isBusy = uiState.isJoining,
+        isCameraUnavailable = uiState.isCameraUnavailable,
         cameraPermissionStatus = cameraPermission.status,
         snackbarState = snackbarState,
         onBackClicked = navigateBack,

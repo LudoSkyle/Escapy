@@ -28,6 +28,9 @@ fun EntryProviderScope<Route>.playRouteEntry(
             navigateToJournal = {
                 backStack.navigateTo(route = Route.Journal(gameId = route.gameId))
             },
+            navigateToScan = {
+                backStack.navigateTo(route = Route.ScanMission(gameId = route.gameId))
+            },
             navigateToEditMission = { missionId ->
                 backStack.navigateTo(route = Route.EditMission(target = MissionTarget.Game(gameId = route.gameId), missionId = missionId))
             },

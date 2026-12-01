@@ -13,6 +13,8 @@ import fr.skyle.escapy.domain.model.MissionDraft
 import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
+import fr.skyle.escapy.domain.model.QrScan
+import fr.skyle.escapy.domain.model.QrScanResult
 import fr.skyle.escapy.domain.usecase.chat.SendMessageUseCase
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
@@ -31,14 +33,15 @@ import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchMyGamesUseCase
 import fr.skyle.escapy.domain.usecase.mission.DeleteMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.SaveMissionUseCase
+import fr.skyle.escapy.domain.usecase.mission.ScanMissionQrCodeUseCase
 import fr.skyle.escapy.domain.usecase.mission.SubmitAnswerUseCase
 import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
-import kotlin.time.Duration
 
 class FakeWatchMyGamesUseCase : WatchMyGamesUseCase {
 
@@ -168,6 +171,16 @@ class FakeSubmitAnswerUseCase : FakeAction(), SubmitAnswerUseCase {
     override suspend fun invoke(gameId: String, missionId: String, answer: String): Boolean {
         record("$missionId:$answer")
         return isCorrect
+    }
+}
+
+class FakeScanMissionQrCodeUseCase : FakeAction(), ScanMissionQrCodeUseCase {
+
+    var scan = QrScan(result = QrScanResult.SOLVED, missionId = "poster", missionTitle = "L’affiche")
+
+    override suspend fun invoke(gameId: String, content: String): QrScan {
+        record("$gameId:$content")
+        return scan
     }
 }
 
