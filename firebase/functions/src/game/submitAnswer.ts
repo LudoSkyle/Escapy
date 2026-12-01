@@ -3,6 +3,7 @@ import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { PLAYERS } from "../core/firestore";
 import { ANSWERS_PER_MINUTE, isCorrectAnswer, SUBMITTED_ANSWER_MAX_LENGTH, validateMissionId } from "./mission";
+import { TriggeringEvent } from "./hintTrigger";
 import { Journal } from "./journal";
 import { answersThisMinute, countedAnswer, masterMissionOf, readMissions, solve } from "./missionData";
 import { onGame, requireStarted } from "./timer";
@@ -26,6 +27,8 @@ export const submitAnswer = onCall(async (request): Promise<SubmitAnswerResponse
     throw failure("invalid-argument", "INVALID_REQUEST", `An answer is a string of ${SUBMITTED_ANSWER_MAX_LENGTH} characters at most`);
   }
 
+  // A right answer may send the hints its mission triggers, after the answer is recorded
+  const triggering = new TriggeringEvent();
   const outcome = await onGame(uid, data.gameId, false, async ({ transaction, game, data: current, nowMs }) => {
     if (current.status === "FINISHED") return "FINISHED" as const;
     requireStarted(current);
@@ -61,9 +64,11 @@ export const submitAnswer = onCall(async (request): Promise<SubmitAnswerResponse
       return false;
     }
     solve(transaction, game, current, missions, mission, user, nowMs, journal, counted);
+    triggering.record(game, current);
     return true;
   });
 
+  await triggering.sendHints();
   if (outcome === "FINISHED") {
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }

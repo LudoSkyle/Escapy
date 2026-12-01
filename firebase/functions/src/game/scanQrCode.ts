@@ -2,6 +2,7 @@ import { onCall } from "firebase-functions/v2/https";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { PLAYERS } from "../core/firestore";
+import { TriggeringEvent } from "./hintTrigger";
 import { Journal } from "./journal";
 import { qrTokenOf } from "./mission";
 import { readMissions, solve, unlock } from "./missionData";
@@ -31,6 +32,8 @@ export const scanQrCode = onCall(async (request): Promise<ScanQrCodeResponse> =>
     throw failure("not-found", "QR_CODE_UNKNOWN", "This is no QR code of a mission");
   }
 
+  // A mission solved may send the hints it triggers, after the scan is recorded
+  const triggering = new TriggeringEvent();
   const outcome = await onGame(uid, data.gameId, false, async ({ transaction, game, data: current, nowMs }) => {
     if (current.status === "FINISHED") return "FINISHED" as const;
     requireStarted(current);
@@ -57,12 +60,14 @@ export const scanQrCode = onCall(async (request): Promise<ScanQrCodeResponse> =>
       if (toSolve.data.state === "SOLVED") return { result: "ALREADY_SOLVED" as const, missionId: toSolve.id, missionTitle: toSolve.data.title as string };
       journal.add({ type: "QR_SCANNED", missionId: toSolve.id, missionTitle: toSolve.data.title, user });
       solve(transaction, game, current, missions, toSolve, user, nowMs, journal);
+      triggering.record(game, current);
       return { result: "SOLVED" as const, missionId: toSolve.id, missionTitle: toSolve.data.title as string };
     }
     if (toUnlock) return { result: "ALREADY_UNLOCKED" as const, missionId: toUnlock.id, missionTitle: toUnlock.data.title as string };
     throw failure("not-found", "QR_CODE_UNKNOWN", "No mission of this game, for now, has this QR code");
   });
 
+  await triggering.sendHints();
   if (outcome === "FINISHED") {
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
