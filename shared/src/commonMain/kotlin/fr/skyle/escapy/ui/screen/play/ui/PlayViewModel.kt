@@ -137,6 +137,10 @@ class PlayViewModel(
 
     // Kept apart from the state: observing the state here would count as the screen observing it
     private val isRunning = MutableStateFlow(false)
+
+    // The end of the timer while the game runs: a flow of its own, as the screen watching the state
+    // counts as shown (see tick)
+    private val runningEndsAt = MutableStateFlow<Instant?>(null)
     private var estimating: Job? = null
 
     // How far the clock of the server is ahead of the device: null until a first estimate
@@ -163,6 +167,7 @@ class PlayViewModel(
         watch()
         estimateClock()
         tick()
+        expireWhileCovered()
         viewModelScope.launch {
             soundSettings.isMuted.collect { isMuted -> _uiState.update { uiState -> uiState.copy(isSoundMuted = isMuted) } }
         }
@@ -235,6 +240,7 @@ class PlayViewModel(
                     }
                     (state as? GameState.Available)?.game?.let(soundscape::onGame)
                     isRunning.value = (state as? GameState.Available)?.game?.status == GameStatus.RUNNING
+                    runningEndsAt.value = (state as? GameState.Available)?.game?.takeIf { game -> game.status == GameStatus.RUNNING }?.timer?.endsAt
                     refreshRemaining()
                     if (state is GameState.Available && watchingMissions == null) {
                         watchMissions(isMaster = state.game.isMaster)
@@ -511,6 +517,28 @@ class PlayViewModel(
         }
     }
 
+    /**
+     * Records the time up at the end of the timer even while another screen of the game covers this
+     * one (the chat, the journal, the scan): the timer only ticks while shown, and the members there
+     * would never see the end otherwise. A few tries only, the clock may be a little ahead: the
+     * screen shown again ticks and asks on its own.
+     */
+    private fun expireWhileCovered() {
+        viewModelScope.launch {
+            runningEndsAt.collectLatest { endsAt ->
+                if (endsAt == null) return@collectLatest
+                repeat(COVERED_EXPIRY_TRIES) {
+                    delay(endsAt - serverNow())
+                    expire(serverNow = serverNow())
+                    delay(EXPIRY_RETRY)
+                }
+            }
+        }
+    }
+
+    // The device clock alone until the offset is estimated: the best guess left
+    private fun serverNow(): Instant = clock.now() + (clockOffset ?: Duration.ZERO)
+
     private fun refreshRemaining() {
         val game = availableGame() ?: return
         val remaining = if (game.status == GameStatus.RUNNING) {
@@ -781,6 +809,7 @@ class PlayViewModel(
         // Shorter than a second: the timer changes second as soon as it should
         val TICK = 200.milliseconds
         val EXPIRY_RETRY = 2.seconds
+        const val COVERED_EXPIRY_TRIES = 5
         val DUE_HINTS_RETRY = 3.seconds
         const val DUE_HINTS_TRIES = 3
         const val COUNTDOWN_SECONDS = 3

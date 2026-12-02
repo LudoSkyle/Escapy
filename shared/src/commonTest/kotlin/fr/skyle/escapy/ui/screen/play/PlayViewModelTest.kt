@@ -279,6 +279,25 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `the time up is asked at the end while another screen covers the game and a few times only`() = playTest {
+        // Given: the chat over the game screen, which nobody watches
+        viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 2.seconds))
+
+        // When
+        advanceTimeBy(1_900)
+        val callsBefore = expireGameUseCase.calls.size
+        advanceTimeBy(200)
+        val callsAtZero = expireGameUseCase.calls.size
+        advanceTimeBy(60_000)
+
+        // Then
+        assertEquals(expected = 0, actual = callsBefore)
+        assertEquals(expected = 1, actual = callsAtZero)
+        assertEquals(expected = 5, actual = expireGameUseCase.calls.size)
+    }
+
+    @Test
     fun `adding time sends the minutes already added as the user saw them`() = playTest {
         // Given
         val viewModel = viewModel()
@@ -359,7 +378,6 @@ class PlayViewModelTest : MainDispatcherTest() {
 
         // Then
         assertEquals(expected = 2.seconds, actual = viewModel.uiState.value.remaining)
-        assertEquals(expected = 0, actual = expireGameUseCase.calls.size)
     }
 
     @Test
