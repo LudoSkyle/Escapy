@@ -710,9 +710,9 @@ private fun TimerCard(
 ) {
     val isPaused = game.status == GameStatus.PAUSED
     val remaining = uiState.remaining
-    // The time left of a running game, if any
-    val running = remaining?.takeIf { game.status == GameStatus.RUNNING && it > Duration.ZERO }
-    // The last minutes in red; the last one beats with each second
+    // The time left of a running game, if any, zero until the server ends it
+    val running = remaining?.takeIf { game.status == GameStatus.RUNNING }
+    // The last minutes in red, zero included; the last one beats with each second
     val isTense = running != null && running <= TENSE_TIME
     val timeColor = when {
         isPaused -> ESTheme.colors.textSecondary
@@ -720,7 +720,7 @@ private fun TimerCard(
         else -> ESTheme.colors.primary
     }
     val beat = remember { Animatable(1f) }
-    val beatSecond = running?.takeIf { it <= BEATING_TIME }?.inWholeSeconds
+    val beatSecond = running?.takeIf { it > Duration.ZERO && it <= BEATING_TIME }?.inWholeSeconds
     LaunchedEffect(beatSecond) {
         if (beatSecond != null && !isReduceMotionRequested()) {
             beat.snapTo(BEAT_SCALE)

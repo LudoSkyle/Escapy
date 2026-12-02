@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -76,16 +75,12 @@ fun CountdownDialog(second: Int) {
                 },
                 label = "countdown",
             ) { shown ->
+                // The largest text of the app, larger still: read from across the table
+                val display = ESTheme.typography.display
                 ESText(
-                    modifier = Modifier
-                        .semantics { liveRegion = LiveRegionMode.Assertive }
-                        // The largest text of the app, drawn larger: read from across the table
-                        .graphicsLayer {
-                            scaleX = COUNTDOWN_SCALE
-                            scaleY = COUNTDOWN_SCALE
-                        },
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                     text = shown.toString(),
-                    style = ESTheme.typography.display,
+                    style = display.copy(fontSize = display.fontSize * COUNTDOWN_SCALE, lineHeight = display.lineHeight * COUNTDOWN_SCALE),
                     color = ESTheme.colors.primary,
                 )
             }
