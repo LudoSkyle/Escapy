@@ -60,6 +60,7 @@
     <string name="action_scan_mission_qr_code">QR code tara</string>
     <string name="action_scan_qr_code">Bir oyunun QR code'unu tara</string>
     <string name="action_see_hint">Gör</string>
+    <string name="action_see_mission">Gör</string>
     <string name="action_send">Gönder</string>
     <string name="action_send_hint">İpucu gönder</string>
     <string name="action_send_prepared_hint">Gönder</string>
@@ -340,6 +341,7 @@
     <string name="mission_state_locked">Kilitli</string>
     <string name="mission_state_solved_by">Çözen: %1$s</string>
     <string name="mission_unknown_type">Bu görevi oynamak için Escapy'yi güncelleyin.</string>
+    <string name="mission_unlocked_notice">Yeni görev: %1$s</string>
     <string name="missions_empty_master">Henüz görev yok. Oyuncular görevleri oyun sırasında çözer.</string>
     <string name="missions_empty_player">Henüz görev yok: görevlerin kilidini oyun ustası açar.</string>
     <string name="missions_title">Görevler</string>
@@ -400,7 +402,6 @@
     <string name="scan_mission_camera_unavailable">Kullanılabilir kamera yok. Oyun ustası görevi sizin yerinize onaylayabilir.</string>
     <string name="scan_mission_help">Kamerayı oyun ustasının sakladığı bir QR code'a doğrultun.</string>
     <string name="scan_mission_solved">Görev çözüldü: %1$s</string>
-    <string name="scan_mission_unlocked">Yeni görev: %1$s</string>
     <string name="scan_qr_code_camera_denied">Escapy'nin kamera izni yok. Ayarlardan izin verin ya da oyun kodunu ana sayfada yazın.</string>
     <string name="scan_qr_code_camera_needed">Escapy kamerayı yalnızca oyunun QR code'unu okumak için kullanır.</string>
     <string name="scan_qr_code_camera_unavailable">Kullanılabilir kamera yok. Oyun kodunu ana sayfada yazın.</string>

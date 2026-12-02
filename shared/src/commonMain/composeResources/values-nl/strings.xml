@@ -60,6 +60,7 @@
     <string name="action_scan_mission_qr_code">QR code scannen</string>
     <string name="action_scan_qr_code">QR code van een spel scannen</string>
     <string name="action_see_hint">Bekijken</string>
+    <string name="action_see_mission">Bekijken</string>
     <string name="action_send">Versturen</string>
     <string name="action_send_hint">Hint versturen</string>
     <string name="action_send_prepared_hint">Versturen</string>
@@ -340,6 +341,7 @@
     <string name="mission_state_locked">Vergrendeld</string>
     <string name="mission_state_solved_by">Opgelost door %1$s</string>
     <string name="mission_unknown_type">Werk Escapy bij om deze missie te spelen.</string>
+    <string name="mission_unlocked_notice">Nieuwe missie: %1$s</string>
     <string name="missions_empty_master">Nog geen missies. De spelers lossen ze op tijdens het spel.</string>
     <string name="missions_empty_player">Nog geen missies: de spelleider ontgrendelt ze.</string>
     <string name="missions_title">Missies</string>
@@ -400,7 +402,6 @@
     <string name="scan_mission_camera_unavailable">Er is geen camera beschikbaar. De spelleider kan een missie voor je goedkeuren.</string>
     <string name="scan_mission_help">Richt op een QR code die de spelleider heeft verstopt.</string>
     <string name="scan_mission_solved">Missie opgelost: %1$s</string>
-    <string name="scan_mission_unlocked">Nieuwe missie: %1$s</string>
     <string name="scan_qr_code_camera_denied">Escapy heeft geen toegang tot de camera. Sta die toe in de instellingen, of typ de spelcode in op het startscherm.</string>
     <string name="scan_qr_code_camera_needed">Escapy gebruikt de camera alleen om de QR code van het spel te lezen.</string>
     <string name="scan_qr_code_camera_unavailable">Er is geen camera beschikbaar. Typ de spelcode in op het startscherm.</string>

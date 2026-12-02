@@ -140,6 +140,7 @@ val sharedModule = module {
             watchMessagesUseCase = get(),
             sendMessageUseCase = get(),
             expireGameUseCase = get(),
+            watchMissionsUseCase = get(),
         )
     }
     viewModel { parameters ->

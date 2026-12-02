@@ -60,6 +60,7 @@
     <string name="action_scan_mission_qr_code">Сканировать QR-код</string>
     <string name="action_scan_qr_code">Сканировать QR-код игры</string>
     <string name="action_see_hint">Смотреть</string>
+    <string name="action_see_mission">Смотреть</string>
     <string name="action_send">Отправить</string>
     <string name="action_send_hint">Отправить подсказку</string>
     <string name="action_send_prepared_hint">Отправить</string>
@@ -352,6 +353,7 @@
     <string name="mission_state_locked">Закрыто</string>
     <string name="mission_state_solved_by">Решено: %1$s</string>
     <string name="mission_unknown_type">Обновите Escapy, чтобы пройти это задание.</string>
+    <string name="mission_unlocked_notice">Новое задание: %1$s</string>
     <string name="missions_empty_master">Заданий пока нет. Игроки решают их во время игры.</string>
     <string name="missions_empty_player">Заданий пока нет: их открывает ведущий.</string>
     <string name="missions_title">Задания</string>
@@ -412,7 +414,6 @@
     <string name="scan_mission_camera_unavailable">Камера недоступна. Ведущий может засчитать задание за вас.</string>
     <string name="scan_mission_help">Наведите камеру на QR-код, спрятанный ведущим.</string>
     <string name="scan_mission_solved">Задание решено: %1$s</string>
-    <string name="scan_mission_unlocked">Новое задание: %1$s</string>
     <string name="scan_qr_code_camera_denied">У Escapy нет доступа к камере. Разрешите его в настройках или введите код игры на главном экране.</string>
     <string name="scan_qr_code_camera_needed">Escapy использует камеру только для того, чтобы прочитать QR-код игры.</string>
     <string name="scan_qr_code_camera_unavailable">Камера недоступна. Введите код игры на главном экране.</string>

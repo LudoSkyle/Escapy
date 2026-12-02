@@ -60,6 +60,7 @@
     <string name="action_scan_mission_qr_code">Scan a QR code</string>
     <string name="action_scan_qr_code">Scan the QR code of a game</string>
     <string name="action_see_hint">See</string>
+    <string name="action_see_mission">See</string>
     <string name="action_send">Send</string>
     <string name="action_send_hint">Send a hint</string>
     <string name="action_send_prepared_hint">Send</string>
@@ -341,6 +342,7 @@
     <string name="mission_state_locked">Locked</string>
     <string name="mission_state_solved_by">Solved by %1$s</string>
     <string name="mission_unknown_type">Update Escapy to play this mission.</string>
+    <string name="mission_unlocked_notice">New mission: %1$s</string>
     <string name="missions_empty_master">No mission yet. The players solve them during the game.</string>
     <string name="missions_empty_player">No mission yet: the game master unlocks them.</string>
     <string name="missions_title">Missions</string>
@@ -401,7 +403,6 @@
     <string name="scan_mission_camera_unavailable">No camera is available. The game master can validate a mission in your place.</string>
     <string name="scan_mission_help">Aim at a QR code hidden by the game master.</string>
     <string name="scan_mission_solved">Mission solved: %1$s</string>
-    <string name="scan_mission_unlocked">New mission: %1$s</string>
     <string name="scan_qr_code_camera_denied">The camera is refused to Escapy. Allow it in the settings, or type the code of the game on the home screen.</string>
     <string name="scan_qr_code_camera_needed">Escapy uses the camera to read the QR code of the game, and nothing else.</string>
     <string name="scan_qr_code_camera_unavailable">No camera is available. Type the code of the game on the home screen.</string>
