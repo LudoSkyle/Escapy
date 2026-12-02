@@ -334,6 +334,38 @@ describe("missions", () => {
   });
 });
 
+describe("story", () => {
+  beforeEach(async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "games/manor/story/epilogue"), { won: "Le jour se lève.", lost: "La nuit tombe." });
+    });
+  });
+
+  async function finishGame() {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await updateDoc(doc(context.firestore(), "games/manor"), { status: "FINISHED" });
+    });
+  }
+
+  test("the game master reads the epilogues at any time, and the players once the game is over", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    const bob = testEnv.authenticatedContext("bob").firestore();
+    await assertSucceeds(getDoc(doc(alice, "games/manor/story/epilogue")));
+    await assertFails(getDoc(doc(bob, "games/manor/story/epilogue")));
+    await finishGame();
+    await assertSucceeds(getDoc(doc(bob, "games/manor/story/epilogue")));
+  });
+
+  test("a user who is not a member, or signed out, never reads them, and nobody writes them", async () => {
+    await finishGame();
+    const carol = testEnv.authenticatedContext("carol").firestore();
+    await assertFails(getDoc(doc(carol, "games/manor/story/epilogue")));
+    await assertFails(getDoc(doc(testEnv.unauthenticatedContext().firestore(), "games/manor/story/epilogue")));
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    await assertFails(setDoc(doc(alice, "games/manor/story/epilogue"), { won: "Hack", lost: "Hack" }));
+  });
+});
+
 describe("scenarios", () => {
   beforeEach(async () => {
     await testEnv.withSecurityRulesDisabled(async (context) => {

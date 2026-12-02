@@ -12,7 +12,7 @@ import {
   validateGameTitle,
   validateMaxPlayers,
 } from "./game";
-import { readMember, setupOf, userGameOf } from "./gameData";
+import { epilogueOf, readMember, setupOf, userGameOf } from "./gameData";
 import { MISSION_STATE_LOCKED, masterMissionOf } from "./missionData";
 import { hintsOf, missionsOf, readOwnedScenario, scenarioHintImagePath, validateScenarioId } from "../scenario/scenario";
 import { bucket } from "../core/storage";
@@ -31,7 +31,7 @@ export interface CreateGameResponse {
 /**
  * Creates a waiting game run by the user who calls, with a code nobody else has, and returns both.
  * The user joins no game: they run it. From a scenario of theirs, the game takes a copy of its
- * missions, their ids and order kept, and of its intro: a later change of the scenario, or its end,
+ * missions, their ids and order kept, of its intro, its epilogues and its character: a later change of the scenario, or its end,
  * leaves the game as it is.
  */
 export const createGame = onCall(async (request): Promise<CreateGameResponse> => {
@@ -92,8 +92,9 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
         joinCode,
         [HINT_LIMIT]: hintLimit,
         [SENT_HINT_COUNT]: 0,
-        // The sounds of its scenario, which the phones of the players play
-        ...(scenario === null ? {} : { introSound: scenario.introSound ?? null }),
+        // The sounds of its scenario, which the phones of the players play, and its character, who
+        // speaks in place of the game master
+        ...(scenario === null ? {} : { introSound: scenario.introSound ?? null, character: scenario.character ?? null }),
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
         ...(scenario !== null && hasTriggers(hintsOf(scenario)) ? { [HINT_TRIGGERS_PENDING]: true } : {}),
@@ -114,7 +115,8 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
 /**
  * The missions of a scenario as the locked missions of a game, and its hints as the hints the game
  * master sends in one gesture or that go on their own, all in their order: each a microsecond after the one before, as they
- * are read by their creation time. Its intro waits for the start. Returns the hints with an image.
+ * are read by their creation time. Its intro waits for the start, its epilogues for the end. Returns
+ * the hints with an image.
  */
 function copyScenario(
   transaction: FirebaseFirestore.Transaction,
@@ -141,6 +143,11 @@ function copyScenario(
   const intro = (scenario.intro as string | undefined) ?? "";
   if (intro.length > 0) {
     transaction.create(setupOf(game), { intro });
+  }
+  const won = (scenario.epilogueWon as string | undefined) ?? "";
+  const lost = (scenario.epilogueLost as string | undefined) ?? "";
+  if (won.length > 0 || lost.length > 0) {
+    transaction.create(epilogueOf(game), { won, lost });
   }
   return hints.filter((hint) => hint.hasImage).map((hint) => hint.id);
 }

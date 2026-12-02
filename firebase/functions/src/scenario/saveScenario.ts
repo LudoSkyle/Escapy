@@ -12,6 +12,8 @@ import {
   SCENARIOS,
   scenarioOf,
   SCENARIOS_PER_USER,
+  validateCharacter,
+  validateEpilogue,
   validateIntro,
   validateScenarioId,
   validateSound,
@@ -19,8 +21,9 @@ import {
 
 /**
  * Creates or changes the title, the duration, the intro, the limit of hints (`hintLimit`, none or 1
- * to 20) and the sound of the intro (`introSound`) of a scenario of the user who calls; each of the
- * last two is left as it is when left out. The
+ * to 20), the sound of the intro (`introSound`), the epilogues of a victory and of a defeat
+ * (`epilogueWon`, `epilogueLost`) and the character (`character`, none or a name and an avatar) of a
+ * scenario of the user who calls; each of the last five is left as it is when left out. The
  * app chooses the id: sent again, a creation creates nothing twice. Every change keeps the scenario
  * 48 hours more; an expired scenario is no longer changed, as if gone.
  */
@@ -33,6 +36,10 @@ export const saveScenario = onCall(async (request): Promise<{ scenarioId: string
   const intro = validateIntro(data.intro ?? "");
   // Left out by an app before the limit of hints: the scenario keeps its own
   const hintLimit = data.hintLimit === undefined ? undefined : validateHintLimit(data.hintLimit);
+  // Left out by an app before the epilogues and the character: the scenario keeps its own
+  const epilogueWon = data.epilogueWon === undefined ? undefined : validateEpilogue(data.epilogueWon);
+  const epilogueLost = data.epilogueLost === undefined ? undefined : validateEpilogue(data.epilogueLost);
+  const character = data.character === undefined ? undefined : validateCharacter(data.character);
   await requireExistingAccount(uid);
 
   await db().runTransaction(async (transaction) => {
@@ -50,6 +57,9 @@ export const saveScenario = onCall(async (request): Promise<{ scenarioId: string
       intro,
       ...(hintLimit === undefined ? {} : { hintLimit }),
       ...(introSound === undefined ? {} : { introSound }),
+      ...(epilogueWon === undefined ? {} : { epilogueWon }),
+      ...(epilogueLost === undefined ? {} : { epilogueLost }),
+      ...(character === undefined ? {} : { character }),
       updatedAt: FieldValue.serverTimestamp(),
       expiresAt: expiresAtFrom(nowMs),
     };
