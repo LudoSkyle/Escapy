@@ -432,7 +432,7 @@
     <string name="validate_mission_dialog_message">プレイヤーが解いたものとして扱われ、後続のミッションが解放されます。</string>
     <string name="validate_mission_dialog_title">プレイヤーの代わりにクリアにしますか？</string>
     <string name="waiting_room_code_help">このコードをプレイヤーに伝えるか、ホーム画面からQRコードをスキャンしてもらいましょう。</string>
-    <string name="waiting_room_code_help_player">ほかのプレイヤーは、ホーム画面からこのコードで参加できます。</string>
+    <string name="waiting_room_code_help_player">ほかのプレイヤーは、ホーム画面からこのコードかQRコードで参加できます。</string>
     <string name="waiting_room_deleted">ゲームマスターがこのゲームを中止しました。</string>
     <string name="waiting_room_excluded">ゲームマスターにより、このゲームから除外されました。</string>
     <string name="waiting_room_master">ゲームマスター</string>

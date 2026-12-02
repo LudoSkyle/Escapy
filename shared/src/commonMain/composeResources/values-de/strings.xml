@@ -438,7 +438,7 @@
     <string name="validate_mission_dialog_message">Als hätten die Spieler sie gelöst: Die Missionen danach werden freigeschaltet.</string>
     <string name="validate_mission_dialog_title">Anstelle der Spieler als gelöst werten?</string>
     <string name="waiting_room_code_help">Gib den Spielern diesen Code oder lass sie den QR-Code auf ihrer Startseite scannen.</string>
-    <string name="waiting_room_code_help_player">Weitere Spieler treten über ihre Startseite mit diesem Code bei.</string>
+    <string name="waiting_room_code_help_player">Weitere Spieler treten über ihre Startseite mit diesem Code oder diesem QR-Code bei.</string>
     <string name="waiting_room_deleted">Die Spielleitung hat dieses Spiel abgesagt.</string>
     <string name="waiting_room_excluded">Die Spielleitung hat dich aus diesem Spiel ausgeschlossen.</string>
     <string name="waiting_room_master">Spielleitung</string>

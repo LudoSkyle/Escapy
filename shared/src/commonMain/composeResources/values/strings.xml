@@ -439,7 +439,7 @@
     <string name="validate_mission_dialog_message">As if the players had found it: the missions after it unlock.</string>
     <string name="validate_mission_dialog_title">Validate in the place of the players?</string>
     <string name="waiting_room_code_help">Give this code to the players, or let them scan the QR code from their home screen.</string>
-    <string name="waiting_room_code_help_player">Other players join with this code, from their home screen.</string>
+    <string name="waiting_room_code_help_player">Other players join with this code or this QR code, from their home screen.</string>
     <string name="waiting_room_deleted">The game master cancelled this game.</string>
     <string name="waiting_room_excluded">The game master excluded you from this game.</string>
     <string name="waiting_room_master">Game master</string>

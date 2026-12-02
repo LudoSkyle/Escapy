@@ -438,7 +438,7 @@
     <string name="validate_mission_dialog_message">Alsof de spelers hem hadden gevonden: de missies erna worden ontgrendeld.</string>
     <string name="validate_mission_dialog_title">Goedkeuren namens de spelers?</string>
     <string name="waiting_room_code_help">Geef deze code aan de spelers, of laat ze de QR code scannen vanaf hun startscherm.</string>
-    <string name="waiting_room_code_help_player">Andere spelers doen mee met deze code, vanaf hun startscherm.</string>
+    <string name="waiting_room_code_help_player">Andere spelers doen mee met deze code of deze QR code, vanaf hun startscherm.</string>
     <string name="waiting_room_deleted">De spelleider heeft dit spel geannuleerd.</string>
     <string name="waiting_room_excluded">De spelleider heeft je uitgesloten van dit spel.</string>
     <string name="waiting_room_master">Spelleider</string>

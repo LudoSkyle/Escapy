@@ -450,7 +450,7 @@
     <string name="validate_mission_dialog_message">Как будто игроки его решили: следующие за ним задания откроются.</string>
     <string name="validate_mission_dialog_title">Засчитать за игроков?</string>
     <string name="waiting_room_code_help">Передайте этот код игрокам или дайте им отсканировать QR-код с главного экрана.</string>
-    <string name="waiting_room_code_help_player">Другие игроки входят по этому коду с главного экрана.</string>
+    <string name="waiting_room_code_help_player">Другие игроки входят по этому коду или QR-коду с главного экрана.</string>
     <string name="waiting_room_deleted">Ведущий отменил эту игру.</string>
     <string name="waiting_room_excluded">Ведущий исключил вас из этой игры.</string>
     <string name="waiting_room_master">Ведущий</string>

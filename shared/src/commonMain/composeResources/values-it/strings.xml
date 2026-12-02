@@ -438,7 +438,7 @@
     <string name="validate_mission_dialog_message">Come se i giocatori l’avessero risolta: le missioni successive si sbloccano.</string>
     <string name="validate_mission_dialog_title">Convalidare al posto dei giocatori?</string>
     <string name="waiting_room_code_help">Dai questo codice ai giocatori o fagli scansionare il QR code dalla loro schermata home.</string>
-    <string name="waiting_room_code_help_player">Gli altri giocatori entrano con questo codice, dalla loro schermata home.</string>
+    <string name="waiting_room_code_help_player">Gli altri giocatori entrano con questo codice o questo QR code, dalla loro schermata home.</string>
     <string name="waiting_room_deleted">Il game master ha annullato questa partita.</string>
     <string name="waiting_room_excluded">Il game master ha posto fine alla tua partecipazione a questa partita.</string>
     <string name="waiting_room_master">Game master</string>
