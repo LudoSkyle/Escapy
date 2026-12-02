@@ -24,6 +24,7 @@ Le site public (accueil, politique de confidentialité) vit à part, sur la bran
 | [ROADMAP.md](./ROADMAP.md) | Lots de la réécriture, parité avec l'ancienne app, nouveautés, décisions | Savoir quoi faire ensuite, cocher ce qui est fait |
 | [Produit/01_VISION_ET_VOCABULAIRE.md](./Produit/01_VISION_ET_VOCABULAIRE.md) | Vision, glossaire, parcours du maître du jeu et du joueur, versions | Toute fonctionnalité, tout nommage métier |
 | [Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md) | Types de missions, déclencheurs, validation, mission finale, anti-force brute | Tout travail sur les missions |
+| [Produit/03_ARCHIVE_DE_SCENARIO.md](./Produit/03_ARCHIVE_DE_SCENARIO.md) | L'archive `.zip` d'un scénario : son contenu, le `scenario.json`, ses règles | Exporter, importer, écrire un scénario à la main |
 | [Common/01_MODULES_ET_LIBRAIRIES.md](./Common/01_MODULES_ET_LIBRAIRIES.md) | Modules, graphe de dépendances, visibilité, Koin, bibliothèques | Vue d'ensemble, création d'un fichier ou d'un module, choix d'une lib |
 | [Common/02_CONVENTIONS.md](./Common/02_CONVENTIONS.md) | Langue, nommage, style, gestion d'erreur, heure, textes et traductions | Toute contribution, en complément du document ciblé |
 | [Common/03_TESTS.md](./Common/03_TESTS.md) | Source sets de test, outillage, FIRST, quoi tester et à quel niveau | Écriture ou modification d'un test |
