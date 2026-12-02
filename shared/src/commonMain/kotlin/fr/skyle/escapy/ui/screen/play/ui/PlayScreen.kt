@@ -83,6 +83,7 @@ import fr.skyle.escapy.domain.model.GameTimer
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.platform.motion.isReduceMotionRequested
 import fr.skyle.escapy.resources.Res
@@ -158,16 +159,19 @@ import fr.skyle.escapy.resources.validate_mission_dialog_message
 import fr.skyle.escapy.resources.validate_mission_dialog_title
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
+import fr.skyle.escapy.ui.core.game.CharacterSignature
 import fr.skyle.escapy.ui.core.game.CountdownDialog
 import fr.skyle.escapy.ui.core.game.GameMembers
 import fr.skyle.escapy.ui.core.game.IntroDialog
 import fr.skyle.escapy.ui.core.game.durationText
+import fr.skyle.escapy.ui.core.game.shownAuthor
 import fr.skyle.escapy.ui.core.game.timerSpokenText
 import fr.skyle.escapy.ui.core.game.timerText
 import fr.skyle.escapy.ui.core.hint.HintComposer
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
 import fr.skyle.escapy.ui.core.hint.HintsSection
 import fr.skyle.escapy.ui.core.hint.PreparedHintsSection
+import fr.skyle.escapy.ui.core.hint.TypedText
 import fr.skyle.escapy.ui.core.journal.journalEntryText
 import fr.skyle.escapy.ui.core.mission.MissionsSection
 import fr.skyle.escapy.ui.core.mission.WrongAnswer
@@ -615,13 +619,14 @@ private fun PlayContent(
             onDeleteHintClicked = onDeleteHintClicked,
             onHintImageClicked = onHintImageClicked,
             onHintImageRetried = onHintImageRetried,
+            character = game.character,
         )
     }
 
     if (game.isMaster) {
         // What the game master does all game long first: the chat, the journal, the hints. The missions
         // and the members after; the end of the game last, out of the way of the frequent gestures
-        ChatCard(uiState = uiState, isMaster = true, onClick = onChatClicked)
+        ChatCard(uiState = uiState, game = game, onClick = onChatClicked)
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
 
@@ -680,7 +685,7 @@ private fun PlayContent(
             Spacer(modifier = Modifier.height(ESTheme.spacing.s))
         }
 
-        ChatCard(uiState = uiState, isMaster = false, onClick = onChatClicked)
+        ChatCard(uiState = uiState, game = game, onClick = onChatClicked)
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
@@ -924,6 +929,12 @@ private fun EndContent(
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
+    uiState.epilogue?.let { epilogue ->
+        EpilogueCard(epilogue = epilogue, character = game.character, isRevealed = uiState.hasEndedWhileOpen)
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+    }
+
     if (end != null) {
         ESCard(
             modifier = Modifier.fillMaxWidth(),
@@ -945,7 +956,7 @@ private fun EndContent(
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
     }
 
-    ChatCard(uiState = uiState, isMaster = game.isMaster, onClick = onChatClicked)
+    ChatCard(uiState = uiState, game = game, onClick = onChatClicked)
 
     if (game.isMaster) {
         Spacer(modifier = Modifier.height(ESTheme.spacing.s))
@@ -966,6 +977,7 @@ private fun EndContent(
             failedHintImageIds = uiState.failedHintImageIds,
             hintLimit = game.hintLimit,
             sentHintCount = game.sentHintCount,
+            character = game.character,
             onSendHintClicked = {},
             onDeleteHintClicked = onDeleteHintClicked,
             onHintImageClicked = onHintImageClicked,
@@ -1100,6 +1112,31 @@ private fun EndHero(result: GameResult?, isRevealed: Boolean, isPlayer: Boolean)
     }
 }
 
+/**
+ * The epilogue of the scenario, under the end: signed by its character when it has one, and typed
+ * letter by letter once, when the game ended while the screen was open.
+ */
+@Composable
+private fun EpilogueCard(epilogue: String, character: StoryCharacter?, isRevealed: Boolean) {
+    var hasTyped by rememberSaveable { mutableStateOf(false) }
+    ESCard(modifier = Modifier.fillMaxWidth(), style = ESCardDefaults.Style.STANDARD) {
+        Column(modifier = Modifier.padding(ESTheme.spacing.m)) {
+            if (character != null) {
+                CharacterSignature(character = character)
+
+                Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+            }
+
+            TypedText(
+                text = epilogue,
+                isTyping = isRevealed && !hasTyped && !isReduceMotionRequested(),
+                style = ESTheme.typography.body,
+                onTyped = { hasTyped = true },
+            )
+        }
+    }
+}
+
 private val END_KEYHOLE_SIZE = 140.dp
 private const val END_KEYHOLE_START_SCALE = 0.3f
 private val END_WORDS_DELAY = 350.milliseconds
@@ -1107,8 +1144,11 @@ private const val END_WORDS_MS = 400
 
 /** The latest message of the chat, which opens it. */
 @Composable
-private fun ChatCard(uiState: PlayUIState, isMaster: Boolean, onClick: () -> Unit) {
+private fun ChatCard(uiState: PlayUIState, game: Game, onClick: () -> Unit) {
     val lastMessage = uiState.lastMessage
+    val isMaster = game.isMaster
+    val masterId = game.master.userId
+    val character = game.character
     ESCard(
         modifier = Modifier.fillMaxWidth(),
         style = ESCardDefaults.Style.STANDARD,
@@ -1116,7 +1156,11 @@ private fun ChatCard(uiState: PlayUIState, isMaster: Boolean, onClick: () -> Uni
         ESRow(
             label = stringResource(Res.string.chat_title),
             supportingText = when {
-                lastMessage != null -> stringResource(Res.string.chat_preview_message, lastMessage.authorUsername, lastMessage.text)
+                lastMessage != null -> stringResource(
+                    Res.string.chat_preview_message,
+                    lastMessage.shownAuthor(masterId = masterId, character = character).username,
+                    lastMessage.text,
+                )
                 uiState.hasReadChat -> stringResource(
                     if (isMaster) Res.string.chat_preview_empty_master else Res.string.chat_preview_empty,
                 )

@@ -48,6 +48,7 @@ import fr.skyle.escapy.domain.model.GameMember
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
+import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.domain.validation.ChatRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_back_to_home
@@ -58,12 +59,15 @@ import fr.skyle.escapy.resources.chat_closed_over
 import fr.skyle.escapy.resources.chat_empty
 import fr.skyle.escapy.resources.chat_message_field
 import fr.skyle.escapy.resources.chat_pending
+import fr.skyle.escapy.resources.chat_sent_as_character
 import fr.skyle.escapy.resources.chat_title
 import fr.skyle.escapy.resources.ic_send
 import fr.skyle.escapy.resources.mission_unlocked_notice
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
 import fr.skyle.escapy.ui.core.avatar.AvatarImage
+import fr.skyle.escapy.ui.core.game.MessageAuthor
+import fr.skyle.escapy.ui.core.game.shownAuthor
 import fr.skyle.escapy.ui.screen.chat.ui.ChatViewModel.ChatUIState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -128,6 +132,7 @@ fun ChatScreen(
                         modifier = Modifier.weight(1f),
                         messages = uiState.messages,
                         masterId = (state as? GameState.Available)?.game?.master?.userId,
+                        character = (state as? GameState.Available)?.game?.character,
                     )
 
                     when {
@@ -202,6 +207,8 @@ private fun Messages(
     messages: List<ChatMessage>?,
     // Who leads the game, whose messages are told apart
     masterId: String?,
+    // The character of the scenario, who signs the messages of the game master, if any
+    character: StoryCharacter?,
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -237,14 +244,18 @@ private fun Messages(
             verticalArrangement = Arrangement.spacedBy(ESTheme.spacing.s, Alignment.Bottom),
         ) {
             items(items = messages.asReversed(), key = { message -> message.id }) { message ->
-                MessageBubble(message = message, isFromMaster = message.authorId == masterId)
+                MessageBubble(
+                    message = message,
+                    author = message.shownAuthor(masterId = masterId, character = character),
+                    isFromMaster = message.authorId == masterId,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
+private fun MessageBubble(message: ChatMessage, author: MessageAuthor, isFromMaster: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (message.isMine) Arrangement.End else Arrangement.Start,
@@ -253,7 +264,7 @@ private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
         if (!message.isMine) {
             // The name above the text tells who wrote it
             AvatarImage(
-                avatarId = message.authorAvatarId,
+                avatarId = author.avatarId,
                 size = 32.dp,
                 contentDescription = null,
             )
@@ -268,10 +279,11 @@ private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
             if (!message.isMine) {
                 ESText(
                     // The game master is told apart from the players: what they write leads the game
-                    text = if (isFromMaster) {
-                        stringResource(Res.string.chat_author_master, message.authorUsername)
-                    } else {
-                        message.authorUsername
+                    // The character speaks as itself: the players see no game master behind it
+                    text = when {
+                        author.isCharacter -> author.username
+                        isFromMaster -> stringResource(Res.string.chat_author_master, author.username)
+                        else -> author.username
                     },
                     style = ESTheme.typography.caption,
                     color = if (isFromMaster) ESTheme.colors.textPrimary else ESTheme.colors.textSecondary,
@@ -301,6 +313,15 @@ private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
 
                 ESText(
                     text = stringResource(Res.string.chat_pending),
+                    style = ESTheme.typography.caption,
+                    color = ESTheme.colors.textSecondary,
+                )
+            } else if (message.isMine && author.isCharacter) {
+                // The game master sees whose name the players read
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
+
+                ESText(
+                    text = stringResource(Res.string.chat_sent_as_character, author.username),
                     style = ESTheme.typography.caption,
                     color = ESTheme.colors.textSecondary,
                 )

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.Game
+import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.Hint
@@ -20,6 +21,7 @@ import fr.skyle.escapy.domain.usecase.game.AddTimeUseCase
 import fr.skyle.escapy.domain.usecase.game.CancelGameUseCase
 import fr.skyle.escapy.domain.usecase.game.EndGameUseCase
 import fr.skyle.escapy.domain.usecase.game.ExpireGameUseCase
+import fr.skyle.escapy.domain.usecase.game.GetEpilogueUseCase
 import fr.skyle.escapy.domain.usecase.game.KickPlayerUseCase
 import fr.skyle.escapy.domain.usecase.game.LeaveGameUseCase
 import fr.skyle.escapy.domain.usecase.game.PauseGameUseCase
@@ -107,6 +109,7 @@ class PlayViewModel(
     private val sendPreparedHintUseCase: SendPreparedHintUseCase,
     private val sendDueHintsUseCase: SendDueHintsUseCase,
     private val cancelHintTriggerUseCase: CancelHintTriggerUseCase,
+    private val getEpilogueUseCase: GetEpilogueUseCase,
     private val gameAlert: GameAlert,
     private val scannedMissions: ScannedMissions,
     soundPlayer: SoundPlayer,
@@ -122,6 +125,8 @@ class PlayViewModel(
 
     private var watching: Job? = null
     private var watchingChat: Job? = null
+    // The end whose epilogue is read, once the game is over
+    private var epilogueResult: GameResult? = null
     private var watchingMissions: Job? = null
     private var watchingJournal: Job? = null
     private var watchingHints: Job? = null
@@ -250,7 +255,18 @@ class PlayViewModel(
                     if (state is GameState.Available && watchingMissions == null) {
                         watchMissions(isMaster = state.game.isMaster)
                     }
+                    (state as? GameState.Available)?.game?.end?.let { end -> readEpilogue(result = end.result) }
                 }
+        }
+    }
+
+    // Once the game is over, never before: the players may not read it until then
+    private fun readEpilogue(result: GameResult) {
+        if (epilogueResult == result) return
+        epilogueResult = result
+        viewModelScope.launch {
+            val epilogue = getEpilogueUseCase(gameId = gameId, result = result)
+            _uiState.update { uiState -> uiState.copy(epilogue = epilogue) }
         }
     }
 
@@ -792,6 +808,8 @@ class PlayViewModel(
         val countdown: Int? = null,
         // The game ended while the screen was open: its end is revealed
         val hasEndedWhileOpen: Boolean = false,
+        // The epilogue of its scenario that tells its end, once over, if it has one
+        val epilogue: String? = null,
     ) {
         /** The missions solved, which hold back the prepared hints of their condition. */
         val solvedMissionIds: Set<String>

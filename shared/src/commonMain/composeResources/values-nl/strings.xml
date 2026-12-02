@@ -17,6 +17,7 @@
     <string name="action_cancel">Annuleren</string>
     <string name="action_cancel_game">Spel annuleren</string>
     <string name="action_cancel_hint_trigger">Automatisch versturen annuleren</string>
+    <string name="action_choose">Kiezen</string>
     <string name="action_create">Spel aanmaken</string>
     <string name="action_create_game">Spel aanmaken</string>
     <string name="action_create_game_from_scenario">Spel aanmaken met dit scenario</string>
@@ -87,6 +88,7 @@
     <string name="change_password_action">Wachtwoord wijzigen</string>
     <string name="change_password_done">Je wachtwoord is gewijzigd.</string>
     <string name="change_password_title">Wachtwoord wijzigen</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · Spelleider</string>
     <string name="chat_closed_over">Het spel is afgelopen: de chat is nu alleen nog te lezen.</string>
     <string name="chat_empty">Nog geen berichten.</string>
@@ -95,6 +97,7 @@
     <string name="chat_preview_empty">Nog niemand heeft iets geschreven. Stuur de spelleider of de spelers een bericht.</string>
     <string name="chat_preview_empty_master">Nog niemand heeft iets geschreven. Stuur de spelers een bericht.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
+    <string name="chat_sent_as_character">Als %1$s</string>
     <plurals name="chat_unread">
         <item quantity="one">%1$d nieuw bericht</item>
         <item quantity="other">%1$d nieuwe berichten</item>
@@ -405,6 +408,15 @@
     <string name="scan_qr_code_camera_unavailable">Er is geen camera beschikbaar. Typ de spelcode in op het startscherm.</string>
     <string name="scan_qr_code_help">Richt op de QR code die de spelleider laat zien.</string>
     <string name="scan_qr_code_title">QR code scannen</string>
+    <string name="scenario_character">Personage</string>
+    <string name="scenario_character_avatar_change">Avatar van het personage wijzigen</string>
+    <string name="scenario_character_avatar_title">Avatar van het personage</string>
+    <string name="scenario_character_help">Spreekt in jouw plaats tegen de spelers: je berichten en hints komen op zijn naam aan. Laat de naam leeg om zelf te spreken.</string>
+    <string name="scenario_character_name_field">Naam van het personage</string>
+    <string name="scenario_epilogue_lost_field">Epiloog van een nederlaag</string>
+    <string name="scenario_epilogue_lost_help">Door iedereen gelezen als het spel verloren is of de tijd om is. Optioneel.</string>
+    <string name="scenario_epilogue_won_field">Epiloog van een overwinning</string>
+    <string name="scenario_epilogue_won_help">Door iedereen gelezen als het spel gewonnen is. Optioneel.</string>
     <string name="scenario_expires_in">Verloopt over %1$s u</string>
     <string name="scenario_expires_soon">Verloopt binnen het uur</string>
     <string name="scenario_intro_field">Intro (optioneel)</string>

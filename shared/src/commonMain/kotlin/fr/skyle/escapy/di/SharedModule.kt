@@ -174,6 +174,7 @@ val sharedModule = module {
             sendPreparedHintUseCase = get(),
             sendDueHintsUseCase = get(),
             cancelHintTriggerUseCase = get(),
+            getEpilogueUseCase = get(),
             gameAlert = get(),
             scannedMissions = get(),
             soundPlayer = get(),

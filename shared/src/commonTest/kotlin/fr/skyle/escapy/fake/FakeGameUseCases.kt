@@ -4,6 +4,7 @@ import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.Game
 import fr.skyle.escapy.domain.model.GameEnd
 import fr.skyle.escapy.domain.model.GameMember
+import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
@@ -15,6 +16,7 @@ import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.domain.model.QrScan
 import fr.skyle.escapy.domain.model.QrScanResult
+import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.domain.usecase.chat.SendMessageUseCase
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
@@ -23,6 +25,7 @@ import fr.skyle.escapy.domain.usecase.game.CancelGameUseCase
 import fr.skyle.escapy.domain.usecase.game.CreateGameUseCase
 import fr.skyle.escapy.domain.usecase.game.EndGameUseCase
 import fr.skyle.escapy.domain.usecase.game.ExpireGameUseCase
+import fr.skyle.escapy.domain.usecase.game.GetEpilogueUseCase
 import fr.skyle.escapy.domain.usecase.game.JoinGameUseCase
 import fr.skyle.escapy.domain.usecase.game.KickPlayerUseCase
 import fr.skyle.escapy.domain.usecase.game.LeaveGameUseCase
@@ -107,6 +110,19 @@ class FakeAddTimeUseCase : FakeAction(), AddTimeUseCase {
 
 class FakeEndGameUseCase : FakeAction(), EndGameUseCase {
     override suspend fun invoke(gameId: String, isWon: Boolean) = record("$gameId:" + if (isWon) "won" else "lost")
+}
+
+/** Tells [epilogues] by result, none for the others, and records each read. */
+class FakeGetEpilogueUseCase(
+    var epilogues: Map<GameResult, String> = emptyMap(),
+) : GetEpilogueUseCase {
+
+    val calls = mutableListOf<String>()
+
+    override suspend fun invoke(gameId: String, result: GameResult): String? {
+        calls += "$gameId:$result"
+        return epilogues[result]
+    }
 }
 
 class FakeExpireGameUseCase : FakeAction(), ExpireGameUseCase {
@@ -234,6 +250,7 @@ fun game(
     status: GameStatus = GameStatus.WAITING,
     timer: GameTimer = GameTimer(endsAt = null, remaining = null, addedMinutes = 0),
     end: GameEnd? = null,
+    character: StoryCharacter? = null,
 ): Game =
     Game(
         id = "game",
@@ -247,6 +264,7 @@ fun game(
         timer = timer,
         end = end,
         intro = null,
+        character = character,
     )
 
 fun gameSummary(isMaster: Boolean, status: GameStatus = GameStatus.WAITING): GameSummary =

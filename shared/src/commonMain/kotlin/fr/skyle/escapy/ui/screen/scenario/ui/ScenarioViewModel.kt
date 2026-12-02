@@ -7,13 +7,14 @@ import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.domain.model.Scenario
+import fr.skyle.escapy.domain.model.ScenarioDraft
+import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
 import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
-import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
-import fr.skyle.escapy.domain.model.Scenario
-import fr.skyle.escapy.domain.model.ScenarioDraft
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
 import fr.skyle.escapy.domain.validation.GameRules
@@ -26,6 +27,7 @@ import fr.skyle.escapy.ui.core.error.toGameError
 import fr.skyle.escapy.ui.core.hint.lowerHintLimit
 import fr.skyle.escapy.ui.core.hint.raiseHintLimit
 import fr.skyle.escapy.ui.core.scenario.hoursLeft
+import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +37,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Clock
 
 /**
  * A scenario of the user, new ([scenarioId] null) or to change: its title, its duration, its intro
@@ -271,6 +272,16 @@ class ScenarioViewModel(
 
     fun onIntroChanged(intro: String) = _uiState.update { uiState -> uiState.copy(intro = intro) }
 
+    fun onEpilogueWonChanged(epilogue: String) = _uiState.update { uiState -> uiState.copy(epilogueWon = epilogue) }
+
+    fun onEpilogueLostChanged(epilogue: String) = _uiState.update { uiState -> uiState.copy(epilogueLost = epilogue) }
+
+    /** The name of the character; an empty one leaves the scenario without. */
+    fun onCharacterNameChanged(name: String) =
+        _uiState.update { uiState -> uiState.copy(characterName = name.take(ScenarioRules.CHARACTER_NAME_MAX_LENGTH)) }
+
+    fun onCharacterAvatarChosen(avatarId: Int) = _uiState.update { uiState -> uiState.copy(characterAvatarId = avatarId) }
+
     /** The sound of the intro of the games made from the scenario, or none: heard at once. */
     fun onIntroSoundChosen(introSound: IntroSound?) {
         _uiState.update { uiState -> uiState.copy(introSound = introSound?.name) }
@@ -342,6 +353,11 @@ class ScenarioViewModel(
         val title: String = "",
         val durationMinutes: Int = GameRules.DURATION_DEFAULT_MINUTES,
         val intro: String = "",
+        val epilogueWon: String = "",
+        val epilogueLost: String = "",
+        // The character who speaks to the players, none while its name is empty
+        val characterName: String = "",
+        val characterAvatarId: Int = DEFAULT_CHARACTER_AVATAR_ID,
         // The hints a game made from it may send at most, null for none
         val hintLimit: Int? = null,
         // The sound of the intro of the games made from it, as stored: a name of a newer version stays as it is
@@ -371,6 +387,11 @@ class ScenarioViewModel(
                 intro = intro,
                 hintLimit = hintLimit,
                 introSound = introSound,
+                epilogueWon = epilogueWon,
+                epilogueLost = epilogueLost,
+                character = characterName.takeIf { name -> name.isNotBlank() }?.let { name ->
+                    StoryCharacter(name = name, avatarId = characterAvatarId)
+                },
             )
 
         val canSave: Boolean
@@ -403,6 +424,10 @@ class ScenarioViewModel(
                 intro = scenario.intro,
                 hintLimit = scenario.hintLimit,
                 introSound = scenario.introSound,
+                epilogueWon = scenario.epilogueWon,
+                epilogueLost = scenario.epilogueLost,
+                characterName = scenario.character?.name.orEmpty(),
+                characterAvatarId = scenario.character?.avatarId ?: DEFAULT_CHARACTER_AVATAR_ID,
             )
     }
 
@@ -441,3 +466,6 @@ class ScenarioViewModel(
         const val LARGE_MINUTE_STEP = 5
     }
 }
+
+/** The avatar of a character until the user picks one. */
+private const val DEFAULT_CHARACTER_AVATAR_ID = 1

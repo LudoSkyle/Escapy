@@ -39,6 +39,7 @@ fun ScenarioRoute(
     var hintDraft by rememberSaveable { mutableStateOf("") }
     var hintIdToRemove by rememberSaveable { mutableStateOf<String?>(null) }
     var hintIdToView by rememberSaveable { mutableStateOf<String?>(null) }
+    var isCharacterAvatarSheetShown by rememberSaveable { mutableStateOf(false) }
     var hintImageFailure by remember { mutableStateOf<ImagePickerFailure?>(null) }
     val imagePicker = rememberImagePicker(
         onImagePicked = { jpeg ->
@@ -78,6 +79,7 @@ fun ScenarioRoute(
         isDeleteDialogShown = isDeleteDialogShown,
         hintDraft = if (isHintDialogShown) hintDraft else null,
         hintIdToRemove = hintIdToRemove,
+        isCharacterAvatarSheetShown = isCharacterAvatarSheetShown,
         hintImageToView = hintIdToView?.let { hintId -> uiState.hintImages[hintId] },
         canTakePhoto = imagePicker.canTakePhoto,
         hintImageError = when (hintImageFailure) {
@@ -89,6 +91,15 @@ fun ScenarioRoute(
         onBackClicked = navigateBack,
         onTitleChanged = viewModel::onTitleChanged,
         onIntroChanged = viewModel::onIntroChanged,
+        onEpilogueWonChanged = viewModel::onEpilogueWonChanged,
+        onEpilogueLostChanged = viewModel::onEpilogueLostChanged,
+        onCharacterNameChanged = viewModel::onCharacterNameChanged,
+        onCharacterAvatarClicked = { isCharacterAvatarSheetShown = true },
+        onCharacterAvatarChosen = { avatarId ->
+            viewModel.onCharacterAvatarChosen(avatarId = avatarId)
+            isCharacterAvatarSheetShown = false
+        },
+        onCharacterAvatarDismissed = { isCharacterAvatarSheetShown = false },
         onDurationDecreased = viewModel::onDurationDecreased,
         onDurationIncreased = viewModel::onDurationIncreased,
         onHintLimitDecreased = viewModel::onHintLimitDecreased,

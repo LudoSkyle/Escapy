@@ -17,6 +17,7 @@
     <string name="action_cancel">キャンセル</string>
     <string name="action_cancel_game">ゲームを中止</string>
     <string name="action_cancel_hint_trigger">自動送信をキャンセル</string>
+    <string name="action_choose">選択</string>
     <string name="action_create">ゲームを作成</string>
     <string name="action_create_game">ゲームを作成</string>
     <string name="action_create_game_from_scenario">このシナリオでゲームを作成</string>
@@ -87,6 +88,7 @@
     <string name="change_password_action">パスワードを変更</string>
     <string name="change_password_done">パスワードを変更しました。</string>
     <string name="change_password_title">パスワードを変更</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · ゲームマスター</string>
     <string name="chat_closed_over">ゲームは終了しました。チャットは閲覧のみできます。</string>
     <string name="chat_empty">まだメッセージはありません。</string>
@@ -95,6 +97,7 @@
     <string name="chat_preview_empty">まだ誰も書き込んでいません。ゲームマスターやプレイヤーに話しかけましょう。</string>
     <string name="chat_preview_empty_master">まだ誰も書き込んでいません。プレイヤーに話しかけましょう。</string>
     <string name="chat_preview_message">%1$s：%2$s</string>
+    <string name="chat_sent_as_character">%1$sとして</string>
     <plurals name="chat_unread">
         <item quantity="other">新着メッセージ%1$d件</item>
     </plurals>
@@ -399,6 +402,15 @@
     <string name="scan_qr_code_camera_unavailable">使えるカメラがありません。ホーム画面でゲームコードを入力してください。</string>
     <string name="scan_qr_code_help">ゲームマスターが表示したQRコードにカメラを向けてください。</string>
     <string name="scan_qr_code_title">QRコードをスキャン</string>
+    <string name="scenario_character">キャラクター</string>
+    <string name="scenario_character_avatar_change">キャラクターのアバターを変更</string>
+    <string name="scenario_character_avatar_title">キャラクターのアバター</string>
+    <string name="scenario_character_help">あなたの代わりにプレイヤーに話しかけます。メッセージとヒントはこの名前で届きます。自分の名前で話すには名前を空欄にしてください。</string>
+    <string name="scenario_character_name_field">キャラクター名</string>
+    <string name="scenario_epilogue_lost_field">敗北のエピローグ</string>
+    <string name="scenario_epilogue_lost_help">ゲームに負けたとき、または時間切れのときに全員に表示されます。任意です。</string>
+    <string name="scenario_epilogue_won_field">勝利のエピローグ</string>
+    <string name="scenario_epilogue_won_help">ゲームに勝ったときに全員に表示されます。任意です。</string>
     <string name="scenario_expires_in">%1$s時間後に期限切れ</string>
     <string name="scenario_expires_soon">1時間以内に期限切れ</string>
     <string name="scenario_intro_field">イントロ（任意）</string>

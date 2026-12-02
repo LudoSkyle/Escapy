@@ -17,6 +17,7 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_cancel_game">Cancel the game</string>
     <string name="action_cancel_hint_trigger">Cancel the sending on its own</string>
+    <string name="action_choose">Choose</string>
     <string name="action_create">Create the game</string>
     <string name="action_create_game">Create a game</string>
     <string name="action_create_game_from_scenario">Create a game from it</string>
@@ -88,6 +89,7 @@
     <string name="change_password_action">Change the password</string>
     <string name="change_password_done">Your password has been changed.</string>
     <string name="change_password_title">Change the password</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · Game master</string>
     <string name="chat_closed_over">The game is over: the chat can only be read now.</string>
     <string name="chat_empty">No message yet.</string>
@@ -96,6 +98,7 @@
     <string name="chat_preview_empty">Nobody wrote yet. Write to the game master or to the players.</string>
     <string name="chat_preview_empty_master">Nobody wrote yet. Write to the players.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
+    <string name="chat_sent_as_character">As %1$s</string>
     <plurals name="chat_unread">
         <item quantity="one">%1$d new message</item>
         <item quantity="other">%1$d new messages</item>
@@ -406,6 +409,15 @@
     <string name="scan_qr_code_camera_unavailable">No camera is available. Type the code of the game on the home screen.</string>
     <string name="scan_qr_code_help">Aim at the QR code shown by the game master.</string>
     <string name="scan_qr_code_title">Scan a QR code</string>
+    <string name="scenario_character">Character</string>
+    <string name="scenario_character_avatar_change">Change the avatar of the character</string>
+    <string name="scenario_character_avatar_title">Avatar of the character</string>
+    <string name="scenario_character_help">Speaks to the players in your place: your messages and your hints arrive in its name. Leave the name empty to speak as yourself.</string>
+    <string name="scenario_character_name_field">Name of the character</string>
+    <string name="scenario_epilogue_lost_field">Epilogue of a defeat</string>
+    <string name="scenario_epilogue_lost_help">Read by everyone when the game is lost or the time is up. Optional.</string>
+    <string name="scenario_epilogue_won_field">Epilogue of a victory</string>
+    <string name="scenario_epilogue_won_help">Read by everyone when the game is won. Optional.</string>
     <string name="scenario_expires_in">Expires in %1$s h</string>
     <string name="scenario_expires_soon">Expires within the hour</string>
     <string name="scenario_intro_field">Intro (optional)</string>
