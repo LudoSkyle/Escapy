@@ -61,7 +61,7 @@ internal class GameSoundscape(
         if (isHeard) player.play(sound)
     }
 
-    /** The game read again: its end, won or on time, has its sound; one ended by the game master has none. */
+    /** The game read again: its end, won or lost, has its sound; one ended before the game master chose its end has none. */
     fun onGame(game: Game) {
         val previous = this.game
         this.game = game
@@ -69,8 +69,8 @@ internal class GameSoundscape(
         if (previous == null || previous.status == GameStatus.FINISHED || game.status != GameStatus.FINISHED || !isHeard) return
         when (game.end?.result) {
             GameResult.WON -> player.play(GameSound.VICTORY)
-            GameResult.TIME_UP -> player.play(GameSound.DEFEAT)
-            GameResult.ENDED_BY_MASTER, null -> Unit
+            GameResult.TIME_UP, GameResult.LOST -> player.play(GameSound.DEFEAT)
+            null -> Unit
         }
     }
 

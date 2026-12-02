@@ -13,6 +13,7 @@ import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
 import fr.skyle.escapy.data.function.AddTimeRequest
 import fr.skyle.escapy.data.function.CreateGameRequest
+import fr.skyle.escapy.data.function.EndGameRequest
 import fr.skyle.escapy.data.function.GameIdResponse
 import fr.skyle.escapy.data.function.GameRequest
 import fr.skyle.escapy.data.function.JoinGameRequest
@@ -102,7 +103,10 @@ internal class GameRepositoryImpl(
         functionCall { callable.invoke(AddTimeRequest(gameId = gameId, minutes = minutes, addedMinutes = addedMinutes)) }
     }
 
-    override suspend fun endGame(gameId: String) = callOnGame(name = END_GAME, gameId = gameId)
+    override suspend fun endGame(gameId: String, isWon: Boolean) {
+        val callable = services().functions.httpsCallable(END_GAME)
+        functionCall { callable.invoke(EndGameRequest(gameId = gameId, result = if (isWon) RESULT_WON else RESULT_LOST)) }
+    }
 
     override suspend fun expireGame(gameId: String) = callOnGame(name = EXPIRE_GAME, gameId = gameId)
 
@@ -130,6 +134,8 @@ internal class GameRepositoryImpl(
         const val ADD_TIME = "addTime"
         const val END_GAME = "endGame"
         const val EXPIRE_GAME = "expireGame"
+        const val RESULT_WON = "WON"
+        const val RESULT_LOST = "LOST"
     }
 }
 

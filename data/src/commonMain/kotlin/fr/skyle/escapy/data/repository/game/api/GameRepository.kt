@@ -46,8 +46,8 @@ interface GameRepository {
     /** Adds [minutes] to a game the signed-in user runs, which had [addedMinutes] added so far. */
     suspend fun addTime(gameId: String, minutes: Int, addedMinutes: Int)
 
-    /** Ends for good a started game the signed-in user runs. */
-    suspend fun endGame(gameId: String)
+    /** Ends for good a started game the signed-in user runs, as a victory when [isWon], else a defeat. */
+    suspend fun endGame(gameId: String, isWon: Boolean)
 
     /** Asks the server to record that the time of a game is up, which it checks by its own clock. */
     suspend fun expireGame(gameId: String)

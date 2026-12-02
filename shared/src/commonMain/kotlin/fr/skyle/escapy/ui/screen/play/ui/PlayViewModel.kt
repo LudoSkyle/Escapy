@@ -598,9 +598,10 @@ class PlayViewModel(
         }
     }
 
-    fun onEndConfirmed() {
+    /** Ends the game for good, as a victory when [isWon], else a defeat, as the game master chose. */
+    fun onEndConfirmed(isWon: Boolean) {
         runAction(action = PlayAction.END, failureMessage = "Failed to end the game") {
-            endGameUseCase(gameId = gameId)
+            endGameUseCase(gameId = gameId, isWon = isWon)
         }
     }
 

@@ -106,7 +106,7 @@ class FakeAddTimeUseCase : FakeAction(), AddTimeUseCase {
 }
 
 class FakeEndGameUseCase : FakeAction(), EndGameUseCase {
-    override suspend fun invoke(gameId: String) = record(gameId)
+    override suspend fun invoke(gameId: String, isWon: Boolean) = record("$gameId:" + if (isWon) "won" else "lost")
 }
 
 class FakeExpireGameUseCase : FakeAction(), ExpireGameUseCase {

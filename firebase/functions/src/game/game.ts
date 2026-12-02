@@ -11,8 +11,11 @@ export type GameStatus = "WAITING" | "RUNNING" | "PAUSED" | "FINISHED";
 /** The games that still count towards ACTIVE_GAMES_LIMIT: a finished game only waits to be deleted. */
 export const ACTIVE_STATUSES: GameStatus[] = ["WAITING", "RUNNING", "PAUSED"];
 
-/** Why a game finished: its final missions solved, its time up, or its game master. */
-export type GameResult = "WON" | "TIME_UP" | "ENDED_BY_MASTER";
+/**
+ * How a game finished: won (its final missions solved, or the game master said so), its time up, or
+ * lost, as its game master decided.
+ */
+export type GameResult = "WON" | "TIME_UP" | "LOST";
 
 export const GAME_TITLE_MIN_LENGTH = 3;
 export const GAME_TITLE_MAX_LENGTH = 40;

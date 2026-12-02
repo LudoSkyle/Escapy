@@ -57,6 +57,8 @@ fun PlayRoute(
     var playerIdToKick by rememberSaveable { mutableStateOf<String?>(null) }
     var minutesToAdd by rememberSaveable { mutableStateOf<Int?>(null) }
     var isEndDialogShown by rememberSaveable { mutableStateOf(false) }
+    // How the game master ends the game, once chosen in its dialog: true for a victory
+    var isEndWon by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var isLeaveDialogShown by rememberSaveable { mutableStateOf(false) }
     var isDeleteDialogShown by rememberSaveable { mutableStateOf(false) }
     var missionIdToValidate by rememberSaveable { mutableStateOf<String?>(null) }
@@ -123,6 +125,7 @@ fun PlayRoute(
         playerIdToKick = null
         minutesToAdd = null
         isEndDialogShown = false
+        isEndWon = null
         isLeaveDialogShown = false
         isDeleteDialogShown = false
         missionIdToValidate = null
@@ -185,6 +188,7 @@ fun PlayRoute(
         playerToKick = playerToKick,
         minutesToAdd = minutesToAdd,
         isEndDialogShown = isEndDialogShown,
+        isEndWon = isEndWon,
         isLeaveDialogShown = isLeaveDialogShown,
         isDeleteDialogShown = isDeleteDialogShown,
         missionToValidate = missionToValidate,
@@ -252,9 +256,13 @@ fun PlayRoute(
         onMinutesToAddChanged = { minutes -> minutesToAdd = minutes },
         onAddTimeDismissed = { if (!isActing) minutesToAdd = null },
         onAddTimeConfirmed = { minutesToAdd?.let(viewModel::onAddTimeConfirmed) },
-        onEndClicked = { isEndDialogShown = true },
+        onEndClicked = {
+            isEndWon = null
+            isEndDialogShown = true
+        },
+        onEndResultChosen = { isWon -> isEndWon = isWon },
         onEndDismissed = { if (!isActing) isEndDialogShown = false },
-        onEndConfirmed = viewModel::onEndConfirmed,
+        onEndConfirmed = { isEndWon?.let { isWon -> viewModel.onEndConfirmed(isWon = isWon) } },
         onKickClicked = { player -> playerIdToKick = player.userId },
         onKickDismissed = { if (!isActing) playerIdToKick = null },
         onKickConfirmed = { playerToKick?.let { player -> viewModel.onKickConfirmed(playerId = player.userId) } },

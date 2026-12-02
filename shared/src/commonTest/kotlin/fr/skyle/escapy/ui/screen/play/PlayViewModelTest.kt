@@ -81,6 +81,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val estimateServerClockOffsetUseCase = FakeEstimateServerClockOffsetUseCase()
     private val pauseGameUseCase = FakePauseGameUseCase()
     private val addTimeUseCase = FakeAddTimeUseCase()
+    private val endGameUseCase = FakeEndGameUseCase()
     private val expireGameUseCase = FakeExpireGameUseCase()
     private val leaveGameUseCase = FakeLeaveGameUseCase()
     private val watchMissionsUseCase = FakeWatchMissionsUseCase()
@@ -118,7 +119,7 @@ class PlayViewModelTest : MainDispatcherTest() {
             pauseGameUseCase = pauseGameUseCase,
             resumeGameUseCase = FakeResumeGameUseCase(),
             addTimeUseCase = addTimeUseCase,
-            endGameUseCase = FakeEndGameUseCase(),
+            endGameUseCase = endGameUseCase,
             expireGameUseCase = expireGameUseCase,
             kickPlayerUseCase = FakeKickPlayerUseCase(),
             leaveGameUseCase = leaveGameUseCase,
@@ -290,6 +291,21 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertEquals(expected = listOf("game:10:5"), actual = addTimeUseCase.calls)
         assertEquals(expected = PlayEvent.ActionFinished, actual = viewModel.event.first())
         assertNull(viewModel.uiState.value.action)
+    }
+
+    @Test
+    fun `the game master ends the game as a victory or a defeat`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes))
+
+        // When
+        viewModel.onEndConfirmed(isWon = true)
+        viewModel.event.first()
+        viewModel.onEndConfirmed(isWon = false)
+
+        // Then
+        assertEquals(expected = listOf("game:won", "game:lost"), actual = endGameUseCase.calls)
     }
 
     @Test
