@@ -12,6 +12,8 @@ import fr.skyle.escapy.domain.model.JournalEntry
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.domain.model.QrScan
+import fr.skyle.escapy.domain.model.QrScanResult
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
 import fr.skyle.escapy.domain.usecase.game.AddTimeUseCase
@@ -43,6 +45,7 @@ import fr.skyle.escapy.platform.sound.SoundPlayer
 import fr.skyle.escapy.platform.sound.SoundSettings
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
+import fr.skyle.escapy.ui.core.mission.ScannedMissions
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -105,6 +108,7 @@ class PlayViewModel(
     private val sendDueHintsUseCase: SendDueHintsUseCase,
     private val cancelHintTriggerUseCase: CancelHintTriggerUseCase,
     private val gameAlert: GameAlert,
+    private val scannedMissions: ScannedMissions,
     soundPlayer: SoundPlayer,
     private val soundSettings: SoundSettings,
     private val clock: Clock,
@@ -168,6 +172,7 @@ class PlayViewModel(
         estimateClock()
         tick()
         expireWhileCovered()
+        tellScans()
         viewModelScope.launch {
             soundSettings.isMuted.collect { isMuted -> _uiState.update { uiState -> uiState.copy(isSoundMuted = isMuted) } }
         }
@@ -518,6 +523,28 @@ class PlayViewModel(
     }
 
     /**
+     * Tells what a QR code just did, back from the scan, which closed as soon as it did something;
+     * not a final mission that makes the victory, which comes with the game.
+     */
+    private fun tellScans() {
+        viewModelScope.launch {
+            scannedMissions.latest.collect { scanned ->
+                if (scanned == null || scanned.gameId != gameId) return@collect
+                scannedMissions.consume(scanned = scanned)
+                if (!isWinning(scan = scanned.scan)) _event.send(PlayEvent.MissionScanned(scan = scanned.scan))
+            }
+        }
+    }
+
+    // Whether [scan] solved the last final mission the user sees, as the missions read so far say
+    private fun isWinning(scan: QrScan): Boolean {
+        if (scan.result != QrScanResult.SOLVED) return false
+        val finals = _uiState.value.missions.orEmpty().filter { mission -> mission.isFinal }
+        return finals.any { mission -> mission.id == scan.missionId } &&
+            finals.all { mission -> mission.id == scan.missionId || mission.state == MissionState.SOLVED }
+    }
+
+    /**
      * Records the time up at the end of the timer even while another screen of the game covers this
      * one (the chat, the journal, the scan): the timer only ticks while shown, and the members there
      * would never see the end otherwise. A few tries only, the clock may be a little ahead: the
@@ -803,6 +830,9 @@ class PlayViewModel(
 
         /** The hint of the game master is sent: its dialog empties. */
         data object HintSent : PlayEvent
+
+        /** Back from the scan: what its QR code did. */
+        data class MissionScanned(val scan: QrScan) : PlayEvent
     }
 
     private companion object {

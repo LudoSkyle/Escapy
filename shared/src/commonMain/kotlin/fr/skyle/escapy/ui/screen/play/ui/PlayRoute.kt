@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.QrScanResult
 import fr.skyle.escapy.platform.image.ImagePickerFailure
 import fr.skyle.escapy.platform.image.rememberImagePicker
 import fr.skyle.escapy.platform.screen.KeepScreenOn
@@ -26,11 +27,14 @@ import fr.skyle.escapy.resources.error_camera_denied
 import fr.skyle.escapy.resources.error_image_unreadable
 import fr.skyle.escapy.resources.hint_received
 import fr.skyle.escapy.resources.mission_answer_right
+import fr.skyle.escapy.resources.mission_solved_notice
+import fr.skyle.escapy.resources.mission_unlocked_notice
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
 import fr.skyle.escapy.ui.core.event.ObserveEvents
 import fr.skyle.escapy.ui.core.mission.WrongAnswer
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayEvent
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -162,6 +166,14 @@ fun PlayRoute(
                 }
             }
             PlayEvent.HintSent -> hintDraft = ""
+            is PlayEvent.MissionScanned -> scope.launch {
+                snackbarState.show(
+                    message = getString(
+                        if (event.scan.result == QrScanResult.SOLVED) Res.string.mission_solved_notice else Res.string.mission_unlocked_notice,
+                        event.scan.missionTitle,
+                    ),
+                )
+            }
         }
     }
 

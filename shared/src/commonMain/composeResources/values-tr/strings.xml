@@ -12,7 +12,6 @@
     <string name="action_add_time">Süre ekle</string>
     <string name="action_add_time_short">Uzat</string>
     <string name="action_allow_camera">Kameraya izin ver</string>
-    <string name="action_back_to_game">Oyuna dön</string>
     <string name="action_back_to_home">Ana sayfaya dön</string>
     <string name="action_back_to_profile">Profile dön</string>
     <string name="action_cancel">İptal</string>
@@ -56,7 +55,6 @@
     <string name="action_save">Kaydet</string>
     <string name="action_save_mission">Görevi kaydet</string>
     <string name="action_save_scenario">Kaydet</string>
-    <string name="action_scan_another">Başka bir kod tara</string>
     <string name="action_scan_mission_qr_code">QR code tara</string>
     <string name="action_scan_qr_code">Bir oyunun QR code'unu tara</string>
     <string name="action_see_hint">Gör</string>
@@ -337,6 +335,7 @@
     <string name="mission_answer_wrong">Doğru cevap bu değil.</string>
     <string name="mission_final">Final</string>
     <string name="mission_qr_code_description">%1$s görevinin QR code'u</string>
+    <string name="mission_solved_notice">Görev çözüldü: %1$s</string>
     <string name="mission_state_active">Devam ediyor</string>
     <string name="mission_state_locked">Kilitli</string>
     <string name="mission_state_solved_by">Çözen: %1$s</string>
@@ -401,7 +400,6 @@
     <string name="scan_mission_camera_needed">Escapy kamerayı yalnızca oyunun QR code'larını okumak için kullanır.</string>
     <string name="scan_mission_camera_unavailable">Kullanılabilir kamera yok. Oyun ustası görevi sizin yerinize onaylayabilir.</string>
     <string name="scan_mission_help">Kamerayı oyun ustasının sakladığı bir QR code'a doğrultun.</string>
-    <string name="scan_mission_solved">Görev çözüldü: %1$s</string>
     <string name="scan_qr_code_camera_denied">Escapy'nin kamera izni yok. Ayarlardan izin verin ya da oyun kodunu ana sayfada yazın.</string>
     <string name="scan_qr_code_camera_needed">Escapy kamerayı yalnızca oyunun QR code'unu okumak için kullanır.</string>
     <string name="scan_qr_code_camera_unavailable">Kullanılabilir kamera yok. Oyun kodunu ana sayfada yazın.</string>

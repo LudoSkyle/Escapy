@@ -7,58 +7,48 @@ import fr.skyle.escapy.domain.model.QrScanResult
 import fr.skyle.escapy.fake.FakeScanMissionQrCodeUseCase
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
+import fr.skyle.escapy.ui.core.mission.ScannedMission
+import fr.skyle.escapy.ui.core.mission.ScannedMissions
 import fr.skyle.escapy.ui.screen.scanmission.ui.ScanMissionViewModel
 import fr.skyle.escapy.ui.screen.scanmission.ui.ScanMissionViewModel.ScanMissionEvent
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScanMissionViewModelTest : MainDispatcherTest() {
 
     private val scanMissionQrCodeUseCase = FakeScanMissionQrCodeUseCase()
+    private val scannedMissions = ScannedMissions()
 
     private val viewModel = ScanMissionViewModel(
         gameId = "game",
         scanMissionQrCodeUseCase = scanMissionQrCodeUseCase,
+        scannedMissions = scannedMissions,
     )
 
     private val code = "ESCAPY-MISSION:ABCDEFGH23456789"
 
     @Test
-    fun `a code that solves a mission shows it and stops reading until the player goes on`() = runTest {
+    fun `a code that solves a mission closes the scan for the game screen to tell it and reads nothing more`() = runTest {
         // When
         viewModel.onQrCodeRead(content = code)
         val event = viewModel.event.first()
         viewModel.onQrCodeRead(content = code)
+        viewModel.onQrCodeRead(content = "ESCAPY-MISSION:BCDEFGH234567892")
 
         // Then
         assertEquals(expected = listOf("game:$code"), actual = scanMissionQrCodeUseCase.calls)
         assertEquals(expected = ScanMissionEvent.MissionChanged, actual = event)
-        assertEquals(expected = scanMissionQrCodeUseCase.scan, actual = viewModel.uiState.value.scan)
+        assertEquals(expected = ScannedMission(gameId = "game", scan = scanMissionQrCodeUseCase.scan), actual = scannedMissions.latest.value)
         assertFalse(viewModel.uiState.value.isReading)
-    }
-
-    @Test
-    fun `another code is read after the result and the same one is let be`() = runTest {
-        // Given
-        viewModel.onQrCodeRead(content = code)
-        viewModel.event.first()
-
-        // When
-        viewModel.onScanAnotherClicked()
-        viewModel.onQrCodeRead(content = code)
-        viewModel.onQrCodeRead(content = "ESCAPY-MISSION:BCDEFGH234567892")
-
-        // Then
-        assertEquals(expected = listOf("game:$code", "game:ESCAPY-MISSION:BCDEFGH234567892"), actual = scanMissionQrCodeUseCase.calls)
     }
 
     @Test
@@ -89,7 +79,8 @@ class ScanMissionViewModelTest : MainDispatcherTest() {
 
         // Then
         assertEquals(expected = ScanMissionEvent.ShowAlreadyUsed(scan = scan), actual = viewModel.event.first())
-        assertNull(viewModel.uiState.value.scan)
+        assertNull(scannedMissions.latest.value)
+        assertTrue(viewModel.uiState.value.isReading)
         assertTrue(viewModel.uiState.value.isReading)
     }
 

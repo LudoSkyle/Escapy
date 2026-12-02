@@ -12,7 +12,6 @@
     <string name="action_add_time">시간 추가</string>
     <string name="action_add_time_short">연장</string>
     <string name="action_allow_camera">카메라 허용</string>
-    <string name="action_back_to_game">게임으로 돌아가기</string>
     <string name="action_back_to_home">홈으로</string>
     <string name="action_back_to_profile">프로필로</string>
     <string name="action_cancel">취소</string>
@@ -56,7 +55,6 @@
     <string name="action_save">저장</string>
     <string name="action_save_mission">미션 저장</string>
     <string name="action_save_scenario">저장</string>
-    <string name="action_scan_another">다른 코드 스캔</string>
     <string name="action_scan_mission_qr_code">QR 코드 스캔</string>
     <string name="action_scan_qr_code">게임 QR 코드 스캔</string>
     <string name="action_see_hint">보기</string>
@@ -331,6 +329,7 @@
     <string name="mission_answer_wrong">정답이 아니에요.</string>
     <string name="mission_final">최종</string>
     <string name="mission_qr_code_description">%1$s 미션의 QR 코드</string>
+    <string name="mission_solved_notice">미션 해결: %1$s</string>
     <string name="mission_state_active">진행 중</string>
     <string name="mission_state_locked">잠김</string>
     <string name="mission_state_solved_by">%1$s 님이 해결</string>
@@ -395,7 +394,6 @@
     <string name="scan_mission_camera_needed">Escapy는 게임의 QR 코드를 읽는 데만 카메라를 사용해요.</string>
     <string name="scan_mission_camera_unavailable">사용할 수 있는 카메라가 없어요. 게임 마스터가 대신 미션을 완료 처리할 수 있어요.</string>
     <string name="scan_mission_help">게임 마스터가 숨긴 QR 코드를 비춰 주세요.</string>
-    <string name="scan_mission_solved">미션 해결: %1$s</string>
     <string name="scan_qr_code_camera_denied">Escapy의 카메라 접근이 거부되었어요. 설정에서 허용하거나, 홈 화면에서 게임 코드를 입력해 주세요.</string>
     <string name="scan_qr_code_camera_needed">Escapy는 게임 QR 코드를 읽을 때만 카메라를 사용해요.</string>
     <string name="scan_qr_code_camera_unavailable">사용할 수 있는 카메라가 없어요. 홈 화면에서 게임 코드를 입력해 주세요.</string>

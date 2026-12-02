@@ -3,6 +3,7 @@ package fr.skyle.escapy.di
 import fr.skyle.escapy.domain.di.domainModule
 import fr.skyle.escapy.platform.sound.SoundSettings
 import fr.skyle.escapy.ui.core.game.GameEndViewModel
+import fr.skyle.escapy.ui.core.mission.ScannedMissions
 import fr.skyle.escapy.ui.main.MainViewModel
 import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import fr.skyle.escapy.ui.main.navigation.MissionTarget
@@ -44,6 +45,7 @@ val sharedModule = module {
 
     // The link of a game that opened the app, until it is joined
     single { OpenedGameLinks() }
+    single { ScannedMissions() }
 
     viewModelOf(::MainViewModel)
     viewModelOf(::WelcomeViewModel)
@@ -119,6 +121,7 @@ val sharedModule = module {
         ScanMissionViewModel(
             gameId = parameters.get(),
             scanMissionQrCodeUseCase = get(),
+            scannedMissions = get(),
         )
     }
     viewModel { parameters ->
@@ -172,6 +175,7 @@ val sharedModule = module {
             sendDueHintsUseCase = get(),
             cancelHintTriggerUseCase = get(),
             gameAlert = get(),
+            scannedMissions = get(),
             soundPlayer = get(),
             soundSettings = get(),
             clock = get(),

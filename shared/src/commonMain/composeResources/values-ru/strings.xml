@@ -12,7 +12,6 @@
     <string name="action_add_time">Добавить время</string>
     <string name="action_add_time_short">Продлить</string>
     <string name="action_allow_camera">Разрешить доступ к камере</string>
-    <string name="action_back_to_game">Вернуться к игре</string>
     <string name="action_back_to_home">На главную</string>
     <string name="action_back_to_profile">Назад в профиль</string>
     <string name="action_cancel">Отмена</string>
@@ -56,7 +55,6 @@
     <string name="action_save">Сохранить</string>
     <string name="action_save_mission">Сохранить задание</string>
     <string name="action_save_scenario">Сохранить</string>
-    <string name="action_scan_another">Сканировать другой код</string>
     <string name="action_scan_mission_qr_code">Сканировать QR-код</string>
     <string name="action_scan_qr_code">Сканировать QR-код игры</string>
     <string name="action_see_hint">Смотреть</string>
@@ -349,6 +347,7 @@
     <string name="mission_answer_wrong">Это неправильный ответ.</string>
     <string name="mission_final">Финальное</string>
     <string name="mission_qr_code_description">QR-код задания %1$s</string>
+    <string name="mission_solved_notice">Задание решено: %1$s</string>
     <string name="mission_state_active">Активно</string>
     <string name="mission_state_locked">Закрыто</string>
     <string name="mission_state_solved_by">Решено: %1$s</string>
@@ -413,7 +412,6 @@
     <string name="scan_mission_camera_needed">Escapy использует камеру только для чтения QR-кодов игры.</string>
     <string name="scan_mission_camera_unavailable">Камера недоступна. Ведущий может засчитать задание за вас.</string>
     <string name="scan_mission_help">Наведите камеру на QR-код, спрятанный ведущим.</string>
-    <string name="scan_mission_solved">Задание решено: %1$s</string>
     <string name="scan_qr_code_camera_denied">У Escapy нет доступа к камере. Разрешите его в настройках или введите код игры на главном экране.</string>
     <string name="scan_qr_code_camera_needed">Escapy использует камеру только для того, чтобы прочитать QR-код игры.</string>
     <string name="scan_qr_code_camera_unavailable">Камера недоступна. Введите код игры на главном экране.</string>
