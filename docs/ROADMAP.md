@@ -640,6 +640,17 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           qu'à l'app fermée, et demandent le compte Apple pour iOS. Vérifié sur l'émulateur Android
           (le drapeau de la fenêtre en salle d'attente et en jeu, retiré à la fin et à l'accueil) ; sur
           iOS, compilé seulement, le simulateur ne se verrouillant pas
+    - [x] **D'autres touches de mise en scène** (2026-12-02), choisies par l'utilisateur : un compte à
+          rebours de trois secondes sur chaque téléphone au lancement, avec un tic et une vibration
+          chez les joueurs, avant l'intro et son son ; le minuteur rouge les cinq dernières minutes, qui
+          bat chaque seconde la dernière, et une vibration chaque seconde des dix dernières ; une mission
+          tout juste débloquée qui se retourne comme une carte, avec une vibration ; une fin atteinte
+          sous les yeux du joueur révélée par une grande serrure aux couleurs du résultat, puis le titre.
+          Moins d'animations demandé, tout se montre au repos. Les trois secondes du compte à rebours
+          sont prises sur la partie, déjà lancée sur le serveur. Vérifié sur l'émulateur Android (le
+          compte à rebours, ses sons et vibrations, la mission révélée et sa vibration, le minuteur
+          rouge, les dix vibrations de la fin, la serrure au ralenti) et le simulateur iOS (le compte
+          à rebours et ses sons, la fin sur le temps), l'app en joueur d'une partie menée par un script
 
 ## Décisions prises
 
