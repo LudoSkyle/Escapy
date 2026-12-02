@@ -73,11 +73,19 @@ fun PlayRoute(
     LaunchedEffect(Unit) {
         if (isLaunch) viewModel.onLaunched()
     }
-    // Each second of the count of the launch is felt on the phone of a player
+    // Each second of the count of the launch, and each of the last ten seconds of the game, is felt
+    // on the phone of a player
     val haptics = LocalHapticFeedback.current
+    val playedGame = (uiState.state as? GameState.Available)?.game
+    val isPlayer = playedGame?.isMaster == false
     LaunchedEffect(uiState.countdown) {
-        val isPlayer = (uiState.state as? GameState.Available)?.game?.isMaster == false
         if (uiState.countdown != null && isPlayer) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+    val lastSecond = uiState.remaining?.inWholeSeconds?.takeIf { seconds ->
+        playedGame?.status == GameStatus.RUNNING && seconds in 1..LAST_SECONDS_FELT
+    }
+    LaunchedEffect(lastSecond) {
+        if (lastSecond != null && isPlayer) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
     val imagePicker = rememberImagePicker(
         onImagePicked = { jpeg ->
@@ -258,3 +266,6 @@ fun PlayRoute(
         onDeleteConfirmed = viewModel::onDeleteConfirmed,
     )
 }
+
+// The last seconds of a game, each felt on the phone of a player
+private const val LAST_SECONDS_FELT = 10L
