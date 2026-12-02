@@ -1,8 +1,10 @@
 package fr.skyle.escapy.domain.fake
 
+import fr.skyle.escapy.data.archive.ScenarioArchive
 import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredScenario
+import fr.skyle.escapy.data.model.StoredScenarioArchive
 import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -13,6 +15,24 @@ class FakeScenarioRepository : ScenarioRepository {
     var scenario: Flow<StoredScenario?> = emptyFlow()
     var failure: Exception? = null
     val calls = mutableListOf<String>()
+
+    /** What exportScenario returns, and the archives importScenario received with the hints it drops. */
+    var exported: StoredScenarioArchive? = null
+    val imported = mutableListOf<ScenarioArchive>()
+    var droppedHintIds: List<String> = emptyList()
+
+    override suspend fun exportScenario(scenarioId: String): StoredScenarioArchive? {
+        calls += "export:$scenarioId"
+        failure?.let { exception -> throw exception }
+        return exported
+    }
+
+    override suspend fun importScenario(scenarioId: String, archive: ScenarioArchive): List<String> {
+        calls += "import:${archive.title}"
+        failure?.let { exception -> throw exception }
+        imported += archive
+        return droppedHintIds
+    }
 
     override fun watchScenarios(ownerId: String): Flow<List<StoredScenario>> {
         calls += "watchScenarios:$ownerId"

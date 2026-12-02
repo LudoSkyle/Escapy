@@ -80,3 +80,9 @@ class TooManyHintsException(cause: Throwable? = null) : Exception("Too many hint
 
 /** The game sent all the hints its game master allowed. */
 class HintLimitReachedException(cause: Throwable? = null) : Exception("Hint limit reached", cause)
+
+/** The file is no archive of a scenario the app reads, or what it holds is refused. */
+class InvalidScenarioArchiveException(cause: Throwable? = null) : Exception("Invalid scenario archive", cause)
+
+/** The archive was made by a newer version of the app. */
+class ScenarioArchiveTooNewException(cause: Throwable? = null) : Exception("Scenario archive too new", cause)

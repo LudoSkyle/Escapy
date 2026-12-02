@@ -51,3 +51,48 @@ internal data class ScenarioMissionRequest(
     val scenarioId: String,
     val missionId: String,
 )
+
+/** The data of importScenario: a whole scenario, its id chosen by the app. */
+@Serializable
+internal data class ImportScenarioRequest(
+    val scenarioId: String,
+    val title: String,
+    val durationMinutes: Int,
+    val hintLimit: Int?,
+    val intro: String,
+    val introSound: String?,
+    val epilogueWon: String,
+    val epilogueLost: String,
+    val character: CharacterRequest?,
+    val missions: List<ImportMissionRequest>,
+    val hints: List<ImportHintRequest>,
+)
+
+@Serializable
+internal data class ImportMissionRequest(
+    val id: String,
+    val title: String,
+    val statement: String,
+    val type: String,
+    val answers: List<String>,
+    val trigger: TriggerRequest,
+    val isFinal: Boolean,
+    val solveQrToken: String?,
+    val unlockQrToken: String?,
+)
+
+@Serializable
+internal data class ImportHintRequest(
+    val id: String,
+    val text: String,
+    val hasImage: Boolean,
+    val missionId: String?,
+    val trigger: HintTriggerRequest?,
+)
+
+/** The answer of completeScenarioImport: the image hints dropped, their image never sent. */
+@Serializable
+internal data class CompleteScenarioImportResponse(
+    val scenarioId: String = "",
+    val missingHintIds: List<String> = emptyList(),
+)

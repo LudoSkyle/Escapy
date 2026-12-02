@@ -110,6 +110,10 @@ import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.ExportScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.ExportScenarioUseCaseImpl
+import fr.skyle.escapy.domain.usecase.scenario.ImportScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.ImportScenarioUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCaseImpl
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCase
@@ -199,6 +203,8 @@ val domainModule = module {
     factoryOf(::WatchScenarioUseCaseImpl) bind WatchScenarioUseCase::class
     factoryOf(::SaveScenarioUseCaseImpl) bind SaveScenarioUseCase::class
     factoryOf(::DeleteScenarioUseCaseImpl) bind DeleteScenarioUseCase::class
+    factoryOf(::ExportScenarioUseCaseImpl) bind ExportScenarioUseCase::class
+    factoryOf(::ImportScenarioUseCaseImpl) bind ImportScenarioUseCase::class
     factoryOf(::SaveScenarioMissionUseCaseImpl) bind SaveScenarioMissionUseCase::class
     factoryOf(::DeleteScenarioMissionUseCaseImpl) bind DeleteScenarioMissionUseCase::class
     factoryOf(::WatchHintsUseCaseImpl) bind WatchHintsUseCase::class

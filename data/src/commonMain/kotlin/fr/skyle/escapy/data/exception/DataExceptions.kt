@@ -47,3 +47,14 @@ class NetworkUnavailableException(
 
 /** Firebase did not start: a build without the private Firebase files. */
 class FirebaseUnavailableException : Exception("Firebase did not start")
+
+/** A zip archive that cannot be read: damaged, too large, ciphered, or of a kind the app does not read. */
+class InvalidArchiveException(
+    message: String,
+    cause: Throwable? = null,
+) : Exception(message, cause)
+
+/** An archive of a scenario made by a newer version of the app, in a form this one does not know. */
+class ArchiveTooNewException(
+    val version: Int,
+) : Exception("The archive is of version $version")

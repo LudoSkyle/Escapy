@@ -1,8 +1,10 @@
 package fr.skyle.escapy.data.repository.scenario.api
 
+import fr.skyle.escapy.data.archive.ScenarioArchive
 import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredScenario
+import fr.skyle.escapy.data.model.StoredScenarioArchive
 import kotlinx.coroutines.flow.Flow
 
 interface ScenarioRepository {
@@ -63,4 +65,17 @@ interface ScenarioRepository {
     suspend fun saveScenarioHintSettings(scenarioId: String, hintId: String, missionId: String?, trigger: StoredHintTrigger?)
 
     suspend fun deleteScenarioHint(scenarioId: String, hintId: String)
+
+    /**
+     * The scenario [scenarioId] of the user as a zip archive: its settings, missions and hints in a
+     * scenario.json, the images of its hints beside. Null when it is gone.
+     */
+    suspend fun exportScenario(scenarioId: String): StoredScenarioArchive?
+
+    /**
+     * Creates the scenario [scenarioId] from [archive]: the whole of it at once, then the images of its
+     * hints, sent one after the other. A failure on the way deletes it, so that none is left half
+     * made. Returns the image hints dropped, their image never sent.
+     */
+    suspend fun importScenario(scenarioId: String, archive: ScenarioArchive): List<String>
 }
