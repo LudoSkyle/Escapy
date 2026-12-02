@@ -3,7 +3,6 @@ package fr.skyle.escapy.ui.core.scan
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,8 +62,7 @@ fun gameQrScanTexts(): QrScanTexts =
 /**
  * The camera, once allowed, under a frame to aim with; else why it is not there and the way to it.
  * The [camera] is given by the route: the preview of the device, which a preview cannot show. While
- * [isBusy] (a code read is sent), a veil and a spinner cover it; [overlay] covers it all, for what a
- * code did.
+ * [isBusy] (a code read is sent), a veil and a spinner cover it.
  */
 @Composable
 fun QrScanScreen(
@@ -77,7 +75,6 @@ fun QrScanScreen(
     onAllowCameraClicked: () -> Unit,
     onOpenSettingsClicked: () -> Unit,
     camera: @Composable (Modifier) -> Unit,
-    overlay: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
@@ -117,8 +114,6 @@ fun QrScanScreen(
                     onActionClicked = onAllowCameraClicked,
                 )
             }
-
-            overlay?.invoke(this)
         }
     }
 }

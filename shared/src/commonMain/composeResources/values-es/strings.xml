@@ -12,7 +12,6 @@
     <string name="action_add_time">Añadir tiempo</string>
     <string name="action_add_time_short">Más tiempo</string>
     <string name="action_allow_camera">Permitir la cámara</string>
-    <string name="action_back_to_game">Volver a la partida</string>
     <string name="action_back_to_home">Volver al inicio</string>
     <string name="action_back_to_profile">Volver al perfil</string>
     <string name="action_cancel">Cancelar</string>
@@ -56,7 +55,6 @@
     <string name="action_save">Guardar</string>
     <string name="action_save_mission">Guardar la misión</string>
     <string name="action_save_scenario">Guardar</string>
-    <string name="action_scan_another">Escanear otro código</string>
     <string name="action_scan_mission_qr_code">Escanear un código QR</string>
     <string name="action_scan_qr_code">Escanear el código QR de una partida</string>
     <string name="action_see_hint">Ver</string>
@@ -337,6 +335,7 @@
     <string name="mission_answer_wrong">Esa no es la respuesta correcta.</string>
     <string name="mission_final">Final</string>
     <string name="mission_qr_code_description">Código QR de la misión %1$s</string>
+    <string name="mission_solved_notice">Misión resuelta: %1$s</string>
     <string name="mission_state_active">En curso</string>
     <string name="mission_state_locked">Bloqueada</string>
     <string name="mission_state_solved_by">Resuelta por %1$s</string>
@@ -401,7 +400,6 @@
     <string name="scan_mission_camera_needed">Escapy usa la cámara para leer los códigos QR de la partida, y nada más.</string>
     <string name="scan_mission_camera_unavailable">No hay ninguna cámara disponible. El director del juego puede validar una misión por ti.</string>
     <string name="scan_mission_help">Apunta a un código QR escondido por el director del juego.</string>
-    <string name="scan_mission_solved">Misión resuelta: %1$s</string>
     <string name="scan_qr_code_camera_denied">Escapy no tiene acceso a la cámara. Permítelo en la configuración o escribe el código de la partida en la pantalla de inicio.</string>
     <string name="scan_qr_code_camera_needed">Escapy usa la cámara para leer el código QR de la partida, y nada más.</string>
     <string name="scan_qr_code_camera_unavailable">No hay ninguna cámara disponible. Escribe el código de la partida en la pantalla de inicio.</string>

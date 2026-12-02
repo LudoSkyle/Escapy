@@ -12,7 +12,6 @@
     <string name="action_add_time">Tijd toevoegen</string>
     <string name="action_add_time_short">Verlengen</string>
     <string name="action_allow_camera">Camera toestaan</string>
-    <string name="action_back_to_game">Terug naar het spel</string>
     <string name="action_back_to_home">Terug naar startscherm</string>
     <string name="action_back_to_profile">Terug naar profiel</string>
     <string name="action_cancel">Annuleren</string>
@@ -56,7 +55,6 @@
     <string name="action_save">Opslaan</string>
     <string name="action_save_mission">Missie opslaan</string>
     <string name="action_save_scenario">Opslaan</string>
-    <string name="action_scan_another">Nog een code scannen</string>
     <string name="action_scan_mission_qr_code">QR code scannen</string>
     <string name="action_scan_qr_code">QR code van een spel scannen</string>
     <string name="action_see_hint">Bekijken</string>
@@ -337,6 +335,7 @@
     <string name="mission_answer_wrong">Dat is niet het goede antwoord.</string>
     <string name="mission_final">Eindmissie</string>
     <string name="mission_qr_code_description">QR code van de missie %1$s</string>
+    <string name="mission_solved_notice">Missie opgelost: %1$s</string>
     <string name="mission_state_active">Bezig</string>
     <string name="mission_state_locked">Vergrendeld</string>
     <string name="mission_state_solved_by">Opgelost door %1$s</string>
@@ -401,7 +400,6 @@
     <string name="scan_mission_camera_needed">Escapy gebruikt de camera alleen om de QR codes van het spel te lezen.</string>
     <string name="scan_mission_camera_unavailable">Er is geen camera beschikbaar. De spelleider kan een missie voor je goedkeuren.</string>
     <string name="scan_mission_help">Richt op een QR code die de spelleider heeft verstopt.</string>
-    <string name="scan_mission_solved">Missie opgelost: %1$s</string>
     <string name="scan_qr_code_camera_denied">Escapy heeft geen toegang tot de camera. Sta die toe in de instellingen, of typ de spelcode in op het startscherm.</string>
     <string name="scan_qr_code_camera_needed">Escapy gebruikt de camera alleen om de QR code van het spel te lezen.</string>
     <string name="scan_qr_code_camera_unavailable">Er is geen camera beschikbaar. Typ de spelcode in op het startscherm.</string>

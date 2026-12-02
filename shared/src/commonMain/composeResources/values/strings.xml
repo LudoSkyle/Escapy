@@ -12,7 +12,6 @@
     <string name="action_add_time">Add time</string>
     <string name="action_add_time_short">Add time</string>
     <string name="action_allow_camera">Allow the camera</string>
-    <string name="action_back_to_game">Back to the game</string>
     <string name="action_back_to_home">Back to home</string>
     <string name="action_back_to_profile">Back to the profile</string>
     <string name="action_cancel">Cancel</string>
@@ -56,7 +55,6 @@
     <string name="action_save">Save</string>
     <string name="action_save_mission">Save the mission</string>
     <string name="action_save_scenario">Save</string>
-    <string name="action_scan_another">Scan another code</string>
     <string name="action_scan_mission_qr_code">Scan a QR code</string>
     <string name="action_scan_qr_code">Scan the QR code of a game</string>
     <string name="action_see_hint">See</string>
@@ -338,6 +336,7 @@
     <string name="mission_answer_wrong">That is not the right answer.</string>
     <string name="mission_final">Final</string>
     <string name="mission_qr_code_description">QR code of the mission %1$s</string>
+    <string name="mission_solved_notice">Mission solved: %1$s</string>
     <string name="mission_state_active">In progress</string>
     <string name="mission_state_locked">Locked</string>
     <string name="mission_state_solved_by">Solved by %1$s</string>
@@ -402,7 +401,6 @@
     <string name="scan_mission_camera_needed">Escapy uses the camera to read the QR codes of the game, and nothing else.</string>
     <string name="scan_mission_camera_unavailable">No camera is available. The game master can validate a mission in your place.</string>
     <string name="scan_mission_help">Aim at a QR code hidden by the game master.</string>
-    <string name="scan_mission_solved">Mission solved: %1$s</string>
     <string name="scan_qr_code_camera_denied">The camera is refused to Escapy. Allow it in the settings, or type the code of the game on the home screen.</string>
     <string name="scan_qr_code_camera_needed">Escapy uses the camera to read the QR code of the game, and nothing else.</string>
     <string name="scan_qr_code_camera_unavailable">No camera is available. Type the code of the game on the home screen.</string>

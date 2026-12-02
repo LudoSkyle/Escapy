@@ -43,7 +43,10 @@ fun ScanMissionRoute(
 
     ObserveEvents(viewModel.event) { event ->
         when (event) {
-            ScanMissionEvent.MissionChanged -> hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+            ScanMissionEvent.MissionChanged -> {
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                navigateBack()
+            }
             is ScanMissionEvent.ShowAlreadyUsed -> snackbarState.show(
                 message = getString(
                     if (event.scan.result == QrScanResult.ALREADY_SOLVED) Res.string.scan_mission_already_solved else Res.string.scan_mission_already_unlocked,
@@ -70,15 +73,6 @@ fun ScanMissionRoute(
                 onQrCodeRead = viewModel::onQrCodeRead,
                 onCameraUnavailable = viewModel::onCameraUnavailable,
             )
-        },
-        overlay = uiState.scan?.let { scan ->
-            {
-                ScanResultPanel(
-                    scan = scan,
-                    onBackToGameClicked = navigateBack,
-                    onScanAnotherClicked = viewModel::onScanAnotherClicked,
-                )
-            }
         },
     )
 }

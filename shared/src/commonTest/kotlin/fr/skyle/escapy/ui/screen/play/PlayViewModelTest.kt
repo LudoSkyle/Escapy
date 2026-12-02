@@ -11,6 +11,8 @@ import fr.skyle.escapy.domain.model.GameTimer
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.MissionState
+import fr.skyle.escapy.domain.model.QrScan
+import fr.skyle.escapy.domain.model.QrScanResult
 import fr.skyle.escapy.fake.FakeAddTimeUseCase
 import fr.skyle.escapy.fake.FakeCancelGameUseCase
 import fr.skyle.escapy.fake.FakeCancelHintTriggerUseCase
@@ -49,6 +51,7 @@ import fr.skyle.escapy.platform.sound.GameSound
 import fr.skyle.escapy.platform.sound.SoundSettings
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
+import fr.skyle.escapy.ui.core.mission.ScannedMissions
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayEvent
 import kotlin.test.Test
@@ -82,6 +85,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val pauseGameUseCase = FakePauseGameUseCase()
     private val addTimeUseCase = FakeAddTimeUseCase()
     private val endGameUseCase = FakeEndGameUseCase()
+    private val scannedMissions = ScannedMissions()
     private val expireGameUseCase = FakeExpireGameUseCase()
     private val leaveGameUseCase = FakeLeaveGameUseCase()
     private val watchMissionsUseCase = FakeWatchMissionsUseCase()
@@ -139,6 +143,7 @@ class PlayViewModelTest : MainDispatcherTest() {
             sendDueHintsUseCase = sendDueHintsUseCase,
             cancelHintTriggerUseCase = cancelHintTriggerUseCase,
             gameAlert = gameAlert,
+            scannedMissions = scannedMissions,
             soundPlayer = soundPlayer,
             soundSettings = soundSettings,
             clock = clock,
@@ -325,6 +330,40 @@ class PlayViewModelTest : MainDispatcherTest() {
 
         // Then
         assertEquals(expected = listOf("game:won", "game:lost"), actual = endGameUseCase.calls)
+    }
+
+    @Test
+    fun `back from the scan what its code did is told once`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes))
+        val scan = QrScan(result = QrScanResult.UNLOCKED, missionId = "cellar", missionTitle = "La cave")
+
+        // When
+        scannedMissions.post(gameId = "other", scan = scan)
+        scannedMissions.post(gameId = "game", scan = scan)
+
+        // Then
+        assertEquals(expected = PlayEvent.MissionScanned(scan = scan), actual = viewModel.event.first())
+        assertNull(scannedMissions.latest.value)
+    }
+
+    @Test
+    fun `a scan that solves the last final mission is left to the victory`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes))
+        watchMissionsUseCase.missions.emit(
+            listOf(mission(id = "door", state = MissionState.SOLVED).copy(isFinal = true), mission(id = "safe").copy(isFinal = true)),
+        )
+
+        // When
+        scannedMissions.post(gameId = "game", scan = QrScan(result = QrScanResult.SOLVED, missionId = "safe", missionTitle = "Le coffre"))
+        viewModel.onEndConfirmed(isWon = true)
+
+        // Then: the next event is the one of the action, nothing came before
+        assertEquals(expected = PlayEvent.ActionFinished, actual = viewModel.event.first())
+        assertNull(scannedMissions.latest.value)
     }
 
     @Test
