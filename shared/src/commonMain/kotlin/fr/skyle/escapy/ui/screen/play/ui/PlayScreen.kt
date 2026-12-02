@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +53,8 @@ import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
 import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
+import fr.skyle.escapy.designsystem.core.choice.ESChoiceRow
+import fr.skyle.escapy.designsystem.core.choice.ESChoiceRowDefaults
 import fr.skyle.escapy.designsystem.core.dialog.ESDialog
 import fr.skyle.escapy.designsystem.core.dialog.ESDialogDefaults
 import fr.skyle.escapy.designsystem.core.divider.ESDivider
@@ -122,8 +125,12 @@ import fr.skyle.escapy.resources.delete_game_dialog_message
 import fr.skyle.escapy.resources.delete_game_dialog_title
 import fr.skyle.escapy.resources.delete_hint_dialog_message
 import fr.skyle.escapy.resources.delete_hint_dialog_title
+import fr.skyle.escapy.resources.end_game_defeat
+import fr.skyle.escapy.resources.end_game_defeat_supporting
 import fr.skyle.escapy.resources.end_game_dialog_message
 import fr.skyle.escapy.resources.end_game_dialog_title
+import fr.skyle.escapy.resources.end_game_victory
+import fr.skyle.escapy.resources.end_game_victory_supporting
 import fr.skyle.escapy.resources.game_status_paused
 import fr.skyle.escapy.resources.ic_qr_code_scanner
 import fr.skyle.escapy.resources.ic_volume_off
@@ -137,6 +144,7 @@ import fr.skyle.escapy.resources.leave_game_dialog_title
 import fr.skyle.escapy.resources.logo_keyhole
 import fr.skyle.escapy.resources.play_ended_by_master
 import fr.skyle.escapy.resources.play_ended_title
+import fr.skyle.escapy.resources.play_lost_title
 import fr.skyle.escapy.resources.play_paused
 import fr.skyle.escapy.resources.play_recap_added
 import fr.skyle.escapy.resources.play_recap_played
@@ -188,6 +196,8 @@ fun PlayScreen(
     // The minutes the add-time dialog shows, or null when it is closed
     minutesToAdd: Int?,
     isEndDialogShown: Boolean,
+    // How the game master chose to end the game, null until chosen: true for a victory
+    isEndWon: Boolean?,
     isLeaveDialogShown: Boolean,
     isDeleteDialogShown: Boolean,
     // The mission the validation dialog is about, or null when it is closed
@@ -252,6 +262,7 @@ fun PlayScreen(
     onAddTimeDismissed: () -> Unit,
     onAddTimeConfirmed: () -> Unit,
     onEndClicked: () -> Unit,
+    onEndResultChosen: (isWon: Boolean) -> Unit,
     onEndDismissed: () -> Unit,
     onEndConfirmed: () -> Unit,
     onKickClicked: (GameMember) -> Unit,
@@ -507,11 +518,13 @@ fun PlayScreen(
         playerToKick = playerToKick,
         minutesToAdd = minutesToAdd,
         isEndDialogShown = isEndDialogShown,
+        isEndWon = isEndWon,
         isLeaveDialogShown = isLeaveDialogShown,
         isDeleteDialogShown = isDeleteDialogShown,
         onMinutesToAddChanged = onMinutesToAddChanged,
         onAddTimeDismissed = onAddTimeDismissed,
         onAddTimeConfirmed = onAddTimeConfirmed,
+        onEndResultChosen = onEndResultChosen,
         onEndDismissed = onEndDismissed,
         onEndConfirmed = onEndConfirmed,
         onKickDismissed = onKickDismissed,
@@ -1022,8 +1035,9 @@ private fun EndHero(result: GameResult?, isRevealed: Boolean, isPlayer: Boolean)
     }
     val color = when (result) {
         GameResult.WON -> ESTheme.colors.success
-        GameResult.TIME_UP -> ESTheme.colors.error
-        GameResult.ENDED_BY_MASTER, null -> ESTheme.colors.textSecondary
+        GameResult.TIME_UP, GameResult.LOST -> ESTheme.colors.error
+        // A game ended before the game master chose its end
+        null -> ESTheme.colors.textSecondary
     }
     val rise = with(LocalDensity.current) { ESTheme.spacing.l.toPx() }
 
@@ -1059,7 +1073,8 @@ private fun EndHero(result: GameResult?, isRevealed: Boolean, isPlayer: Boolean)
                     when (result) {
                         GameResult.WON -> Res.string.play_won_title
                         GameResult.TIME_UP -> Res.string.play_time_up_title
-                        GameResult.ENDED_BY_MASTER, null -> Res.string.play_ended_title
+                        GameResult.LOST -> Res.string.play_lost_title
+                        null -> Res.string.play_ended_title
                     },
                 ),
                 style = ESTheme.typography.headline,
@@ -1074,7 +1089,7 @@ private fun EndHero(result: GameResult?, isRevealed: Boolean, isPlayer: Boolean)
                     when (result) {
                         GameResult.WON -> Res.string.play_won_message
                         GameResult.TIME_UP -> Res.string.play_time_up_message
-                        GameResult.ENDED_BY_MASTER, null -> Res.string.play_ended_by_master
+                        GameResult.LOST, null -> Res.string.play_ended_by_master
                     },
                 ),
                 style = ESTheme.typography.body,
@@ -1184,11 +1199,14 @@ private fun PlayDialogs(
     playerToKick: GameMember?,
     minutesToAdd: Int?,
     isEndDialogShown: Boolean,
+    // How the game master chose to end the game, null until chosen: true for a victory
+    isEndWon: Boolean?,
     isLeaveDialogShown: Boolean,
     isDeleteDialogShown: Boolean,
     onMinutesToAddChanged: (Int) -> Unit,
     onAddTimeDismissed: () -> Unit,
     onAddTimeConfirmed: () -> Unit,
+    onEndResultChosen: (isWon: Boolean) -> Unit,
     onEndDismissed: () -> Unit,
     onEndConfirmed: () -> Unit,
     onKickDismissed: () -> Unit,
@@ -1237,7 +1255,28 @@ private fun PlayDialogs(
             onDismiss = onEndDismissed,
             style = ESDialogDefaults.Style.DESTRUCTIVE,
             isConfirmLoading = uiState.action == PlayAction.END,
-        )
+            // The game master says how it ends: nothing is chosen for them
+            isConfirmEnabled = isEndWon != null,
+        ) {
+            Column(modifier = Modifier.selectableGroup()) {
+                ESChoiceRow(
+                    label = stringResource(Res.string.end_game_victory),
+                    supportingText = stringResource(Res.string.end_game_victory_supporting),
+                    isSelected = isEndWon == true,
+                    onClick = { onEndResultChosen(true) },
+                    kind = ESChoiceRowDefaults.Kind.SINGLE,
+                    isEnabled = uiState.action != PlayAction.END,
+                )
+                ESChoiceRow(
+                    label = stringResource(Res.string.end_game_defeat),
+                    supportingText = stringResource(Res.string.end_game_defeat_supporting),
+                    isSelected = isEndWon == false,
+                    onClick = { onEndResultChosen(false) },
+                    kind = ESChoiceRowDefaults.Kind.SINGLE,
+                    isEnabled = uiState.action != PlayAction.END,
+                )
+            }
+        }
     }
 
     if (playerToKick != null) {
@@ -1309,6 +1348,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             playerToKick = null,
             minutesToAdd = null,
             isEndDialogShown = false,
+            isEndWon = null,
             isLeaveDialogShown = false,
             isDeleteDialogShown = false,
             missionToValidate = null,
@@ -1364,6 +1404,7 @@ private fun PreviewPlayScreen(uiState: PlayUIState) {
             onAddTimeDismissed = {},
             onAddTimeConfirmed = {},
             onEndClicked = {},
+            onEndResultChosen = {},
             onEndDismissed = {},
             onEndConfirmed = {},
             onKickClicked = {},

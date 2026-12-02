@@ -72,14 +72,14 @@ data class GameEnd(
 )
 
 enum class GameResult {
-    // Every final mission solved
+    // Every final mission solved, or the game master declared the victory
     WON,
 
     // The timer reached zero
     TIME_UP,
 
-    // The game master ended the game before
-    ENDED_BY_MASTER,
+    // The game master declared the defeat
+    LOST,
 }
 
 /** The game master or a player of a game, with the name and avatar copied from their profile. */

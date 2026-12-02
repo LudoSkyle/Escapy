@@ -15,12 +15,21 @@ class EndGameUseCaseImplTest {
     private val useCase = EndGameUseCaseImpl(gameRepository = gameRepository)
 
     @Test
-    fun `ending reaches the server`() = runTest {
+    fun `a victory reaches the server`() = runTest {
         // When
-        useCase(gameId = "game")
+        useCase(gameId = "game", isWon = true)
 
         // Then
-        assertEquals(expected = listOf("end:game"), actual = gameRepository.calls)
+        assertEquals(expected = listOf("end:game:won"), actual = gameRepository.calls)
+    }
+
+    @Test
+    fun `a defeat reaches the server`() = runTest {
+        // When
+        useCase(gameId = "game", isWon = false)
+
+        // Then
+        assertEquals(expected = listOf("end:game:lost"), actual = gameRepository.calls)
     }
 
     @Test
@@ -29,6 +38,6 @@ class EndGameUseCaseImplTest {
         gameRepository.failure = FunctionFailureException(reason = "GAME_NOT_STARTED")
 
         // When Then
-        assertFailsWith<GameNotStartedException> { useCase(gameId = "game") }
+        assertFailsWith<GameNotStartedException> { useCase(gameId = "game", isWon = false) }
     }
 }

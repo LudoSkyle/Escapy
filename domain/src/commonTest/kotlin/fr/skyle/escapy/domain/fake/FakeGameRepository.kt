@@ -55,7 +55,7 @@ class FakeGameRepository : GameRepository {
     override suspend fun addTime(gameId: String, minutes: Int, addedMinutes: Int) =
         record("addTime:$gameId:$minutes:$addedMinutes")
 
-    override suspend fun endGame(gameId: String) = record("end:$gameId")
+    override suspend fun endGame(gameId: String, isWon: Boolean) = record("end:$gameId:" + if (isWon) "won" else "lost")
 
     override suspend fun expireGame(gameId: String) = record("expire:$gameId")
 

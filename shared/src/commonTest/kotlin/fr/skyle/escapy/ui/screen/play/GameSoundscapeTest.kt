@@ -33,12 +33,13 @@ class GameSoundscapeTest {
 
     private fun withIntro(isMaster: Boolean = false) = running(isMaster = isMaster).copy(introSound = IntroSound.GONG)
 
-    private fun finished(result: GameResult) =
+    // A null result: a game ended before the game master chose its end
+    private fun finished(result: GameResult?) =
         game(
             isMaster = false,
             status = GameStatus.FINISHED,
             timer = GameTimer(endsAt = null, remaining = Duration.ZERO, addedMinutes = 0),
-            end = GameEnd(result = result, played = 60.minutes),
+            end = result?.let { gameResult -> GameEnd(result = gameResult, played = 60.minutes) },
         )
 
     @Test
@@ -69,18 +70,21 @@ class GameSoundscapeTest {
     }
 
     @Test
-    fun `the time up has its sound and an end by the game master none`() {
+    fun `the time up and a defeat have their sound and an end without a result none`() {
         // Given
-        val other = GameSoundscape(player = player, settings = settings)
+        val lost = GameSoundscape(player = player, settings = settings)
+        val unknown = GameSoundscape(player = player, settings = settings)
         soundscape.onGame(running())
-        other.onGame(running())
+        lost.onGame(running())
+        unknown.onGame(running())
 
         // When
         soundscape.onGame(finished(GameResult.TIME_UP))
-        other.onGame(finished(GameResult.ENDED_BY_MASTER))
+        lost.onGame(finished(GameResult.LOST))
+        unknown.onGame(finished(null))
 
         // Then
-        assertEquals(expected = listOf(GameSound.DEFEAT), actual = player.played)
+        assertEquals(expected = listOf(GameSound.DEFEAT, GameSound.DEFEAT), actual = player.played)
     }
 
     @Test

@@ -674,7 +674,7 @@ describe("games", () => {
   });
 
   describe("endGame and expireGame", () => {
-    test("the game master ends the game, with the time played pauses apart", async () => {
+    test("the game master ends the game as a defeat, with the time played pauses apart", async () => {
       // Given
       const { master, player, gameId } = await startedGame();
       await master.call("addTime", { gameId, minutes: 5, addedMinutes: 0 });
@@ -682,13 +682,13 @@ describe("games", () => {
       await game(gameId).update({ remainingMs: 20 * 60 * 1000 });
 
       // When
-      await master.call("endGame", { gameId });
+      await master.call("endGame", { gameId, result: "LOST" });
 
       // Then
       const data = await stored(gameId);
       expect(data).toMatchObject({
         status: "FINISHED",
-        result: "ENDED_BY_MASTER",
+        result: "LOST",
         endsAt: null,
         remainingMs: 20 * 60 * 1000,
         playedMs: 45 * 60 * 1000,
@@ -716,14 +716,63 @@ describe("games", () => {
       expect(await stored(gameId)).toMatchObject({ result: "TIME_UP", playedMs: 60 * 60 * 1000 });
     });
 
+    test("the game master ends the game as a victory", async () => {
+      // Given
+      const { master, gameId } = await startedGame();
+
+      // When
+      const response = await master.call("endGame", { gameId, result: "WON" });
+
+      // Then
+      expect(response).toEqual({ status: "FINISHED", remainingMs: 0 });
+      expect(await stored(gameId)).toMatchObject({ status: "FINISHED", result: "WON" });
+    });
+
+    test("a call without a result from an older app ends the game as a defeat", async () => {
+      // Given
+      const { master, gameId } = await startedGame();
+
+      // When
+      await master.call("endGame", { gameId });
+
+      // Then
+      expect((await stored(gameId)).result).toBe("LOST");
+    });
+
+    test("refuses a result the game master does not choose", async () => {
+      // Given
+      const { master, gameId } = await startedGame();
+
+      // When
+      const timeUp = await failureOf(master.call("endGame", { gameId, result: "TIME_UP" }));
+      const unknown = await failureOf(master.call("endGame", { gameId, result: 1 }));
+
+      // Then
+      expect(timeUp).toEqual({ code: "functions/invalid-argument", reason: "INVALID_REQUEST" });
+      expect(unknown).toEqual({ code: "functions/invalid-argument", reason: "INVALID_REQUEST" });
+      expect((await stored(gameId)).status).toBe("RUNNING");
+    });
+
+    test("ending a finished game again keeps its first end", async () => {
+      // Given
+      const { master, gameId } = await startedGame();
+      await master.call("endGame", { gameId, result: "WON" });
+
+      // When
+      await master.call("endGame", { gameId, result: "LOST" });
+
+      // Then
+      expect((await stored(gameId)).result).toBe("WON");
+    });
+
     test("ending a game whose time is up keeps it over on time, and ending it again changes nothing", async () => {
       // Given
       const { master, gameId } = await startedGame();
       await endIn(gameId, -1000);
 
       // When
-      await master.call("endGame", { gameId });
-      await master.call("endGame", { gameId });
+      await master.call("endGame", { gameId, result: "WON" });
+      await master.call("endGame", { gameId, result: "LOST" });
 
       // Then
       expect((await stored(gameId)).result).toBe("TIME_UP");
