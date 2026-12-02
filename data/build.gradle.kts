@@ -16,6 +16,8 @@ kotlin {
             // Kotlinx
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.core)
+            // The scenario.json of an archive, written for people to read and edit
+            implementation(libs.kotlinx.serialization.json)
 
             // Koin
             implementation(libs.koin.core)

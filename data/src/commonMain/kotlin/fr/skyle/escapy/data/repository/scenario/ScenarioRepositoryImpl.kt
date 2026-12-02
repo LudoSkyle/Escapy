@@ -3,17 +3,31 @@ package fr.skyle.escapy.data.repository.scenario
 import dev.gitlive.firebase.firestore.Direction
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.toMilliseconds
+import dev.gitlive.firebase.storage.toByteArray
+import fr.skyle.escapy.data.archive.ArchiveCharacter
+import fr.skyle.escapy.data.archive.ArchiveHint
+import fr.skyle.escapy.data.archive.ArchiveHintTrigger
+import fr.skyle.escapy.data.archive.ArchiveMission
+import fr.skyle.escapy.data.archive.ArchiveMissionTrigger
+import fr.skyle.escapy.data.archive.ScenarioArchive
+import fr.skyle.escapy.data.archive.ScenarioArchiveFile
 import fr.skyle.escapy.data.document.ScenarioDocument
 import fr.skyle.escapy.data.document.ScenarioMissionDocument
 import fr.skyle.escapy.data.document.toStoredCharacter
 import fr.skyle.escapy.data.document.toStoredHintTrigger
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
+import fr.skyle.escapy.data.exception.firestoreWrite
 import fr.skyle.escapy.data.exception.functionCall
+import fr.skyle.escapy.data.exception.storageExceptionOf
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
 import fr.skyle.escapy.data.function.CharacterRequest
+import fr.skyle.escapy.data.function.CompleteScenarioImportResponse
 import fr.skyle.escapy.data.function.HintTriggerRequest
+import fr.skyle.escapy.data.function.ImportHintRequest
+import fr.skyle.escapy.data.function.ImportMissionRequest
+import fr.skyle.escapy.data.function.ImportScenarioRequest
 import fr.skyle.escapy.data.function.SaveScenarioHintRequest
 import fr.skyle.escapy.data.function.SaveScenarioHintSettingsRequest
 import fr.skyle.escapy.data.function.SaveScenarioMissionRequest
@@ -27,11 +41,15 @@ import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredMission
 import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.model.StoredScenario
+import fr.skyle.escapy.data.model.StoredScenarioArchive
 import fr.skyle.escapy.data.repository.hint.uploadJpeg
 import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 internal class ScenarioRepositoryImpl(
     private val firebaseProvider: FirebaseProvider,
@@ -83,6 +101,55 @@ internal class ScenarioRepositoryImpl(
         )
         functionCall { callable.invoke(request) }
     }
+
+    override suspend fun exportScenario(scenarioId: String): StoredScenarioArchive? {
+        val snapshot = firestoreWrite { scenarios().document(scenarioId).get() }
+        if (!snapshot.exists) return null
+        val scenario = snapshot.data<ScenarioDocument>()
+        val images = scenario.hints.filter { hint -> hint.hasImage }.associate { hint ->
+            val bytes = try {
+                services().storage.reference(imagePathOf(scenarioId = scenarioId, hintId = hint.id)).getData(IMAGE_MAX_BYTES).toByteArray()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                throw storageExceptionOf(exception)
+            }
+            hint.id to bytes
+        }
+        return StoredScenarioArchive(title = scenario.title, bytes = ScenarioArchive.encode(file = scenario.toArchiveFile(), images = images))
+    }
+
+    override suspend fun importScenario(scenarioId: String, archive: ScenarioArchive): List<String> {
+        val callable = services().functions.httpsCallable(IMPORT_SCENARIO)
+        functionCall { callable.invoke(archive.file.toImportRequest(scenarioId = scenarioId)) }
+        try {
+            // One after the other: a phone sends them as fast, with less memory at once
+            for ((hintId, jpeg) in archive.images) {
+                uploadScenarioHintImage(scenarioId = scenarioId, hintId = hintId, jpeg = jpeg).collect {}
+            }
+            val complete = services().functions.httpsCallable(COMPLETE_SCENARIO_IMPORT)
+            return functionCall { complete.invoke(ScenarioRequest(scenarioId = scenarioId)).data<CompleteScenarioImportResponse>() }
+                .missingHintIds
+        } catch (exception: CancellationException) {
+            withContext(NonCancellable) { deleteQuietly(scenarioId) }
+            throw exception
+        } catch (exception: Exception) {
+            deleteQuietly(scenarioId)
+            throw exception
+        }
+    }
+
+    // Best effort: a scenario left behind still expires within 48 hours
+    private suspend fun deleteQuietly(scenarioId: String) {
+        try {
+            deleteScenario(scenarioId)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun imagePathOf(scenarioId: String, hintId: String): String = "$SCENARIOS/$scenarioId/$HINTS/$hintId$JPEG_EXTENSION"
 
     override suspend fun deleteScenario(scenarioId: String) {
         val callable = services().functions.httpsCallable(DELETE_SCENARIO)
@@ -164,6 +231,9 @@ internal class ScenarioRepositoryImpl(
         const val SAVE_SCENARIO_HINT = "saveScenarioHint"
         const val SAVE_SCENARIO_HINT_SETTINGS = "saveScenarioHintSettings"
         const val DELETE_SCENARIO_HINT = "deleteScenarioHint"
+        const val IMPORT_SCENARIO = "importScenario"
+        const val COMPLETE_SCENARIO_IMPORT = "completeScenarioImport"
+        const val IMAGE_MAX_BYTES = 3L * 1024 * 1024
     }
 }
 
@@ -217,3 +287,83 @@ private fun ScenarioMissionDocument.toStoredMission(): StoredMission =
 private const val SCENARIOS = "scenarios"
 private const val HINTS = "hints"
 private const val JPEG_EXTENSION = ".jpg"
+
+/** A scenario as its archive writes it, the image of each hint at its place in the archive. */
+private fun ScenarioDocument.toArchiveFile(): ScenarioArchiveFile =
+    ScenarioArchiveFile(
+        format = ScenarioArchive.FORMAT,
+        version = ScenarioArchive.VERSION,
+        title = title,
+        durationMinutes = durationMinutes,
+        hintLimit = hintLimit,
+        intro = intro,
+        introSound = introSound,
+        epilogueWon = epilogueWon,
+        epilogueLost = epilogueLost,
+        character = character?.let { ArchiveCharacter(name = it.name, avatarId = it.avatarId) },
+        missions = missions.map { mission ->
+            ArchiveMission(
+                id = mission.id,
+                title = mission.title,
+                statement = mission.statement,
+                type = mission.type,
+                answers = mission.answers,
+                trigger = ArchiveMissionTrigger(
+                    type = mission.trigger.type,
+                    missionId = mission.trigger.missionId,
+                    keywords = mission.trigger.keywords.takeIf { keywords -> keywords.isNotEmpty() },
+                ),
+                isFinal = mission.isFinal,
+                solveQrToken = mission.solveQrToken,
+                unlockQrToken = mission.unlockQrToken,
+            )
+        },
+        hints = hints.map { hint ->
+            ArchiveHint(
+                id = hint.id,
+                text = hint.text,
+                image = if (hint.hasImage) ScenarioArchive.imagePathOf(hint.id) else null,
+                missionId = hint.missionId,
+                trigger = hint.trigger?.let {
+                    ArchiveHintTrigger(type = it.type, minutes = it.minutes, missionId = it.missionId, unlessMissionId = it.unlessMissionId)
+                },
+            )
+        },
+    )
+
+private fun ScenarioArchiveFile.toImportRequest(scenarioId: String): ImportScenarioRequest =
+    ImportScenarioRequest(
+        scenarioId = scenarioId,
+        title = title,
+        durationMinutes = durationMinutes,
+        hintLimit = hintLimit,
+        intro = intro,
+        introSound = introSound,
+        epilogueWon = epilogueWon,
+        epilogueLost = epilogueLost,
+        character = character?.let { CharacterRequest(name = it.name, avatarId = it.avatarId) },
+        missions = missions.map { mission ->
+            ImportMissionRequest(
+                id = mission.id,
+                title = mission.title,
+                statement = mission.statement,
+                type = mission.type,
+                answers = mission.answers,
+                trigger = TriggerRequest(type = mission.trigger.type, missionId = mission.trigger.missionId, keywords = mission.trigger.keywords),
+                isFinal = mission.isFinal,
+                solveQrToken = mission.solveQrToken,
+                unlockQrToken = mission.unlockQrToken,
+            )
+        },
+        hints = hints.map { hint ->
+            ImportHintRequest(
+                id = hint.id,
+                text = hint.text,
+                hasImage = hint.image != null,
+                missionId = hint.missionId,
+                trigger = hint.trigger?.let {
+                    HintTriggerRequest(type = it.type, minutes = it.minutes, missionId = it.missionId, unlessMissionId = it.unlessMissionId)
+                },
+            )
+        },
+    )
