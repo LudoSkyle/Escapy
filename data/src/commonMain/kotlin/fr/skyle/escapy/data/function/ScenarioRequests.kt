@@ -13,6 +13,17 @@ internal data class SaveScenarioRequest(
     val hintLimit: Int?,
     // The sound of its intro, as read when not changed: the server keeps one it already holds, even unknown to it
     val introSound: String?,
+    val epilogueWon: String,
+    val epilogueLost: String,
+    // Null for none
+    val character: CharacterRequest?,
+)
+
+/** The character of a scenario, in saveScenario. */
+@Serializable
+internal data class CharacterRequest(
+    val name: String,
+    val avatarId: Int,
 )
 
 /** The data of deleteScenario. */

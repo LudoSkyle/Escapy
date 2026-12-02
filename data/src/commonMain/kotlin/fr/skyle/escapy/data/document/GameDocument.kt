@@ -28,6 +28,8 @@ internal data class GameDocument(
     val sentHintCount: Int = 0,
     // The sound of the intro of its scenario, which the phones of the players play: an id of the app, maybe unknown
     val introSound: String? = null,
+    // The character of its scenario, who speaks in place of the game master, if any
+    val character: CharacterDocument? = null,
 )
 
 /** A member of a game as the others see them: copied from their profile. */

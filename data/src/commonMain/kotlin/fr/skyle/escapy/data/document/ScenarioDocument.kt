@@ -1,6 +1,7 @@
 package fr.skyle.escapy.data.document
 
 import dev.gitlive.firebase.firestore.Timestamp
+import fr.skyle.escapy.data.model.StoredCharacter
 import kotlinx.serialization.Serializable
 
 /** scenarios/{scenarioId}: a game prepared ahead, missions and answers included, read by its owner only. */
@@ -14,6 +15,11 @@ internal data class ScenarioDocument(
     val hintLimit: Int? = null,
     // The sound of the intro of its games: an id of the app, maybe unknown
     val introSound: String? = null,
+    // Shown at the end of its games, after a victory or a defeat; maybe empty
+    val epilogueWon: String = "",
+    val epilogueLost: String = "",
+    // Who speaks to the players in place of the game master, if anyone
+    val character: CharacterDocument? = null,
     // In their order
     val missions: List<ScenarioMissionDocument> = emptyList(),
     // The hints prepared, in their order
@@ -21,6 +27,16 @@ internal data class ScenarioDocument(
     // Pushed back 48 hours by each change; the TTL deletes the scenario some time after
     val expiresAt: Timestamp? = null,
 )
+
+/** The character of a scenario, copied into its games: a name and an avatar of the app. */
+@Serializable
+internal data class CharacterDocument(
+    val name: String = "",
+    val avatarId: Int = 1,
+)
+
+internal fun CharacterDocument.toStoredCharacter(): StoredCharacter =
+    StoredCharacter(name = name, avatarId = avatarId)
 
 /**
  * A hint prepared in a scenario: a text, or an image (scenarios/{id}/hints/{hintId}.jpg) with a caption,

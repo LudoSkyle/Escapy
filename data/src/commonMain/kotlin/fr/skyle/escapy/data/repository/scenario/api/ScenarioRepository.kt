@@ -1,5 +1,6 @@
 package fr.skyle.escapy.data.repository.scenario.api
 
+import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredScenario
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,9 @@ interface ScenarioRepository {
         intro: String,
         hintLimit: Int?,
         introSound: String?,
+        epilogueWon: String,
+        epilogueLost: String,
+        character: StoredCharacter?,
     )
 
     suspend fun deleteScenario(scenarioId: String)

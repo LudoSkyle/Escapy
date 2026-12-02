@@ -1,11 +1,11 @@
 package fr.skyle.escapy.domain.mapper
 
+import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredGame
 import fr.skyle.escapy.data.model.StoredGameEntry
 import fr.skyle.escapy.data.model.StoredMember
 import fr.skyle.escapy.data.model.StoredMessage
 import fr.skyle.escapy.data.model.StoredMission
-import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.Game
 import fr.skyle.escapy.domain.model.GameEnd
@@ -14,11 +14,13 @@ import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.model.GameTimer
+import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.model.MissionSolver
 import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
+import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.domain.validation.MissionQrCode
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
@@ -46,7 +48,14 @@ internal fun StoredGame.toGame(currentUserId: String): Game =
         sentHintCount = sentHintCount,
         // A sound of a newer version plays nothing here
         introSound = IntroSound.entries.firstOrNull { it.name == introSound },
+        character = character?.toStoryCharacter(),
     )
+
+internal fun StoredCharacter.toStoryCharacter(): StoryCharacter =
+    StoryCharacter(name = name, avatarId = avatarId)
+
+internal fun StoryCharacter.toStoredCharacter(): StoredCharacter =
+    StoredCharacter(name = name, avatarId = avatarId)
 
 internal fun StoredMember.toGameMember(currentUserId: String): GameMember =
     GameMember(

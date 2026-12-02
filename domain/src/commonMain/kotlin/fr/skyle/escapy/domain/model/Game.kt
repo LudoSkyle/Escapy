@@ -26,6 +26,8 @@ data class Game(
     val sentHintCount: Int = 0,
     // The sound of the intro of its scenario, which the phones of the players play; none for one of a newer version
     val introSound: IntroSound? = null,
+    // The character of its scenario, who speaks to the players in place of the game master
+    val character: StoryCharacter? = null,
 ) {
     /** Whether the game sent all the hints its game master allowed: it sends no more. */
     val isHintLimitReached: Boolean

@@ -5,12 +5,14 @@ import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.toMilliseconds
 import fr.skyle.escapy.data.document.ScenarioDocument
 import fr.skyle.escapy.data.document.ScenarioMissionDocument
+import fr.skyle.escapy.data.document.toStoredCharacter
+import fr.skyle.escapy.data.document.toStoredHintTrigger
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
-import fr.skyle.escapy.data.document.toStoredHintTrigger
+import fr.skyle.escapy.data.function.CharacterRequest
 import fr.skyle.escapy.data.function.HintTriggerRequest
 import fr.skyle.escapy.data.function.SaveScenarioHintRequest
 import fr.skyle.escapy.data.function.SaveScenarioHintSettingsRequest
@@ -20,8 +22,9 @@ import fr.skyle.escapy.data.function.ScenarioHintRequest
 import fr.skyle.escapy.data.function.ScenarioMissionRequest
 import fr.skyle.escapy.data.function.ScenarioRequest
 import fr.skyle.escapy.data.function.TriggerRequest
-import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredHintTrigger
+import fr.skyle.escapy.data.model.StoredMission
 import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.model.StoredScenario
 import fr.skyle.escapy.data.repository.hint.uploadJpeg
@@ -62,6 +65,9 @@ internal class ScenarioRepositoryImpl(
         intro: String,
         hintLimit: Int?,
         introSound: String?,
+        epilogueWon: String,
+        epilogueLost: String,
+        character: StoredCharacter?,
     ) {
         val callable = services().functions.httpsCallable(SAVE_SCENARIO)
         val request = SaveScenarioRequest(
@@ -71,6 +77,9 @@ internal class ScenarioRepositoryImpl(
             intro = intro,
             hintLimit = hintLimit,
             introSound = introSound,
+            epilogueWon = epilogueWon,
+            epilogueLost = epilogueLost,
+            character = character?.let { CharacterRequest(name = it.name, avatarId = it.avatarId) },
         )
         functionCall { callable.invoke(request) }
     }
@@ -167,6 +176,9 @@ private fun DocumentSnapshot.toStoredScenario(): StoredScenario {
         intro = scenario.intro,
         hintLimit = scenario.hintLimit,
         introSound = scenario.introSound,
+        epilogueWon = scenario.epilogueWon,
+        epilogueLost = scenario.epilogueLost,
+        character = scenario.character?.toStoredCharacter(),
         missions = scenario.missions.map { mission -> mission.toStoredMission() },
         hints = scenario.hints.map { hint ->
             StoredPreparedHint(

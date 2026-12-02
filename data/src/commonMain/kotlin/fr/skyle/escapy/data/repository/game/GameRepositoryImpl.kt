@@ -3,9 +3,11 @@ package fr.skyle.escapy.data.repository.game
 import dev.gitlive.firebase.firestore.Direction
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.toMilliseconds
+import fr.skyle.escapy.data.document.EpilogueDocument
 import fr.skyle.escapy.data.document.GameDocument
 import fr.skyle.escapy.data.document.MemberDocument
 import fr.skyle.escapy.data.document.UserGameDocument
+import fr.skyle.escapy.data.document.toStoredCharacter
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.exception.withFirestoreErrors
@@ -18,6 +20,7 @@ import fr.skyle.escapy.data.function.GameIdResponse
 import fr.skyle.escapy.data.function.GameRequest
 import fr.skyle.escapy.data.function.JoinGameRequest
 import fr.skyle.escapy.data.function.KickPlayerRequest
+import fr.skyle.escapy.data.model.StoredEpilogue
 import fr.skyle.escapy.data.model.StoredGame
 import fr.skyle.escapy.data.model.StoredGameEntry
 import fr.skyle.escapy.data.model.StoredMember
@@ -59,6 +62,14 @@ internal class GameRepositoryImpl(
                 snapshot.documents.map { document ->
                     document.data<MemberDocument>().toStoredMember(userId = document.id)
                 }
+            }
+            .distinctUntilChanged()
+            .withFirestoreErrors()
+
+    override fun watchEpilogue(gameId: String): Flow<StoredEpilogue?> =
+        services().firestore.collection(GAMES).document(gameId).collection(STORY).document(EPILOGUE).snapshots
+            .map { snapshot ->
+                if (snapshot.exists) snapshot.data<EpilogueDocument>().let { StoredEpilogue(won = it.won, lost = it.lost) } else null
             }
             .distinctUntilChanged()
             .withFirestoreErrors()
@@ -119,6 +130,8 @@ internal class GameRepositoryImpl(
     private companion object {
         const val GAMES = "games"
         const val PLAYERS = "players"
+        const val STORY = "story"
+        const val EPILOGUE = "epilogue"
         const val USERS = "users"
         const val USER_GAMES = "games"
         const val CREATED_AT = "createdAt"
@@ -160,6 +173,7 @@ private fun DocumentSnapshot.toStoredGame(): StoredGame {
         hintLimit = document.hintLimit,
         sentHintCount = document.sentHintCount,
         introSound = document.introSound,
+        character = document.character?.toStoredCharacter(),
     )
 }
 
