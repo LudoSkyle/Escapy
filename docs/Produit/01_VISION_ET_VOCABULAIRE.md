@@ -25,9 +25,10 @@ documentation.
 
 ### Parcours du maître du jeu
 
-1. **Préparer** (optionnel, en amont) : il crée un scénario, avec l'histoire d'intro (du texte, plus
-   tard une image ou un audio d'ambiance), les missions avec leurs réponses et leurs déclencheurs, et
-   les indices préparés. Le scénario est gardé 48 h après sa dernière modification, puis supprimé ;
+1. **Préparer** (optionnel, en amont) : il crée un scénario, avec l'histoire d'intro (du texte et un
+   son), un épilogue pour la victoire et un pour la défaite, un personnage (un nom et un avatar) qui
+   parle aux joueurs à sa place, les missions avec leurs réponses et leurs déclencheurs, et les
+   indices préparés. Le scénario est gardé 48 h après sa dernière modification, puis supprimé ;
    une partie créée depuis lui garde sa copie.
 2. **Créer la partie**, depuis un scénario ou de zéro : titre, durée, nombre maximum de joueurs
    (optionnel).
@@ -43,7 +44,8 @@ documentation.
    - le chat avec les joueurs, et la liste des joueurs, qu'il peut exclure ;
    - le journal de la partie.
 6. **Fin** : victoire (les missions finales réussies), défaite (temps écoulé) ou fin manuelle, où
-   le MJ choisit la victoire ou la défaite. Un récapitulatif : temps, indices utilisés, journal.
+   le MJ choisit la victoire ou la défaite. L'épilogue du scénario qui raconte cette fin, s'il en a
+   un, puis un récapitulatif : temps, indices utilisés, journal.
    Quel que soit l'écran où il est (chat, journal, scan), chaque membre revient à l'écran de jeu
    pour voir la fin.
 
@@ -55,7 +57,10 @@ documentation.
    le minuteur tourne déjà. Elle se relit depuis l'écran de jeu.
 4. **Écran de jeu** : le minuteur toujours visible, les missions actives à résoudre (un champ de
    code ou de texte, un retour immédiat bon ou mauvais), les indices reçus (avec vibration), le chat.
-5. **Fin** : un écran de succès ou de défaite, avec le récapitulatif.
+   Quand le scénario a un personnage, les messages du MJ et ses indices arrivent à son nom et avec son
+   avatar ; le MJ voit sous ses messages au nom de qui les joueurs les lisent.
+5. **Fin** : un écran de succès ou de défaite, l'épilogue du scénario s'il en a un, tapé lettre à
+   lettre quand la fin arrive sous ses yeux, puis le récapitulatif.
 
 ### Versions
 
