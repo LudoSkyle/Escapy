@@ -2,6 +2,7 @@ import { DocumentData, DocumentReference, Timestamp, Transaction } from "firebas
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
 import { HintTrigger } from "../game/hintTrigger";
+import { AVATAR_COUNT } from "../profile/profile";
 
 /**
  * scenarios/{scenarioId}: a game prepared ahead, read by its owner only. One document, missions and
@@ -72,14 +73,61 @@ export function validateScenarioId(raw: unknown): string {
 
 /** The intro of a scenario, shown at the start of a game: 3000 characters at most, its lines kept, maybe empty. */
 export function validateIntro(raw: unknown): string {
+  return validateStoryText(raw, "intro");
+}
+
+/**
+ * An epilogue of a scenario, shown at the end of a game, one for a victory and one for a defeat: as
+ * long as an intro at most, its lines kept, maybe empty.
+ */
+export function validateEpilogue(raw: unknown): string {
+  return validateStoryText(raw, "epilogue");
+}
+
+function validateStoryText(raw: unknown, label: string): string {
   if (typeof raw !== "string") {
-    throw failure("invalid-argument", "SCENARIO_INVALID", "The intro is a string");
+    throw failure("invalid-argument", "SCENARIO_INVALID", `The ${label} is a string`);
   }
-  const intro = raw.normalize("NFC").trim();
-  if ([...intro].length > INTRO_MAX_LENGTH) {
-    throw failure("invalid-argument", "SCENARIO_INVALID", `The intro has ${INTRO_MAX_LENGTH} characters at most`);
+  const text = raw.normalize("NFC").trim();
+  if ([...text].length > INTRO_MAX_LENGTH) {
+    throw failure("invalid-argument", "SCENARIO_INVALID", `The ${label} has ${INTRO_MAX_LENGTH} characters at most`);
   }
-  return intro;
+  return text;
+}
+
+export const CHARACTER_NAME_MAX_LENGTH = 30;
+
+/**
+ * The character of a scenario: who speaks to the players of its games, in the chat and in the
+ * hints, in place of the game master. A name and one of the avatars of the app.
+ */
+export interface ScenarioCharacter {
+  name: string;
+  avatarId: number;
+}
+
+/**
+ * The character of a scenario as sent by the app: none (null), or a name of 1 to 30 characters,
+ * trimmed, inner spaces collapsed, without control characters, and an avatar of the app.
+ */
+export function validateCharacter(raw: unknown): ScenarioCharacter | null {
+  if (raw === null) return null;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    throw failure("invalid-argument", "SCENARIO_INVALID", "The character is an object");
+  }
+  const { name: rawName, avatarId } = raw as { name?: unknown; avatarId?: unknown };
+  if (typeof rawName !== "string") {
+    throw failure("invalid-argument", "SCENARIO_INVALID", "The name of the character is a string");
+  }
+  const name = rawName.normalize("NFC").trim().replace(/\s+/gu, " ");
+  const length = [...name].length;
+  if (length < 1 || length > CHARACTER_NAME_MAX_LENGTH || /\p{Cc}/u.test(name)) {
+    throw failure("invalid-argument", "SCENARIO_INVALID", `The name of the character has 1 to ${CHARACTER_NAME_MAX_LENGTH} characters`);
+  }
+  if (typeof avatarId !== "number" || !Number.isInteger(avatarId) || avatarId < 1 || avatarId > AVATAR_COUNT) {
+    throw failure("invalid-argument", "SCENARIO_INVALID", `The avatar of the character is 1 to ${AVATAR_COUNT}`);
+  }
+  return { name, avatarId };
 }
 
 /** When a scenario changed at [nowMs] expires: every change pushes it back. */

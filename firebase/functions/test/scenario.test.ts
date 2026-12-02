@@ -243,4 +243,51 @@ describe("scenarios", () => {
     expect((await scenario("other").get()).data()!.introSound).toBeNull();
     expect((await game(plain.gameId).get()).data()!.introSound).toBeUndefined();
   });
+
+  test("a scenario keeps its epilogues and its character when an app leaves them out, and refuses a wrong one", async () => {
+    // Given
+    const owner = await user();
+    const character = { name: "  Le   Professeur ", avatarId: 7 };
+
+    // When
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, epilogueWon: " Le jour se lève. ", epilogueLost: "La nuit tombe.", character });
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, title: "Le grand manoir" });
+    const leftOut = (await scenario("manor").get()).data()!;
+    const tooLong = await failureOf(owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, epilogueWon: "a".repeat(3001) }));
+    const noName = await failureOf(owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, character: { name: "  ", avatarId: 7 } }));
+    const longName = await failureOf(owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, character: { name: "a".repeat(31), avatarId: 7 } }));
+    const noAvatar = await failureOf(owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, character: { name: "Le Professeur", avatarId: 51 } }));
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, epilogueLost: "", character: null });
+
+    // Then
+    expect(leftOut).toMatchObject({
+      title: "Le grand manoir", epilogueWon: "Le jour se lève.", epilogueLost: "La nuit tombe.", character: { name: "Le Professeur", avatarId: 7 },
+    });
+    for (const refused of [tooLong, noName, longName, noAvatar]) {
+      expect(refused).toEqual({ code: "functions/invalid-argument", reason: "SCENARIO_INVALID" });
+    }
+    expect((await scenario("manor").get()).data()).toMatchObject({ epilogueWon: "Le jour se lève.", epilogueLost: "", character: null });
+  });
+
+  test("a game takes the character of its scenario at once, and keeps its epilogues apart for the end", async () => {
+    // Given
+    const owner = await user();
+    const character = { name: "Le Professeur", avatarId: 7 };
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, epilogueWon: "Le jour se lève.", epilogueLost: "", character });
+    await owner.call("saveScenario", { scenarioId: "plain", ...SCENARIO });
+
+    // When
+    const created = await owner.call<Created>("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" });
+    const fromPlain = await owner.call<Created>("createGame", { title: "Sans histoire", durationMinutes: 45, scenarioId: "plain" });
+    const withoutScenario = await owner.call<Created>("createGame", { title: "Sans scénario", durationMinutes: 45 });
+
+    // Then
+    const played = (await game(created.gameId).get()).data()!;
+    expect(played.character).toEqual(character);
+    expect(played.epilogueWon).toBeUndefined();
+    expect((await game(created.gameId).collection("story").doc("epilogue").get()).data()).toEqual({ won: "Le jour se lève.", lost: "" });
+    expect((await game(fromPlain.gameId).get()).data()!.character).toBeNull();
+    expect((await game(fromPlain.gameId).collection("story").doc("epilogue").get()).exists).toBe(false);
+    expect((await game(withoutScenario.gameId).get()).data()!.character).toBeUndefined();
+  });
 });

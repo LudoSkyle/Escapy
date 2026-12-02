@@ -19,6 +19,15 @@ export function setupOf(game: DocumentReference): DocumentReference {
 }
 
 /**
+ * What the story of a game created from a scenario tells at its end (games/{gameId}/story/epilogue):
+ * the epilogue of a victory (`won`) and of a defeat (`lost`). Its game master reads it at any time,
+ * its players once the game is over, as the rules allow: no function has to copy it at the end.
+ */
+export function epilogueOf(game: DocumentReference): DocumentReference {
+  return game.collection("story").doc("epilogue");
+}
+
+/**
  * The entry of a game in the list of a user (users/{uid}/games/{gameId}): what their home screen
  * shows, from documents they always read. A list made by a query on the games would keep a game the
  * user lost access to, which the Android SDK leaves in its cache (see docs/Backend/README.md).
