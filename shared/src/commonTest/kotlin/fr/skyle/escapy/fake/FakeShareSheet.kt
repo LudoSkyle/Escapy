@@ -15,6 +15,13 @@ class FakeShareSheet : ShareSheet {
         calls += fileName
     }
 
+    /** The files shared, by name. */
+    val files = mutableMapOf<String, ByteArray>()
+
+    override suspend fun shareFile(bytes: ByteArray, fileName: String, mimeType: String) {
+        files[fileName] = bytes
+    }
+
     override suspend fun shareText(text: String) {
         texts += text
     }

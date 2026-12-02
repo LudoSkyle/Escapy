@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">シナリオを削除</string>
     <string name="action_edit_hint_settings">ヒントの設定を変更</string>
     <string name="action_end_game">ゲームを終了</string>
+    <string name="action_export_scenario">シナリオを書き出す</string>
+    <string name="action_import_scenario">シナリオを読み込む</string>
     <string name="action_join">参加</string>
     <string name="action_keep_game">やめておく</string>
     <string name="action_keep_hint_trigger">そのままにする</string>
@@ -185,6 +187,7 @@
     <string name="end_game_victory_supporting">プレイヤーの成功です</string>
     <string name="error_account_exists_with_password">このメールアドレスにはパスワード付きのアカウントがあります。そのパスワードでログインしてください。</string>
     <string name="error_added_time_invalid">1回に1〜60分、合計3時間までです。</string>
+    <string name="error_archive_unreadable">このファイルは読み込めません。</string>
     <string name="error_camera_denied">カメラが許可されていません。端末の設定で許可してください。</string>
     <string name="error_email_already_in_use">このメールアドレスはすでに使われています。</string>
     <string name="error_excluded_from_game">ゲームマスターにより、このゲームには参加できなくなりました。</string>
@@ -216,6 +219,8 @@
     <string name="error_not_a_mission_qr_code">このQRコードは Escapy のものではありません。</string>
     <string name="error_qr_code_unknown">このQRコードは、今のところこのゲームでは何も起こしません。</string>
     <string name="error_recent_sign_in_required">安全のため、一度ログアウトしてログインし直してから、もう一度お試しください。</string>
+    <string name="error_scenario_archive_invalid">このファイルは Escapy のシナリオではないか、一部に誤りがあります。</string>
+    <string name="error_scenario_archive_too_new">このシナリオは新しいバージョンの Escapy で作られました。読み込むにはアプリを更新してください。</string>
     <string name="error_scenario_invalid">このシナリオはルールに反しています。タイトルとイントロを確認してください。</string>
     <string name="error_scenario_not_found">このシナリオはもう存在しません。</string>
     <string name="error_too_many_answers">このミッションへの回答が多すぎます。1分ほどお待ちください。</string>
@@ -413,6 +418,9 @@
     <string name="scenario_epilogue_won_help">ゲームに勝ったときに全員に表示されます。任意です。</string>
     <string name="scenario_expires_in">%1$s時間後に期限切れ</string>
     <string name="scenario_expires_soon">1時間以内に期限切れ</string>
+    <string name="scenario_export_help">ミッション・ヒント・画像を含む zip ファイルです。48 時間より長く保存したり、人に渡したりできます。保存していない変更は含まれません。</string>
+    <string name="scenario_imported">シナリオを読み込みました</string>
+    <string name="scenario_imported_without_images">シナリオを読み込みました。送信できなかった一部の画像は含まれていません。</string>
     <string name="scenario_intro_field">イントロ（任意）</string>
     <string name="scenario_intro_help">ゲーム開始時に参加者全員に表示されます。</string>
     <string name="scenario_intro_sound">イントロの音</string>

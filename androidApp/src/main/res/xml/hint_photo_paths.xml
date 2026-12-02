@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The photo a game master takes for a hint, shared with the camera app, and the QR code of a
-     mission shared to print it: both in the cache -->
+<!-- The photo a game master takes for a hint, shared with the camera app, the QR code of a
+     mission shared to print it, and the archive of a scenario shared to keep it: all in the cache -->
 <paths>
     <cache-path
         name="hint_photos"
@@ -8,4 +8,7 @@
     <cache-path
         name="shared_images"
         path="shared_images/" />
+    <cache-path
+        name="shared_files"
+        path="shared_files/" />
 </paths>

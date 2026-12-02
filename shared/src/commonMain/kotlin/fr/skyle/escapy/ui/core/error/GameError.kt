@@ -9,6 +9,7 @@ import fr.skyle.escapy.domain.exception.GameNotJoinableException
 import fr.skyle.escapy.domain.exception.GameNotStartedException
 import fr.skyle.escapy.domain.exception.GamePausedException
 import fr.skyle.escapy.domain.exception.HintImageFailedException
+import fr.skyle.escapy.domain.exception.HintLimitReachedException
 import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.InvalidAddedTimeException
 import fr.skyle.escapy.domain.exception.InvalidGameTitleException
@@ -16,21 +17,23 @@ import fr.skyle.escapy.domain.exception.InvalidHintException
 import fr.skyle.escapy.domain.exception.InvalidJoinCodeException
 import fr.skyle.escapy.domain.exception.InvalidMessageException
 import fr.skyle.escapy.domain.exception.InvalidMissionException
+import fr.skyle.escapy.domain.exception.InvalidScenarioArchiveException
 import fr.skyle.escapy.domain.exception.InvalidScenarioException
 import fr.skyle.escapy.domain.exception.MessageRefusedException
 import fr.skyle.escapy.domain.exception.MissionNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.QrCodeUnknownException
+import fr.skyle.escapy.domain.exception.ScenarioArchiveTooNewException
 import fr.skyle.escapy.domain.exception.ScenarioNotFoundException
 import fr.skyle.escapy.domain.exception.TooManyAnswersException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.TooManyGamesException
 import fr.skyle.escapy.domain.exception.TooManyHintsException
-import fr.skyle.escapy.domain.exception.HintLimitReachedException
 import fr.skyle.escapy.domain.exception.TooManyMissionsException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.error_added_time_invalid
+import fr.skyle.escapy.resources.error_archive_unreadable
 import fr.skyle.escapy.resources.error_excluded_from_game
 import fr.skyle.escapy.resources.error_game_finished
 import fr.skyle.escapy.resources.error_game_full
@@ -42,6 +45,7 @@ import fr.skyle.escapy.resources.error_game_qr_code_in_game
 import fr.skyle.escapy.resources.error_game_title_invalid
 import fr.skyle.escapy.resources.error_hint_image
 import fr.skyle.escapy.resources.error_hint_invalid
+import fr.skyle.escapy.resources.error_hint_limit_reached
 import fr.skyle.escapy.resources.error_hint_not_found
 import fr.skyle.escapy.resources.error_join_code_invalid
 import fr.skyle.escapy.resources.error_message_invalid
@@ -53,13 +57,14 @@ import fr.skyle.escapy.resources.error_network
 import fr.skyle.escapy.resources.error_not_a_game_qr_code
 import fr.skyle.escapy.resources.error_not_a_mission_qr_code
 import fr.skyle.escapy.resources.error_qr_code_unknown
+import fr.skyle.escapy.resources.error_scenario_archive_invalid
+import fr.skyle.escapy.resources.error_scenario_archive_too_new
 import fr.skyle.escapy.resources.error_scenario_invalid
 import fr.skyle.escapy.resources.error_scenario_not_found
 import fr.skyle.escapy.resources.error_too_many_answers
 import fr.skyle.escapy.resources.error_too_many_attempts
 import fr.skyle.escapy.resources.error_too_many_games
 import fr.skyle.escapy.resources.error_too_many_hints
-import fr.skyle.escapy.resources.error_hint_limit_reached
 import fr.skyle.escapy.resources.error_too_many_missions
 import fr.skyle.escapy.resources.error_too_many_scenarios
 import fr.skyle.escapy.resources.error_unknown
@@ -91,6 +96,12 @@ enum class GameError {
     SCENARIO_NOT_FOUND,
     INVALID_SCENARIO,
     TOO_MANY_SCENARIOS,
+    // A file that is no archive of a scenario, or whose content the server refuses
+    INVALID_SCENARIO_ARCHIVE,
+    // An archive made by a newer version of the app
+    SCENARIO_ARCHIVE_TOO_NEW,
+    // The file picked could not be read, or is too large
+    ARCHIVE_UNREADABLE,
     HINT_NOT_FOUND,
     MESSAGE_REFUSED,
     // A QR code read by the camera that holds no code of a game: never sent to the server
@@ -137,6 +148,8 @@ internal fun Throwable.toGameError(): GameError =
         is ScenarioNotFoundException -> GameError.SCENARIO_NOT_FOUND
         is InvalidScenarioException -> GameError.INVALID_SCENARIO
         is TooManyScenariosException -> GameError.TOO_MANY_SCENARIOS
+        is InvalidScenarioArchiveException -> GameError.INVALID_SCENARIO_ARCHIVE
+        is ScenarioArchiveTooNewException -> GameError.SCENARIO_ARCHIVE_TOO_NEW
         is HintNotFoundException -> GameError.HINT_NOT_FOUND
         is MessageRefusedException -> GameError.MESSAGE_REFUSED
         is QrCodeUnknownException -> GameError.QR_CODE_UNKNOWN
@@ -172,6 +185,9 @@ internal fun GameError.message(): String =
             GameError.SCENARIO_NOT_FOUND -> Res.string.error_scenario_not_found
             GameError.INVALID_SCENARIO -> Res.string.error_scenario_invalid
             GameError.TOO_MANY_SCENARIOS -> Res.string.error_too_many_scenarios
+            GameError.INVALID_SCENARIO_ARCHIVE -> Res.string.error_scenario_archive_invalid
+            GameError.SCENARIO_ARCHIVE_TOO_NEW -> Res.string.error_scenario_archive_too_new
+            GameError.ARCHIVE_UNREADABLE -> Res.string.error_archive_unreadable
             GameError.HINT_NOT_FOUND -> Res.string.error_hint_not_found
             GameError.MESSAGE_REFUSED -> Res.string.error_message_refused
             GameError.NOT_A_GAME_QR_CODE -> Res.string.error_not_a_game_qr_code

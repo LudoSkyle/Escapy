@@ -110,6 +110,7 @@ fun ScenarioRoute(
         onAddMissionClicked = { navigateToEditMission(null) },
         onCreateGameClicked = navigateToCreateGame,
         onDeleteClicked = { isDeleteDialogShown = true },
+        onExportClicked = viewModel::onExportClicked,
         onDeleteDismissed = { if (!uiState.isDeleting) isDeleteDialogShown = false },
         onDeleteConfirmed = viewModel::onDeleteConfirmed,
         onAddHintClicked = {

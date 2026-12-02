@@ -39,6 +39,21 @@ internal class IosShareSheet : ShareSheet {
         }
     }
 
+    override suspend fun shareFile(bytes: ByteArray, fileName: String, mimeType: String) {
+        val url = withContext(Dispatchers.Default) {
+            val url = NSURL.fileURLWithPath(NSTemporaryDirectory() + fileName)
+            if (bytes.toNSData().writeToURL(url, atomically = true)) url else null
+        }
+        if (url == null) {
+            Logger.w { "Failed to write a file to share" }
+            return
+        }
+        withContext(Dispatchers.Main) {
+            val sheet = UIActivityViewController(activityItems = listOf(url), applicationActivities = null)
+            topViewController()?.presentViewController(sheet, animated = true, completion = null)
+        }
+    }
+
     override suspend fun shareText(text: String) {
         withContext(Dispatchers.Main) {
             val sheet = UIActivityViewController(activityItems = listOf(text), applicationActivities = null)

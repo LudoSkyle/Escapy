@@ -1,10 +1,16 @@
 package fr.skyle.escapy.ui.screen.scenarios
 
+import fr.skyle.escapy.domain.exception.ScenarioArchiveTooNewException
+import fr.skyle.escapy.domain.model.ImportedScenario
+import fr.skyle.escapy.fake.FakeImportScenarioUseCase
 import fr.skyle.escapy.fake.FakeWatchScenariosUseCase
 import fr.skyle.escapy.fake.scenario
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel
+import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel.ScenarioItem
+import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel.ScenariosEvent
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -16,6 +22,7 @@ import kotlin.time.Instant
 class ScenariosViewModelTest : MainDispatcherTest() {
 
     private val watchScenariosUseCase = FakeWatchScenariosUseCase()
+    private val importScenarioUseCase = FakeImportScenarioUseCase()
 
     private val clock = object : Clock {
         override fun now(): Instant = Instant.fromEpochMilliseconds(NOW_MS)
@@ -24,7 +31,7 @@ class ScenariosViewModelTest : MainDispatcherTest() {
     @Test
     fun `each scenario shows its missions and the hours it is still kept rounded up`() = runTest {
         // Given
-        val viewModel = ScenariosViewModel(watchScenariosUseCase = watchScenariosUseCase, clock = clock)
+        val viewModel = viewModel()
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
 
@@ -45,6 +52,32 @@ class ScenariosViewModelTest : MainDispatcherTest() {
             actual = viewModel.uiState.value.scenarios,
         )
     }
+
+    @Test
+    fun `an archive picked is imported and opens and a refusal is told`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        importScenarioUseCase.imported = ImportedScenario(scenarioId = "imported", droppedImageCount = 2)
+
+        // When
+        viewModel.onArchivePicked(archive = byteArrayOf(1, 2, 3))
+        val imported = viewModel.event.first()
+        importScenarioUseCase.failure = ScenarioArchiveTooNewException()
+        viewModel.onArchivePicked(archive = byteArrayOf(1))
+        val refused = viewModel.event.first()
+        viewModel.onArchiveUnreadable()
+        val unreadable = viewModel.event.first()
+
+        // Then
+        assertEquals(expected = ScenariosEvent.Imported(scenarioId = "imported", hasDroppedImages = true), actual = imported)
+        assertEquals(expected = ScenariosEvent.ShowError(error = GameError.SCENARIO_ARCHIVE_TOO_NEW), actual = refused)
+        assertEquals(expected = ScenariosEvent.ShowError(error = GameError.ARCHIVE_UNREADABLE), actual = unreadable)
+        assertEquals(expected = listOf("3", "1"), actual = importScenarioUseCase.calls)
+        assertEquals(expected = false, actual = viewModel.uiState.value.isImporting)
+    }
+
+    private fun viewModel() =
+        ScenariosViewModel(watchScenariosUseCase = watchScenariosUseCase, importScenarioUseCase = importScenarioUseCase, clock = clock)
 
     private companion object {
         const val NOW_MS = 1_000_000_000L

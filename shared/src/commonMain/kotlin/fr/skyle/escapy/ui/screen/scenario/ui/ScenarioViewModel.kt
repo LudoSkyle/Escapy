@@ -14,12 +14,14 @@ import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
 import fr.skyle.escapy.domain.usecase.scenario.AddScenarioHintUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.ExportScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
 import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.domain.validation.ScenarioRules
+import fr.skyle.escapy.platform.share.ShareSheet
 import fr.skyle.escapy.platform.sound.SoundPlayer
 import fr.skyle.escapy.platform.sound.sound
 import fr.skyle.escapy.ui.core.error.GameError
@@ -52,6 +54,8 @@ class ScenarioViewModel(
     private val saveScenarioHintSettingsUseCase: SaveScenarioHintSettingsUseCase,
     private val deleteScenarioHintUseCase: DeleteScenarioHintUseCase,
     private val loadHintImageUseCase: LoadHintImageUseCase,
+    private val exportScenarioUseCase: ExportScenarioUseCase,
+    private val shareSheet: ShareSheet,
     private val soundPlayer: SoundPlayer,
     private val clock: Clock,
 ) : ViewModel() {
@@ -300,6 +304,28 @@ class ScenarioViewModel(
         uiState.copy(durationMinutes = (uiState.durationMinutes + GameRules.DURATION_STEP_MINUTES).coerceAtMost(GameRules.DURATION_MAX_MINUTES))
     }
 
+    /**
+     * Shares the scenario as saved, as a zip archive: to keep it past its 48 hours, or give it. Changes
+     * not saved yet are not in it.
+     */
+    fun onExportClicked() {
+        if (scenarioId == null || _uiState.value.isExporting) return
+        viewModelScope.launch {
+            _uiState.update { uiState -> uiState.copy(isExporting = true) }
+            try {
+                val export = exportScenarioUseCase(scenarioId = scenarioId)
+                shareSheet.shareFile(bytes = export.bytes, fileName = export.fileName, mimeType = ZIP_MIME_TYPE)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.e(throwable = exception) { "Failed to export the scenario" }
+                _event.send(ScenarioEvent.ShowError(error = exception.toGameError()))
+            } finally {
+                _uiState.update { uiState -> uiState.copy(isExporting = false) }
+            }
+        }
+    }
+
     /** Creates the scenario, which then opens with its missions, or saves its changes. */
     fun onSaveClicked() {
         val uiState = _uiState.value
@@ -378,6 +404,7 @@ class ScenarioViewModel(
         val hoursLeft: Int? = null,
         val isSaving: Boolean = false,
         val isDeleting: Boolean = false,
+        val isExporting: Boolean = false,
     ) {
         fun draft(scenarioId: String?): ScenarioDraft =
             ScenarioDraft(
@@ -469,3 +496,5 @@ class ScenarioViewModel(
 
 /** The avatar of a character until the user picks one. */
 private const val DEFAULT_CHARACTER_AVATAR_ID = 1
+
+private const val ZIP_MIME_TYPE = "application/zip"
