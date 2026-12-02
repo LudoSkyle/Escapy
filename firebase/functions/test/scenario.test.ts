@@ -2,7 +2,7 @@ import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { SCENARIO_LIFETIME_MS, SCENARIOS_PER_USER } from "../src/scenario/scenario";
-import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
+import { adminBucket, adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
 
 interface Created {
   gameId: string;
@@ -289,5 +289,129 @@ describe("scenarios", () => {
     expect((await game(fromPlain.gameId).get()).data()!.character).toBeNull();
     expect((await game(fromPlain.gameId).collection("story").doc("epilogue").get()).exists).toBe(false);
     expect((await game(withoutScenario.gameId).get()).data()!.character).toBeUndefined();
+  });
+
+  describe("import", () => {
+    const TOKEN_A = "ABCDEFGHIJKLMNOP";
+    const TOKEN_B = "QRSTUVWXYZ234567";
+
+    function imported(change: Record<string, unknown> = {}) {
+      return {
+        scenarioId: "imported",
+        ...SCENARIO,
+        durationMinutes: 120,
+        introSound: "GONG",
+        epilogueWon: "Le jour se lève.",
+        epilogueLost: "La nuit tombe.",
+        character: { name: "Le gardien", avatarId: 12 },
+        missions: [
+          // Follows a mission written after it: an archive keeps the order of the scenario
+          { id: "door", title: "La porte", statement: "", type: "CODE", answers: ["1234"], trigger: { type: "AFTER_MISSION", missionId: "safe" }, isFinal: true },
+          { id: "safe", title: "Le coffre", statement: "", type: "CODE", answers: ["0427"], trigger: { type: "ON_START" }, isFinal: false },
+          { id: "poster", title: "L'affiche", statement: "", type: "QR", answers: [], trigger: { type: "QR_SCAN" }, isFinal: false, solveQrToken: TOKEN_A, unlockQrToken: TOKEN_B },
+          // The same code twice, and one malformed: each gets a new one
+          { id: "attic", title: "Le grenier", statement: "", type: "QR", answers: [], trigger: { type: "QR_SCAN" }, isFinal: false, solveQrToken: TOKEN_A, unlockQrToken: "short" },
+        ],
+        hints: [
+          { id: "first", text: "Sous le tapis", hasImage: false, missionId: "safe", trigger: { type: "AFTER_PLAY", minutes: 10 } },
+          { id: "map", text: "", hasImage: true, missionId: null, trigger: { type: "AFTER_MISSION", missionId: "safe" } },
+          { id: "lost", text: "Une photo", hasImage: true },
+        ],
+        ...change,
+      };
+    }
+
+    test("a whole scenario is imported in its order, its QR codes kept once each, and sent again creates nothing twice", async () => {
+      // Given
+      const owner = await user();
+
+      // When
+      await owner.call("importScenario", imported());
+      await owner.call("importScenario", imported({ title: "Un autre" }));
+
+      // Then
+      const saved = (await scenario("imported").get()).data()!;
+      expect(saved).toMatchObject({
+        ownerId: owner.uid,
+        title: SCENARIO.title,
+        durationMinutes: 120,
+        introSound: "GONG",
+        epilogueWon: "Le jour se lève.",
+        character: { name: "Le gardien", avatarId: 12 },
+        pendingHintImages: ["map", "lost"],
+      });
+      const missions = saved.missions as Array<Record<string, unknown>>;
+      expect(missions.map((mission) => mission.id)).toEqual(["door", "safe", "poster", "attic"]);
+      expect(missions[0].trigger).toEqual({ type: "AFTER_MISSION", missionId: "safe" });
+      expect(missions[2]).toMatchObject({ solveQrToken: TOKEN_A, unlockQrToken: TOKEN_B });
+      expect(missions[3].solveQrToken).toMatch(/^[A-Z2-7]{16}$/);
+      expect(missions[3].solveQrToken).not.toBe(TOKEN_A);
+      expect(missions[3].unlockQrToken).toMatch(/^[A-Z2-7]{16}$/);
+      expect(saved.hints).toEqual([
+        { id: "first", text: "Sous le tapis", hasImage: false, missionId: "safe", trigger: { type: "AFTER_PLAY", minutes: 10 } },
+        { id: "map", text: "", hasImage: true, missionId: null, trigger: { type: "AFTER_MISSION", missionId: "safe" } },
+        { id: "lost", text: "Une photo", hasImage: true, missionId: null, trigger: null },
+      ]);
+    });
+
+    test("an imported scenario is refused whole for a circle, a hint of no mission, an id twice or too many hints", async () => {
+      // Given
+      const owner = await user();
+      const base = imported();
+      const missions = base.missions as Array<Record<string, unknown>>;
+
+      // When
+      const circle = await failureOf(owner.call("importScenario", imported({
+        missions: [missions[0], { ...missions[1], trigger: { type: "AFTER_MISSION", missionId: "door" } }],
+        hints: [],
+      })));
+      const noMission = await failureOf(owner.call("importScenario", imported({ hints: [{ id: "first", text: "Ici", missionId: "gone" }] })));
+      const twice = await failureOf(owner.call("importScenario", imported({ missions: [missions[1], missions[1]], hints: [] })));
+      const tooMany = await failureOf(owner.call("importScenario", imported({
+        hints: Array.from({ length: 21 }, (_, index) => ({ id: `h${index}`, text: "Ici" })),
+      })));
+
+      // Then
+      expect(circle).toEqual({ code: "functions/invalid-argument", reason: "MISSION_INVALID" });
+      expect(noMission).toEqual({ code: "functions/invalid-argument", reason: "HINT_INVALID" });
+      expect(twice).toEqual({ code: "functions/invalid-argument", reason: "SCENARIO_INVALID" });
+      expect(tooMany).toEqual({ code: "functions/resource-exhausted", reason: "TOO_MANY_HINTS" });
+      expect((await scenario("imported").get()).exists).toBe(false);
+    });
+
+    test("the import ends with the images sent, and drops a hint whose image never came", async () => {
+      // Given
+      const owner = await user();
+      await owner.call("importScenario", imported());
+      await adminBucket().file("scenarios/imported/hints/map.jpg").save(Buffer.from([0xff, 0xd8, 0xff, 0xd9]), { contentType: "image/jpeg" });
+
+      // When
+      const result = await owner.call<{ missingHintIds: string[] }>("completeScenarioImport", { scenarioId: "imported" });
+      const again = await owner.call<{ missingHintIds: string[] }>("completeScenarioImport", { scenarioId: "imported" });
+
+      // Then
+      expect(result.missingHintIds).toEqual(["lost"]);
+      expect(again.missingHintIds).toEqual([]);
+      const saved = (await scenario("imported").get()).data()!;
+      expect((saved.hints as Array<{ id: string }>).map((hint) => hint.id)).toEqual(["first", "map"]);
+      expect(saved.pendingHintImages).toEqual([]);
+    });
+
+    test("nobody imports over the scenario of another user, and a game is made from an imported scenario", async () => {
+      // Given
+      const owner = await user();
+      const other = await user();
+      await owner.call("importScenario", imported({ hints: [] }));
+
+      // When
+      const over = await failureOf(other.call("importScenario", imported({ hints: [] })));
+      const created = await owner.call<Created>("createGame", { title: "Le manoir", durationMinutes: 120, scenarioId: "imported" });
+
+      // Then
+      expect(over).toEqual({ code: "functions/not-found", reason: "SCENARIO_NOT_FOUND" });
+      const copied = await game(created.gameId).collection("masterMissions").orderBy("createdAt").get();
+      expect(copied.docs.map((document) => document.id)).toEqual(["door", "safe", "poster", "attic"]);
+      expect(copied.docs[2].data()).toMatchObject({ solveQrToken: TOKEN_A, unlockQrToken: TOKEN_B });
+    });
   });
 });
