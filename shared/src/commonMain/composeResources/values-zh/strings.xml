@@ -17,6 +17,7 @@
     <string name="action_cancel">取消</string>
     <string name="action_cancel_game">取消游戏</string>
     <string name="action_cancel_hint_trigger">取消自动发送</string>
+    <string name="action_choose">选择</string>
     <string name="action_create">创建游戏</string>
     <string name="action_create_game">创建游戏</string>
     <string name="action_create_game_from_scenario">用此剧本创建游戏</string>
@@ -87,6 +88,7 @@
     <string name="change_password_action">更改密码</string>
     <string name="change_password_done">你的密码已更改。</string>
     <string name="change_password_title">更改密码</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · 主持人</string>
     <string name="chat_closed_over">游戏已结束：聊天记录仅可查看。</string>
     <string name="chat_empty">还没有消息。</string>
@@ -95,6 +97,7 @@
     <string name="chat_preview_empty">还没有人发言。给主持人或玩家发条消息吧。</string>
     <string name="chat_preview_empty_master">还没有人发言。给玩家发条消息吧。</string>
     <string name="chat_preview_message">%1$s：%2$s</string>
+    <string name="chat_sent_as_character">以%1$s的身份</string>
     <plurals name="chat_unread">
         <item quantity="other">%1$d 条新消息</item>
     </plurals>
@@ -399,6 +402,15 @@
     <string name="scan_qr_code_camera_unavailable">没有可用的相机。请在首页输入游戏码。</string>
     <string name="scan_qr_code_help">对准主持人展示的 QR code。</string>
     <string name="scan_qr_code_title">扫描 QR code</string>
+    <string name="scenario_character">角色</string>
+    <string name="scenario_character_avatar_change">更换角色头像</string>
+    <string name="scenario_character_avatar_title">角色头像</string>
+    <string name="scenario_character_help">代替你与玩家对话：你的消息和提示都会以它的名义发出。名字留空则以你自己的身份发言。</string>
+    <string name="scenario_character_name_field">角色名称</string>
+    <string name="scenario_epilogue_lost_field">失败结局</string>
+    <string name="scenario_epilogue_lost_help">游戏失败或时间耗尽时向所有人展示。可选。</string>
+    <string name="scenario_epilogue_won_field">胜利结局</string>
+    <string name="scenario_epilogue_won_help">游戏胜利时向所有人展示。可选。</string>
     <string name="scenario_expires_in">%1$s 小时后过期</string>
     <string name="scenario_expires_soon">一小时内过期</string>
     <string name="scenario_intro_field">开场故事（可选）</string>

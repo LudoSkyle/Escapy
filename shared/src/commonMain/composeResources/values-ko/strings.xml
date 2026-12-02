@@ -17,6 +17,7 @@
     <string name="action_cancel">취소</string>
     <string name="action_cancel_game">게임 취소</string>
     <string name="action_cancel_hint_trigger">자동 보내기 취소</string>
+    <string name="action_choose">선택</string>
     <string name="action_create">게임 만들기</string>
     <string name="action_create_game">게임 만들기</string>
     <string name="action_create_game_from_scenario">이 시나리오로 게임 만들기</string>
@@ -87,6 +88,7 @@
     <string name="change_password_action">비밀번호 변경</string>
     <string name="change_password_done">비밀번호를 변경했어요.</string>
     <string name="change_password_title">비밀번호 변경</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · 게임 마스터</string>
     <string name="chat_closed_over">게임이 끝났어요. 이제 채팅은 읽기만 할 수 있어요.</string>
     <string name="chat_empty">아직 메시지가 없어요.</string>
@@ -95,6 +97,7 @@
     <string name="chat_preview_empty">아직 아무도 글을 쓰지 않았어요. 게임 마스터나 플레이어에게 메시지를 보내 보세요.</string>
     <string name="chat_preview_empty_master">아직 아무도 글을 쓰지 않았어요. 플레이어에게 메시지를 보내 보세요.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
+    <string name="chat_sent_as_character">%1$s(으)로</string>
     <plurals name="chat_unread">
         <item quantity="other">새 메시지 %1$d개</item>
     </plurals>
@@ -399,6 +402,15 @@
     <string name="scan_qr_code_camera_unavailable">사용할 수 있는 카메라가 없어요. 홈 화면에서 게임 코드를 입력해 주세요.</string>
     <string name="scan_qr_code_help">게임 마스터가 보여 주는 QR 코드를 비춰 주세요.</string>
     <string name="scan_qr_code_title">QR 코드 스캔</string>
+    <string name="scenario_character">캐릭터</string>
+    <string name="scenario_character_avatar_change">캐릭터 아바타 변경</string>
+    <string name="scenario_character_avatar_title">캐릭터 아바타</string>
+    <string name="scenario_character_help">당신 대신 플레이어에게 말합니다. 메시지와 힌트가 이 이름으로 전달됩니다. 직접 말하려면 이름을 비워 두세요.</string>
+    <string name="scenario_character_name_field">캐릭터 이름</string>
+    <string name="scenario_epilogue_lost_field">패배 에필로그</string>
+    <string name="scenario_epilogue_lost_help">게임에서 지거나 시간이 다 되면 모두에게 표시됩니다. 선택 사항입니다.</string>
+    <string name="scenario_epilogue_won_field">승리 에필로그</string>
+    <string name="scenario_epilogue_won_help">게임에서 이기면 모두에게 표시됩니다. 선택 사항입니다.</string>
     <string name="scenario_expires_in">%1$s시간 후 만료</string>
     <string name="scenario_expires_soon">1시간 이내 만료</string>
     <string name="scenario_intro_field">인트로 (선택)</string>

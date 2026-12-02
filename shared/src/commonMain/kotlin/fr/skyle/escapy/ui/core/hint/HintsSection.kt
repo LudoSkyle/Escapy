@@ -23,15 +23,17 @@ import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
 import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.domain.model.Hint
+import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_remove_hint
 import fr.skyle.escapy.resources.action_send_hint
-import fr.skyle.escapy.resources.hints_empty_master
-import fr.skyle.escapy.resources.hints_empty_player
 import fr.skyle.escapy.resources.hint_counter
 import fr.skyle.escapy.resources.hint_limit_reached
+import fr.skyle.escapy.resources.hints_empty_master
+import fr.skyle.escapy.resources.hints_empty_player
 import fr.skyle.escapy.resources.hints_title
 import fr.skyle.escapy.resources.ic_close
+import fr.skyle.escapy.ui.core.game.CharacterSignature
 import fr.skyle.escapy.ui.core.journal.timeOfDay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -61,6 +63,8 @@ fun HintsSection(
     // For a player: the hints just arrived, typed letter by letter, each told once typed
     typedHintIds: Set<String> = emptySet(),
     onHintTyped: (hintId: String) -> Unit = {},
+    // The character of the scenario, who signs the hints, if any
+    character: StoryCharacter? = null,
 ) {
     val isLimitReached = hintLimit != null && sentHintCount >= hintLimit
     Column(modifier = modifier.fillMaxWidth()) {
@@ -128,6 +132,7 @@ fun HintsSection(
                         onDeleteClicked = if (isMaster) ({ onDeleteHintClicked(hint.id) }) else null,
                         onImageClicked = { onHintImageClicked(hint.id) },
                         onImageRetried = { onHintImageRetried(hint.id) },
+                        character = character,
                     )
                 }
             }
@@ -147,6 +152,7 @@ private fun HintCard(
     onImageRetried: () -> Unit,
     isTyping: Boolean = false,
     onTyped: () -> Unit = {},
+    character: StoryCharacter? = null,
 ) {
     ESCard(
         modifier = Modifier.fillMaxWidth(),
@@ -161,11 +167,16 @@ private fun HintCard(
                     .weight(1f)
                     .padding(top = ESTheme.spacing.xs, end = if (onDeleteClicked == null) ESTheme.spacing.m else 0.dp),
             ) {
-                ESText(
-                    text = hint.sentAtMs?.let { sentAtMs -> timeOfDay(atMs = sentAtMs, withSeconds = false) }.orEmpty(),
-                    style = ESTheme.typography.caption,
-                    color = ESTheme.colors.textSecondary,
-                )
+                val time = hint.sentAtMs?.let { sentAtMs -> timeOfDay(atMs = sentAtMs, withSeconds = false) }.orEmpty()
+                if (character != null) {
+                    CharacterSignature(character = character, time = time)
+                } else {
+                    ESText(
+                        text = time,
+                        style = ESTheme.typography.caption,
+                        color = ESTheme.colors.textSecondary,
+                    )
+                }
                 if (hint.imagePath != null) {
                     HintImage(
                         modifier = Modifier.padding(top = ESTheme.spacing.xs),

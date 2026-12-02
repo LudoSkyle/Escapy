@@ -17,6 +17,7 @@
     <string name="action_cancel">Abbrechen</string>
     <string name="action_cancel_game">Spiel absagen</string>
     <string name="action_cancel_hint_trigger">Automatisches Senden abbrechen</string>
+    <string name="action_choose">Auswählen</string>
     <string name="action_create">Spiel erstellen</string>
     <string name="action_create_game">Spiel erstellen</string>
     <string name="action_create_game_from_scenario">Spiel daraus erstellen</string>
@@ -87,6 +88,7 @@
     <string name="change_password_action">Passwort ändern</string>
     <string name="change_password_done">Dein Passwort wurde geändert.</string>
     <string name="change_password_title">Passwort ändern</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · Spielleitung</string>
     <string name="chat_closed_over">Das Spiel ist vorbei: Der Chat kann nur noch gelesen werden.</string>
     <string name="chat_empty">Noch keine Nachrichten.</string>
@@ -95,6 +97,7 @@
     <string name="chat_preview_empty">Noch hat niemand geschrieben. Schreibe der Spielleitung oder den Spielern.</string>
     <string name="chat_preview_empty_master">Noch hat niemand geschrieben. Schreibe den Spielern.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
+    <string name="chat_sent_as_character">Als %1$s</string>
     <plurals name="chat_unread">
         <item quantity="one">%1$d neue Nachricht</item>
         <item quantity="other">%1$d neue Nachrichten</item>
@@ -405,6 +408,15 @@
     <string name="scan_qr_code_camera_unavailable">Keine Kamera verfügbar. Gib den Spielcode auf der Startseite ein.</string>
     <string name="scan_qr_code_help">Richte die Kamera auf den QR-Code der Spielleitung.</string>
     <string name="scan_qr_code_title">QR-Code scannen</string>
+    <string name="scenario_character">Figur</string>
+    <string name="scenario_character_avatar_change">Avatar der Figur ändern</string>
+    <string name="scenario_character_avatar_title">Avatar der Figur</string>
+    <string name="scenario_character_help">Spricht an deiner Stelle mit den Spielern: Deine Nachrichten und Hinweise kommen in ihrem Namen an. Lass den Namen leer, um selbst zu sprechen.</string>
+    <string name="scenario_character_name_field">Name der Figur</string>
+    <string name="scenario_epilogue_lost_field">Epilog einer Niederlage</string>
+    <string name="scenario_epilogue_lost_help">Wird allen angezeigt, wenn das Spiel verloren oder die Zeit abgelaufen ist. Optional.</string>
+    <string name="scenario_epilogue_won_field">Epilog eines Sieges</string>
+    <string name="scenario_epilogue_won_help">Wird allen angezeigt, wenn das Spiel gewonnen ist. Optional.</string>
     <string name="scenario_expires_in">Läuft in %1$s h ab</string>
     <string name="scenario_expires_soon">Läuft in der nächsten Stunde ab</string>
     <string name="scenario_intro_field">Intro (optional)</string>

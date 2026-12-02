@@ -21,6 +21,7 @@ import fr.skyle.escapy.fake.FakeEndGameUseCase
 import fr.skyle.escapy.fake.FakeEstimateServerClockOffsetUseCase
 import fr.skyle.escapy.fake.FakeExpireGameUseCase
 import fr.skyle.escapy.fake.FakeGameAlert
+import fr.skyle.escapy.fake.FakeGetEpilogueUseCase
 import fr.skyle.escapy.fake.FakeKickPlayerUseCase
 import fr.skyle.escapy.fake.FakeLeaveGameUseCase
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
@@ -85,6 +86,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val pauseGameUseCase = FakePauseGameUseCase()
     private val addTimeUseCase = FakeAddTimeUseCase()
     private val endGameUseCase = FakeEndGameUseCase()
+    private val getEpilogueUseCase = FakeGetEpilogueUseCase()
     private val scannedMissions = ScannedMissions()
     private val expireGameUseCase = FakeExpireGameUseCase()
     private val leaveGameUseCase = FakeLeaveGameUseCase()
@@ -142,6 +144,7 @@ class PlayViewModelTest : MainDispatcherTest() {
             sendPreparedHintUseCase = sendPreparedHintUseCase,
             sendDueHintsUseCase = sendDueHintsUseCase,
             cancelHintTriggerUseCase = cancelHintTriggerUseCase,
+            getEpilogueUseCase = getEpilogueUseCase,
             gameAlert = gameAlert,
             scannedMissions = scannedMissions,
             soundPlayer = soundPlayer,
@@ -664,6 +667,33 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertFalse(before)
         assertTrue(watching.uiState.value.hasEndedWhileOpen)
         assertFalse(opened.uiState.value.hasEndedWhileOpen)
+    }
+
+    @Test
+    fun `the epilogue that tells the end is read once the game is over and never before`() = playTest {
+        // Given
+        getEpilogueUseCase.epilogues = mapOf(GameResult.WON to "Le jour se lève.", GameResult.TIME_UP to "La nuit tombe.")
+        val watching = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+        val callsBefore = getEpilogueUseCase.calls.toList()
+
+        // When
+        val over = GameState.Available(
+            game = game(
+                isMaster = false,
+                status = GameStatus.FINISHED,
+                timer = GameTimer(endsAt = null, remaining = Duration.ZERO, addedMinutes = 0),
+                end = GameEnd(result = GameResult.TIME_UP, played = 60.minutes),
+            ),
+            players = listOf(player),
+        )
+        watchGameUseCase.states.emit(over)
+        watchGameUseCase.states.emit(over)
+
+        // Then
+        assertTrue(callsBefore.isEmpty())
+        assertEquals(expected = listOf("game:TIME_UP"), actual = getEpilogueUseCase.calls)
+        assertEquals(expected = "La nuit tombe.", actual = watching.uiState.value.epilogue)
     }
 
     @Test

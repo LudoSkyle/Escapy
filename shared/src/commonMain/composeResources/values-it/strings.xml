@@ -17,6 +17,7 @@
     <string name="action_cancel">Annulla</string>
     <string name="action_cancel_game">Annulla la partita</string>
     <string name="action_cancel_hint_trigger">Annulla l’invio automatico</string>
+    <string name="action_choose">Scegli</string>
     <string name="action_create">Crea la partita</string>
     <string name="action_create_game">Crea una partita</string>
     <string name="action_create_game_from_scenario">Crea una partita da qui</string>
@@ -87,6 +88,7 @@
     <string name="change_password_action">Cambia la password</string>
     <string name="change_password_done">La tua password è stata cambiata.</string>
     <string name="change_password_title">Cambia password</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · Game master</string>
     <string name="chat_closed_over">La partita è finita: ora la chat è di sola lettura.</string>
     <string name="chat_empty">Ancora nessun messaggio.</string>
@@ -95,6 +97,7 @@
     <string name="chat_preview_empty">Nessuno ha ancora scritto. Scrivi al game master o ai giocatori.</string>
     <string name="chat_preview_empty_master">Nessuno ha ancora scritto. Scrivi ai giocatori.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
+    <string name="chat_sent_as_character">Come %1$s</string>
     <plurals name="chat_unread">
         <item quantity="one">%1$d nuovo messaggio</item>
         <item quantity="other">%1$d nuovi messaggi</item>
@@ -405,6 +408,15 @@
     <string name="scan_qr_code_camera_unavailable">Nessuna fotocamera disponibile. Digita il codice della partita nella schermata home.</string>
     <string name="scan_qr_code_help">Inquadra il QR code mostrato dal game master.</string>
     <string name="scan_qr_code_title">Scansiona un QR code</string>
+    <string name="scenario_character">Personaggio</string>
+    <string name="scenario_character_avatar_change">Cambia l’avatar del personaggio</string>
+    <string name="scenario_character_avatar_title">Avatar del personaggio</string>
+    <string name="scenario_character_help">Parla ai giocatori al posto tuo: i tuoi messaggi e i tuoi indizi arrivano a suo nome. Lascia vuoto il nome per parlare a nome tuo.</string>
+    <string name="scenario_character_name_field">Nome del personaggio</string>
+    <string name="scenario_epilogue_lost_field">Epilogo di una sconfitta</string>
+    <string name="scenario_epilogue_lost_help">Letto da tutti quando la partita è persa o il tempo è scaduto. Facoltativo.</string>
+    <string name="scenario_epilogue_won_field">Epilogo di una vittoria</string>
+    <string name="scenario_epilogue_won_help">Letto da tutti quando la partita è vinta. Facoltativo.</string>
     <string name="scenario_expires_in">Scade tra %1$s h</string>
     <string name="scenario_expires_soon">Scade entro un’ora</string>
     <string name="scenario_intro_field">Intro (facoltativa)</string>

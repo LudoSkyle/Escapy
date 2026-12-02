@@ -4,29 +4,30 @@ import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.IntroSound
-import fr.skyle.escapy.fake.FakeDeleteScenarioUseCase
+import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.fake.FakeAddScenarioHintUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioHintUseCase
+import fr.skyle.escapy.fake.FakeDeleteScenarioUseCase
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
-import fr.skyle.escapy.fake.preparedHint
 import fr.skyle.escapy.fake.FakeSaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.fake.FakeSaveScenarioUseCase
 import fr.skyle.escapy.fake.FakeSoundPlayer
 import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
+import fr.skyle.escapy.fake.preparedHint
 import fr.skyle.escapy.fake.scenario
 import fr.skyle.escapy.platform.sound.GameSound
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel.ScenarioEvent
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 
 class ScenarioViewModelTest : MainDispatcherTest() {
 
@@ -109,6 +110,36 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         assertEquals(expected = "RAIN", actual = filled)
         assertEquals(expected = listOf(GameSound.INTRO_BELLS), actual = soundPlayer.played)
         assertEquals(expected = listOf("RAIN", "BELLS", null), actual = saveScenarioUseCase.drafts.map { draft -> draft.introSound })
+    }
+
+    @Test
+    fun `a scenario fills its epilogues and its character and an empty name saves none`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(
+            scenario(id = "manor").copy(
+                epilogueWon = "Le jour se lève.",
+                epilogueLost = "La nuit tombe.",
+                character = StoryCharacter(name = "Le Professeur", avatarId = 7),
+            ),
+        )
+        val filled = viewModel.uiState.value
+
+        // When
+        viewModel.onEpilogueLostChanged("Le manoir vous garde.")
+        viewModel.onCharacterAvatarChosen(avatarId = 12)
+        viewModel.onSaveClicked()
+        viewModel.onCharacterNameChanged("  ")
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = "Le jour se lève.", actual = filled.epilogueWon)
+        assertEquals(expected = "Le Professeur", actual = filled.characterName)
+        assertEquals(expected = 7, actual = filled.characterAvatarId)
+        val (changed, withoutCharacter) = saveScenarioUseCase.drafts
+        assertEquals(expected = "Le manoir vous garde.", actual = changed.epilogueLost)
+        assertEquals(expected = StoryCharacter(name = "Le Professeur", avatarId = 12), actual = changed.character)
+        assertEquals(expected = null, actual = withoutCharacter.character)
     }
 
     @Test

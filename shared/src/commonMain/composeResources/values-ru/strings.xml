@@ -17,6 +17,7 @@
     <string name="action_cancel">Отмена</string>
     <string name="action_cancel_game">Отменить игру</string>
     <string name="action_cancel_hint_trigger">Отменить автоотправку</string>
+    <string name="action_choose">Выбрать</string>
     <string name="action_create">Создать игру</string>
     <string name="action_create_game">Создать игру</string>
     <string name="action_create_game_from_scenario">Создать игру по сценарию</string>
@@ -87,6 +88,7 @@
     <string name="change_password_action">Сменить пароль</string>
     <string name="change_password_done">Ваш пароль изменён.</string>
     <string name="change_password_title">Смена пароля</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · Ведущий</string>
     <string name="chat_closed_over">Игра окончена: чат теперь только для чтения.</string>
     <string name="chat_empty">Сообщений пока нет.</string>
@@ -95,6 +97,7 @@
     <string name="chat_preview_empty">Пока никто не писал. Напишите ведущему или игрокам.</string>
     <string name="chat_preview_empty_master">Пока никто не писал. Напишите игрокам.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
+    <string name="chat_sent_as_character">От имени: %1$s</string>
     <plurals name="chat_unread">
         <item quantity="one">%1$d новое сообщение</item>
         <item quantity="few">%1$d новых сообщения</item>
@@ -417,6 +420,15 @@
     <string name="scan_qr_code_camera_unavailable">Камера недоступна. Введите код игры на главном экране.</string>
     <string name="scan_qr_code_help">Наведите камеру на QR-код, который показывает ведущий.</string>
     <string name="scan_qr_code_title">Сканировать QR-код</string>
+    <string name="scenario_character">Персонаж</string>
+    <string name="scenario_character_avatar_change">Сменить аватар персонажа</string>
+    <string name="scenario_character_avatar_title">Аватар персонажа</string>
+    <string name="scenario_character_help">Говорит с игроками вместо вас: ваши сообщения и подсказки приходят от его имени. Оставьте имя пустым, чтобы говорить от себя.</string>
+    <string name="scenario_character_name_field">Имя персонажа</string>
+    <string name="scenario_epilogue_lost_field">Эпилог поражения</string>
+    <string name="scenario_epilogue_lost_help">Показывается всем, если игра проиграна или время вышло. Необязательно.</string>
+    <string name="scenario_epilogue_won_field">Эпилог победы</string>
+    <string name="scenario_epilogue_won_help">Показывается всем, когда игра выиграна. Необязательно.</string>
     <string name="scenario_expires_in">Удалится через %1$s ч</string>
     <string name="scenario_expires_soon">Удалится в течение часа</string>
     <string name="scenario_intro_field">Вступление (необязательно)</string>

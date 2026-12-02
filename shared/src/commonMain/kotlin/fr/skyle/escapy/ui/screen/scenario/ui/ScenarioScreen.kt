@@ -65,15 +65,21 @@ import fr.skyle.escapy.resources.error_scenario_not_found
 import fr.skyle.escapy.resources.field_game_title
 import fr.skyle.escapy.resources.mission_final
 import fr.skyle.escapy.resources.missions_title
+import fr.skyle.escapy.resources.scenario_character_avatar_title
+import fr.skyle.escapy.resources.scenario_epilogue_lost_field
+import fr.skyle.escapy.resources.scenario_epilogue_lost_help
+import fr.skyle.escapy.resources.scenario_epilogue_won_field
+import fr.skyle.escapy.resources.scenario_epilogue_won_help
 import fr.skyle.escapy.resources.scenario_intro_field
 import fr.skyle.escapy.resources.scenario_intro_help
 import fr.skyle.escapy.resources.scenario_missions_empty
 import fr.skyle.escapy.resources.scenario_new_title
 import fr.skyle.escapy.resources.scenario_title
+import fr.skyle.escapy.ui.core.avatar.AvatarPickerSheet
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.hint.HintComposer
-import fr.skyle.escapy.ui.core.hint.HintLimitStepper
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
+import fr.skyle.escapy.ui.core.hint.HintLimitStepper
 import fr.skyle.escapy.ui.core.hint.PreparedHintsSection
 import fr.skyle.escapy.ui.core.scenario.expiryText
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel.ScenarioUIState
@@ -87,6 +93,7 @@ fun ScenarioScreen(
     hintDraft: String?,
     // The hint the removal dialog is about, or null when it is closed
     hintIdToRemove: String?,
+    isCharacterAvatarSheetShown: Boolean,
     // The image of a hint shown full screen, or null
     hintImageToView: ByteArray?,
     canTakePhoto: Boolean,
@@ -95,6 +102,12 @@ fun ScenarioScreen(
     onBackClicked: () -> Unit,
     onTitleChanged: (String) -> Unit,
     onIntroChanged: (String) -> Unit,
+    onEpilogueWonChanged: (String) -> Unit,
+    onEpilogueLostChanged: (String) -> Unit,
+    onCharacterNameChanged: (String) -> Unit,
+    onCharacterAvatarClicked: () -> Unit,
+    onCharacterAvatarChosen: (avatarId: Int) -> Unit,
+    onCharacterAvatarDismissed: () -> Unit,
     onDurationDecreased: () -> Unit,
     onDurationIncreased: () -> Unit,
     onHintLimitDecreased: () -> Unit,
@@ -166,6 +179,10 @@ fun ScenarioScreen(
                     uiState = uiState,
                     onTitleChanged = onTitleChanged,
                     onIntroChanged = onIntroChanged,
+                    onEpilogueWonChanged = onEpilogueWonChanged,
+                    onEpilogueLostChanged = onEpilogueLostChanged,
+                    onCharacterNameChanged = onCharacterNameChanged,
+                    onCharacterAvatarClicked = onCharacterAvatarClicked,
                     onDurationDecreased = onDurationDecreased,
                     onDurationIncreased = onDurationIncreased,
                     onHintLimitDecreased = onHintLimitDecreased,
@@ -184,6 +201,15 @@ fun ScenarioScreen(
                 )
             }
         }
+    }
+
+    if (isCharacterAvatarSheetShown) {
+        AvatarPickerSheet(
+            title = stringResource(Res.string.scenario_character_avatar_title),
+            avatarId = uiState.characterAvatarId,
+            onAvatarChosen = onCharacterAvatarChosen,
+            onDismiss = onCharacterAvatarDismissed,
+        )
     }
 
     uiState.triggerEditor?.let { editor ->
@@ -272,6 +298,10 @@ private fun ScenarioForm(
     uiState: ScenarioUIState,
     onTitleChanged: (String) -> Unit,
     onIntroChanged: (String) -> Unit,
+    onEpilogueWonChanged: (String) -> Unit,
+    onEpilogueLostChanged: (String) -> Unit,
+    onCharacterNameChanged: (String) -> Unit,
+    onCharacterAvatarClicked: () -> Unit,
     onDurationDecreased: () -> Unit,
     onDurationIncreased: () -> Unit,
     onHintLimitDecreased: () -> Unit,
@@ -344,6 +374,39 @@ private fun ScenarioForm(
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
     IntroSoundChoices(introSound = uiState.introSound, onIntroSoundChosen = onIntroSoundChosen)
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    ScenarioCharacterSection(
+        name = uiState.characterName,
+        avatarId = uiState.characterAvatarId,
+        onNameChanged = onCharacterNameChanged,
+        onAvatarClicked = onCharacterAvatarClicked,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    ESTextField(
+        modifier = Modifier.fillMaxWidth(),
+        value = uiState.epilogueWon,
+        onValueChange = onEpilogueWonChanged,
+        label = stringResource(Res.string.scenario_epilogue_won_field),
+        kind = ESTextFieldDefaults.Kind.MESSAGE,
+        style = ESTextFieldDefaults.Style.STANDARD,
+        supportingText = stringResource(Res.string.scenario_epilogue_won_help),
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+    ESTextField(
+        modifier = Modifier.fillMaxWidth(),
+        value = uiState.epilogueLost,
+        onValueChange = onEpilogueLostChanged,
+        label = stringResource(Res.string.scenario_epilogue_lost_field),
+        kind = ESTextFieldDefaults.Kind.MESSAGE,
+        style = ESTextFieldDefaults.Style.STANDARD,
+        supportingText = stringResource(Res.string.scenario_epilogue_lost_help),
+    )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
@@ -445,12 +508,27 @@ private fun ScenarioMissions(missions: List<Mission>, onMissionClicked: (mission
 private fun PreviewScenarioScreen() {
     ESTheme {
         ScenarioScreen(
-            uiState = ScenarioUIState(isNew = false, isLoaded = true, title = "Le manoir", intro = "Minuit sonne.", hoursLeft = 47),
+            uiState = ScenarioUIState(
+                isNew = false,
+                isLoaded = true,
+                title = "Le manoir",
+                intro = "Minuit sonne.",
+                characterName = "Le Professeur",
+                characterAvatarId = 7,
+                hoursLeft = 47,
+            ),
             isDeleteDialogShown = false,
+            isCharacterAvatarSheetShown = false,
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
             onTitleChanged = {},
             onIntroChanged = {},
+            onEpilogueWonChanged = {},
+            onEpilogueLostChanged = {},
+            onCharacterNameChanged = {},
+            onCharacterAvatarClicked = {},
+            onCharacterAvatarChosen = {},
+            onCharacterAvatarDismissed = {},
             onDurationDecreased = {},
             onDurationIncreased = {},
             onHintLimitDecreased = {},

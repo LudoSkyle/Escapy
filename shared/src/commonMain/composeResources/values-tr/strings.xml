@@ -17,6 +17,7 @@
     <string name="action_cancel">İptal</string>
     <string name="action_cancel_game">Oyunu iptal et</string>
     <string name="action_cancel_hint_trigger">Otomatik gönderimi iptal et</string>
+    <string name="action_choose">Seç</string>
     <string name="action_create">Oyunu oluştur</string>
     <string name="action_create_game">Oyun oluştur</string>
     <string name="action_create_game_from_scenario">Bu senaryodan oyun oluştur</string>
@@ -87,6 +88,7 @@
     <string name="change_password_action">Şifreyi değiştir</string>
     <string name="change_password_done">Şifreniz değiştirildi.</string>
     <string name="change_password_title">Şifreyi değiştir</string>
+    <string name="character_signature">%1$s · %2$s</string>
     <string name="chat_author_master">%1$s · Oyun ustası</string>
     <string name="chat_closed_over">Oyun bitti: sohbet artık yalnızca okunabilir.</string>
     <string name="chat_empty">Henüz mesaj yok.</string>
@@ -95,6 +97,7 @@
     <string name="chat_preview_empty">Henüz kimse yazmadı. Oyun ustasına veya oyunculara yazın.</string>
     <string name="chat_preview_empty_master">Henüz kimse yazmadı. Oyunculara yazın.</string>
     <string name="chat_preview_message">%1$s: %2$s</string>
+    <string name="chat_sent_as_character">%1$s olarak</string>
     <plurals name="chat_unread">
         <item quantity="one">%1$d yeni mesaj</item>
         <item quantity="other">%1$d yeni mesaj</item>
@@ -405,6 +408,15 @@
     <string name="scan_qr_code_camera_unavailable">Kullanılabilir kamera yok. Oyun kodunu ana sayfada yazın.</string>
     <string name="scan_qr_code_help">Kamerayı oyun ustasının gösterdiği QR code'a doğrultun.</string>
     <string name="scan_qr_code_title">QR code tara</string>
+    <string name="scenario_character">Karakter</string>
+    <string name="scenario_character_avatar_change">Karakterin avatarını değiştir</string>
+    <string name="scenario_character_avatar_title">Karakterin avatarı</string>
+    <string name="scenario_character_help">Oyunculara senin yerine konuşur: mesajların ve ipuçların onun adıyla gelir. Kendi adınla konuşmak için adı boş bırak.</string>
+    <string name="scenario_character_name_field">Karakterin adı</string>
+    <string name="scenario_epilogue_lost_field">Yenilgi sonsözü</string>
+    <string name="scenario_epilogue_lost_help">Oyun kaybedildiğinde ya da süre dolduğunda herkes okur. İsteğe bağlı.</string>
+    <string name="scenario_epilogue_won_field">Zafer sonsözü</string>
+    <string name="scenario_epilogue_won_help">Oyun kazanıldığında herkes okur. İsteğe bağlı.</string>
     <string name="scenario_expires_in">%1$s sa içinde sona eriyor</string>
     <string name="scenario_expires_soon">Bir saat içinde sona eriyor</string>
     <string name="scenario_intro_field">Giriş (isteğe bağlı)</string>
