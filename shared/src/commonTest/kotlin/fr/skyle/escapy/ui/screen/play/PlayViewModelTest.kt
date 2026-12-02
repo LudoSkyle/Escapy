@@ -3,6 +3,8 @@ package fr.skyle.escapy.ui.screen.play
 import androidx.lifecycle.viewModelScope
 import fr.skyle.escapy.domain.exception.GameFinishedException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
+import fr.skyle.escapy.domain.model.GameEnd
+import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
@@ -51,6 +53,7 @@ import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -561,6 +564,33 @@ class PlayViewModelTest : MainDispatcherTest() {
             expected = listOf(GameSound.COUNTDOWN, GameSound.COUNTDOWN, GameSound.COUNTDOWN, GameSound.INTRO_SUSPENSE),
             actual = soundPlayer.played,
         )
+    }
+
+    @Test
+    fun `an end reached while the screen is open is revealed and one already over is not`() = playTest {
+        // Given
+        val watching = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+        val before = watching.uiState.value.hasEndedWhileOpen
+
+        // When
+        val over = GameState.Available(
+            game = game(
+                isMaster = false,
+                status = GameStatus.FINISHED,
+                timer = GameTimer(endsAt = null, remaining = Duration.ZERO, addedMinutes = 0),
+                end = GameEnd(result = GameResult.WON, played = 20.minutes),
+            ),
+            players = listOf(player),
+        )
+        watchGameUseCase.states.emit(over)
+        val opened = viewModel()
+        watchGameUseCase.states.emit(over)
+
+        // Then
+        assertFalse(before)
+        assertTrue(watching.uiState.value.hasEndedWhileOpen)
+        assertFalse(opened.uiState.value.hasEndedWhileOpen)
     }
 
     @Test
