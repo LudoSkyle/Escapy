@@ -1,6 +1,7 @@
 package fr.skyle.escapy.domain.usecase.game
 
 import fr.skyle.escapy.data.exception.AccessDeniedException
+import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredMember
 import fr.skyle.escapy.data.model.StoredSession
 import fr.skyle.escapy.domain.fake.FakeGameRepository
@@ -13,16 +14,18 @@ import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
 import fr.skyle.escapy.domain.model.IntroSound
+import fr.skyle.escapy.domain.model.StoryCharacter
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
-import kotlin.test.assertTrue
 
 class WatchGameUseCaseImplTest {
 
@@ -81,6 +84,19 @@ class WatchGameUseCaseImplTest {
 
         // Then
         assertEquals(expected = listOf(IntroSound.BELLS, null), actual = games.map { game -> game.introSound })
+    }
+
+    @Test
+    fun `a game comes with the character of its scenario`() = runTest {
+        // Given
+        gameRepository.game = flowOf(storedGame(character = StoredCharacter(name = "Le Professeur", avatarId = 7)))
+        gameRepository.players = flowOf(listOf(player))
+
+        // When
+        val state = watchGameUseCase(gameId = "game").first()
+
+        // Then
+        assertEquals(expected = StoryCharacter(name = "Le Professeur", avatarId = 7), actual = assertIs<GameState.Available>(state).game.character)
     }
 
     @Test

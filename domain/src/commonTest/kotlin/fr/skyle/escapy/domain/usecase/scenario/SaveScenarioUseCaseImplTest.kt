@@ -9,11 +9,12 @@ import fr.skyle.escapy.domain.model.MissionDraft
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.domain.model.ScenarioDraft
-import kotlinx.coroutines.test.runTest
+import fr.skyle.escapy.domain.model.StoryCharacter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class SaveScenarioUseCaseImplTest {
 
@@ -43,6 +44,25 @@ class SaveScenarioUseCaseImplTest {
     }
 
     @Test
+    fun `the epilogues and the character of a scenario are sent trimmed`() = runTest {
+        // When
+        SaveScenarioUseCaseImpl(scenarioRepository = scenarioRepository)(
+            draft = draft.copy(
+                scenarioId = "manor",
+                epilogueWon = " Le jour se lève. ",
+                epilogueLost = "",
+                character = StoryCharacter(name = "  Le   Professeur ", avatarId = 7),
+            ),
+        )
+
+        // Then
+        assertEquals(
+            expected = listOf("save:manor:Le manoir:45:Minuit sonne.:Le jour se lève.|:Le Professeur@7"),
+            actual = scenarioRepository.calls,
+        )
+    }
+
+    @Test
     fun `an invalid scenario is refused before the server and its refusals are told`() = runTest {
         // Given
         val saveScenarioUseCase = SaveScenarioUseCaseImpl(scenarioRepository = scenarioRepository)
@@ -51,6 +71,13 @@ class SaveScenarioUseCaseImplTest {
         assertFailsWith<InvalidScenarioException> { saveScenarioUseCase(draft = draft.copy(durationMinutes = 7)) }
         assertFailsWith<InvalidScenarioException> { saveScenarioUseCase(draft = draft.copy(intro = "x".repeat(3001))) }
         assertFailsWith<InvalidScenarioException> { saveScenarioUseCase(draft = draft.copy(hintLimit = 21)) }
+        assertFailsWith<InvalidScenarioException> { saveScenarioUseCase(draft = draft.copy(epilogueLost = "x".repeat(3001))) }
+        assertFailsWith<InvalidScenarioException> {
+            saveScenarioUseCase(draft = draft.copy(character = StoryCharacter(name = "  ", avatarId = 7)))
+        }
+        assertFailsWith<InvalidScenarioException> {
+            saveScenarioUseCase(draft = draft.copy(character = StoryCharacter(name = "x".repeat(31), avatarId = 7)))
+        }
         assertTrue(scenarioRepository.calls.isEmpty())
         scenarioRepository.failure = FunctionFailureException(reason = "TOO_MANY_SCENARIOS")
         assertFailsWith<TooManyScenariosException> { saveScenarioUseCase(draft = draft) }

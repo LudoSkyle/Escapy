@@ -14,6 +14,11 @@ data class Scenario(
     val introSound: String? = null,
     // Shown to every member when the game starts; may be empty
     val intro: String,
+    // Shown at the end of its games, after a victory or a defeat; maybe empty
+    val epilogueWon: String = "",
+    val epilogueLost: String = "",
+    // Who speaks to the players of its games in place of the game master, if anyone
+    val character: StoryCharacter? = null,
     // In their order, answers and triggers included
     val missions: List<Mission>,
     // The hints prepared, in their order
@@ -32,4 +37,16 @@ data class ScenarioDraft(
     val hintLimit: Int? = null,
     // The sound of its intro, an id of the app or as read
     val introSound: String? = null,
+    val epilogueWon: String = "",
+    val epilogueLost: String = "",
+    val character: StoryCharacter? = null,
+)
+
+/**
+ * The character of a scenario and of its games: who speaks to the players in place of the game
+ * master, in the chat and in the hints. A name and one of the avatars of the app.
+ */
+data class StoryCharacter(
+    val name: String,
+    val avatarId: Int,
 )

@@ -26,6 +26,8 @@ data class StoredGame(
     val sentHintCount: Int = 0,
     // The sound of the intro of its scenario: an id of the app, maybe of a newer version
     val introSound: String? = null,
+    // The character of its scenario, who speaks to the players in place of the game master
+    val character: StoredCharacter? = null,
 )
 
 /** A member of a game: their id, and the name and avatar copied from their profile. */

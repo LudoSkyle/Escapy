@@ -1,5 +1,6 @@
 package fr.skyle.escapy.domain.fake
 
+import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredScenario
 import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
@@ -27,9 +28,14 @@ class FakeScenarioRepository : ScenarioRepository {
         intro: String,
         hintLimit: Int?,
         introSound: String?,
+        epilogueWon: String,
+        epilogueLost: String,
+        character: StoredCharacter?,
     ) = record(
         "save:$scenarioId:$title:$durationMinutes:$intro" + (if (hintLimit == null) "" else ":$hintLimit") +
-            (if (introSound == null) "" else ":$introSound"),
+            (if (introSound == null) "" else ":$introSound") +
+            (if (epilogueWon.isEmpty() && epilogueLost.isEmpty()) "" else ":$epilogueWon|$epilogueLost") +
+            (if (character == null) "" else ":${character.name}@${character.avatarId}"),
     )
 
     override suspend fun deleteScenario(scenarioId: String) = record("delete:$scenarioId")

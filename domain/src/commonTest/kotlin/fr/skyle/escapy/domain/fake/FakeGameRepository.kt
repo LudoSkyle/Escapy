@@ -1,5 +1,7 @@
 package fr.skyle.escapy.domain.fake
 
+import fr.skyle.escapy.data.model.StoredCharacter
+import fr.skyle.escapy.data.model.StoredEpilogue
 import fr.skyle.escapy.data.model.StoredGame
 import fr.skyle.escapy.data.model.StoredGameEntry
 import fr.skyle.escapy.data.model.StoredMember
@@ -12,6 +14,7 @@ class FakeGameRepository : GameRepository {
     var gamesOf: Flow<List<StoredGameEntry>> = emptyFlow()
     var game: Flow<StoredGame?> = emptyFlow()
     var players: Flow<List<StoredMember>> = emptyFlow()
+    var epilogue: Flow<StoredEpilogue?> = emptyFlow()
 
     /** The id createGame and joinGame return. */
     var gameId = "game"
@@ -29,6 +32,11 @@ class FakeGameRepository : GameRepository {
     override fun watchGame(gameId: String): Flow<StoredGame?> = game
 
     override fun watchPlayers(gameId: String): Flow<List<StoredMember>> = players
+
+    override fun watchEpilogue(gameId: String): Flow<StoredEpilogue?> {
+        calls += "watchEpilogue:$gameId"
+        return epilogue
+    }
 
     override suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?, hintLimit: Int?, scenarioId: String?): String {
         record("create:$title:$durationMinutes:$maxPlayers" + (if (hintLimit == null) "" else ":hints=$hintLimit") + if (scenarioId == null) "" else ":$scenarioId")
@@ -75,6 +83,7 @@ fun storedGame(
     result: String? = null,
     playedMs: Long? = null,
     intro: String? = null,
+    character: StoredCharacter? = null,
 ): StoredGame =
     StoredGame(
         id = "game",
@@ -92,6 +101,7 @@ fun storedGame(
         result = result,
         playedMs = playedMs,
         intro = intro,
+        character = character,
     )
 
 fun storedGameEntry(
