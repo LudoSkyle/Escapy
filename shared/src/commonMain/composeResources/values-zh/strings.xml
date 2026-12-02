@@ -432,7 +432,7 @@
     <string name="validate_mission_dialog_message">视同玩家已破解：其后的任务将解锁。</string>
     <string name="validate_mission_dialog_title">替玩家判定通过？</string>
     <string name="waiting_room_code_help">把游戏码告诉玩家，或让他们在首页扫描 QR code。</string>
-    <string name="waiting_room_code_help_player">其他玩家可在首页用此游戏码加入。</string>
+    <string name="waiting_room_code_help_player">其他玩家可在首页用此游戏码或 QR code 加入。</string>
     <string name="waiting_room_deleted">主持人已取消此游戏。</string>
     <string name="waiting_room_excluded">主持人已将你移出此游戏。</string>
     <string name="waiting_room_master">主持人</string>

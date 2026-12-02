@@ -438,7 +438,7 @@
     <string name="validate_mission_dialog_message">Oyuncular bulmuş gibi olur: sonraki görevlerin kilidi açılır.</string>
     <string name="validate_mission_dialog_title">Oyuncular yerine onaylansın mı?</string>
     <string name="waiting_room_code_help">Bu kodu oyunculara verin ya da ana sayfalarından QR code'u taramalarını sağlayın.</string>
-    <string name="waiting_room_code_help_player">Diğer oyuncular ana sayfalarından bu kodla katılır.</string>
+    <string name="waiting_room_code_help_player">Diğer oyuncular ana sayfalarından bu kodla ya da bu QR code ile katılır.</string>
     <string name="waiting_room_deleted">Oyun ustası bu oyunu iptal etti.</string>
     <string name="waiting_room_excluded">Oyun ustası sizi bu oyundan çıkardı.</string>
     <string name="waiting_room_master">Oyun ustası</string>

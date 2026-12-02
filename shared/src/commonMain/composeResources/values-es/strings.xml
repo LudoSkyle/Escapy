@@ -438,7 +438,7 @@
     <string name="validate_mission_dialog_message">Como si los jugadores la hubieran resuelto: las misiones que la siguen se desbloquean.</string>
     <string name="validate_mission_dialog_title">¿Validar en lugar de los jugadores?</string>
     <string name="waiting_room_code_help">Da este código a los jugadores, o deja que escaneen el código QR desde su pantalla de inicio.</string>
-    <string name="waiting_room_code_help_player">Otros jugadores se unen con este código, desde su pantalla de inicio.</string>
+    <string name="waiting_room_code_help_player">Otros jugadores se unen con este código o este código QR, desde su pantalla de inicio.</string>
     <string name="waiting_room_deleted">El director del juego canceló esta partida.</string>
     <string name="waiting_room_excluded">El director del juego te expulsó de esta partida.</string>
     <string name="waiting_room_master">Director del juego</string>
