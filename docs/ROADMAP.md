@@ -677,9 +677,19 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           l'indice au nom du personnage, l'épilogue de victoire tapé ; chez le MJ, « En tant que … »)
           et le simulateur iOS (chez le joueur, le message et l'indice au nom du personnage,
           l'épilogue de défaite), contre un script en MJ
-    - [ ] **Exporter et importer un scénario** : un fichier `.zip` avec un `scenario.json` (titre,
-          durée, intro, son, missions, indices préparés) et les images des indices ; les sons de
-          l'app par leur nom. Demandé le 2026-12-02
+    - [x] **Exporter et importer un scénario** (2026-12-02) : un fichier `.zip` avec un
+          `scenario.json` lisible et modifiable à la main (réglages, personnage, épilogues, missions,
+          indices préparés, codes des QR codes) et les images des indices
+          ([Produit/03_ARCHIVE_DE_SCENARIO.md](./Produit/03_ARCHIVE_DE_SCENARIO.md)). L'export se
+          partage depuis l'écran du scénario ; l'import se choisit dans les fichiers depuis la liste
+          des scénarios, crée tout le scénario d'un coup sur le serveur (`importScenario`), envoie les
+          images, normalisées comme une photo choisie, puis les confirme
+          (`completeScenarioImport`). Le zip se lit en Kotlin commun, compressé ou non, tel qu'un
+          ordinateur le fait. Vérifié sur l'émulateur Android (le sélecteur de documents, une archive
+          faite à la main de 12 missions et 13 indices, une archive avec une image, l'export partagé,
+          le même `scenario.json` après export, import et export) et le simulateur iOS (l'import
+          d'une archive avec image par l'archive simulée, l'export partagé). L'image est réencodée à
+          chaque import
     - [ ] **Un récapitulatif chiffré à la fin** : les indices donnés, les messages échangés, les
           missions résolues, les mauvaises réponses, le temps par mission. Demandé le 2026-12-02
 
