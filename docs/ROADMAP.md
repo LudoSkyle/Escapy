@@ -717,8 +717,8 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   [Common/04_BUILD.md](./Common/04_BUILD.md)).
 - **Material 3** : 1.12.0-alpha03, l'alpha compilée sur Compose Multiplatform 1.12 (la dernière
   stable, 1.9.0, est compilée contre Compose 1.9). Seul `designSystem` en dépend.
-- **Le site public** (`docs/index.md`, `docs/privacy-policy.html`) reste servi depuis `main:/docs`,
-  à la même URL ; la documentation interne en est exclue.
+- **Le site public** vit sur la branche `gh-pages` (décidé le 2026-12-02), statique, en anglais et
+  en français, à la même URL ; `docs/` ne porte plus que la documentation interne.
 
 ## Décisions ouvertes
 
