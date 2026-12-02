@@ -2,7 +2,10 @@ package fr.skyle.escapy.ui.screen.play.ui
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -19,21 +23,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheet
 import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheetDefaults
 import fr.skyle.escapy.designsystem.core.button.ESButton
@@ -122,6 +134,7 @@ import fr.skyle.escapy.resources.kick_player_dialog_message
 import fr.skyle.escapy.resources.kick_player_dialog_title
 import fr.skyle.escapy.resources.leave_game_dialog_message
 import fr.skyle.escapy.resources.leave_game_dialog_title
+import fr.skyle.escapy.resources.logo_keyhole
 import fr.skyle.escapy.resources.play_ended_by_master
 import fr.skyle.escapy.resources.play_ended_title
 import fr.skyle.escapy.resources.play_paused
@@ -153,9 +166,11 @@ import fr.skyle.escapy.ui.core.mission.WrongAnswer
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayAction
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayUIState
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -892,36 +907,7 @@ private fun EndContent(
     val game = state.game
     val end = game.end
 
-    ESText(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        text = stringResource(
-            when (end?.result) {
-                GameResult.WON -> Res.string.play_won_title
-                GameResult.TIME_UP -> Res.string.play_time_up_title
-                GameResult.ENDED_BY_MASTER, null -> Res.string.play_ended_title
-            },
-        ),
-        style = ESTheme.typography.headline,
-        textAlign = TextAlign.Center,
-    )
-
-    Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
-
-    ESText(
-        modifier = Modifier.fillMaxWidth(),
-        text = stringResource(
-            when (end?.result) {
-                GameResult.WON -> Res.string.play_won_message
-                GameResult.TIME_UP -> Res.string.play_time_up_message
-                GameResult.ENDED_BY_MASTER, null -> Res.string.play_ended_by_master
-            },
-        ),
-        style = ESTheme.typography.body,
-        color = ESTheme.colors.textSecondary,
-        textAlign = TextAlign.Center,
-    )
+    EndHero(result = end?.result, isRevealed = uiState.hasEndedWhileOpen, isPlayer = !game.isMaster)
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
@@ -1010,6 +996,99 @@ private fun EndContent(
         )
     }
 }
+
+/**
+ * How a game ended, at the top of its recap: a large keyhole in the color of the result, its title and
+ * a word. Ended while the player looked ([isRevealed]), once per game: the keyhole springs in, then the
+ * words rise, and the phone of a player tells it. Opened on a game already over, or less motion asked,
+ * it shows at rest.
+ */
+@Composable
+private fun EndHero(result: GameResult?, isRevealed: Boolean, isPlayer: Boolean) {
+    // Played once, through a rotation: the recap below stays to read
+    var hasRevealed by rememberSaveable { mutableStateOf(false) }
+    val isAnimated = isRevealed && !hasRevealed && !isReduceMotionRequested()
+    val keyhole = remember { Animatable(if (isAnimated) 0f else 1f) }
+    val words = remember { Animatable(if (isAnimated) 0f else 1f) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(Unit) {
+        if (isRevealed && !hasRevealed && isPlayer) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        hasRevealed = hasRevealed || isRevealed
+        keyhole.animateTo(targetValue = 1f, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+    }
+    LaunchedEffect(Unit) {
+        if (words.value < 1f) delay(END_WORDS_DELAY)
+        words.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = END_WORDS_MS))
+    }
+    val color = when (result) {
+        GameResult.WON -> ESTheme.colors.success
+        GameResult.TIME_UP -> ESTheme.colors.error
+        GameResult.ENDED_BY_MASTER, null -> ESTheme.colors.textSecondary
+    }
+    val rise = with(LocalDensity.current) { ESTheme.spacing.l.toPx() }
+
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // A decoration: the title says how the game ended
+        Image(
+            modifier = Modifier
+                .size(END_KEYHOLE_SIZE)
+                .graphicsLayer {
+                    val scale = END_KEYHOLE_START_SCALE + (1f - END_KEYHOLE_START_SCALE) * keyhole.value
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = keyhole.value.coerceIn(0f, 1f)
+                },
+            painter = painterResource(Res.drawable.logo_keyhole),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(color),
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+        Column(
+            modifier = Modifier.graphicsLayer {
+                alpha = words.value
+                translationY = rise * (1f - words.value)
+            },
+        ) {
+            ESText(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                text = stringResource(
+                    when (result) {
+                        GameResult.WON -> Res.string.play_won_title
+                        GameResult.TIME_UP -> Res.string.play_time_up_title
+                        GameResult.ENDED_BY_MASTER, null -> Res.string.play_ended_title
+                    },
+                ),
+                style = ESTheme.typography.headline,
+                textAlign = TextAlign.Center,
+            )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+            ESText(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(
+                    when (result) {
+                        GameResult.WON -> Res.string.play_won_message
+                        GameResult.TIME_UP -> Res.string.play_time_up_message
+                        GameResult.ENDED_BY_MASTER, null -> Res.string.play_ended_by_master
+                    },
+                ),
+                style = ESTheme.typography.body,
+                color = ESTheme.colors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+private val END_KEYHOLE_SIZE = 140.dp
+private const val END_KEYHOLE_START_SCALE = 0.3f
+private val END_WORDS_DELAY = 350.milliseconds
+private const val END_WORDS_MS = 400
 
 /** The latest message of the chat, which opens it. */
 @Composable

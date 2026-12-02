@@ -227,7 +227,11 @@ class PlayViewModel(
                 }
                 .collect { state ->
                     _uiState.update { uiState ->
-                        uiState.copy(state = state)
+                        // Over while the screen was open, not when it opened on a game already over
+                        val previous = (uiState.state as? GameState.Available)?.game?.status
+                        val isOverNow = (state as? GameState.Available)?.game?.status == GameStatus.FINISHED
+                        val endsNow = previous != null && previous != GameStatus.FINISHED && isOverNow
+                        uiState.copy(state = state, hasEndedWhileOpen = uiState.hasEndedWhileOpen || endsNow)
                     }
                     (state as? GameState.Available)?.game?.let(soundscape::onGame)
                     isRunning.value = (state as? GameState.Available)?.game?.status == GameStatus.RUNNING
@@ -730,6 +734,8 @@ class PlayViewModel(
         val preparedHints: List<PreparedHint>? = null,
         // The second of the count at the launch, 3 to 1, or null: the intro follows it
         val countdown: Int? = null,
+        // The game ended while the screen was open: its end is revealed
+        val hasEndedWhileOpen: Boolean = false,
     ) {
         /** The missions solved, which hold back the prepared hints of their condition. */
         val solvedMissionIds: Set<String>
