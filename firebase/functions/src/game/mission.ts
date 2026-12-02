@@ -242,7 +242,12 @@ export function newQrToken(): string {
 export function qrTokenOf(scanned: unknown): string | null {
   if (typeof scanned !== "string" || !scanned.startsWith(QR_CODE_PREFIX)) return null;
   const token = scanned.slice(QR_CODE_PREFIX.length);
-  return /^[A-Z2-7]{16}$/u.test(token) ? token : null;
+  return isQrToken(token) ? token : null;
+}
+
+/** Whether [raw] is the code of a QR code of a mission, as newQrToken() makes them. */
+export function isQrToken(raw: unknown): raw is string {
+  return typeof raw === "string" && /^[A-Z2-7]{16}$/u.test(raw);
 }
 
 /**
