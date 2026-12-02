@@ -7,14 +7,17 @@ import fr.skyle.escapy.domain.exception.MessageRefusedException
 import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.usecase.chat.SendMessageUseCase
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.game.ExpireGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
+import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import fr.skyle.escapy.domain.validation.ChatRules
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +31,8 @@ import kotlinx.coroutines.launch
  * The chat of a game, live: the latest messages, and a message sent at once. The message shows in
  * the chat before the server acknowledges it: the field empties without waiting, and a message the
  * server refuses comes back to the field, with the reason. A refusal asks the server to record a time
- * up, the usual reason, so that the field goes.
+ * up, the usual reason, so that the field goes. A mission unlocked meanwhile is told: a word written
+ * here may well be what unlocked it.
  */
 class ChatViewModel(
     private val gameId: String,
@@ -36,6 +40,7 @@ class ChatViewModel(
     private val watchMessagesUseCase: WatchMessagesUseCase,
     private val sendMessageUseCase: SendMessageUseCase,
     private val expireGameUseCase: ExpireGameUseCase,
+    private val watchMissionsUseCase: WatchMissionsUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUIState())
@@ -43,6 +48,8 @@ class ChatViewModel(
 
     private val _event = Channel<ChatEvent>(Channel.BUFFERED)
     val event = _event.receiveAsFlow()
+
+    private var watchingMissions: Job? = null
 
     init {
         viewModelScope.launch {
@@ -54,6 +61,9 @@ class ChatViewModel(
                     _uiState.update { uiState ->
                         uiState.copy(state = state)
                     }
+                    if (state is GameState.Available && watchingMissions == null) {
+                        watchMissions(isMaster = state.game.isMaster)
+                    }
                 }
         }
         viewModelScope.launch {
@@ -64,6 +74,27 @@ class ChatViewModel(
                 .collect { messages ->
                     _uiState.update { uiState ->
                         uiState.copy(messages = messages)
+                    }
+                }
+        }
+    }
+
+    // Once the role is known: a player asking for the full missions would be refused. The first read
+    // tells nothing, only a mission the players see from now on
+    private fun watchMissions(isMaster: Boolean) {
+        watchingMissions = viewModelScope.launch {
+            var seenIds: Set<String>? = null
+            watchMissionsUseCase(gameId = gameId, isMaster = isMaster)
+                .catch { exception ->
+                    Logger.e(throwable = exception) { "Failed to read the missions" }
+                }
+                .collect { missions ->
+                    val unlocked = missions.filter { mission -> mission.state != MissionState.LOCKED }
+                    val seen = seenIds
+                    seenIds = unlocked.mapTo(mutableSetOf()) { mission -> mission.id }
+                    if (seen == null) return@collect
+                    unlocked.filter { mission -> mission.id !in seen }.forEach { mission ->
+                        _event.send(ChatEvent.MissionUnlocked(title = mission.title))
                     }
                 }
         }
@@ -111,5 +142,8 @@ class ChatViewModel(
     sealed interface ChatEvent {
         /** A message did not go: its text comes back to the field, if the user typed nothing since. */
         data class SendFailed(val text: String, val error: GameError) : ChatEvent
+
+        /** A mission the players now see: the chat tells it, and leads to it. */
+        data class MissionUnlocked(val title: String) : ChatEvent
     }
 }

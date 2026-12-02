@@ -60,6 +60,7 @@
     <string name="action_scan_mission_qr_code">扫描 QR code</string>
     <string name="action_scan_qr_code">扫描游戏的 QR code</string>
     <string name="action_see_hint">查看</string>
+    <string name="action_see_mission">查看</string>
     <string name="action_send">发送</string>
     <string name="action_send_hint">发送提示</string>
     <string name="action_send_prepared_hint">发送</string>
@@ -334,6 +335,7 @@
     <string name="mission_state_locked">未解锁</string>
     <string name="mission_state_solved_by">由 %1$s 破解</string>
     <string name="mission_unknown_type">请更新 Escapy 以进行此任务。</string>
+    <string name="mission_unlocked_notice">新任务：%1$s</string>
     <string name="missions_empty_master">还没有任务。玩家会在游戏中破解它们。</string>
     <string name="missions_empty_player">还没有任务：主持人会逐一解锁。</string>
     <string name="missions_title">任务</string>
@@ -394,7 +396,6 @@
     <string name="scan_mission_camera_unavailable">没有可用的相机。主持人可以代你判定任务通过。</string>
     <string name="scan_mission_help">对准主持人藏好的 QR code。</string>
     <string name="scan_mission_solved">任务完成：%1$s</string>
-    <string name="scan_mission_unlocked">新任务：%1$s</string>
     <string name="scan_qr_code_camera_denied">Escapy 没有相机权限。请在设置中允许，或在首页输入游戏码。</string>
     <string name="scan_qr_code_camera_needed">Escapy 使用相机仅用于读取游戏的 QR code。</string>
     <string name="scan_qr_code_camera_unavailable">没有可用的相机。请在首页输入游戏码。</string>

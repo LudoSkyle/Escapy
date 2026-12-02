@@ -33,8 +33,8 @@ import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_back_to_game
 import fr.skyle.escapy.resources.action_scan_another
 import fr.skyle.escapy.resources.ic_check_circle
+import fr.skyle.escapy.resources.mission_unlocked_notice
 import fr.skyle.escapy.resources.scan_mission_solved
-import fr.skyle.escapy.resources.scan_mission_unlocked
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -77,7 +77,7 @@ internal fun ScanResultPanel(
                     // Told by a screen reader as soon as the code did something
                     .semantics { liveRegion = LiveRegionMode.Polite },
                 text = stringResource(
-                    if (scan.result == QrScanResult.SOLVED) Res.string.scan_mission_solved else Res.string.scan_mission_unlocked,
+                    if (scan.result == QrScanResult.SOLVED) Res.string.scan_mission_solved else Res.string.mission_unlocked_notice,
                     scan.missionTitle,
                 ),
                 style = ESTheme.typography.title,

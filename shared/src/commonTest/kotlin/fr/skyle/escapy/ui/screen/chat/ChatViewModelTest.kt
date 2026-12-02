@@ -4,23 +4,26 @@ import fr.skyle.escapy.domain.exception.MessageRefusedException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.fake.FakeExpireGameUseCase
 import fr.skyle.escapy.fake.FakeSendMessageUseCase
 import fr.skyle.escapy.fake.FakeWatchGameUseCase
 import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
+import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
 import fr.skyle.escapy.fake.chatMessage
 import fr.skyle.escapy.fake.game
+import fr.skyle.escapy.fake.mission
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.chat.ui.ChatViewModel
 import fr.skyle.escapy.ui.screen.chat.ui.ChatViewModel.ChatEvent
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 
 class ChatViewModelTest : MainDispatcherTest() {
 
@@ -28,6 +31,7 @@ class ChatViewModelTest : MainDispatcherTest() {
     private val watchMessagesUseCase = FakeWatchMessagesUseCase()
     private val sendMessageUseCase = FakeSendMessageUseCase()
     private val expireGameUseCase = FakeExpireGameUseCase()
+    private val watchMissionsUseCase = FakeWatchMissionsUseCase()
 
     private val viewModel = ChatViewModel(
         gameId = "game",
@@ -35,6 +39,7 @@ class ChatViewModelTest : MainDispatcherTest() {
         watchMessagesUseCase = watchMessagesUseCase,
         sendMessageUseCase = sendMessageUseCase,
         expireGameUseCase = expireGameUseCase,
+        watchMissionsUseCase = watchMissionsUseCase,
     )
 
     @Test
@@ -109,5 +114,33 @@ class ChatViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = ChatEvent.SendFailed(text = "Allô ?", error = GameError.NETWORK), actual = viewModel.event.first())
         assertTrue(expireGameUseCase.calls.isEmpty())
+    }
+
+    @Test
+    fun `a mission unlocked while the chat is open is told and the first read tells nothing`() = runTest {
+        // Given
+        watchGameUseCase.states.emit(GameState.Available(game = game(isMaster = false, status = GameStatus.RUNNING), players = emptyList()))
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "door")))
+
+        // When
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "door"), mission(id = "safe").copy(title = "Le coffre")))
+
+        // Then
+        assertEquals(expected = listOf(false), actual = watchMissionsUseCase.asMaster)
+        assertEquals(expected = ChatEvent.MissionUnlocked(title = "Le coffre"), actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `for the game master a mission told is one that leaves its lock`() = runTest {
+        // Given
+        watchGameUseCase.states.emit(GameState.Available(game = game(isMaster = true, status = GameStatus.RUNNING), players = emptyList()))
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "door"), mission(id = "safe", state = MissionState.LOCKED)))
+
+        // When
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "door", state = MissionState.SOLVED), mission(id = "safe").copy(title = "Le coffre")))
+
+        // Then
+        assertEquals(expected = listOf(true), actual = watchMissionsUseCase.asMaster)
+        assertEquals(expected = ChatEvent.MissionUnlocked(title = "Le coffre"), actual = viewModel.event.first())
     }
 }
