@@ -3,62 +3,52 @@ package fr.skyle.escapy.ui.screen.play
 import androidx.lifecycle.viewModelScope
 import fr.skyle.escapy.domain.exception.GameFinishedException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
-import fr.skyle.escapy.domain.model.MissionState
-import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
+import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.IntroSound
+import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.fake.FakeAddTimeUseCase
 import fr.skyle.escapy.fake.FakeCancelGameUseCase
+import fr.skyle.escapy.fake.FakeCancelHintTriggerUseCase
+import fr.skyle.escapy.fake.FakeDeleteHintUseCase
 import fr.skyle.escapy.fake.FakeEndGameUseCase
 import fr.skyle.escapy.fake.FakeEstimateServerClockOffsetUseCase
 import fr.skyle.escapy.fake.FakeExpireGameUseCase
+import fr.skyle.escapy.fake.FakeGameAlert
 import fr.skyle.escapy.fake.FakeKickPlayerUseCase
 import fr.skyle.escapy.fake.FakeLeaveGameUseCase
+import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
 import fr.skyle.escapy.fake.FakePauseGameUseCase
 import fr.skyle.escapy.fake.FakeResumeGameUseCase
-import fr.skyle.escapy.fake.FakeWatchGameUseCase
+import fr.skyle.escapy.fake.FakeSendDueHintsUseCase
+import fr.skyle.escapy.fake.FakeSendHintUseCase
+import fr.skyle.escapy.fake.FakeSendImageHintUseCase
+import fr.skyle.escapy.fake.FakeSendPreparedHintUseCase
+import fr.skyle.escapy.fake.FakeSoundPlayer
 import fr.skyle.escapy.fake.FakeSubmitAnswerUseCase
 import fr.skyle.escapy.fake.FakeUnlockMissionUseCase
 import fr.skyle.escapy.fake.FakeValidateMissionUseCase
-import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
-import fr.skyle.escapy.fake.FakeDeleteHintUseCase
-import fr.skyle.escapy.fake.FakeGameAlert
-import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
-import fr.skyle.escapy.fake.FakeCancelHintTriggerUseCase
-import fr.skyle.escapy.fake.FakeSendDueHintsUseCase
-import fr.skyle.escapy.fake.FakeSoundPlayer
-import fr.skyle.escapy.platform.sound.GameSound
-import fr.skyle.escapy.platform.sound.SoundSettings
-import fr.skyle.escapy.fake.FakeSendPreparedHintUseCase
-import fr.skyle.escapy.fake.FakeWatchPreparedHintsUseCase
-import fr.skyle.escapy.fake.preparedHint
-import fr.skyle.escapy.fake.FakeSendImageHintUseCase
-import fr.skyle.escapy.fake.FakeSendHintUseCase
+import fr.skyle.escapy.fake.FakeWatchGameUseCase
 import fr.skyle.escapy.fake.FakeWatchHintsUseCase
 import fr.skyle.escapy.fake.FakeWatchJournalUseCase
+import fr.skyle.escapy.fake.FakeWatchMessagesUseCase
 import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
-import fr.skyle.escapy.fake.mission
+import fr.skyle.escapy.fake.FakeWatchPreparedHintsUseCase
 import fr.skyle.escapy.fake.answerEntry
 import fr.skyle.escapy.fake.chatMessage
 import fr.skyle.escapy.fake.game
 import fr.skyle.escapy.fake.gameMember
 import fr.skyle.escapy.fake.hint
+import fr.skyle.escapy.fake.mission
+import fr.skyle.escapy.fake.preparedHint
+import fr.skyle.escapy.platform.sound.GameSound
+import fr.skyle.escapy.platform.sound.SoundSettings
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayEvent
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -68,6 +58,17 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayViewModelTest : MainDispatcherTest() {
@@ -533,7 +534,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `the launch plays the intro once the game is read`() = playTest {
+    fun `the launch counts three seconds once the game is read then plays the intro`() = playTest {
         // Given
         val viewModel = viewModel()
         viewModel.onLaunched()
@@ -541,9 +542,25 @@ class PlayViewModelTest : MainDispatcherTest() {
 
         // When
         watchGameUseCase.states.emit(game.copy(game = game.game.copy(introSound = IntroSound.SUSPENSE)))
+        runCurrent()
+        val first = viewModel.uiState.value.countdown
+        advanceTimeBy(1_000)
+        runCurrent()
+        val second = viewModel.uiState.value.countdown
+        advanceTimeBy(2_000)
+        runCurrent()
+        viewModel.onLaunched()
+        advanceTimeBy(3_000)
+        runCurrent()
 
         // Then
-        assertEquals(expected = listOf(GameSound.INTRO_SUSPENSE), actual = soundPlayer.played)
+        assertEquals(expected = 3, actual = first)
+        assertEquals(expected = 2, actual = second)
+        assertEquals(expected = null, actual = viewModel.uiState.value.countdown)
+        assertEquals(
+            expected = listOf(GameSound.COUNTDOWN, GameSound.COUNTDOWN, GameSound.COUNTDOWN, GameSound.INTRO_SUSPENSE),
+            actual = soundPlayer.played,
+        )
     }
 
     @Test

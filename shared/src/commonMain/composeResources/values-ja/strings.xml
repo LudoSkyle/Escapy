@@ -339,6 +339,7 @@
     <string name="password_rule_not_met">未達成</string>
     <string name="password_rule_special_character">記号</string>
     <string name="password_rule_uppercase">大文字</string>
+    <string name="play_countdown_title">ゲーム開始</string>
     <string name="play_ended_by_master">ゲームマスターがゲームを終了しました。</string>
     <string name="play_ended_title">ゲーム終了</string>
     <string name="play_paused">ゲームマスターが一時停止中</string>

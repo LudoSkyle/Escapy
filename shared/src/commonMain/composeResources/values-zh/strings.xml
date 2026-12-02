@@ -339,6 +339,7 @@
     <string name="password_rule_not_met">尚未满足</string>
     <string name="password_rule_special_character">一个特殊字符</string>
     <string name="password_rule_uppercase">一个大写字母</string>
+    <string name="play_countdown_title">游戏开始</string>
     <string name="play_ended_by_master">主持人已结束游戏。</string>
     <string name="play_ended_title">游戏结束</string>
     <string name="play_paused">主持人已暂停游戏</string>

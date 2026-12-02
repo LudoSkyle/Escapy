@@ -339,6 +339,7 @@
     <string name="password_rule_not_met">아직 충족 안 됨</string>
     <string name="password_rule_special_character">특수 문자</string>
     <string name="password_rule_uppercase">대문자</string>
+    <string name="play_countdown_title">게임 시작</string>
     <string name="play_ended_by_master">게임 마스터가 게임을 끝냈어요.</string>
     <string name="play_ended_title">게임 종료</string>
     <string name="play_paused">게임 마스터가 일시정지했어요</string>

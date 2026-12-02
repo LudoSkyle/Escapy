@@ -134,6 +134,7 @@ import fr.skyle.escapy.resources.validate_mission_dialog_title
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
 import fr.skyle.escapy.ui.core.game.GameMembers
+import fr.skyle.escapy.ui.core.game.CountdownDialog
 import fr.skyle.escapy.ui.core.game.IntroDialog
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.game.timerSpokenText
@@ -447,7 +448,11 @@ fun PlayScreen(
 
     val introGame = (state as? GameState.Available)?.game
     val intro = introGame?.intro
-    if (isIntroShown && introGame != null && intro != null) {
+    // The count of the launch first, then the intro
+    val countdown = uiState.countdown
+    if (countdown != null) {
+        CountdownDialog(second = countdown)
+    } else if (isIntroShown && introGame != null && intro != null) {
         IntroDialog(title = introGame.title, intro = intro, onDismiss = onIntroDismissed)
     }
 

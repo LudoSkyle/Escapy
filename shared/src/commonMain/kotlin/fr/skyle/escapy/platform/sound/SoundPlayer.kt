@@ -7,13 +7,14 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * A sound of the app, made by scripts/generate_sounds.py, in the Compose resources: an effect of the
- * game, or a sound of the intro.
+ * game, a second of the count before the game, or a sound of the intro.
  */
 enum class GameSound(val file: String) {
     MISSION_SOLVED("files/sounds/mission_solved.m4a"),
     LAST_MINUTE("files/sounds/last_minute.m4a"),
     VICTORY("files/sounds/victory.m4a"),
     DEFEAT("files/sounds/defeat.m4a"),
+    COUNTDOWN("files/sounds/countdown.m4a"),
     INTRO_GONG("files/sounds/intro_gong.m4a"),
     INTRO_SUSPENSE("files/sounds/intro_suspense.m4a"),
     INTRO_BELLS("files/sounds/intro_bells.m4a"),
