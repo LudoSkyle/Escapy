@@ -5,6 +5,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,12 +20,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
@@ -94,6 +98,9 @@ fun MissionsSection(
     // Opens the scan of the QR codes, from a QR mission
     onScanClicked: () -> Unit = {},
 ) {
+    // The missions of the first read: one that appears afterwards was just unlocked, and is revealed
+    val firstMissionIds = remember(missions == null) { missions?.mapTo(mutableSetOf()) { mission -> mission.id } }
+
     Column(modifier = modifier.fillMaxWidth()) {
         ESText(
             text = stringResource(Res.string.missions_title),
@@ -116,25 +123,29 @@ fun MissionsSection(
 
             else -> Column(verticalArrangement = Arrangement.spacedBy(ESTheme.spacing.s)) {
                 missions.forEach { mission ->
-                    if (isMaster) {
-                        MasterMissionCard(
-                            mission = mission,
-                            isStarted = isStarted,
-                            isActing = actionMissionId == mission.id,
-                            onClick = { onMissionClicked(mission.id) },
-                            onUnlockClicked = { onUnlockClicked(mission.id) },
-                            onValidateClicked = { onValidateClicked(mission.id) },
-                        )
-                    } else {
-                        PlayerMissionCard(
-                            mission = mission,
-                            answer = answerDrafts[mission.id].orEmpty(),
-                            isAnswering = answeringMissionId == mission.id,
-                            wrongAttempt = wrongAnswer?.takeIf { wrong -> wrong.missionId == mission.id }?.attempt,
-                            onAnswerChanged = { answer -> onAnswerChanged(mission.id, answer) },
-                            onAnswerSubmitted = { answer -> onAnswerSubmitted(mission.id, answer) },
-                            onScanClicked = onScanClicked,
-                        )
+                    // By its id: what each card remembers stays with its mission when the list changes
+                    key(mission.id) {
+                        if (isMaster) {
+                            MasterMissionCard(
+                                mission = mission,
+                                isStarted = isStarted,
+                                isActing = actionMissionId == mission.id,
+                                onClick = { onMissionClicked(mission.id) },
+                                onUnlockClicked = { onUnlockClicked(mission.id) },
+                                onValidateClicked = { onValidateClicked(mission.id) },
+                            )
+                        } else {
+                            PlayerMissionCard(
+                                mission = mission,
+                                isRevealed = firstMissionIds != null && mission.id !in firstMissionIds,
+                                answer = answerDrafts[mission.id].orEmpty(),
+                                isAnswering = answeringMissionId == mission.id,
+                                wrongAttempt = wrongAnswer?.takeIf { wrong -> wrong.missionId == mission.id }?.attempt,
+                                onAnswerChanged = { answer -> onAnswerChanged(mission.id, answer) },
+                                onAnswerSubmitted = { answer -> onAnswerSubmitted(mission.id, answer) },
+                                onScanClicked = onScanClicked,
+                            )
+                        }
                     }
                 }
             }
@@ -225,6 +236,8 @@ private fun MasterMissionCard(
 @Composable
 private fun PlayerMissionCard(
     mission: Mission,
+    // Just unlocked while the player looks: it turns over into view, once
+    isRevealed: Boolean,
     answer: String,
     isAnswering: Boolean,
     // Raised by each wrong answer to this mission, null once the answer changes
@@ -248,8 +261,22 @@ private fun PlayerMissionCard(
             shake.animateTo(targetValue = 0f, animationSpec = wrongAnswerShake(distance = shakeDistance))
         }
     }
+    // A mission just unlocked turns over like a card dealt, and the phone tells it: rare in a game,
+    // the moment a new puzzle opens. Less motion asked, it is there at once
+    val reveal = remember { Animatable(if (isRevealed && !isReduceMotionRequested()) 0f else 1f) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(reveal) {
+        if (isRevealed) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        reveal.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = REVEAL_MS))
+    }
     ESCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                rotationY = REVEAL_START_ROTATION * (1f - reveal.value)
+                alpha = reveal.value
+                cameraDistance = REVEAL_CAMERA_DISTANCE * density
+            },
         style = ESCardDefaults.Style.STANDARD,
     ) {
         Column(modifier = Modifier.padding(ESTheme.spacing.m)) {
@@ -387,6 +414,11 @@ private fun SolvedKeyhole(isOpening: Boolean) {
         colorFilter = ColorFilter.tint(ESTheme.colors.success),
     )
 }
+
+// A mission revealed turns from its edge, seen from far enough not to distort
+private const val REVEAL_MS = 500
+private const val REVEAL_START_ROTATION = 90f
+private const val REVEAL_CAMERA_DISTANCE = 16f
 
 // The drawable keeps a margin around the keyhole: drawn larger than the text it stands beside
 private val SOLVED_KEYHOLE_SIZE = 44.dp
