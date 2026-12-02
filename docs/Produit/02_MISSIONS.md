@@ -52,7 +52,10 @@ la place des joueurs s'ils ont trouvé « en vrai ».
   messages des joueurs comptent : un indice du MJ qui cite le mot ne débloque rien par accident. Un
   message écrit pendant une pause ne débloque rien, comme une réponse y est refusée. Une mission a de
   1 à 10 mots-clés, de 50 caractères au plus. Un mot-clé déjà écrit avant que la mission ne soit
-  créée ne compte pas : seul un nouveau message la débloque.
+  créée ne compte pas : seul un nouveau message la débloque. Une mission débloquée pendant que le
+  chat est ouvert s'y dit, en haut, avec une vibration (« Nouvelle mission : … », « Voir » ramène à
+  l'écran de jeu), chez les joueurs comme chez le MJ : le mot qui l'a débloquée vient souvent d'y
+  être écrit.
 
 ### QR codes
 
@@ -69,9 +72,11 @@ déclenchée par `QR_SCAN` a les deux.
   partage en image, le code et sous lui le titre de la mission et ce qu'il fait, pour l'imprimer,
   l'enregistrer ou l'envoyer. Les joueurs ne les reçoivent jamais.
 - Les joueurs scannent depuis l'écran de jeu : le bouton de la barre du haut, toujours là pendant la
-  partie (un code qui débloque n'a pas de carte), ou celui de la carte d'une mission `QR`. Le scanner
-  dit ce que le code a fait (« Mission résolue », « Nouvelle mission »), ou qu'il a déjà servi. Le
-  code d'une partie ou un code étranger se disent sans être envoyés au serveur.
+  partie (un code qui débloque n'a pas de carte), ou celui de la carte d'une mission `QR`. Un code qui
+  résout ou débloque une mission referme le scanner, et l'écran de jeu dit ce qu'il a fait
+  (« Mission résolue : … », « Nouvelle mission : … ») ; pas la mission finale qui fait la victoire,
+  que la fin dit. Un code qui a déjà servi, le code d'une partie ou un code étranger se disent sur
+  le scanner, qui reste ouvert ; les deux derniers sans être envoyés au serveur.
 - Le code d'une mission encore verrouillée se lit comme un code inconnu : un joueur qui le trouve
   trop tôt n'apprend rien. Scanné de nouveau, un code ne fait rien de plus.
 - Le journal du MJ dit qui a scanné quoi.

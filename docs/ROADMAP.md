@@ -651,6 +651,26 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           compte à rebours, ses sons et vibrations, la mission révélée et sa vibration, le minuteur
           rouge, les dix vibrations de la fin, la serrure au ralenti) et le simulateur iOS (le compte
           à rebours et ses sons, la fin sur le temps), l'app en joueur d'une partie menée par un script
+    - [x] **Les retours de la première vraie partie** (2026-12-02), jouée sur deux téléphones :
+          chaque membre revient à l'écran de jeu quand la partie se termine (le chat, le journal, le
+          scan, une mission en cours d'écriture se ferment), et le temps écoulé s'enregistre même
+          quand l'écran de jeu est couvert (personne ne le voyait finir, tous dans le chat) ; une
+          mission débloquée se dit en haut du chat, avec une vibration et « Voir » (un joueur qui
+          écrivait le mot-clé ne voyait pas qu'il avait débloqué une mission) ; le QR code de la
+          partie se montre aussi aux joueurs, en salle d'attente ; un QR code de mission qui fait
+          quelque chose referme le scanner, et l'écran de jeu dit quoi (la page « Scanner un autre
+          code » disparaît) ; le MJ termine la partie en victoire ou en défaite (`endGame` écrit `WON`
+          ou `LOST`, `ENDED_BY_MASTER` disparaît, un appel sans résultat d'une app plus ancienne fait
+          une défaite). Vérifié sur l'émulateur Android (le QR code chez le joueur, le bandeau du chat
+          et sa vibration, « Voir », le retour du joueur à la fin, la défaite, le retour du MJ au temps
+          écoulé, le choix de la fin et la victoire enregistrée) et le simulateur iOS (le QR code chez
+          le joueur, le scan qui ramène à la partie, le code déjà utilisé qui laisse la caméra), contre
+          des scripts en MJ et en joueur
+    - [ ] **Exporter et importer un scénario** : un fichier `.zip` avec un `scenario.json` (titre,
+          durée, intro, son, missions, indices préparés) et les images des indices ; les sons de
+          l'app par leur nom. Demandé le 2026-12-02
+    - [ ] **Un récapitulatif chiffré à la fin** : les indices donnés, les messages échangés, les
+          missions résolues, les mauvaises réponses, le temps par mission. Demandé le 2026-12-02
 
 ## Décisions prises
 

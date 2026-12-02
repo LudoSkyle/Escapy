@@ -42,8 +42,10 @@ documentation.
      galerie, audio) ;
    - le chat avec les joueurs, et la liste des joueurs, qu'il peut exclure ;
    - le journal de la partie.
-6. **Fin** : victoire (les missions finales réussies), défaite (temps écoulé) ou fin manuelle.
-   Un récapitulatif : temps, indices utilisés, journal.
+6. **Fin** : victoire (les missions finales réussies), défaite (temps écoulé) ou fin manuelle, où
+   le MJ choisit la victoire ou la défaite. Un récapitulatif : temps, indices utilisés, journal.
+   Quel que soit l'écran où il est (chat, journal, scan), chaque membre revient à l'écran de jeu
+   pour voir la fin.
 
 ### Parcours du joueur
 
