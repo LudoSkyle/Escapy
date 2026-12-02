@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escapy – Escape games at home, run by a game master</title>
+  <meta name="description" content="Run your own escape games at home: missions, hints, a timer and a chat, with a game master and players on their phones.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/icon.png">
+  <link rel="alternate" hreflang="en" href="https://ludoskyle.github.io/Escapy/">
+  <link rel="alternate" hreflang="fr" href="https://ludoskyle.github.io/Escapy/fr/">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    // A French browser lands on the French page, unless the visitor chose English
+    try {
+      if (!localStorage.getItem("lang") && navigator.language.toLowerCase().startsWith("fr")) {
+        location.replace("fr/");
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./"><img src="assets/img/icon.png" alt="">Escapy</a>
+      <a class="lang-switch" href="fr/" hreflang="fr" lang="fr" onclick="localStorage.setItem('lang', 'fr')">Français</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-text">
+          <img class="hero-icon" src="assets/img/icon.png" alt="Escapy icon">
+          <h1>Escape games at home, run by a game master</h1>
+          <p>Missions, hints, a timer and a chat: the game master leads the game from their phone, the players solve it on theirs.</p>
+          <div class="badges">
+            <div class="badge-soon"><img src="assets/img/google-play-en.png" alt="Google Play"><span>Coming soon</span></div>
+            <div class="badge-soon"><img src="assets/img/app-store.svg" alt="App Store"><span>Coming soon</span></div>
+          </div>
+        </div>
+        <img class="hero-phone" src="assets/img/screens/en/3_player.webp" alt="A player in a game: the timer, and a mission with its combination lock">
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2 class="section-title">Your escape game, from the first clue to the last door</h2>
+        <p class="section-subtitle">Prepare the story, hide the clues around the house, and let Escapy keep the time, the missions and the hints.</p>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></div>
+            <h3>Run a game</h3>
+            <p>Create a game, let the players join with its code, its QR code or its link, and launch it. The timer is kept by the server: pause it, add time, chat with everyone.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+            <h3>Missions</h3>
+            <p>A code on a combination lock, a word to find, or a QR code you print and hide. Missions unlock at the start, after another one, on a word written in the chat, or when their QR code is found.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+            <h3>Hints</h3>
+            <p>Text or photo, sent in one tap or on their own: after some time, before the end, or once a mission is solved. Tiers per mission, and an optional limit the players can follow.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM20 17v4H6.5"/></svg></div>
+            <h3>Scenarios</h3>
+            <p>Prepare a game ahead: its title, its duration, its intro and the sound that opens it, its missions and its hints. Then create a game from it in a second.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div>
+            <h3>Suspense</h3>
+            <p>A countdown at the launch, hints typed letter by letter, sounds when a lock gives way, a timer that turns red and beats, and an end revealed in style. The screen stays on.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
+            <h3>Twelve languages</h3>
+            <p>English, French, German, Spanish, Italian, Portuguese, Dutch, Russian, Turkish, Japanese, Korean and Chinese, on Android and iPhone.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="screens">
+      <div class="container">
+        <h2 class="section-title">One app, two roles</h2>
+        <p class="section-subtitle">The game master sees every mission and sends the hints; the players answer, unlock and race the clock.</p>
+        <div class="screens-row">
+          <img src="assets/img/screens/en/2_game_master.webp" alt="The screen of the game master: the timer, the chat and the hints" loading="lazy">
+          <img src="assets/img/screens/en/6_waiting_room.webp" alt="The waiting room, with the code and the QR code of the game" loading="lazy">
+          <img src="assets/img/screens/en/4_hints.webp" alt="The hints received by a player" loading="lazy">
+          <img src="assets/img/screens/en/5_chat.webp" alt="The chat of a game" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="privacy-card">
+          <h2>Your games stay between you</h2>
+          <p>No ads, no tracking. A game is shared with its members only and deleted a day after it ends. Play as a guest if you like. Escapy is open source: anyone can check what it does.</p>
+          <a href="privacy-policy.html">Read the privacy policy</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="download">
+      <div class="container">
+        <h2 class="section-title">Get Escapy</h2>
+        <p class="section-subtitle">Free, soon on Android and iPhone.</p>
+        <div class="badges">
+          <div class="badge-soon"><img src="assets/img/google-play-en.png" alt="Google Play"><span>Coming soon</span></div>
+          <div class="badge-soon"><img src="assets/img/app-store.svg" alt="App Store"><span>Coming soon</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2026 Escapy</span>
+      <nav>
+        <a href="privacy-policy.html">Privacy policy</a>
+        <a href="https://github.com/LudoSkyle/Escapy">Source code</a>
+        <a href="https://github.com/LudoSkyle/Escapy/issues">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
