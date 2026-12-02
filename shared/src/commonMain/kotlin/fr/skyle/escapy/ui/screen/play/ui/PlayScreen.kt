@@ -1,6 +1,8 @@
 package fr.skyle.escapy.ui.screen.play.ui
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -64,39 +67,40 @@ import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.model.Mission
-import fr.skyle.escapy.domain.validation.HintRules
-import fr.skyle.escapy.resources.cancel_hint_trigger_dialog_message
-import fr.skyle.escapy.resources.cancel_hint_trigger_dialog_title
-import fr.skyle.escapy.resources.action_cancel_hint_trigger
-import fr.skyle.escapy.resources.action_keep_hint_trigger
 import fr.skyle.escapy.domain.model.PreparedHint
+import fr.skyle.escapy.domain.validation.HintRules
+import fr.skyle.escapy.platform.motion.isReduceMotionRequested
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add
 import fr.skyle.escapy.resources.action_add_time
 import fr.skyle.escapy.resources.action_add_time_short
 import fr.skyle.escapy.resources.action_back_to_home
 import fr.skyle.escapy.resources.action_cancel
+import fr.skyle.escapy.resources.action_cancel_hint_trigger
 import fr.skyle.escapy.resources.action_delete_game
 import fr.skyle.escapy.resources.action_delete_hint
 import fr.skyle.escapy.resources.action_end_game
 import fr.skyle.escapy.resources.action_keep_game
+import fr.skyle.escapy.resources.action_keep_hint_trigger
 import fr.skyle.escapy.resources.action_keep_playing
 import fr.skyle.escapy.resources.action_kick
 import fr.skyle.escapy.resources.action_leave
 import fr.skyle.escapy.resources.action_leave_game
+import fr.skyle.escapy.resources.action_mute_sounds
 import fr.skyle.escapy.resources.action_pause
 import fr.skyle.escapy.resources.action_read_intro
 import fr.skyle.escapy.resources.action_resume
-import fr.skyle.escapy.resources.action_mute_sounds
 import fr.skyle.escapy.resources.action_scan_mission_qr_code
-import fr.skyle.escapy.resources.action_unmute_sounds
 import fr.skyle.escapy.resources.action_send
 import fr.skyle.escapy.resources.action_send_hint
+import fr.skyle.escapy.resources.action_unmute_sounds
 import fr.skyle.escapy.resources.action_validate
 import fr.skyle.escapy.resources.add_time_dialog_message
 import fr.skyle.escapy.resources.add_time_fewer
 import fr.skyle.escapy.resources.add_time_minutes
 import fr.skyle.escapy.resources.add_time_more
+import fr.skyle.escapy.resources.cancel_hint_trigger_dialog_message
+import fr.skyle.escapy.resources.cancel_hint_trigger_dialog_title
 import fr.skyle.escapy.resources.chat_preview_empty
 import fr.skyle.escapy.resources.chat_preview_empty_master
 import fr.skyle.escapy.resources.chat_preview_message
@@ -133,8 +137,8 @@ import fr.skyle.escapy.resources.validate_mission_dialog_message
 import fr.skyle.escapy.resources.validate_mission_dialog_title
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
-import fr.skyle.escapy.ui.core.game.GameMembers
 import fr.skyle.escapy.ui.core.game.CountdownDialog
+import fr.skyle.escapy.ui.core.game.GameMembers
 import fr.skyle.escapy.ui.core.game.IntroDialog
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.game.timerSpokenText
@@ -148,6 +152,7 @@ import fr.skyle.escapy.ui.core.mission.MissionsSection
 import fr.skyle.escapy.ui.core.mission.WrongAnswer
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayAction
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayUIState
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -690,7 +695,27 @@ private fun TimerCard(
 ) {
     val isPaused = game.status == GameStatus.PAUSED
     val remaining = uiState.remaining
-    val timeColor = if (isPaused) ESTheme.colors.textSecondary else ESTheme.colors.primary
+    // The time left of a running game, if any
+    val running = remaining?.takeIf { game.status == GameStatus.RUNNING && it > Duration.ZERO }
+    // The last minutes in red; the last one beats with each second
+    val isTense = running != null && running <= TENSE_TIME
+    val timeColor = when {
+        isPaused -> ESTheme.colors.textSecondary
+        isTense -> ESTheme.colors.error
+        else -> ESTheme.colors.primary
+    }
+    val beat = remember { Animatable(1f) }
+    val beatSecond = running?.takeIf { it <= BEATING_TIME }?.inWholeSeconds
+    LaunchedEffect(beatSecond) {
+        if (beatSecond != null && !isReduceMotionRequested()) {
+            beat.snapTo(BEAT_SCALE)
+            beat.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = BEAT_MS))
+        }
+    }
+    val beating = Modifier.graphicsLayer {
+        scaleX = beat.value
+        scaleY = beat.value
+    }
     ESCard(
         modifier = modifier
             .fillMaxWidth()
@@ -715,7 +740,7 @@ private fun TimerCard(
                 if (remaining != null) {
                     val spoken = timerSpokenText(duration = remaining)
                     ESText(
-                        modifier = Modifier.semantics { contentDescription = spoken },
+                        modifier = beating.semantics { contentDescription = spoken },
                         text = timerText(duration = remaining),
                         style = ESTheme.typography.title,
                         color = timeColor,
@@ -747,7 +772,7 @@ private fun TimerCard(
                     val spoken = timerSpokenText(duration = remaining)
                     ESText(
                         // Said as a duration; not a live region, which would speak every second
-                        modifier = Modifier.semantics { contentDescription = spoken },
+                        modifier = beating.semantics { contentDescription = spoken },
                         text = timerText(duration = remaining),
                         style = ESTheme.typography.display,
                         color = timeColor,
@@ -781,6 +806,12 @@ private fun TimerCard(
         }
     }
 }
+
+// The time left from which the timer turns red, and from which it beats with each second
+private val TENSE_TIME = 5.minutes
+private val BEATING_TIME = 1.minutes
+private const val BEAT_SCALE = 1.08f
+private const val BEAT_MS = 400
 
 /**
  * Pause or resume, and add time: the game master's hold on the timer, side by side, or one under the
