@@ -140,12 +140,12 @@ document du projet (JUnit 4 et Robolectric partout), c'est le document du projet
   document correspondant dans `docs/`, pas seulement appliquée au code. Une décision structurante
   devient un ADR dans `docs/adr/`.
 - La [feuille de route](./docs/ROADMAP.md) est tenue à jour dans le commit qui termine un élément.
-- La documentation interne vit dans `docs/`, à côté du site public (GitHub Pages, servi depuis
-  `main:/docs`) : tout nouveau dossier ou fichier interne de `docs/` s'ajoute à la liste `exclude:`
-  de `docs/_config.yml`, pour ne pas être publié. `docs/index.md` et `docs/privacy-policy.html` sont
-  le site public : l'URL de la politique de confidentialité ne change pas.
-- Le sommaire s'appelle `SOMMAIRE.md` et non `INDEX.md` : sur un disque macOS insensible à la casse,
-  `INDEX.md` serait le même fichier que la page d'accueil du site, `index.md`.
+- **Le site public** (accueil et politique de confidentialité, en anglais et en français) vit sur la
+  branche `gh-pages`, statique, publiée telle quelle par GitHub Pages
+  (https://ludoskyle.github.io/Escapy/) : il se modifie par un commit sur cette branche, sans passer
+  par une sortie. L'URL de la politique de confidentialité (`privacy-policy.html`) ne change pas : le
+  Play Store et l'app y renvoient. `docs/` ne porte que la documentation interne.
+- Le sommaire s'appelle `SOMMAIRE.md`, nom gardé depuis que `docs/` servait aussi le site.
 - Le dépôt étant public, la documentation ne décrit ni le contenu de `private/`, ni une empreinte, un
   mot de passe ou un identifiant d'app Firebase.
 - La documentation ne cite aucun autre projet qu'Escapy.

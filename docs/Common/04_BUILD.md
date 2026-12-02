@@ -152,8 +152,7 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
 - La CI ne clone pas le sous-module privé, qu'un fork n'atteint pas : elle construit sans lui (voir
   ci-dessus). Aucun secret n'y est lu.
 - Une pull request n'est fusionnée qu'une fois la CI verte.
-- Un second workflow, `jekyll-gh-pages.yml`, publie le site public de `docs/` à chaque push sur
-  `main` ; `docs/_config.yml` en exclut la documentation interne.
+- Le site public vit sur la branche `gh-pages`, que GitHub Pages publie telle quelle, sans workflow.
 
 ### Publication (fastlane)
 

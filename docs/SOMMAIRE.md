@@ -17,8 +17,7 @@ Les documents sont répartis par périmètre :
 - `adr/` : les décisions d'architecture du projet. Elles priment sur le référentiel partagé en cas
   de conflit, dans la limite de leur périmètre.
 
-Ce dossier `docs/` sert aussi le site public (GitHub Pages) : `index.md` et `privacy-policy.html`
-en sont les pages. Tout le reste en est exclu par `_config.yml`.
+Le site public (accueil, politique de confidentialité) vit à part, sur la branche `gh-pages`.
 
 | Document | Contenu | À consulter quand... |
 |---|---|---|
