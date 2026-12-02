@@ -113,6 +113,8 @@ val sharedModule = module {
             saveScenarioHintSettingsUseCase = get(),
             deleteScenarioHintUseCase = get(),
             loadHintImageUseCase = get(),
+            exportScenarioUseCase = get(),
+            shareSheet = get(),
             soundPlayer = get(),
             clock = get(),
         )

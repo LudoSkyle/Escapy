@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">Senaryoyu sil</string>
     <string name="action_edit_hint_settings">İpucu ayarlarını değiştir</string>
     <string name="action_end_game">Oyunu bitir</string>
+    <string name="action_export_scenario">Senaryoyu dışa aktar</string>
+    <string name="action_import_scenario">Senaryo içe aktar</string>
     <string name="action_join">Katıl</string>
     <string name="action_keep_game">Kalsın</string>
     <string name="action_keep_hint_trigger">Kalsın</string>
@@ -189,6 +191,7 @@
     <string name="end_game_victory_supporting">Oyuncular başardı</string>
     <string name="error_account_exists_with_password">Bu e-postanın şifreli bir hesabı zaten var: o şifreyle giriş yapın.</string>
     <string name="error_added_time_invalid">Tek seferde 1 ile 60 dakika, toplamda en fazla 3 saat.</string>
+    <string name="error_archive_unreadable">Bu dosya okunamıyor.</string>
     <string name="error_camera_denied">Kameraya izin verilmedi: cihaz ayarlarından izin verin.</string>
     <string name="error_email_already_in_use">Bu e-postayı zaten bir hesap kullanıyor.</string>
     <string name="error_excluded_from_game">Oyun ustası sizi artık bu oyuna almıyor.</string>
@@ -220,6 +223,8 @@
     <string name="error_not_a_mission_qr_code">Bu QR code bir Escapy kodu değil.</string>
     <string name="error_qr_code_unknown">Bu QR code şimdilik bu oyunda hiçbir şey açmıyor.</string>
     <string name="error_recent_sign_in_required">Güvenliğiniz için çıkış yapıp yeniden giriş yapın, sonra tekrar deneyin.</string>
+    <string name="error_scenario_archive_invalid">Bu dosya bir Escapy senaryosu değil ya da bir kısmı hatalı.</string>
+    <string name="error_scenario_archive_too_new">Bu senaryo Escapy’nin daha yeni bir sürümünden geliyor. İçe aktarmak için uygulamayı güncelle.</string>
     <string name="error_scenario_invalid">Bu senaryo bir kurala uymuyor: başlığını ve girişini kontrol edin.</string>
     <string name="error_scenario_not_found">Bu senaryo artık yok.</string>
     <string name="error_too_many_answers">Bu göreve çok fazla cevap verildi: bir dakika bekleyin.</string>
@@ -419,6 +424,9 @@
     <string name="scenario_epilogue_won_help">Oyun kazanıldığında herkes okur. İsteğe bağlı.</string>
     <string name="scenario_expires_in">%1$s sa içinde sona eriyor</string>
     <string name="scenario_expires_soon">Bir saat içinde sona eriyor</string>
+    <string name="scenario_export_help">Görevleri, ipuçları ve görselleriyle bir zip dosyası; 48 saatten uzun saklamak ya da paylaşmak için. Kaydedilmemiş değişiklikler dahil değildir.</string>
+    <string name="scenario_imported">Senaryo içe aktarıldı</string>
+    <string name="scenario_imported_without_images">Senaryo içe aktarıldı; gönderilemeyen bazı görseller eklenmedi.</string>
     <string name="scenario_intro_field">Giriş (isteğe bağlı)</string>
     <string name="scenario_intro_help">Oyun başladığında herkese gösterilir.</string>
     <string name="scenario_intro_sound">Giriş sesi</string>

@@ -22,15 +22,18 @@ import fr.skyle.escapy.designsystem.core.row.ESRow
 import fr.skyle.escapy.designsystem.core.row.ESRowDefaults
 import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructure
 import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructureDefaults
+import fr.skyle.escapy.designsystem.core.snackbar.ESSnackbarState
+import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.action_import_scenario
+import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.resources.action_new_scenario
 import fr.skyle.escapy.resources.scenario_missions_count
 import fr.skyle.escapy.resources.scenarios_empty
 import fr.skyle.escapy.resources.scenarios_help
-import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.ui.core.scenario.expiryText
 import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel.ScenarioItem
 import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel.ScenariosUIState
@@ -39,6 +42,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ScenariosScreen(
     uiState: ScenariosUIState,
+    snackbarState: ESSnackbarState,
+    onImportClicked: () -> Unit,
     onBackClicked: () -> Unit,
     onScenarioClicked: (scenarioId: String) -> Unit,
     onNewScenarioClicked: () -> Unit,
@@ -51,6 +56,7 @@ fun ScenariosScreen(
                 onBackClick = onBackClicked,
             )
         },
+        snackbarState = snackbarState,
     ) { padding ->
         Column(
             modifier = Modifier
@@ -96,6 +102,19 @@ fun ScenariosScreen(
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
             )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+            // A zip archive exported from a scenario, or written by hand
+            ESButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.action_import_scenario),
+                onClick = onImportClicked,
+                style = ESButtonDefaults.Style.SECONDARY,
+                size = ESButtonDefaults.Size.LARGE,
+                isEnabled = !uiState.isImporting,
+                isLoading = uiState.isImporting,
+            )
         }
     }
 }
@@ -124,6 +143,8 @@ private fun PreviewScenariosScreen() {
     ESTheme {
         ScenariosScreen(
             uiState = ScenariosUIState(scenarios = listOf(ScenarioItem(id = "manor", title = "Le manoir", missionCount = 4, hoursLeft = 31))),
+            snackbarState = rememberESSnackbarState(),
+            onImportClicked = {},
             onBackClicked = {},
             onScenarioClicked = {},
             onNewScenarioClicked = {},

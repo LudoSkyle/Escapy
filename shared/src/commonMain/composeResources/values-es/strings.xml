@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">Eliminar el escenario</string>
     <string name="action_edit_hint_settings">Cambiar los ajustes de la pista</string>
     <string name="action_end_game">Terminar la partida</string>
+    <string name="action_export_scenario">Exportar el escenario</string>
+    <string name="action_import_scenario">Importar un escenario</string>
     <string name="action_join">Unirse</string>
     <string name="action_keep_game">Conservarla</string>
     <string name="action_keep_hint_trigger">Mantenerlo</string>
@@ -189,6 +191,7 @@
     <string name="end_game_victory_supporting">Los jugadores lo han logrado</string>
     <string name="error_account_exists_with_password">Este correo ya tiene una cuenta con contraseña: inicia sesión con ella.</string>
     <string name="error_added_time_invalid">De 1 a 60 minutos cada vez, 3 horas en total.</string>
+    <string name="error_archive_unreadable">No se puede leer este archivo.</string>
     <string name="error_camera_denied">La cámara no está permitida: permítela en la configuración del dispositivo.</string>
     <string name="error_email_already_in_use">Ya hay una cuenta con este correo.</string>
     <string name="error_excluded_from_game">El director del juego ya no te deja entrar en esta partida.</string>
@@ -220,6 +223,8 @@
     <string name="error_not_a_mission_qr_code">Este código QR no es un código de Escapy.</string>
     <string name="error_qr_code_unknown">Este código QR no abre nada en esta partida, por ahora.</string>
     <string name="error_recent_sign_in_required">Por seguridad, cierra sesión y vuelve a iniciarla; luego inténtalo de nuevo.</string>
+    <string name="error_scenario_archive_invalid">Este archivo no es un escenario de Escapy, o una parte es incorrecta.</string>
+    <string name="error_scenario_archive_too_new">Este escenario viene de una versión más reciente de Escapy. Actualiza la app para importarlo.</string>
     <string name="error_scenario_invalid">Este escenario incumple una regla: revisa su título y su introducción.</string>
     <string name="error_scenario_not_found">Este escenario ya no existe.</string>
     <string name="error_too_many_answers">Demasiadas respuestas a esta misión: espera un minuto.</string>
@@ -419,6 +424,9 @@
     <string name="scenario_epilogue_won_help">Lo leen todos cuando la partida se gana. Opcional.</string>
     <string name="scenario_expires_in">Caduca en %1$s h</string>
     <string name="scenario_expires_soon">Caduca en menos de una hora</string>
+    <string name="scenario_export_help">Un archivo zip con sus misiones, pistas e imágenes, para guardarlo más de 48 h o compartirlo. Los cambios sin guardar no se incluyen.</string>
+    <string name="scenario_imported">Escenario importado</string>
+    <string name="scenario_imported_without_images">Escenario importado, sin algunas imágenes que no se pudieron enviar.</string>
     <string name="scenario_intro_field">Introducción (opcional)</string>
     <string name="scenario_intro_help">Se muestra a todos los participantes al iniciar la partida.</string>
     <string name="scenario_intro_sound">Sonido de intro</string>

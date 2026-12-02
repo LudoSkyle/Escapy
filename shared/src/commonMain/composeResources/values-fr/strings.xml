@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">Supprimer le scénario</string>
     <string name="action_edit_hint_settings">Modifier les réglages de l’indice</string>
     <string name="action_end_game">Terminer la partie</string>
+    <string name="action_export_scenario">Exporter le scénario</string>
+    <string name="action_import_scenario">Importer un scénario</string>
     <string name="action_join">Rejoindre</string>
     <string name="action_keep_game">La garder</string>
     <string name="action_keep_hint_trigger">Le garder</string>
@@ -189,6 +191,7 @@
     <string name="end_game_victory_supporting">Les joueurs ont réussi</string>
     <string name="error_account_exists_with_password">Cet e-mail a déjà un compte avec un mot de passe : connectez-vous avec lui.</string>
     <string name="error_added_time_invalid">De 1 à 60 minutes à la fois, 3 heures en tout.</string>
+    <string name="error_archive_unreadable">Ce fichier ne peut pas être lu.</string>
     <string name="error_camera_denied">L’appareil photo n’est pas autorisé : autorisez-le dans les réglages de l’appareil.</string>
     <string name="error_email_already_in_use">Un compte utilise déjà cet e-mail.</string>
     <string name="error_excluded_from_game">Le maître du jeu ne vous laisse plus entrer dans cette partie.</string>
@@ -220,6 +223,8 @@
     <string name="error_not_a_mission_qr_code">Ce QR code n’est pas un code d’Escapy.</string>
     <string name="error_qr_code_unknown">Ce QR code n’ouvre rien dans cette partie, pour l’instant.</string>
     <string name="error_recent_sign_in_required">Par sécurité, déconnectez-vous et reconnectez-vous, puis réessayez.</string>
+    <string name="error_scenario_archive_invalid">Ce fichier n’est pas un scénario d’Escapy, ou une partie est incorrecte.</string>
+    <string name="error_scenario_archive_too_new">Ce scénario vient d’une version plus récente d’Escapy. Mettez l’app à jour pour l’importer.</string>
     <string name="error_scenario_invalid">Ce scénario enfreint une règle : vérifiez son titre et son intro.</string>
     <string name="error_scenario_not_found">Ce scénario n’existe plus.</string>
     <string name="error_too_many_answers">Trop de réponses à cette mission : attendez une minute.</string>
@@ -419,6 +424,9 @@
     <string name="scenario_epilogue_won_help">Lu par tous quand la partie est gagnée. Facultatif.</string>
     <string name="scenario_expires_in">Expire dans %1$s h</string>
     <string name="scenario_expires_soon">Expire dans l’heure</string>
+    <string name="scenario_export_help">Un fichier zip avec ses missions, indices et images, pour le garder au-delà de 48 h ou le donner. Les changements non enregistrés n’y sont pas.</string>
+    <string name="scenario_imported">Scénario importé</string>
+    <string name="scenario_imported_without_images">Scénario importé, sans quelques images qui n’ont pas pu être envoyées.</string>
     <string name="scenario_intro_field">Intro (facultative)</string>
     <string name="scenario_intro_help">Montrée à tous les membres au lancement de la partie.</string>
     <string name="scenario_intro_sound">Son d’intro</string>

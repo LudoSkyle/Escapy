@@ -50,6 +50,7 @@ import fr.skyle.escapy.resources.action_create_game_from_scenario
 import fr.skyle.escapy.resources.action_create_scenario
 import fr.skyle.escapy.resources.action_delete_hint
 import fr.skyle.escapy.resources.action_delete_scenario
+import fr.skyle.escapy.resources.action_export_scenario
 import fr.skyle.escapy.resources.action_keep_scenario
 import fr.skyle.escapy.resources.action_save_scenario
 import fr.skyle.escapy.resources.add_prepared_hint_dialog_message
@@ -70,6 +71,7 @@ import fr.skyle.escapy.resources.scenario_epilogue_lost_field
 import fr.skyle.escapy.resources.scenario_epilogue_lost_help
 import fr.skyle.escapy.resources.scenario_epilogue_won_field
 import fr.skyle.escapy.resources.scenario_epilogue_won_help
+import fr.skyle.escapy.resources.scenario_export_help
 import fr.skyle.escapy.resources.scenario_intro_field
 import fr.skyle.escapy.resources.scenario_intro_help
 import fr.skyle.escapy.resources.scenario_missions_empty
@@ -118,6 +120,7 @@ fun ScenarioScreen(
     onAddMissionClicked: () -> Unit,
     onCreateGameClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
+    onExportClicked: () -> Unit,
     onDeleteDismissed: () -> Unit,
     onDeleteConfirmed: () -> Unit,
     onAddHintClicked: () -> Unit,
@@ -193,6 +196,7 @@ fun ScenarioScreen(
                     onAddMissionClicked = onAddMissionClicked,
                     onCreateGameClicked = onCreateGameClicked,
                     onDeleteClicked = onDeleteClicked,
+                    onExportClicked = onExportClicked,
                     onAddHintClicked = onAddHintClicked,
                     onRemoveHintClicked = onRemoveHintClicked,
                     onHintImageClicked = onHintImageClicked,
@@ -312,6 +316,7 @@ private fun ScenarioForm(
     onAddMissionClicked: () -> Unit,
     onCreateGameClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
+    onExportClicked: () -> Unit,
     onAddHintClicked: () -> Unit,
     onRemoveHintClicked: (hintId: String) -> Unit,
     onHintImageClicked: (hintId: String) -> Unit,
@@ -456,6 +461,25 @@ private fun ScenarioForm(
 
     ESButton(
         modifier = Modifier.fillMaxWidth(),
+        text = stringResource(Res.string.action_export_scenario),
+        onClick = onExportClicked,
+        style = ESButtonDefaults.Style.SECONDARY,
+        size = ESButtonDefaults.Size.LARGE,
+        isEnabled = !uiState.isExporting,
+        isLoading = uiState.isExporting,
+    )
+
+    ESText(
+        modifier = Modifier.padding(top = ESTheme.spacing.xs),
+        text = stringResource(Res.string.scenario_export_help),
+        style = ESTheme.typography.bodySmall,
+        color = ESTheme.colors.textSecondary,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+    ESButton(
+        modifier = Modifier.fillMaxWidth(),
         text = stringResource(Res.string.action_delete_scenario),
         onClick = onDeleteClicked,
         style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
@@ -539,6 +563,7 @@ private fun PreviewScenarioScreen() {
             onAddMissionClicked = {},
             onCreateGameClicked = {},
             onDeleteClicked = {},
+            onExportClicked = {},
             onDeleteDismissed = {},
             onDeleteConfirmed = {},
             hintDraft = null,

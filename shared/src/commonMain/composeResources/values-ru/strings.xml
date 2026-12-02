@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">Удалить сценарий</string>
     <string name="action_edit_hint_settings">Изменить настройки подсказки</string>
     <string name="action_end_game">Завершить игру</string>
+    <string name="action_export_scenario">Экспортировать сценарий</string>
+    <string name="action_import_scenario">Импортировать сценарий</string>
     <string name="action_join">Войти в игру</string>
     <string name="action_keep_game">Оставить</string>
     <string name="action_keep_hint_trigger">Оставить</string>
@@ -197,6 +199,7 @@
     <string name="end_game_victory_supporting">Игроки справились</string>
     <string name="error_account_exists_with_password">На эту почту уже есть аккаунт с паролем: войдите с ним.</string>
     <string name="error_added_time_invalid">От 1 до 60 минут за раз, всего не больше 3 часов.</string>
+    <string name="error_archive_unreadable">Не удаётся прочитать этот файл.</string>
     <string name="error_camera_denied">Нет доступа к камере: разрешите его в настройках устройства.</string>
     <string name="error_email_already_in_use">Эта почта уже используется другим аккаунтом.</string>
     <string name="error_excluded_from_game">Ведущий больше не пускает вас в эту игру.</string>
@@ -228,6 +231,8 @@
     <string name="error_not_a_mission_qr_code">Это не QR-код Escapy.</string>
     <string name="error_qr_code_unknown">Этот QR-код пока ничего не открывает в этой игре.</string>
     <string name="error_recent_sign_in_required">В целях безопасности выйдите и войдите снова, затем повторите попытку.</string>
+    <string name="error_scenario_archive_invalid">Этот файл не является сценарием Escapy, или его часть неверна.</string>
+    <string name="error_scenario_archive_too_new">Этот сценарий создан в более новой версии Escapy. Обновите приложение, чтобы импортировать его.</string>
     <string name="error_scenario_invalid">Сценарий нарушает правила: проверьте его название и вступление.</string>
     <string name="error_scenario_not_found">Этого сценария больше нет.</string>
     <string name="error_too_many_answers">Слишком много ответов на это задание: подождите минуту.</string>
@@ -431,6 +436,9 @@
     <string name="scenario_epilogue_won_help">Показывается всем, когда игра выиграна. Необязательно.</string>
     <string name="scenario_expires_in">Удалится через %1$s ч</string>
     <string name="scenario_expires_soon">Удалится в течение часа</string>
+    <string name="scenario_export_help">Zip-файл с миссиями, подсказками и изображениями, чтобы хранить сценарий дольше 48 часов или поделиться им. Несохранённые изменения в него не входят.</string>
+    <string name="scenario_imported">Сценарий импортирован</string>
+    <string name="scenario_imported_without_images">Сценарий импортирован без нескольких изображений, которые не удалось отправить.</string>
     <string name="scenario_intro_field">Вступление (необязательно)</string>
     <string name="scenario_intro_help">Его увидят все участники в начале игры.</string>
     <string name="scenario_intro_sound">Звук интро</string>

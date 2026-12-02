@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">删除剧本</string>
     <string name="action_edit_hint_settings">更改提示设置</string>
     <string name="action_end_game">结束游戏</string>
+    <string name="action_export_scenario">导出剧本</string>
+    <string name="action_import_scenario">导入剧本</string>
     <string name="action_join">加入</string>
     <string name="action_keep_game">保留</string>
     <string name="action_keep_hint_trigger">保留</string>
@@ -185,6 +187,7 @@
     <string name="end_game_victory_supporting">玩家成功了</string>
     <string name="error_account_exists_with_password">此邮箱已有设置密码的账号：请用密码登录。</string>
     <string name="error_added_time_invalid">每次 1 到 60 分钟，总计不超过 3 小时。</string>
+    <string name="error_archive_unreadable">无法读取此文件。</string>
     <string name="error_camera_denied">未获得相机权限：请在设备设置中允许。</string>
     <string name="error_email_already_in_use">此邮箱已被其他账号使用。</string>
     <string name="error_excluded_from_game">主持人已不再允许你进入此游戏。</string>
@@ -216,6 +219,8 @@
     <string name="error_not_a_mission_qr_code">这不是 Escapy 的 QR code。</string>
     <string name="error_qr_code_unknown">这个 QR code 目前在本游戏中没有作用。</string>
     <string name="error_recent_sign_in_required">为了你的安全，请退出并重新登录，然后再试一次。</string>
+    <string name="error_scenario_archive_invalid">此文件不是 Escapy 剧本，或其中部分内容有误。</string>
+    <string name="error_scenario_archive_too_new">此剧本来自更新版本的 Escapy。请更新应用后再导入。</string>
     <string name="error_scenario_invalid">此剧本不符合规则：请检查标题和开场故事。</string>
     <string name="error_scenario_not_found">此剧本已不存在。</string>
     <string name="error_too_many_answers">此任务的作答次数过多：请稍等一分钟。</string>
@@ -413,6 +418,9 @@
     <string name="scenario_epilogue_won_help">游戏胜利时向所有人展示。可选。</string>
     <string name="scenario_expires_in">%1$s 小时后过期</string>
     <string name="scenario_expires_soon">一小时内过期</string>
+    <string name="scenario_export_help">包含任务、提示和图片的 zip 文件，可保存超过 48 小时或分享给他人。未保存的更改不包含在内。</string>
+    <string name="scenario_imported">剧本已导入</string>
+    <string name="scenario_imported_without_images">剧本已导入，部分无法发送的图片未包含在内。</string>
     <string name="scenario_intro_field">开场故事（可选）</string>
     <string name="scenario_intro_help">游戏开始时向所有成员展示。</string>
     <string name="scenario_intro_sound">开场音效</string>

@@ -23,8 +23,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
 import co.touchlab.kermit.Logger
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -100,20 +102,26 @@ private fun Context.newPhotoUri(): Uri {
  * its EXIF orientation, scaled down, then encoded again, which writes no metadata. Null when it
  * cannot be read.
  */
-internal fun Context.hintJpegOf(uri: Uri): ByteArray? =
+internal fun Context.hintJpegOf(uri: Uri): ByteArray? = hintJpegFrom { contentResolver.openInputStream(uri) }
+
+/** The JPEG [bytes], from an archive, made as the JPEG of a hint, as one picked. */
+internal fun hintJpegOf(bytes: ByteArray): ByteArray? = hintJpegFrom { ByteArrayInputStream(bytes) }
+
+// Opened three times: for its size, its pixels and its orientation
+private fun hintJpegFrom(open: () -> InputStream?): ByteArray? =
     try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        contentResolver.openInputStream(uri)?.use { stream -> BitmapFactory.decodeStream(stream, null, bounds) }
+        open()?.use { stream -> BitmapFactory.decodeStream(stream, null, bounds) }
         val longest = max(bounds.outWidth, bounds.outHeight)
         if (longest <= 0) {
             null
         } else {
             var sample = 1
             while (longest / (sample * 2) >= HINT_IMAGE_MAX_SIDE) sample *= 2
-            val decoded = contentResolver.openInputStream(uri)?.use { stream ->
+            val decoded = open()?.use { stream ->
                 BitmapFactory.decodeStream(stream, null, BitmapFactory.Options().apply { inSampleSize = sample })
             }
-            val orientation = contentResolver.openInputStream(uri)?.use { stream ->
+            val orientation = open()?.use { stream ->
                 ExifInterface(stream).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
             } ?: ExifInterface.ORIENTATION_NORMAL
             decoded?.let { bitmap -> bitmap.upright(orientation).scaledDown().toJpeg() }

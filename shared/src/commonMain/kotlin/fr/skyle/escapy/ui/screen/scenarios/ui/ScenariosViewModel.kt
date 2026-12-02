@@ -3,45 +3,94 @@ package fr.skyle.escapy.ui.screen.scenarios.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import fr.skyle.escapy.domain.usecase.scenario.ImportScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.WatchScenariosUseCase
+import fr.skyle.escapy.ui.core.error.GameError
+import fr.skyle.escapy.ui.core.error.toGameError
 import fr.skyle.escapy.ui.core.scenario.hoursLeft
+import kotlin.time.Clock
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlin.time.Clock
+import kotlinx.coroutines.launch
 
-/** The scenarios the user keeps, the latest changed first. */
+/**
+ * The scenarios the user keeps, the latest changed first, and the import of one from a zip archive,
+ * which then opens.
+ */
 class ScenariosViewModel(
     watchScenariosUseCase: WatchScenariosUseCase,
+    private val importScenarioUseCase: ImportScenarioUseCase,
     clock: Clock,
 ) : ViewModel() {
 
-    val uiState: StateFlow<ScenariosUIState> = watchScenariosUseCase()
+    private val isImporting = MutableStateFlow(false)
+
+    private val _event = Channel<ScenariosEvent>(Channel.BUFFERED)
+    val event = _event.receiveAsFlow()
+
+    private val scenarios = watchScenariosUseCase()
         .map { scenarios ->
             val now = clock.now()
-            ScenariosUIState(
-                scenarios = scenarios.map { scenario ->
+            scenarios.map { scenario ->
                     ScenarioItem(
                         id = scenario.id,
                         title = scenario.title,
                         missionCount = scenario.missions.size,
                         hoursLeft = hoursLeft(expiresAt = scenario.expiresAt, now = now),
                     )
-                },
-            )
+            }
         }
         .catch { exception ->
             Logger.e(throwable = exception) { "Failed to read the scenarios" }
         }
+
+    val uiState: StateFlow<ScenariosUIState> = combine(scenarios, isImporting) { items, importing ->
+        ScenariosUIState(scenarios = items, isImporting = importing)
+    }
         // Only while shown, read again when the screen comes back
         .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = ScenariosUIState())
+
+    /** Imports the archive picked, once at a time. */
+    fun onArchivePicked(archive: ByteArray) {
+        if (!isImporting.compareAndSet(expect = false, update = true)) return
+        viewModelScope.launch {
+            try {
+                val imported = importScenarioUseCase(archive = archive)
+                _event.send(ScenariosEvent.Imported(scenarioId = imported.scenarioId, hasDroppedImages = imported.droppedImageCount > 0))
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.e(throwable = exception) { "Failed to import a scenario" }
+                _event.send(ScenariosEvent.ShowError(error = exception.toGameError()))
+            } finally {
+                isImporting.value = false
+            }
+        }
+    }
+
+    fun onArchiveUnreadable() {
+        viewModelScope.launch { _event.send(ScenariosEvent.ShowError(error = GameError.ARCHIVE_UNREADABLE)) }
+    }
 
     data class ScenariosUIState(
         // Null until read
         val scenarios: List<ScenarioItem>? = null,
+        val isImporting: Boolean = false,
     )
+
+    sealed interface ScenariosEvent {
+        // Some image hints were left out, their image not sent
+        data class Imported(val scenarioId: String, val hasDroppedImages: Boolean) : ScenariosEvent
+        data class ShowError(val error: GameError) : ScenariosEvent
+    }
 
     data class ScenarioItem(
         val id: String,

@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">Scenario verwijderen</string>
     <string name="action_edit_hint_settings">Instellingen van de hint wijzigen</string>
     <string name="action_end_game">Spel beëindigen</string>
+    <string name="action_export_scenario">Scenario exporteren</string>
+    <string name="action_import_scenario">Scenario importeren</string>
     <string name="action_join">Meedoen</string>
     <string name="action_keep_game">Behouden</string>
     <string name="action_keep_hint_trigger">Behouden</string>
@@ -189,6 +191,7 @@
     <string name="end_game_victory_supporting">De spelers zijn geslaagd</string>
     <string name="error_account_exists_with_password">Dit e-mailadres heeft al een account met wachtwoord: log daarmee in.</string>
     <string name="error_added_time_invalid">1 tot 60 minuten per keer, maximaal 3 uur in totaal.</string>
+    <string name="error_archive_unreadable">Dit bestand kan niet worden gelezen.</string>
     <string name="error_camera_denied">De camera is niet toegestaan: sta hem toe in de instellingen van je apparaat.</string>
     <string name="error_email_already_in_use">Dit e-mailadres wordt al door een account gebruikt.</string>
     <string name="error_excluded_from_game">De spelleider laat je niet meer toe tot dit spel.</string>
@@ -220,6 +223,8 @@
     <string name="error_not_a_mission_qr_code">Deze QR code is geen code van Escapy.</string>
     <string name="error_qr_code_unknown">Deze QR code opent voorlopig niets in dit spel.</string>
     <string name="error_recent_sign_in_required">Log voor je veiligheid uit en weer in, en probeer het dan opnieuw.</string>
+    <string name="error_scenario_archive_invalid">Dit bestand is geen Escapy-scenario, of een deel ervan klopt niet.</string>
+    <string name="error_scenario_archive_too_new">Dit scenario komt uit een nieuwere versie van Escapy. Werk de app bij om het te importeren.</string>
     <string name="error_scenario_invalid">Dit scenario overtreedt een regel: controleer de titel en de intro.</string>
     <string name="error_scenario_not_found">Dit scenario bestaat niet meer.</string>
     <string name="error_too_many_answers">Te veel antwoorden op deze missie: wacht een minuut.</string>
@@ -419,6 +424,9 @@
     <string name="scenario_epilogue_won_help">Door iedereen gelezen als het spel gewonnen is. Optioneel.</string>
     <string name="scenario_expires_in">Verloopt over %1$s u</string>
     <string name="scenario_expires_soon">Verloopt binnen het uur</string>
+    <string name="scenario_export_help">Een zip-bestand met missies, hints en afbeeldingen, om het langer dan 48 uur te bewaren of door te geven. Niet-opgeslagen wijzigingen zitten er niet in.</string>
+    <string name="scenario_imported">Scenario geïmporteerd</string>
+    <string name="scenario_imported_without_images">Scenario geïmporteerd, zonder enkele afbeeldingen die niet verzonden konden worden.</string>
     <string name="scenario_intro_field">Intro (optioneel)</string>
     <string name="scenario_intro_help">Getoond aan alle deelnemers bij de start van het spel.</string>
     <string name="scenario_intro_sound">Introgeluid</string>

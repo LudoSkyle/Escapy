@@ -3,10 +3,14 @@ package fr.skyle.escapy.fake
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.domain.model.MissionDraft
+import fr.skyle.escapy.domain.model.ImportedScenario
 import fr.skyle.escapy.domain.model.Scenario
+import fr.skyle.escapy.domain.model.ScenarioExport
 import fr.skyle.escapy.domain.model.ScenarioDraft
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioMissionUseCase
 import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.ExportScenarioUseCase
+import fr.skyle.escapy.domain.usecase.scenario.ImportScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioMissionUseCase
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioUseCase
 import fr.skyle.escapy.domain.usecase.scenario.WatchScenarioUseCase
@@ -68,6 +72,24 @@ class FakeSaveScenarioHintSettingsUseCase : FakeAction(), SaveScenarioHintSettin
 
 class FakeDeleteScenarioHintUseCase : FakeAction(), DeleteScenarioHintUseCase {
     override suspend fun invoke(scenarioId: String, hintId: String) = record("$scenarioId:$hintId")
+}
+
+/** Exports [export], or fails with [failure], and records each scenario exported. */
+class FakeExportScenarioUseCase : FakeAction(), ExportScenarioUseCase {
+    var export = ScenarioExport(fileName = "Le manoir.zip", bytes = byteArrayOf(1, 2, 3))
+    override suspend fun invoke(scenarioId: String): ScenarioExport {
+        record(scenarioId)
+        return export
+    }
+}
+
+/** Imports as [imported], or fails with [failure], and records the size of each archive. */
+class FakeImportScenarioUseCase : FakeAction(), ImportScenarioUseCase {
+    var imported = ImportedScenario(scenarioId = "imported", droppedImageCount = 0)
+    override suspend fun invoke(archive: ByteArray): ImportedScenario {
+        record(archive.size.toString())
+        return imported
+    }
 }
 
 fun scenario(

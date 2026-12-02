@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">Delete the scenario</string>
     <string name="action_edit_hint_settings">Change the settings of the hint</string>
     <string name="action_end_game">End the game</string>
+    <string name="action_export_scenario">Export the scenario</string>
+    <string name="action_import_scenario">Import a scenario</string>
     <string name="action_join">Join</string>
     <string name="action_keep_game">Keep it</string>
     <string name="action_keep_hint_trigger">Keep it</string>
@@ -190,6 +192,7 @@
     <string name="end_game_victory_supporting">The players made it</string>
     <string name="error_account_exists_with_password">This email already has an account with a password: sign in with it.</string>
     <string name="error_added_time_invalid">From 1 to 60 minutes at once, 3 hours in all.</string>
+    <string name="error_archive_unreadable">This file cannot be read.</string>
     <string name="error_camera_denied">The camera is not allowed: allow it in the settings of the device.</string>
     <string name="error_email_already_in_use">An account already uses this email.</string>
     <string name="error_excluded_from_game">The game master no longer lets you into this game.</string>
@@ -221,6 +224,8 @@
     <string name="error_not_a_mission_qr_code">This QR code is not a code of Escapy.</string>
     <string name="error_qr_code_unknown">This QR code opens nothing in this game, for now.</string>
     <string name="error_recent_sign_in_required">For your safety, sign out and sign in again, then try again.</string>
+    <string name="error_scenario_archive_invalid">This file is no scenario of Escapy, or part of it is wrong.</string>
+    <string name="error_scenario_archive_too_new">This scenario comes from a newer version of Escapy. Update the app to import it.</string>
     <string name="error_scenario_invalid">This scenario breaks a rule: check its title and intro.</string>
     <string name="error_scenario_not_found">This scenario no longer exists.</string>
     <string name="error_too_many_answers">Too many answers to this mission: wait a minute.</string>
@@ -420,6 +425,9 @@
     <string name="scenario_epilogue_won_help">Read by everyone when the game is won. Optional.</string>
     <string name="scenario_expires_in">Expires in %1$s h</string>
     <string name="scenario_expires_soon">Expires within the hour</string>
+    <string name="scenario_export_help">A zip file with its missions, hints and images, to keep it beyond 48 hours or give it. Unsaved changes are not in it.</string>
+    <string name="scenario_imported">Scenario imported</string>
+    <string name="scenario_imported_without_images">Scenario imported, without some images that could not be sent.</string>
     <string name="scenario_intro_field">Intro (optional)</string>
     <string name="scenario_intro_help">Shown to every member when the game starts.</string>
     <string name="scenario_intro_sound">Intro sound</string>

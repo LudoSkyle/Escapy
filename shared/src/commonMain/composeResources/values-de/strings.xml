@@ -28,6 +28,8 @@
     <string name="action_delete_scenario">Szenario löschen</string>
     <string name="action_edit_hint_settings">Einstellungen des Hinweises ändern</string>
     <string name="action_end_game">Spiel beenden</string>
+    <string name="action_export_scenario">Szenario exportieren</string>
+    <string name="action_import_scenario">Szenario importieren</string>
     <string name="action_join">Beitreten</string>
     <string name="action_keep_game">Behalten</string>
     <string name="action_keep_hint_trigger">Behalten</string>
@@ -189,6 +191,7 @@
     <string name="end_game_victory_supporting">Die Spieler haben es geschafft</string>
     <string name="error_account_exists_with_password">Zu dieser E-Mail gibt es schon ein Konto mit Passwort: Melde dich damit an.</string>
     <string name="error_added_time_invalid">1 bis 60 Minuten auf einmal, insgesamt höchstens 3 Stunden.</string>
+    <string name="error_archive_unreadable">Diese Datei kann nicht gelesen werden.</string>
     <string name="error_camera_denied">Die Kamera ist nicht erlaubt: Erlaube sie in den Einstellungen des Geräts.</string>
     <string name="error_email_already_in_use">Diese E-Mail wird schon von einem Konto verwendet.</string>
     <string name="error_excluded_from_game">Die Spielleitung lässt dich nicht mehr in dieses Spiel.</string>
@@ -220,6 +223,8 @@
     <string name="error_not_a_mission_qr_code">Dieser QR-Code ist kein Code von Escapy.</string>
     <string name="error_qr_code_unknown">Dieser QR-Code öffnet in diesem Spiel noch nichts.</string>
     <string name="error_recent_sign_in_required">Zu deiner Sicherheit: Melde dich ab und wieder an, und versuche es dann noch einmal.</string>
+    <string name="error_scenario_archive_invalid">Diese Datei ist kein Escapy-Szenario, oder ein Teil davon ist fehlerhaft.</string>
+    <string name="error_scenario_archive_too_new">Dieses Szenario stammt aus einer neueren Version von Escapy. Aktualisiere die App, um es zu importieren.</string>
     <string name="error_scenario_invalid">Dieses Szenario verstößt gegen eine Regel: Prüfe seinen Titel und sein Intro.</string>
     <string name="error_scenario_not_found">Dieses Szenario existiert nicht mehr.</string>
     <string name="error_too_many_answers">Zu viele Antworten auf diese Mission: Warte eine Minute.</string>
@@ -419,6 +424,9 @@
     <string name="scenario_epilogue_won_help">Wird allen angezeigt, wenn das Spiel gewonnen ist. Optional.</string>
     <string name="scenario_expires_in">Läuft in %1$s h ab</string>
     <string name="scenario_expires_soon">Läuft in der nächsten Stunde ab</string>
+    <string name="scenario_export_help">Eine ZIP-Datei mit Missionen, Hinweisen und Bildern, um es länger als 48 Stunden zu behalten oder weiterzugeben. Nicht gespeicherte Änderungen sind nicht enthalten.</string>
+    <string name="scenario_imported">Szenario importiert</string>
+    <string name="scenario_imported_without_images">Szenario importiert, ohne einige Bilder, die nicht gesendet werden konnten.</string>
     <string name="scenario_intro_field">Intro (optional)</string>
     <string name="scenario_intro_help">Wird allen beim Spielstart angezeigt.</string>
     <string name="scenario_intro_sound">Intro-Sound</string>

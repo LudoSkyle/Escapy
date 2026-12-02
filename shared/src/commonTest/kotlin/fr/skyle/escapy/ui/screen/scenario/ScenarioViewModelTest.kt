@@ -1,5 +1,6 @@
 package fr.skyle.escapy.ui.screen.scenario
 
+import fr.skyle.escapy.domain.exception.HintImageFailedException
 import fr.skyle.escapy.domain.exception.HintNotFoundException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.domain.model.HintTrigger
@@ -8,6 +9,8 @@ import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.fake.FakeAddScenarioHintUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioHintUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioUseCase
+import fr.skyle.escapy.fake.FakeExportScenarioUseCase
+import fr.skyle.escapy.fake.FakeShareSheet
 import fr.skyle.escapy.fake.FakeLoadHintImageUseCase
 import fr.skyle.escapy.fake.FakeSaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.fake.FakeSaveScenarioUseCase
@@ -39,6 +42,8 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     private val deleteScenarioHintUseCase = FakeDeleteScenarioHintUseCase()
     private val loadHintImageUseCase = FakeLoadHintImageUseCase()
     private val soundPlayer = FakeSoundPlayer()
+    private val exportScenarioUseCase = FakeExportScenarioUseCase()
+    private val shareSheet = FakeShareSheet()
 
     private val clock = object : Clock {
         override fun now(): Instant = Instant.fromEpochMilliseconds(1_000_000_000L)
@@ -54,6 +59,8 @@ class ScenarioViewModelTest : MainDispatcherTest() {
             saveScenarioHintSettingsUseCase = saveScenarioHintSettingsUseCase,
             deleteScenarioHintUseCase = deleteScenarioHintUseCase,
             loadHintImageUseCase = loadHintImageUseCase,
+            exportScenarioUseCase = exportScenarioUseCase,
+            shareSheet = shareSheet,
             soundPlayer = soundPlayer,
             clock = clock,
         )
@@ -321,6 +328,23 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         // Then
         assertFalse(viewModel.uiState.value.canSaveTrigger)
         assertTrue(saveScenarioHintSettingsUseCase.calls.isEmpty())
+    }
+
+    @Test
+    fun `a scenario is shared as a zip archive and a failure is told`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+
+        // When
+        viewModel.onExportClicked()
+        exportScenarioUseCase.failure = HintImageFailedException()
+        viewModel.onExportClicked()
+
+        // Then
+        assertEquals(expected = listOf("manor", "manor"), actual = exportScenarioUseCase.calls)
+        assertEquals(expected = setOf("Le manoir.zip"), actual = shareSheet.files.keys)
+        assertEquals(expected = ScenarioEvent.ShowError(error = GameError.HINT_IMAGE_FAILED), actual = viewModel.event.first())
+        assertFalse(viewModel.uiState.value.isExporting)
     }
 
     @Test
