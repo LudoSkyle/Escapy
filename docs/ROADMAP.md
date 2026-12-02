@@ -666,6 +666,17 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           écoulé, le choix de la fin et la victoire enregistrée) et le simulateur iOS (le QR code chez
           le joueur, le scan qui ramène à la partie, le code déjà utilisé qui laisse la caméra), contre
           des scripts en MJ et en joueur
+    - [x] **Le personnage et les épilogues** (2026-12-02), choisis par l'utilisateur parmi d'autres
+          idées de mise en scène (les effets déclenchés par le MJ, un temps proposés, sont écartés) : un
+          scénario a un épilogue de victoire et un de défaite (le temps écoulé compris), lus à la fin,
+          tapés lettre à lettre quand la fin arrive sous les yeux ; et un personnage, un nom et un des
+          avatars de l'app, au nom duquel arrivent tous les messages du MJ et ses indices, le MJ voyant
+          « En tant que … » sous les siens. Les épilogues attendent dans `story/epilogue`, que les
+          règles n'ouvrent aux joueurs qu'une fois la partie terminée. Vérifié sur l'émulateur Android
+          (le formulaire, le choix de l'avatar et le scénario enregistré ; chez le joueur, le message et
+          l'indice au nom du personnage, l'épilogue de victoire tapé ; chez le MJ, « En tant que … »)
+          et le simulateur iOS (chez le joueur, le message et l'indice au nom du personnage,
+          l'épilogue de défaite), contre un script en MJ
     - [ ] **Exporter et importer un scénario** : un fichier `.zip` avec un `scenario.json` (titre,
           durée, intro, son, missions, indices préparés) et les images des indices ; les sons de
           l'app par leur nom. Demandé le 2026-12-02
