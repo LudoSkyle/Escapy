@@ -26,9 +26,9 @@ import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
 import fr.skyle.escapy.domain.usecase.hint.CancelHintTriggerUseCase
 import fr.skyle.escapy.domain.usecase.hint.DeleteHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.LoadHintImageUseCase
+import fr.skyle.escapy.domain.usecase.hint.SendDueHintsUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendImageHintUseCase
-import fr.skyle.escapy.domain.usecase.hint.SendDueHintsUseCase
 import fr.skyle.escapy.domain.usecase.hint.SendPreparedHintUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchHintsUseCase
 import fr.skyle.escapy.domain.usecase.hint.WatchPreparedHintsUseCase
@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -167,8 +168,27 @@ class PlayViewModel(
         }
     }
 
-    /** The screen opened at the launch of the game: the sound of its intro plays once. */
-    fun onLaunched() = soundscape.onLaunched()
+    /**
+     * The screen opened at the launch of the game, once: a count of three seconds as soon as the game
+     * is read, each with its sound, then the intro and its sound.
+     */
+    fun onLaunched() {
+        if (hasCountedDown) return
+        hasCountedDown = true
+        viewModelScope.launch {
+            _uiState.first { uiState -> uiState.state is GameState.Available }
+            for (second in COUNTDOWN_SECONDS downTo 1) {
+                _uiState.update { uiState -> uiState.copy(countdown = second) }
+                soundscape.onCountdown()
+                delay(1.seconds)
+            }
+            _uiState.update { uiState -> uiState.copy(countdown = null) }
+            soundscape.onLaunched()
+        }
+    }
+
+    // The count of the launch runs once, through a rotation or a return from the chat
+    private var hasCountedDown = false
 
     /** Mutes the sounds of the game on this phone, or plays them again: one choice for every game. */
     fun onSoundToggled() = soundSettings.setMuted(!soundSettings.isMuted.value)
@@ -708,6 +728,8 @@ class PlayViewModel(
         val hintUploadProgress: Float? = null,
         // For the game master: the hints prepared in the scenario of the game; null until read
         val preparedHints: List<PreparedHint>? = null,
+        // The second of the count at the launch, 3 to 1, or null: the intro follows it
+        val countdown: Int? = null,
     ) {
         /** The missions solved, which hold back the prepared hints of their condition. */
         val solvedMissionIds: Set<String>
@@ -754,6 +776,7 @@ class PlayViewModel(
         val EXPIRY_RETRY = 2.seconds
         val DUE_HINTS_RETRY = 3.seconds
         const val DUE_HINTS_TRIES = 3
+        const val COUNTDOWN_SECONDS = 3
     }
 }
 

@@ -15,9 +15,9 @@ import kotlin.time.Instant
 
 /**
  * The sounds of a game for a player, from the state the screen reads: a mission solved, the last
- * minute, the victory or the time up, the sound of the intro of its scenario at the launch. The first
- * read tells nothing, as for the hints: only what changes while the player is in the game. The game
- * master hears none, nor a player who muted them.
+ * minute, the victory or the time up, each second of the count at the launch, then the sound of the
+ * intro of its scenario. The first read tells nothing, as for the hints: only what changes while the
+ * player is in the game. The game master hears none, nor a player who muted them.
  */
 internal class GameSoundscape(
     private val player: SoundPlayer,
@@ -46,6 +46,11 @@ internal class GameSoundscape(
         isLaunched = true
         isIntroPending = true
         playPendingIntro()
+    }
+
+    /** A second of the count before the game, at its launch. */
+    fun onCountdown() {
+        if (isHeard) player.play(GameSound.COUNTDOWN)
     }
 
     private fun playPendingIntro() {

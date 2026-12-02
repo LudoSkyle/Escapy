@@ -127,6 +127,14 @@ def intro_bells():
     return normalized(faded(out, 0.6), 0.85)
 
 
+def countdown():
+    # A short low knock under a high tick: a second struck before the game starts
+    out = silence(0.5)
+    add(out, tone(80.0, 0.3, ((1.0, 1.0), (2.0, 0.4)), attack=0.002, decay=0.2), 0.0, 0.9)
+    add(out, tone(1568.0, 0.12, ((1.0, 1.0), (2.76, 0.3)), attack=0.001, decay=0.06), 0.0, 0.5)
+    return normalized(faded(out, 0.1), 0.8)
+
+
 SOUNDS = {
     "mission_solved": mission_solved,
     "last_minute": last_minute,
@@ -135,6 +143,9 @@ SOUNDS = {
     "intro_gong": intro_gong,
     "intro_suspense": intro_suspense,
     "intro_bells": intro_bells,
+    # Last: each sound draws its noise from the same seeded stream, which a sound added before the
+    # others would shift
+    "countdown": countdown,
 }
 
 

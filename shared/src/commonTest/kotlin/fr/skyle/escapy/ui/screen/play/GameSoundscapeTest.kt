@@ -148,4 +148,21 @@ class GameSoundscapeTest {
         assertTrue(player.played.isEmpty())
         assertTrue(masterPlayer.played.isEmpty())
     }
+
+    @Test
+    fun `each second of the count is heard by a player and not by the game master`() {
+        // Given
+        val masterPlayer = FakeSoundPlayer()
+        val master = GameSoundscape(player = masterPlayer, settings = SoundSettings())
+        soundscape.onGame(running())
+        master.onGame(running(isMaster = true))
+
+        // When
+        soundscape.onCountdown()
+        master.onCountdown()
+
+        // Then
+        assertEquals(expected = listOf(GameSound.COUNTDOWN), actual = player.played)
+        assertTrue(masterPlayer.played.isEmpty())
+    }
 }

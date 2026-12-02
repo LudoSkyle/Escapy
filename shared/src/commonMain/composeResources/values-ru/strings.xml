@@ -357,6 +357,7 @@
     <string name="password_rule_not_met">ещё не выполнено</string>
     <string name="password_rule_special_character">Спецсимвол</string>
     <string name="password_rule_uppercase">Заглавная буква</string>
+    <string name="play_countdown_title">Игра начинается</string>
     <string name="play_ended_by_master">Ведущий завершил игру.</string>
     <string name="play_ended_title">Игра окончена</string>
     <string name="play_paused">Ведущий поставил игру на паузу</string>

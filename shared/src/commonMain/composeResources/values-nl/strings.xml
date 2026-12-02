@@ -345,6 +345,7 @@
     <string name="password_rule_not_met">nog niet voldaan</string>
     <string name="password_rule_special_character">Een speciaal teken</string>
     <string name="password_rule_uppercase">Een hoofdletter</string>
+    <string name="play_countdown_title">Het spel begint</string>
     <string name="play_ended_by_master">De spelleider heeft het spel beëindigd.</string>
     <string name="play_ended_title">Spel afgelopen</string>
     <string name="play_paused">Gepauzeerd door de spelleider</string>

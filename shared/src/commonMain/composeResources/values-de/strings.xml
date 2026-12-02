@@ -345,6 +345,7 @@
     <string name="password_rule_not_met">noch nicht erfüllt</string>
     <string name="password_rule_special_character">Ein Sonderzeichen</string>
     <string name="password_rule_uppercase">Ein Großbuchstabe</string>
+    <string name="play_countdown_title">Das Spiel beginnt</string>
     <string name="play_ended_by_master">Die Spielleitung hat das Spiel beendet.</string>
     <string name="play_ended_title">Spiel vorbei</string>
     <string name="play_paused">Von der Spielleitung pausiert</string>

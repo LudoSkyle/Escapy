@@ -69,9 +69,15 @@ fun PlayRoute(
     var hintIdToView by rememberSaveable { mutableStateOf<String?>(null) }
     // Shown once at the launch, kept closed through a rotation or a return from the chat
     var isIntroShown by rememberSaveable { mutableStateOf(isLaunch) }
-    // At the launch, the sound of the intro, which the ViewModel plays once
+    // At the launch, the count of three seconds then the intro, which the ViewModel runs once
     LaunchedEffect(Unit) {
         if (isLaunch) viewModel.onLaunched()
+    }
+    // Each second of the count of the launch is felt on the phone of a player
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(uiState.countdown) {
+        val isPlayer = (uiState.state as? GameState.Available)?.game?.isMaster == false
+        if (uiState.countdown != null && isPlayer) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
     val imagePicker = rememberImagePicker(
         onImagePicked = { jpeg ->

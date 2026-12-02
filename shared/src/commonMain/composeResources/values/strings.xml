@@ -346,6 +346,7 @@
     <string name="password_rule_not_met">not met yet</string>
     <string name="password_rule_special_character">A special character</string>
     <string name="password_rule_uppercase">An uppercase letter</string>
+    <string name="play_countdown_title">The game starts</string>
     <string name="play_ended_by_master">The game master ended the game.</string>
     <string name="play_ended_title">Game over</string>
     <string name="play_paused">Paused by the game master</string>

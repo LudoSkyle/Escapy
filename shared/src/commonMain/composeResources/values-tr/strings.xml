@@ -345,6 +345,7 @@
     <string name="password_rule_not_met">henüz karşılanmadı</string>
     <string name="password_rule_special_character">Bir özel karakter</string>
     <string name="password_rule_uppercase">Bir büyük harf</string>
+    <string name="play_countdown_title">Oyun başlıyor</string>
     <string name="play_ended_by_master">Oyun ustası oyunu bitirdi.</string>
     <string name="play_ended_title">Oyun bitti</string>
     <string name="play_paused">Oyun ustası duraklattı</string>
