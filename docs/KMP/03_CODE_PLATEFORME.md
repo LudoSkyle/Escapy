@@ -212,3 +212,12 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
   `simulatedQr` sur Android (`adb shell am start -n fr.skyle.escapy.debug/fr.skyle.escapy.ui.MainActivity
   --es simulatedQr ABC234`). Un build release ne les lit jamais. La lecture d'un vrai QR code ne se
   vérifie que sur un appareil.
+- **Archive d'un scénario** : le zip s'écrit et se lit en Kotlin commun (`ZipArchive`, module `data`),
+  écrit sans compression, lu stocké ou compressé (DEFLATE) par le zlib de la plateforme
+  (`inflateRaw` : `java.util.zip.Inflater` sur Android, `platform.zlib` sur iOS). Elle se choisit par
+  `rememberArchivePicker` (le sélecteur de documents d'Android, `UIDocumentPickerViewController` en
+  copie sur iOS) et se partage par `ShareSheet.shareFile`. Ses images passent par
+  `HintImageNormalizer`, le réencodage du sélecteur d'images. **Archive simulée** : un build debug
+  lancé avec un chemin lit ce fichier au lieu d'ouvrir le sélecteur, pour le simulateur iOS dont les
+  fichiers sont hors de portée : `ESCAPY_SIMULATED_ARCHIVE` sur iOS (un fichier copié dans le conteneur
+  de l'app), extra `simulatedArchive` sur Android.
