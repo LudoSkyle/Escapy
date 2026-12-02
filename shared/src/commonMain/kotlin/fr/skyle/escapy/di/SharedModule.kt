@@ -2,7 +2,9 @@ package fr.skyle.escapy.di
 
 import fr.skyle.escapy.domain.di.domainModule
 import fr.skyle.escapy.platform.sound.SoundSettings
+import fr.skyle.escapy.ui.core.game.GameEndViewModel
 import fr.skyle.escapy.ui.main.MainViewModel
+import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import fr.skyle.escapy.ui.main.navigation.MissionTarget
 import fr.skyle.escapy.ui.screen.about.ui.AboutViewModel
 import fr.skyle.escapy.ui.screen.changeemail.ui.ChangeEmailViewModel
@@ -16,7 +18,6 @@ import fr.skyle.escapy.ui.screen.editmission.ui.GameMissionStore
 import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
 import fr.skyle.escapy.ui.screen.editusername.ui.EditUsernameViewModel
 import fr.skyle.escapy.ui.screen.forgotpassword.ui.ForgotPasswordViewModel
-import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
 import fr.skyle.escapy.ui.screen.journal.ui.JournalViewModel
 import fr.skyle.escapy.ui.screen.linkaccount.ui.LinkAccountViewModel
@@ -124,6 +125,12 @@ val sharedModule = module {
         JournalViewModel(
             gameId = parameters.get(),
             watchJournalUseCase = get(),
+        )
+    }
+    viewModel { parameters ->
+        GameEndViewModel(
+            gameId = parameters.get(),
+            watchGameUseCase = get(),
         )
     }
     viewModel { parameters ->
