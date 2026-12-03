@@ -4,7 +4,7 @@ import { failure } from "../core/errors";
 import { Journal } from "./journal";
 import { validateMissionId } from "./mission";
 import { readMissions, unlock } from "./missionData";
-import { onGame, requireStarted } from "./timer";
+import { onGame, playedMsAt, requireStarted } from "./timer";
 
 /**
  * Unlocks a mission by hand, for the game master of a started game, whatever its trigger. Safe to
@@ -22,7 +22,7 @@ export const unlockMission = onCall(async (request): Promise<{ unlocked: true }>
     if (!mission) {
       throw failure("not-found", "MISSION_NOT_FOUND", "No mission has this id");
     }
-    unlock(transaction, game, mission, new Journal(transaction, game, nowMs), { cause: "MANUAL" });
+    unlock(transaction, game, mission, new Journal(transaction, game, nowMs), { cause: "MANUAL" }, playedMsAt(current, nowMs));
     return "UNLOCKED";
   });
 

@@ -5,7 +5,7 @@ import { failure } from "../core/errors";
 import { MISSIONS_PER_GAME_LIMIT, MissionState, validateMission, validateMissionId, withQrTokens } from "./mission";
 import { Journal, UnlockCause } from "./journal";
 import { isDue, masterMissionOf, readMissions, visibleMissionData, visibleMissionOf } from "./missionData";
-import { onGame } from "./timer";
+import { onGame, playedMsAt } from "./timer";
 
 /**
  * Creates or changes a mission of a game, for its game master, before the game starts or while it is
@@ -34,7 +34,7 @@ export const saveMission = onCall(async (request): Promise<{ missionId: string }
     const isStarted = current.status !== "WAITING";
     const state: MissionState = existing?.data.state ?? "LOCKED";
     const unlocksNow = isStarted && state === "LOCKED" && isDue(missions, definition.trigger);
-    const unlocked = unlocksNow ? { state: "ACTIVE", unlockedAt: Timestamp.now() } : {};
+    const unlocked = unlocksNow ? { state: "ACTIVE", unlockedAt: Timestamp.now(), unlockedPlayedMs: playedMsAt(current, nowMs) } : {};
     const stored = { ...(existing?.data ?? { state, createdAt: FieldValue.serverTimestamp() }), ...definition, ...unlocked };
     if (existing) {
       transaction.update(masterMissionOf(game, missionId), { ...definition, ...unlocked });

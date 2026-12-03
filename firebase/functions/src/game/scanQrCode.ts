@@ -6,7 +6,7 @@ import { TriggeringEvent } from "./hintTrigger";
 import { Journal } from "./journal";
 import { qrTokenOf } from "./mission";
 import { readMissions, solve, unlock } from "./missionData";
-import { onGame, requireStarted } from "./timer";
+import { onGame, playedMsAt, requireStarted } from "./timer";
 
 /** What a QR code scanned did: a mission solved or unlocked, now or already before. */
 export type ScanResult = "SOLVED" | "UNLOCKED" | "ALREADY_SOLVED" | "ALREADY_UNLOCKED";
@@ -51,7 +51,7 @@ export const scanQrCode = onCall(async (request): Promise<ScanQrCodeResponse> =>
 
     const toUnlock = missions.find((mission) => mission.data.trigger?.type === "QR_SCAN" && mission.data.unlockQrToken === token);
     if (toUnlock && toUnlock.data.state === "LOCKED") {
-      unlock(transaction, game, toUnlock, journal, { cause: "QR_SCAN", user });
+      unlock(transaction, game, toUnlock, journal, { cause: "QR_SCAN", user }, playedMsAt(current, nowMs));
       return { result: "UNLOCKED" as const, missionId: toUnlock.id, missionTitle: toUnlock.data.title as string };
     }
     // A locked mission does not exist for the players: its code reads as no code

@@ -5,7 +5,7 @@ import { PLAYERS } from "../core/firestore";
 import { ANSWERS_PER_MINUTE, isCorrectAnswer, SUBMITTED_ANSWER_MAX_LENGTH, validateMissionId } from "./mission";
 import { TriggeringEvent } from "./hintTrigger";
 import { Journal } from "./journal";
-import { answersThisMinute, countedAnswer, masterMissionOf, readMissions, solve } from "./missionData";
+import { answersThisMinute, countedAnswer, masterMissionOf, readMissions, solve, visibleMissionOf } from "./missionData";
 import { onGame, requireStarted } from "./timer";
 
 export interface SubmitAnswerResponse {
@@ -60,7 +60,10 @@ export const submitAnswer = onCall(async (request): Promise<SubmitAnswerResponse
     const journal = new Journal(transaction, game, nowMs);
     journal.add({ type: "ANSWER", missionId, missionTitle: mission.data.title, user, answer: answer.trim(), correct });
     if (!correct) {
-      transaction.update(masterMissionOf(game, missionId), counted);
+      // Counted for the recap at the end, which the players read too
+      const wrongAnswerCount = ((mission.data.wrongAnswerCount as number | undefined) ?? 0) + 1;
+      transaction.update(masterMissionOf(game, missionId), { ...counted, wrongAnswerCount });
+      transaction.update(visibleMissionOf(game, missionId), { wrongAnswerCount });
       return false;
     }
     solve(transaction, game, current, missions, mission, user, nowMs, journal, counted);

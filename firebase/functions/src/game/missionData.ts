@@ -1,7 +1,7 @@
 import { DocumentData, DocumentReference, Timestamp, Transaction } from "firebase-admin/firestore";
 import { Journal, UnlockCause } from "./journal";
 import { MissionDefinition, MissionState } from "./mission";
-import { finish } from "./timer";
+import { finish, playedMsAt } from "./timer";
 
 /** The missions as the game master wrote them, answers included: read by the game master only. */
 export const MASTER_MISSIONS = "masterMissions";
@@ -50,6 +50,11 @@ export function visibleMissionData(mission: DocumentData): DocumentData {
     unlockedAt: mission.unlockedAt ?? null,
     solvedAt: mission.solvedAt ?? null,
     solvedBy: mission.solvedBy ?? null,
+    // For the recap at the end: the time played when it unlocked and when it was solved, pauses
+    // left out, and the wrong answers sent to it (missing in a game played before)
+    unlockedPlayedMs: mission.unlockedPlayedMs ?? null,
+    solvedPlayedMs: mission.solvedPlayedMs ?? null,
+    wrongAnswerCount: mission.wrongAnswerCount ?? 0,
   };
 }
 
@@ -60,7 +65,8 @@ export function definitionData(definition: MissionDefinition): DocumentData {
 
 /**
  * Unlocks a locked mission: active for the game master, and created for the players, with why in the
- * journal. The mission read is updated too, for what follows in the same transaction.
+ * journal, at [playedMs] of the game. The mission read is updated too, for what follows in the same
+ * transaction.
  */
 export function unlock(
   transaction: Transaction,
@@ -68,12 +74,12 @@ export function unlock(
   mission: StoredMission,
   journal: Journal,
   cause: UnlockCause,
+  playedMs: number,
 ): void {
   if (mission.data.state !== "LOCKED") return;
-  const now = Timestamp.now();
-  const state: MissionState = "ACTIVE";
-  mission.data = { ...mission.data, state, unlockedAt: now };
-  transaction.update(masterMissionOf(game, mission.id), { state, unlockedAt: now });
+  const change = { state: "ACTIVE" as MissionState, unlockedAt: Timestamp.now(), unlockedPlayedMs: playedMs };
+  mission.data = { ...mission.data, ...change };
+  transaction.update(masterMissionOf(game, mission.id), change);
   transaction.set(visibleMissionOf(game, mission.id), visibleMissionData(mission.data));
   journal.add({ type: "MISSION_UNLOCKED", missionId: mission.id, missionTitle: mission.data.title, ...cause });
 }
@@ -87,7 +93,7 @@ export function unlockOnStart(
 ): void {
   for (const mission of missions) {
     if (mission.data.trigger?.type === "ON_START") {
-      unlock(transaction, game, mission, journal, { cause: "ON_START" });
+      unlock(transaction, game, mission, journal, { cause: "ON_START" }, 0);
     }
   }
 }
@@ -125,15 +131,27 @@ export function solve(
 ): void {
   if (mission.data.state === "SOLVED") return;
   const solvedAt = Timestamp.fromMillis(nowMs);
+  const solvedPlayedMs = playedMsAt(gameData, nowMs);
   const state: MissionState = "SOLVED";
-  const change = { ...extra, state, solvedAt, solvedBy: solver, unlockedAt: mission.data.unlockedAt ?? solvedAt };
+  // A mission solved while locked (validated by the game master) unlocked as it was solved; one
+  // unlocked before the recap existed keeps no time
+  const unlockedPlayedMs = mission.data.unlockedAt ? (mission.data.unlockedPlayedMs ?? null) : solvedPlayedMs;
+  const change = {
+    ...extra,
+    state,
+    solvedAt,
+    solvedBy: solver,
+    unlockedAt: mission.data.unlockedAt ?? solvedAt,
+    unlockedPlayedMs,
+    solvedPlayedMs,
+  };
   mission.data = { ...mission.data, ...change };
   transaction.update(masterMissionOf(game, mission.id), change);
   transaction.set(visibleMissionOf(game, mission.id), visibleMissionData(mission.data));
 
   for (const next of missions) {
     if (next.data.trigger?.type === "AFTER_MISSION" && next.data.trigger.missionId === mission.id) {
-      unlock(transaction, game, next, journal, { cause: "AFTER_MISSION", afterMissionTitle: mission.data.title });
+      unlock(transaction, game, next, journal, { cause: "AFTER_MISSION", afterMissionTitle: mission.data.title }, solvedPlayedMs);
     }
   }
 
