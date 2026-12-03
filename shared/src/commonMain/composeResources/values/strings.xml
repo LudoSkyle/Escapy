@@ -365,7 +365,17 @@
     <string name="play_lost_title">Defeat</string>
     <string name="play_paused">Paused by the game master</string>
     <string name="play_recap_added">Time added</string>
+    <string name="play_recap_by_mission">Mission by mission</string>
+    <string name="play_recap_hints">Hints given</string>
+    <string name="play_recap_messages">Messages exchanged</string>
+    <string name="play_recap_mission_unsolved">Not solved</string>
+    <plurals name="play_recap_mission_wrong_answers">
+        <item quantity="one">%1$d wrong answer</item>
+        <item quantity="other">%1$d wrong answers</item>
+    </plurals>
+    <string name="play_recap_missions_solved">Missions solved</string>
     <string name="play_recap_played">Time played</string>
+    <string name="play_recap_wrong_answers">Wrong answers</string>
     <string name="play_time_left">Time left</string>
     <string name="play_time_up_message">The timer reached zero.</string>
     <string name="play_time_up_title">Time is up</string>

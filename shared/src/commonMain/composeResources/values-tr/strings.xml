@@ -364,7 +364,17 @@
     <string name="play_lost_title">Yenilgi</string>
     <string name="play_paused">Oyun ustası duraklattı</string>
     <string name="play_recap_added">Eklenen süre</string>
+    <string name="play_recap_by_mission">Görev görev</string>
+    <string name="play_recap_hints">Verilen ipuçları</string>
+    <string name="play_recap_messages">Gönderilen mesajlar</string>
+    <string name="play_recap_mission_unsolved">Çözülmedi</string>
+    <plurals name="play_recap_mission_wrong_answers">
+        <item quantity="one">%1$d yanlış cevap</item>
+        <item quantity="other">%1$d yanlış cevap</item>
+    </plurals>
+    <string name="play_recap_missions_solved">Çözülen görevler</string>
     <string name="play_recap_played">Oynanan süre</string>
+    <string name="play_recap_wrong_answers">Yanlış cevaplar</string>
     <string name="play_time_left">Kalan süre</string>
     <string name="play_time_up_message">Sayaç sıfıra ulaştı.</string>
     <string name="play_time_up_title">Süre doldu</string>

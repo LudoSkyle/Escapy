@@ -26,6 +26,8 @@ import fr.skyle.escapy.domain.usecase.auth.SignOutUseCase
 import fr.skyle.escapy.domain.usecase.auth.SignOutUseCaseImpl
 import fr.skyle.escapy.domain.usecase.auth.SignUpWithEmailUseCase
 import fr.skyle.escapy.domain.usecase.auth.SignUpWithEmailUseCaseImpl
+import fr.skyle.escapy.domain.usecase.chat.CountMessagesUseCase
+import fr.skyle.escapy.domain.usecase.chat.CountMessagesUseCaseImpl
 import fr.skyle.escapy.domain.usecase.chat.SendMessageUseCase
 import fr.skyle.escapy.domain.usecase.chat.SendMessageUseCaseImpl
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
@@ -216,6 +218,7 @@ val domainModule = module {
     // Chat
     factoryOf(::WatchMessagesUseCaseImpl) bind WatchMessagesUseCase::class
     factoryOf(::SendMessageUseCaseImpl) bind SendMessageUseCase::class
+    factoryOf(::CountMessagesUseCaseImpl) bind CountMessagesUseCase::class
 
     // Clock
     factoryOf(::EstimateServerClockOffsetUseCaseImpl) bind EstimateServerClockOffsetUseCase::class

@@ -49,6 +49,9 @@ internal class MissionRepositoryImpl(
                         triggerType = null,
                         triggerMissionId = null,
                         triggerKeywords = emptyList(),
+                        unlockedPlayedMs = mission.unlockedPlayedMs,
+                        solvedPlayedMs = mission.solvedPlayedMs,
+                        wrongAnswerCount = mission.wrongAnswerCount,
                     )
                 }
             }
@@ -76,6 +79,9 @@ internal class MissionRepositoryImpl(
                         triggerKeywords = mission.trigger.keywords,
                         solveQrToken = mission.solveQrToken,
                         unlockQrToken = mission.unlockQrToken,
+                        unlockedPlayedMs = mission.unlockedPlayedMs,
+                        solvedPlayedMs = mission.solvedPlayedMs,
+                        wrongAnswerCount = mission.wrongAnswerCount,
                     )
                 }
             }

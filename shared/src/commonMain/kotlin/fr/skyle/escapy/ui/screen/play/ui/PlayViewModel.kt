@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.Game
+import fr.skyle.escapy.domain.model.GameRecap
 import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
@@ -15,6 +16,7 @@ import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.domain.model.QrScan
 import fr.skyle.escapy.domain.model.QrScanResult
+import fr.skyle.escapy.domain.usecase.chat.CountMessagesUseCase
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
 import fr.skyle.escapy.domain.usecase.game.AddTimeUseCase
@@ -110,6 +112,7 @@ class PlayViewModel(
     private val sendDueHintsUseCase: SendDueHintsUseCase,
     private val cancelHintTriggerUseCase: CancelHintTriggerUseCase,
     private val getEpilogueUseCase: GetEpilogueUseCase,
+    private val countMessagesUseCase: CountMessagesUseCase,
     private val gameAlert: GameAlert,
     private val scannedMissions: ScannedMissions,
     soundPlayer: SoundPlayer,
@@ -127,6 +130,9 @@ class PlayViewModel(
     private var watchingChat: Job? = null
     // The end whose epilogue is read, once the game is over
     private var epilogueResult: GameResult? = null
+
+    // Whether the messages of the chat were counted, once the game is over, for its recap
+    private var hasCountedMessages = false
     private var watchingMissions: Job? = null
     private var watchingJournal: Job? = null
     private var watchingHints: Job? = null
@@ -255,8 +261,21 @@ class PlayViewModel(
                     if (state is GameState.Available && watchingMissions == null) {
                         watchMissions(isMaster = state.game.isMaster)
                     }
-                    (state as? GameState.Available)?.game?.end?.let { end -> readEpilogue(result = end.result) }
+                    (state as? GameState.Available)?.game?.end?.let { end ->
+                        readEpilogue(result = end.result)
+                        countMessages()
+                    }
                 }
+        }
+    }
+
+    // Once the game is over: the chat is closed, its count is final
+    private fun countMessages() {
+        if (hasCountedMessages) return
+        hasCountedMessages = true
+        viewModelScope.launch {
+            val messageCount = countMessagesUseCase(gameId = gameId)
+            _uiState.update { uiState -> uiState.copy(messageCount = messageCount) }
         }
     }
 
@@ -810,7 +829,16 @@ class PlayViewModel(
         val hasEndedWhileOpen: Boolean = false,
         // The epilogue of its scenario that tells its end, once over, if it has one
         val epilogue: String? = null,
+        // The messages of the chat, all of them, counted once the game is over; null until counted, or
+        // when they could not be
+        val messageCount: Int? = null,
     ) {
+        /** The figures of the game, once its missions are read: the same for every member. */
+        val recap: GameRecap?
+            get() = missions?.let { missions ->
+                GameRecap.of(missions = missions, hintCount = hints.orEmpty().size, messageCount = messageCount)
+            }
+
         /** The missions solved, which hold back the prepared hints of their condition. */
         val solvedMissionIds: Set<String>
             get() = missions.orEmpty().filter { mission -> mission.state == MissionState.SOLVED }.mapTo(mutableSetOf()) { mission -> mission.id }

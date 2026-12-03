@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -76,12 +77,14 @@ import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.domain.model.Game
 import fr.skyle.escapy.domain.model.GameEnd
 import fr.skyle.escapy.domain.model.GameMember
+import fr.skyle.escapy.domain.model.GameRecap
 import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
 import fr.skyle.escapy.domain.model.Hint
 import fr.skyle.escapy.domain.model.Mission
+import fr.skyle.escapy.domain.model.MissionRecap
 import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.domain.validation.HintRules
@@ -148,7 +151,14 @@ import fr.skyle.escapy.resources.play_ended_title
 import fr.skyle.escapy.resources.play_lost_title
 import fr.skyle.escapy.resources.play_paused
 import fr.skyle.escapy.resources.play_recap_added
+import fr.skyle.escapy.resources.play_recap_by_mission
+import fr.skyle.escapy.resources.play_recap_hints
+import fr.skyle.escapy.resources.play_recap_messages
+import fr.skyle.escapy.resources.play_recap_mission_unsolved
+import fr.skyle.escapy.resources.play_recap_mission_wrong_answers
+import fr.skyle.escapy.resources.play_recap_missions_solved
 import fr.skyle.escapy.resources.play_recap_played
+import fr.skyle.escapy.resources.play_recap_wrong_answers
 import fr.skyle.escapy.resources.play_time_left
 import fr.skyle.escapy.resources.play_time_up_message
 import fr.skyle.escapy.resources.play_time_up_title
@@ -945,9 +955,16 @@ private fun EndContent(
                 ESDivider()
                 RecapRow(label = stringResource(Res.string.play_recap_added), value = durationText(minutes = game.timer.addedMinutes))
             }
+            uiState.recap?.let { recap -> RecapFigures(recap = recap) }
         }
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+        uiState.recap?.takeIf { recap -> recap.missions.isNotEmpty() }?.let { recap ->
+            MissionsRecap(missions = recap.missions)
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+        }
     }
 
     game.intro?.let {
@@ -1216,23 +1233,89 @@ private fun JournalCard(uiState: PlayUIState, onClick: () -> Unit) {
     }
 }
 
+/** The figures of a game over, under its time: what a figure could not count is left out. */
 @Composable
-private fun RecapRow(label: String, value: String) {
+private fun RecapFigures(recap: GameRecap) {
+    ESDivider()
+    RecapRow(label = stringResource(Res.string.play_recap_missions_solved), value = recap.solvedMissionCount.toString())
+    ESDivider()
+    RecapRow(label = stringResource(Res.string.play_recap_hints), value = recap.hintCount.toString())
+    recap.messageCount?.let { messageCount ->
+        ESDivider()
+        RecapRow(label = stringResource(Res.string.play_recap_messages), value = messageCount.toString())
+    }
+    recap.wrongAnswerCount?.let { wrongAnswerCount ->
+        ESDivider()
+        RecapRow(label = stringResource(Res.string.play_recap_wrong_answers), value = wrongAnswerCount.toString())
+    }
+}
+
+/** The missions the players saw, in the order they unlocked: the time each took, its wrong answers. */
+@Composable
+private fun MissionsRecap(missions: List<MissionRecap>) {
+    ESText(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { heading() },
+        text = stringResource(Res.string.play_recap_by_mission),
+        style = ESTheme.typography.subtitle,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+    ESCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = ESCardDefaults.Style.STANDARD,
+    ) {
+        missions.forEachIndexed { index, mission ->
+            if (index > 0) ESDivider()
+            val time = mission.time
+            RecapRow(
+                label = mission.title,
+                detail = mission.wrongAnswerCount?.takeIf { count -> count > 0 }?.let { count ->
+                    pluralStringResource(Res.plurals.play_recap_mission_wrong_answers, count, count)
+                },
+                value = when {
+                    !mission.isSolved -> stringResource(Res.string.play_recap_mission_unsolved)
+                    time != null -> timerText(duration = time)
+                    // Solved, unlocked before the recap existed: no time to tell
+                    else -> "–"
+                },
+                isValueMuted = !mission.isSolved,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecapRow(label: String, value: String, detail: String? = null, isValueMuted: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(ESTheme.spacing.m),
+            .padding(ESTheme.spacing.m)
+            .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ESText(
-            modifier = Modifier.weight(1f),
-            text = label,
-            style = ESTheme.typography.body,
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            ESText(
+                text = label,
+                style = ESTheme.typography.body,
+            )
+            detail?.let {
+                ESText(
+                    text = detail,
+                    style = ESTheme.typography.caption,
+                    color = ESTheme.colors.textSecondary,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.width(ESTheme.spacing.s))
+
         ESText(
             text = value,
             style = ESTheme.typography.subtitle,
-            color = ESTheme.colors.primary,
+            color = if (isValueMuted) ESTheme.colors.textSecondary else ESTheme.colors.primary,
         )
     }
 }
