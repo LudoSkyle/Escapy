@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
@@ -11,7 +11,7 @@ import { expiresAtFrom, missionsOf, readOwnedScenario, scenarioOf, validateScena
  * a game created from the scenario takes it as it is. A new mission goes last. Keeps the scenario 48
  * hours more.
  */
-export const saveScenarioMission = onCall(async (request): Promise<{ missionId: string }> => {
+export const saveScenarioMission: Action = async (request): Promise<{ missionId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const scenarioId = validateScenarioId(data.scenarioId);
@@ -36,4 +36,4 @@ export const saveScenarioMission = onCall(async (request): Promise<{ missionId: 
     });
   });
   return { missionId };
-});
+};

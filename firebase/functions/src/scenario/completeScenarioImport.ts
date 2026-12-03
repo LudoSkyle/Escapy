@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { db } from "../core/firestore";
 import { bucket } from "../core/storage";
@@ -12,7 +12,7 @@ import { expiresAtFrom, hintsOf, pendingHintImagesOf, readOwnedScenario, scenari
  * that no game is made with it. A reservation of the editor, with no hint yet, is left as it is.
  * Safe to call again. Keeps the scenario 48 hours more.
  */
-export const completeScenarioImport = onCall(async (request): Promise<{ scenarioId: string; missingHintIds: string[] }> => {
+export const completeScenarioImport: Action = async (request): Promise<{ scenarioId: string; missingHintIds: string[] }> => {
   const uid = requireUid(request);
   const scenarioId = validateScenarioId(requestData(request).scenarioId);
 
@@ -41,4 +41,4 @@ export const completeScenarioImport = onCall(async (request): Promise<{ scenario
     return missing;
   });
   return { scenarioId, missingHintIds };
-});
+};

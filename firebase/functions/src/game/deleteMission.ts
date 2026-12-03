@@ -1,4 +1,4 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { follows, validateMissionId } from "./mission";
@@ -10,7 +10,7 @@ import { onGame } from "./timer";
  * The missions that followed it are unlocked by hand from then on. Safe to call again: a mission
  * already deleted is no error. A deletion never wins a game.
  */
-export const deleteMission = onCall(async (request): Promise<{ deleted: true }> => {
+export const deleteMission: Action = async (request): Promise<{ deleted: true }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const missionId = validateMissionId(data.missionId);
@@ -33,4 +33,4 @@ export const deleteMission = onCall(async (request): Promise<{ deleted: true }> 
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { deleted: true };
-});
+};

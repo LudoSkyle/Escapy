@@ -1,5 +1,5 @@
 import { getAuth } from "firebase-admin/auth";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { isAnonymous, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { isRecentSignIn } from "./recentSignIn";
@@ -9,7 +9,7 @@ import { deleteUserData } from "./userData";
  * Deletes the account of the user who calls, with all their data. A member signs in again first
  * when their sign-in is not recent; a guest cannot, and needs not: their account has no password.
  */
-export const deleteAccount = onCall(async (request): Promise<{ deleted: true }> => {
+export const deleteAccount: Action = async (request): Promise<{ deleted: true }> => {
   const uid = requireUid(request);
 
   const authTime = request.auth!.token.auth_time;
@@ -29,4 +29,4 @@ export const deleteAccount = onCall(async (request): Promise<{ deleted: true }> 
   }
 
   return { deleted: true };
-});
+};

@@ -1,4 +1,4 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { onGame, remainingMsOf, requireStarted, setStatus, timerResponse, TimerResponse } from "./timer";
 
@@ -6,7 +6,7 @@ import { onGame, remainingMsOf, requireStarted, setStatus, timerResponse, TimerR
  * Pauses the timer of a running game, for its game master: the time left is kept. Safe to call
  * again: a paused or finished game is left as it is.
  */
-export const pauseGame = onCall(async (request): Promise<TimerResponse> => {
+export const pauseGame: Action = async (request): Promise<TimerResponse> => {
   const uid = requireUid(request);
   return onGame(uid, requestData(request).gameId, true, ({ transaction, game, data, nowMs }) => {
     requireStarted(data);
@@ -17,4 +17,4 @@ export const pauseGame = onCall(async (request): Promise<TimerResponse> => {
     setStatus(transaction, game, data, "PAUSED", { endsAt: null, remainingMs });
     return timerResponse({ ...data, status: "PAUSED", remainingMs }, nowMs);
   });
-});
+};

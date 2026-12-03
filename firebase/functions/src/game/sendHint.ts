@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { bucket } from "../core/storage";
@@ -25,7 +25,7 @@ import { onGame, requireStarted } from "./timer";
  * empty. The app chooses the id: sent again, a hint is sent once. Refused once the game reached the
  * limit of hints its game master chose.
  */
-export const sendHint = onCall(async (request): Promise<{ hintId: string }> => {
+export const sendHint: Action = async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const hintId = validateHintId(data.hintId);
@@ -72,4 +72,4 @@ export const sendHint = onCall(async (request): Promise<{ hintId: string }> => {
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { hintId };
-});
+};

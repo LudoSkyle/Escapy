@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
@@ -22,7 +22,7 @@ import {
  * image already sent under its reserved id, with a caption that may be empty. A new hint goes last.
  * Keeps the scenario 48 hours more.
  */
-export const saveScenarioHint = onCall(async (request): Promise<{ hintId: string }> => {
+export const saveScenarioHint: Action = async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const scenarioId = validateScenarioId(data.scenarioId);
@@ -67,4 +67,4 @@ export const saveScenarioHint = onCall(async (request): Promise<{ hintId: string
     transaction.update(scenarioOf(scenarioId), change);
   });
   return { hintId };
-});
+};

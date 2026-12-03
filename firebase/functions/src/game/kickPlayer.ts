@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db, GAMES } from "../core/firestore";
@@ -10,7 +10,7 @@ import { accessOf, removePlayer } from "./gameData";
  * Excludes a player from a game, for its game master only: the player leaves it, and its code no
  * longer lets them in. Safe to call again.
  */
-export const kickPlayer = onCall(async (request): Promise<{ kicked: true }> => {
+export const kickPlayer: Action = async (request): Promise<{ kicked: true }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const game = db().collection(GAMES).doc(validateGameId(data.gameId));
@@ -33,4 +33,4 @@ export const kickPlayer = onCall(async (request): Promise<{ kicked: true }> => {
   });
 
   return { kicked: true };
-});
+};

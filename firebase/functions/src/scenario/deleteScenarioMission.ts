@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { db } from "../core/firestore";
 import { triggerWithout } from "../game/hintTrigger";
@@ -11,7 +11,7 @@ import { expiresAtFrom, hintsOf, missionsOf, readOwnedScenario, scenarioOf, vali
  * by hand from then on, the hints it sent are sent by hand, the hints it held back lose that
  * condition, and its hints help with no mission any more. Safe to call again. Keeps the scenario 48 hours more.
  */
-export const deleteScenarioMission = onCall(async (request): Promise<{ deleted: true }> => {
+export const deleteScenarioMission: Action = async (request): Promise<{ deleted: true }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const scenarioId = validateScenarioId(data.scenarioId);
@@ -37,4 +37,4 @@ export const deleteScenarioMission = onCall(async (request): Promise<{ deleted: 
     });
   });
   return { deleted: true };
-});
+};

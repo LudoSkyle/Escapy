@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { validateAddedMinutes } from "./game";
@@ -15,7 +15,7 @@ export interface AddTimeResponse {
  * already added that the app saw: a call sent again after a lost answer finds them changed, and adds
  * nothing twice.
  */
-export const addTime = onCall(async (request): Promise<AddTimeResponse> => {
+export const addTime: Action = async (request): Promise<AddTimeResponse> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const seen = data.addedMinutes;
@@ -49,4 +49,4 @@ export const addTime = onCall(async (request): Promise<AddTimeResponse> => {
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { addedMinutes: outcome.addedMinutes, remainingMs: outcome.remainingMs };
-});
+};

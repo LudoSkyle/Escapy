@@ -1,4 +1,4 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { GameResult } from "./game";
@@ -12,7 +12,7 @@ const MASTER_RESULTS: GameResult[] = ["WON", "LOST"];
  * without a result, from an older app, ends it as a defeat). Safe to call again: a finished game is
  * left as it is, and a game whose time was up stays over on time.
  */
-export const endGame = onCall(async (request): Promise<TimerResponse> => {
+export const endGame: Action = async (request): Promise<TimerResponse> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const result = validateMasterResult(data.result);
@@ -24,7 +24,7 @@ export const endGame = onCall(async (request): Promise<TimerResponse> => {
     finish(transaction, game, gameData, result, nowMs);
     return { status: "FINISHED", remainingMs: 0 };
   });
-});
+};
 
 function validateMasterResult(raw: unknown): GameResult {
   if (raw === undefined || raw === null) {
