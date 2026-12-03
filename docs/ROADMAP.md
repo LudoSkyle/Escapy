@@ -729,9 +729,9 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   [ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md)) : l'app reste entièrement utilisable
   gratuitement, seul le maître du jeu paie, et les revenus paient le confort de toutes les parties
   (l'instance chaude de `game`, le stockage). Le compte gratuit garde 2 scénarios (48 h après leur
-  dernière modification) et 1 partie non terminée à la fois, à appliquer au lot du premium. Restent
-  ouverts : 5 ou 10 scénarios en premium, les prix, RevenueCat ou une vérification maison, l'achat
-  par un invité.
+  dernière modification) et 1 partie non terminée à la fois, à appliquer au lot du premium ; le
+  premium en garde 10 sans expiration. Un pass de 7 jours à 0,99 €, le mois à 1,99 €, l'an à
+  14,99 €, achetés par RevenueCat, jamais par un compte invité.
 - **Le backend se déploie librement tant que l'app n'est pas publiée** (décidé le 2026-11-30) :
   personne ne l'utilise encore. Tout le backend des lots 1 à 10 est déployé ce jour-là (35 fonctions,
   règles Firestore et Storage, index, TTL des scénarios), pour essayer l'app de prod sur deux

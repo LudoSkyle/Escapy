@@ -1,7 +1,6 @@
 # ADR-0007 — Un premium qui finance le confort de tous
 
-Status: Accepted — 2026-12-03 (les limites s'appliquent au lot du premium ; les points ouverts sont
-listés en fin)
+Status: Accepted — 2026-12-03 (les limites s'appliquent au lot du premium)
 
 > ADR **de projet**. Vaut pour l'app, les Cloud Functions et les règles Firestore et Storage.
 
@@ -48,7 +47,7 @@ sur son téléphone, sans limite de durée.
 
 À son lancement :
 
-- **Plus de scénarios, gardés tant que le premium dure** : aucune expiration.
+- **10 scénarios, gardés tant que le premium dure** : aucune expiration.
 - **Ses propres sons** à la place de ceux de l'app : les trois intros, le compte à rebours, la
   mission résolue, la dernière minute, la victoire et la défaite. Une taille et une durée au plus,
   un seul format lu sur Android et iOS ; les sons d'un scénario ne servent qu'à ses parties.
@@ -76,13 +75,28 @@ Ensuite, chacun dans son lot :
 
 ### L'offre et l'achat
 
-- **Un abonnement mensuel ou annuel, et un pass événement** : quelques jours de premium, payés une
-  fois, pour qui organise une ou deux soirées par an.
+- **Un pass événement, un abonnement mensuel et un abonnement annuel**, prix TTC :
+
+  | Offre | Prix | Pour qui |
+  |---|---|---|
+  | Pass événement : 7 jours, payé une fois, sans renouvellement | 0,99 € | une ou deux soirées par an |
+  | Mois | 1,99 € | plusieurs parties préparées dans le mois |
+  | An | 14,99 € | le maître du jeu régulier |
+
+  Le mois coûte nettement plus que le pass, et l'an nettement moins que douze mois : chaque offre
+  garde sa raison d'être. Les prix se changent dans les consoles des stores, sans mise à jour de
+  l'app.
 - **Par les achats intégrés du Play Store et de l'App Store** : obligatoires pour un service
   numérique. Un bouton restaure les achats.
+- **Par RevenueCat** : son SDK Kotlin Multiplatform officiel (dans `commonMain`, Android et iOS) fait
+  l'achat, et son webhook appelle une fonction qui écrit le statut. Gratuit tant que le revenu suivi
+  reste sous 2 500 $ par mois, puis 1 % de ce revenu (tarifs lus le 2026-12-03). Son identifiant
+  d'utilisateur est l'`uid` Firebase.
+- **Un compte invité n'achète pas** : un achat lié à un compte anonyme se perdrait avec le téléphone.
+  L'écran du premium demande d'abord de lier un e-mail ou un compte Google.
 - **Le statut premium appartient au serveur**
   ([ADR-0004](./0004-firestore-et-le-serveur-source-de-verite.md)) : une fonction l'écrit, quand le
-  store ou l'intermédiaire confirme un achat, un renouvellement, un remboursement ou une fin ; les
+  store ou RevenueCat confirme un achat, un renouvellement, un remboursement ou une fin ; les
   règles Firestore interdisent au client de l'écrire. Les actions qui appliquent une limite le lisent
   dans leur transaction ; l'app le lit pour l'afficher.
 - **Il appartient au compte**, pas au téléphone : il suit l'utilisateur sur ses appareils.
@@ -92,11 +106,10 @@ Ensuite, chacun dans son lot :
 - **Vérifier les achats nous-mêmes**, par l'API Google Play Developer et l'App Store Server API, avec
   leurs notifications (Pub/Sub côté Google, App Store Server Notifications côté Apple) : gratuit,
   mais deux intégrations serveur à tenir, avec leurs cas de renouvellement, de période de grâce, de
-  remboursement et de restauration.
-- **RevenueCat** fait ce travail pour les deux stores : un SDK Kotlin Multiplatform officiel
-  (`commonMain`, Android et iOS), et un webhook vers une fonction qui écrit le statut. Gratuit tant
-  que le revenu suivi reste sous 2 500 $ par mois, puis 1 % de ce revenu (tarifs lus le 2026-12-03).
-  Le choix entre les deux reste ouvert.
+  remboursement et de restauration. Écarté : RevenueCat fait ce travail, gratuitement à ce
+  volume.
+- **Des prix plus hauts** (1,99 €, 2,99 €, 19,99 €) : écartés pour garder l'app accessible ; ils
+  restent possibles plus tard, dans les consoles des stores.
 - **Des fonctions chaudes réservées aux parties premium** : faisable avec une callable de plus, mais
   pour un gain faible, et contraire à l'idée d'un premium qui profite à tous.
 
@@ -106,18 +119,11 @@ Ensuite, chacun dans son lot :
   à la fois deviennent 1. Les scénarios déjà gardés au-delà restent jusqu'à leur expiration.
 - La décision « aucune instance chaude pour l'instant » (lot 8) tient jusqu'à ce que le premium la
   paie.
-- Les stores prennent leur commission sur chaque achat (15 % dans le cas courant d'un petit
-  développeur ou d'un abonnement, à vérifier au moment de fixer les prix), avant celle d'un éventuel
-  intermédiaire.
+- Ce qui reste d'un achat est faible : la TVA (20 % en France) est comprise dans le prix affiché,
+  et les stores prennent leur commission (15 % dans le cas courant d'un petit développeur ou d'un
+  abonnement, à vérifier dans leurs consoles) ; environ 0,70 € d'un pass et 1,40 € d'un mois.
+  L'instance chaude attend que les revenus la couvrent.
 - Le Play Store et l'App Store demandent de décrire l'offre (prix, durée, renouvellement) avant
   l'achat, et une façon de résilier ou de restaurer.
 - La politique de confidentialité du site public dira, au lancement, ce que l'achat transmet et à
-  qui (le store, l'éventuel intermédiaire).
-
-## Points ouverts
-
-- **Combien de scénarios en premium** : 5 ou 10.
-- **Les prix**, et la durée du pass événement.
-- **RevenueCat ou une vérification maison** des achats.
-- **Les invités** (comptes anonymes) : un achat lié à un compte anonyme se perd avec l'appareil.
-  Demander de lier un e-mail ou un compte Google avant d'acheter semble le plus sûr.
+  qui (le store, RevenueCat).
