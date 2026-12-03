@@ -1,4 +1,4 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { TriggeringEvent } from "./hintTrigger";
@@ -12,7 +12,7 @@ import { onGame, requireStarted } from "./timer";
  * found it "for real": as if solved, locked or not, with what follows (the missions after it, the
  * victory). Safe to call again: a mission already solved is left as it is.
  */
-export const validateMission = onCall(async (request): Promise<{ validated: true }> => {
+export const validateMission: Action = async (request): Promise<{ validated: true }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const missionId = validateMissionId(data.missionId);
@@ -41,4 +41,4 @@ export const validateMission = onCall(async (request): Promise<{ validated: true
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { validated: true };
-});
+};

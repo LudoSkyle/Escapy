@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
@@ -30,7 +30,7 @@ import {
  * images of its hints are reserved, for the app to send them, then confirmed by
  * completeScenarioImport. The app chooses the id: sent again, nothing is created twice.
  */
-export const importScenario = onCall(async (request): Promise<{ scenarioId: string }> => {
+export const importScenario: Action = async (request): Promise<{ scenarioId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const scenarioId = validateScenarioId(data.scenarioId);
@@ -76,7 +76,7 @@ export const importScenario = onCall(async (request): Promise<{ scenarioId: stri
     });
   });
   return { scenarioId };
-});
+};
 
 /**
  * The missions of an imported scenario, each checked against the others, as one written alone is:

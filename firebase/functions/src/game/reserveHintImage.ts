@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { hintOf, HINTS_PER_GAME_LIMIT, PENDING_HINT_IMAGES, requireUnderHintLimit, validateHintId } from "./hint";
@@ -10,7 +10,7 @@ import { onGame, requireStarted } from "./timer";
  * the image: the Storage rules take only the image of a reserved hint, and the reservation counts
  * with the hints of the game, so a game cannot fill the bucket. Called again, a reservation is kept.
  */
-export const reserveHintImage = onCall(async (request): Promise<{ hintId: string }> => {
+export const reserveHintImage: Action = async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const hintId = validateHintId(data.hintId);
@@ -36,4 +36,4 @@ export const reserveHintImage = onCall(async (request): Promise<{ hintId: string
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { hintId };
-});
+};

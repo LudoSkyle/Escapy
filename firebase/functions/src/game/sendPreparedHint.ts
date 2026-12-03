@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { bucket } from "../core/storage";
@@ -22,7 +22,7 @@ import { onGame, requireStarted } from "./timer";
  * read it, its image once sent. It keeps its id: sent again, it is sent once. Counted with the hints
  * of the game, and refused once the game reached the limit of hints its game master chose.
  */
-export const sendPreparedHint = onCall(async (request): Promise<{ hintId: string }> => {
+export const sendPreparedHint: Action = async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const gameId = validateGameId(data.gameId);
@@ -59,4 +59,4 @@ export const sendPreparedHint = onCall(async (request): Promise<{ hintId: string
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { hintId };
-});
+};

@@ -1,4 +1,4 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { deleteFile } from "../core/storage";
 import { validateGameId } from "./game";
@@ -11,7 +11,7 @@ import { onGame } from "./timer";
  * no longer see it, and its image goes with it; it is given back to the limit of hints of the game.
  * Safe to call again: a hint already removed is no error.
  */
-export const deleteHint = onCall(async (request): Promise<{ deleted: true }> => {
+export const deleteHint: Action = async (request): Promise<{ deleted: true }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const hintId = validateHintId(data.hintId);
@@ -29,4 +29,4 @@ export const deleteHint = onCall(async (request): Promise<{ deleted: true }> => 
   // The document first: the players stop seeing the hint before its image goes
   await deleteFile(hintImagePath(gameId, hintId));
   return { deleted: true };
-});
+};

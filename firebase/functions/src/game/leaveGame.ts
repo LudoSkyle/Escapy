@@ -1,4 +1,4 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db, GAMES } from "../core/firestore";
@@ -9,7 +9,7 @@ import { removePlayer } from "./gameData";
  * Takes the user who calls out of a game they play. Safe to call again: a game deleted or already
  * left is no error. The game master cancels their game instead.
  */
-export const leaveGame = onCall(async (request): Promise<{ left: true }> => {
+export const leaveGame: Action = async (request): Promise<{ left: true }> => {
   const uid = requireUid(request);
   const game = db().collection(GAMES).doc(validateGameId(requestData(request).gameId));
 
@@ -26,4 +26,4 @@ export const leaveGame = onCall(async (request): Promise<{ left: true }> => {
   });
 
   return { left: true };
-});
+};

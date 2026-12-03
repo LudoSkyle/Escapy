@@ -1,4 +1,4 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { PLAYERS } from "../core/firestore";
@@ -24,7 +24,7 @@ export interface ScanQrCodeResponse {
  * of another game, or no code of a mission at all reads the same: nothing in this game, for now. A
  * code scanned again does nothing more. Codes are 80 random bits: a scan needs no counting of tries.
  */
-export const scanQrCode = onCall(async (request): Promise<ScanQrCodeResponse> => {
+export const scanQrCode: Action = async (request): Promise<ScanQrCodeResponse> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const token = qrTokenOf(data.code);
@@ -72,4 +72,4 @@ export const scanQrCode = onCall(async (request): Promise<ScanQrCodeResponse> =>
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return outcome;
-});
+};

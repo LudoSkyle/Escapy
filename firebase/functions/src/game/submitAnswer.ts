@@ -1,4 +1,4 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { PLAYERS } from "../core/firestore";
@@ -18,7 +18,7 @@ export interface SubmitAnswerResponse {
  * answers to one mission are limited per minute, all the players together, against guessing. A wrong
  * answer is an answer, not a failure: it counts.
  */
-export const submitAnswer = onCall(async (request): Promise<SubmitAnswerResponse> => {
+export const submitAnswer: Action = async (request): Promise<SubmitAnswerResponse> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const missionId = validateMissionId(data.missionId);
@@ -76,4 +76,4 @@ export const submitAnswer = onCall(async (request): Promise<SubmitAnswerResponse
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { correct: outcome };
-});
+};

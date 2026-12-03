@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db, GAMES, JOIN_CODES } from "../core/firestore";
@@ -34,7 +34,7 @@ export interface CreateGameResponse {
  * missions, their ids and order kept, of its intro, its epilogues and its character: a later change of the scenario, or its end,
  * leaves the game as it is.
  */
-export const createGame = onCall(async (request): Promise<CreateGameResponse> => {
+export const createGame: Action = async (request): Promise<CreateGameResponse> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const title = validateGameTitle(data.title);
@@ -110,7 +110,7 @@ export const createGame = onCall(async (request): Promise<CreateGameResponse> =>
     }
   }
   throw new Error("No free join code after several tries");
-});
+};
 
 /**
  * The missions of a scenario as the locked missions of a game, and its hints as the hints the game

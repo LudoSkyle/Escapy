@@ -1,5 +1,5 @@
 import { logger } from "firebase-functions/v2";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db, GAMES } from "../core/firestore";
@@ -13,7 +13,7 @@ import { onGame } from "./timer";
  * the game: the hint stays, sent by hand only. For good: a trigger cancelled never comes back. Safe to
  * call again; a hint already sent, or without trigger, is left as it is.
  */
-export const cancelHintTrigger = onCall(async (request): Promise<{ hintId: string }> => {
+export const cancelHintTrigger: Action = async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const gameId = validateGameId(data.gameId);
@@ -44,4 +44,4 @@ export const cancelHintTrigger = onCall(async (request): Promise<{ hintId: strin
     logger.warn("Failed to tell whether the hints of a game may still go", { gameId, error });
   }
   return { hintId };
-});
+};

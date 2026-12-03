@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { MISSIONS_PER_GAME_LIMIT, MissionState, validateMission, validateMissionId, withQrTokens } from "./mission";
@@ -13,7 +13,7 @@ import { onGame, playedMsAt } from "./timer";
  * played, a mission whose trigger already happened goes on at once, and the players see a change of
  * an active mission at once.
  */
-export const saveMission = onCall(async (request): Promise<{ missionId: string }> => {
+export const saveMission: Action = async (request): Promise<{ missionId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const missionId = validateMissionId(data.missionId);
@@ -58,4 +58,4 @@ export const saveMission = onCall(async (request): Promise<{ missionId: string }
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { missionId };
-});
+};

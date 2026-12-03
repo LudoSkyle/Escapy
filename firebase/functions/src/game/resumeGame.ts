@@ -1,5 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { onGame, requireStarted, setStatus, timerResponse, TimerResponse } from "./timer";
 
@@ -7,7 +7,7 @@ import { onGame, requireStarted, setStatus, timerResponse, TimerResponse } from 
  * Starts the timer of a paused game again, for its game master, from the time it had left. Safe to
  * call again: a running or finished game is left as it is.
  */
-export const resumeGame = onCall(async (request): Promise<TimerResponse> => {
+export const resumeGame: Action = async (request): Promise<TimerResponse> => {
   const uid = requireUid(request);
   return onGame(uid, requestData(request).gameId, true, ({ transaction, game, data, nowMs }) => {
     requireStarted(data);
@@ -19,4 +19,4 @@ export const resumeGame = onCall(async (request): Promise<TimerResponse> => {
     setStatus(transaction, game, data, "RUNNING", { endsAt, remainingMs: null, runningSince: Timestamp.fromMillis(nowMs) });
     return timerResponse({ ...data, status: "RUNNING", endsAt }, nowMs);
   });
-});
+};

@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
@@ -14,7 +14,7 @@ import { expiresAtFrom, hintsOf, missionsOf, readOwnedScenario, scenarioOf, vali
  * nothing, the game master sending it by hand. Each mission is one of the scenario. Safe to call
  * again. Keeps the scenario 48 hours more.
  */
-export const saveScenarioHintSettings = onCall(async (request): Promise<{ hintId: string }> => {
+export const saveScenarioHintSettings: Action = async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const scenarioId = validateScenarioId(data.scenarioId);
@@ -37,4 +37,4 @@ export const saveScenarioHintSettings = onCall(async (request): Promise<{ hintId
     });
   });
   return { hintId };
-});
+};

@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { TriggeringEvent } from "./hintTrigger";
 import { Journal } from "./journal";
@@ -11,7 +11,7 @@ import { MINUTE_MS, onGame, setStatus, timerResponse, TimerResponse } from "./ti
  * Starts a waiting game, for its game master: the timer counts down from its duration, and the
  * missions of the start unlock. Safe to call again: a game already started is left as it is.
  */
-export const startGame = onCall(async (request): Promise<TimerResponse> => {
+export const startGame: Action = async (request): Promise<TimerResponse> => {
   const uid = requireUid(request);
   // A hint whose minutes before the end are more than the game has goes at once
   const triggering = new TriggeringEvent();
@@ -38,4 +38,4 @@ export const startGame = onCall(async (request): Promise<TimerResponse> => {
   });
   await triggering.sendHints();
   return response;
-});
+};

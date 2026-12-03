@@ -5,6 +5,7 @@ import { getApps as getAdminApps, initializeApp as initializeAdminApp } from "fi
 import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
 import { getStorage as getAdminStorage } from "firebase-admin/storage";
 import { connectStorageEmulator, FirebaseStorage, getStorage } from "firebase/storage";
+import { ACCOUNT_ACTIONS, GAME_ACTIONS, SCENARIO_ACTIONS } from "../../src/themes";
 
 /** The demo project of the emulators: it needs no credentials and can never reach the real one. */
 export const PROJECT_ID = "demo-escapy";
@@ -26,12 +27,25 @@ export const FIRESTORE_PORT = portOf("FIRESTORE_EMULATOR_HOST", 8080);
 export const STORAGE_PORT = portOf("FIREBASE_STORAGE_EMULATOR_HOST", 9199);
 export const FUNCTIONS_PORT = Number(process.env.ESCAPY_FUNCTIONS_EMULATOR_PORT ?? 5001);
 
+/** The callable that runs each action, as the app calls it. */
+const THEMES: [string, Record<string, unknown>][] = [["account", ACCOUNT_ACTIONS], ["game", GAME_ACTIONS], ["scenario", SCENARIO_ACTIONS]];
+
+/** The callable of the theme of an action, and what it receives: `{ action, data }`. */
+export function themedCall(name: string, data?: unknown): { callable: string; data: unknown } {
+  const theme = THEMES.find(([, actions]) => Object.prototype.hasOwnProperty.call(actions, name));
+  if (!theme) throw new Error(`No callable runs the action ${name}`);
+  return { callable: theme[0], data: { action: name, data } };
+}
+
 /** A client of the emulators, as the app is: its own Auth session, its own calls. */
 export interface TestClient {
   app: FirebaseApp;
   auth: Auth;
   storage: FirebaseStorage;
+  /** Calls an action, by its name, through the callable of its theme. */
   call<T = unknown>(name: string, data?: unknown): Promise<T>;
+  /** Calls a callable as it is, by its name. */
+  callRaw<T = unknown>(callable: string, data?: unknown): Promise<T>;
   close(): Promise<void>;
 }
 
@@ -50,7 +64,12 @@ export function newClient(): TestClient {
     auth,
     storage,
     async call<T>(name: string, data?: unknown): Promise<T> {
-      const result = await httpsCallable(functions, name)(data);
+      const themed = themedCall(name, data);
+      const result = await httpsCallable(functions, themed.callable)(themed.data);
+      return result.data as T;
+    },
+    async callRaw<T>(callable: string, data?: unknown): Promise<T> {
+      const result = await httpsCallable(functions, callable)(data);
       return result.data as T;
     },
     close: () => deleteApp(app),

@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
@@ -27,7 +27,7 @@ import {
  * app chooses the id: sent again, a creation creates nothing twice. Every change keeps the scenario
  * 48 hours more; an expired scenario is no longer changed, as if gone.
  */
-export const saveScenario = onCall(async (request): Promise<{ scenarioId: string }> => {
+export const saveScenario: Action = async (request): Promise<{ scenarioId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const scenarioId = validateScenarioId(data.scenarioId);
@@ -76,4 +76,4 @@ export const saveScenario = onCall(async (request): Promise<{ scenarioId: string
     transaction.create(scenario, { ...change, ownerId: uid, missions: [], createdAt: FieldValue.serverTimestamp() });
   });
   return { scenarioId };
-});
+};
