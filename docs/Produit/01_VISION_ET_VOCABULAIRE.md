@@ -71,7 +71,7 @@ documentation.
 |---|---|
 | **v1** | Parité avec l'ancienne app, sur Android et iOS. Parties : créer, rejoindre (code, QR, lien), salle d'attente, exclure, lancer. Minuteur serveur avec ajout de temps et pause. Chat. Intro en texte. Missions code et texte, avec les quatre déclencheurs. Indices texte et image. Fin, victoire ou défaite. Scénarios à durée de vie limitée. |
 | **v1.1** | Missions par QR code, imprimés et cachés par le MJ, qui résolvent ou débloquent une mission (12a). Règles automatiques : un indice préparé envoyé seul (12b). Paliers d'indices, compteur et limite (12c). Puis une passe de mise en scène (12d). Indices audio (enregistrement et fichier). Notifications push. Journal complet côté MJ. |
-| **v2** | Premium (scénarios sans expiration, médias plus lourds). Nouveaux types de mission. Mode écran partagé. Historique et statistiques. |
+| **v2** | Premium, payé par le MJ, l'app restant gratuite en entier : scénarios sans expiration, sons personnels, plusieurs parties à la fois ([ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md)). Nouveaux types de mission. Mode écran partagé. Historique et statistiques. |
 
 Idées non engagées : une pénalité de temps par indice et un score final ; un bouton « Demander un
 indice » côté joueur ; une tablette posée dans la pièce qui affiche le minuteur en grand ; une

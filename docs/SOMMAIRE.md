@@ -43,6 +43,7 @@ Le site public (accueil, politique de confidentialité) vit à part, sur la bran
 | [adr/0004-firestore-et-le-serveur-source-de-verite.md](./adr/0004-firestore-et-le-serveur-source-de-verite.md) | Firestore à `europe-west1`, callables, règles, horodatage serveur | Toute écriture, toute lecture de données de partie |
 | [adr/0005-le-contrat-des-callables.md](./adr/0005-le-contrat-des-callables.md) | Raison d'erreur stable, profil par `ensureProfile`, suppression du compte | Tout appel à une fonction, toute nouvelle fonction |
 | [adr/0006-une-fonction-par-theme.md](./adr/0006-une-fonction-par-theme.md) | Trois callables par thème (`account`, `game`, `scenario`) qui lancent les actions, contre le démarrage à froid | Toute nouvelle action, tout appel du backend depuis `data` |
+| [adr/0007-un-premium-qui-finance-le-confort.md](./adr/0007-un-premium-qui-finance-le-confort.md) | App gratuite en entier, premium payé par le maître du jeu, limites du compte gratuit, fin du premium, achat | Toute limite d'un compte, tout achat intégré |
 
 ## Résumé rapide des modules
 
