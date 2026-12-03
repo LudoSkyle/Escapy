@@ -68,7 +68,13 @@ Ensuite, chacun dans son lot :
 - **Rien ne disparaît sans prévenir.** À la fin du premium, chaque scénario expire 48 h plus tard,
   comme un scénario gratuit modifié ce jour-là ; l'app le dit, et met en avant l'export en zip.
   Au-delà de 2 scénarios, ils restent modifiables jusqu'à leur expiration, mais on n'en crée plus
-  tant qu'il n'y a pas de place.
+  tant qu'il n'y a pas de place, et les modifier ne repousse plus leur expiration : sinon, les
+  modifier sans cesse garderait 10 scénarios sans premium. Revenu à 2, chacun se garde de nouveau 48 h
+  après sa dernière modification.
+- **Un premium finit même sans nouvelles du store** : le profil garde l'heure jusqu'à laquelle il
+  dure (`premium.until`), et une fonction planifiée finit, toutes les heures, ceux dont l'heure est
+  passée. Un scénario gardé l'est jusqu'au 1ᵉʳ janvier 9999 : un renouvellement perdu ne supprime
+  jamais les scénarios d'un abonné, il ne fait que lancer les 48 h.
 - **Les sons personnels** restent dans le scénario et le suivent dans son export ; ses nouvelles
   parties jouent les sons de l'app.
 - **Une partie en cours** garde ce qu'elle avait jusqu'à sa fin.
