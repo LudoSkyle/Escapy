@@ -708,6 +708,23 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           planifiées restent à part. Pendant une partie, tous les appels vont à `game`. Vérifié par
           les tests du backend, qui passent tous par les thèmes, et sur l'émulateur Android (une
           partie jouée de bout en bout, un scénario, le profil)
+    - [ ] **Le premium** ([ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md)), demandé le
+          2026-12-03, en quatre pull requests :
+          - [x] **13a, le statut premium sur le serveur** (2026-12-04) : le profil garde le premium et
+                l'heure jusqu'à laquelle il dure, que seules les fonctions écrivent ; tant qu'il dure,
+                les scénarios sont gardés sans expiration, et les limites de scénarios et de parties
+                sont celles du premium. Quand il finit, chaque scénario gardé expire 48 h plus tard,
+                et un compte au-delà de la limite gratuite ne repousse plus l'expiration en modifiant ;
+                `endPremiums` finit chaque heure un premium dont l'heure est passée. Les limites
+                restent de 10 scénarios et 5 parties, gratuit ou premium, jusqu'à 13c. Vérifié par les
+                tests du backend
+          - [ ] **13b, les limites dans l'app** : les places prises dans la liste des scénarios,
+                avant de créer ou d'importer ; un scénario gardé par le premium ; une partie à
+                terminer ou annuler pour en créer une autre ; les textes des limites sans nombre écrit
+          - [ ] **13c, l'achat** : RevenueCat, l'écran du premium, la restauration, le webhook et
+                l'action qui relit le statut ; un invité lie d'abord son compte. Les limites gratuites
+                passent à 2 scénarios et 1 partie
+          - [ ] **13d, les sons personnels**
 
 ## Décisions prises
 
