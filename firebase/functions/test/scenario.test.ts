@@ -1,7 +1,7 @@
 import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { SCENARIO_LIFETIME_MS, SCENARIOS_PER_USER } from "../src/scenario/scenario";
+import { FREE_SCENARIOS_PER_USER, SCENARIO_LIFETIME_MS } from "../src/scenario/scenario";
 import { adminBucket, adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
 
 interface Created {
@@ -94,10 +94,10 @@ describe("scenarios", () => {
     expect((await scenario("manor").get()).exists).toBe(true);
   });
 
-  test("a user keeps 10 scenarios at most, the expired ones apart", async () => {
+  test("a free user keeps their scenarios at most, the expired ones apart", async () => {
     // Given
     const owner = await user();
-    for (let index = 0; index < SCENARIOS_PER_USER; index++) {
+    for (let index = 0; index < FREE_SCENARIOS_PER_USER; index++) {
       await owner.call("saveScenario", { scenarioId: `s${index}`, ...SCENARIO });
     }
 

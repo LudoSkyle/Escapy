@@ -1,6 +1,7 @@
 import { DocumentData, DocumentReference, Timestamp, Transaction } from "firebase-admin/firestore";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
+import { readPremium } from "../core/premium";
 import { HintTrigger } from "../game/hintTrigger";
 import { AVATAR_COUNT } from "../profile/profile";
 
@@ -13,8 +14,18 @@ export const SCENARIOS = "scenarios";
 /** How long a scenario is kept after its last change: prepared one day, played the next. */
 export const SCENARIO_LIFETIME_MS = 48 * 60 * 60 * 1000;
 
-/** The scenarios a user keeps at once, the expired ones apart. */
-export const SCENARIOS_PER_USER = 10;
+/**
+ * The scenarios a user keeps at once, the expired ones apart, free or premium (ADR-0007). The free
+ * limit drops to 2 with the purchase of the premium.
+ */
+export const FREE_SCENARIOS_PER_USER = 10;
+export const PREMIUM_SCENARIOS_PER_USER = 10;
+
+/**
+ * The expiry of a scenario kept while its owner is premium: far ahead, so that the TTL never takes
+ * it, and the scenarios a premium that ended has to count down are found by it.
+ */
+export const KEPT_WHILE_PREMIUM = Timestamp.fromMillis(Date.UTC(9999, 0, 1));
 
 export const INTRO_MAX_LENGTH = 3000;
 
@@ -130,9 +141,45 @@ export function validateCharacter(raw: unknown): ScenarioCharacter | null {
   return { name, avatarId };
 }
 
-/** When a scenario changed at [nowMs] expires: every change pushes it back. */
-export function expiresAtFrom(nowMs: number): Timestamp {
-  return Timestamp.fromMillis(nowMs + SCENARIO_LIFETIME_MS);
+/** What the scenarios of a user depend on: whether they are premium, and how many they keep. */
+export interface Keeping {
+  premium: boolean;
+  kept: number;
+}
+
+/** The scenarios [uid] keeps at most. */
+export function scenarioLimitOf(keeping: Keeping): number {
+  return keeping.premium ? PREMIUM_SCENARIOS_PER_USER : FREE_SCENARIOS_PER_USER;
+}
+
+/** Whether [uid] is premium and how many scenarios they keep at [nowMs], read in [transaction]. */
+export async function readKeeping(transaction: Transaction, uid: string, nowMs: number): Promise<Keeping> {
+  const [premium, kept] = await Promise.all([
+    readPremium(uid, nowMs, transaction),
+    transaction.get(db().collection(SCENARIOS).where("ownerId", "==", uid).where("expiresAt", ">", Timestamp.fromMillis(nowMs)).count()),
+  ]);
+  return { premium, kept: kept.data().count };
+}
+
+/**
+ * When a scenario changed at [nowMs] expires, [current] its expiry until then (none for a new one):
+ * kept while its owner is premium, or 48 hours later. A free user who keeps more than the free limit,
+ * their premium over, no longer pushes it back: they keep their scenarios until they expire, without
+ * keeping more than the free limit for good.
+ */
+export function expiresAtFrom(nowMs: number, keeping: Keeping, current: Timestamp | undefined): Timestamp {
+  if (keeping.premium) return KEPT_WHILE_PREMIUM;
+  const later = Timestamp.fromMillis(nowMs + SCENARIO_LIFETIME_MS);
+  if (keeping.kept <= FREE_SCENARIOS_PER_USER || current === undefined || current.isEqual(KEPT_WHILE_PREMIUM)) return later;
+  return current;
+}
+
+/**
+ * The expiry of a scenario of [uid] changed at [nowMs], read in [transaction] before any write: see
+ * [expiresAtFrom].
+ */
+export async function nextExpiresAt(transaction: Transaction, uid: string, nowMs: number, scenario: DocumentData): Promise<Timestamp> {
+  return expiresAtFrom(nowMs, await readKeeping(transaction, uid, nowMs), scenario.expiresAt as Timestamp | undefined);
 }
 
 /** Whether a scenario is past its time: the TTL deletes it late, so the code decides. */

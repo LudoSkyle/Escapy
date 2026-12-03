@@ -2,6 +2,7 @@ import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
+  FREE_ACTIVE_GAMES,
   JOIN_CODE_ALPHABET,
   JOIN_FAILURES_LIMIT,
   randomJoinCode,
@@ -133,10 +134,10 @@ describe("games", () => {
       expect(result).toEqual({ code: "functions/not-found", reason: "PROFILE_NOT_FOUND" });
     });
 
-    test("refuses a sixth game run at once", async () => {
+    test("refuses a game run at once over the free limit", async () => {
       // Given
       const master = await user();
-      for (let index = 0; index < 5; index++) {
+      for (let index = 0; index < FREE_ACTIVE_GAMES; index++) {
         await master.call("createGame", NEW_GAME);
       }
 
