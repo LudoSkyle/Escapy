@@ -358,7 +358,16 @@
     <string name="play_lost_title">失败</string>
     <string name="play_paused">主持人已暂停游戏</string>
     <string name="play_recap_added">加时</string>
+    <string name="play_recap_by_mission">逐个任务</string>
+    <string name="play_recap_hints">给出的提示</string>
+    <string name="play_recap_messages">交流的消息</string>
+    <string name="play_recap_mission_unsolved">未解决</string>
+    <plurals name="play_recap_mission_wrong_answers">
+        <item quantity="other">答错 %1$d 次</item>
+    </plurals>
+    <string name="play_recap_missions_solved">已解决的任务</string>
     <string name="play_recap_played">游戏时长</string>
+    <string name="play_recap_wrong_answers">错误答案</string>
     <string name="play_time_left">剩余时间</string>
     <string name="play_time_up_message">计时器已归零。</string>
     <string name="play_time_up_title">时间到</string>

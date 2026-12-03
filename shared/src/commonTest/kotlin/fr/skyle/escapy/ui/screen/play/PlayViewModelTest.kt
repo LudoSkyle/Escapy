@@ -21,6 +21,7 @@ import fr.skyle.escapy.fake.FakeEndGameUseCase
 import fr.skyle.escapy.fake.FakeEstimateServerClockOffsetUseCase
 import fr.skyle.escapy.fake.FakeExpireGameUseCase
 import fr.skyle.escapy.fake.FakeGameAlert
+import fr.skyle.escapy.fake.FakeCountMessagesUseCase
 import fr.skyle.escapy.fake.FakeGetEpilogueUseCase
 import fr.skyle.escapy.fake.FakeKickPlayerUseCase
 import fr.skyle.escapy.fake.FakeLeaveGameUseCase
@@ -87,6 +88,7 @@ class PlayViewModelTest : MainDispatcherTest() {
     private val addTimeUseCase = FakeAddTimeUseCase()
     private val endGameUseCase = FakeEndGameUseCase()
     private val getEpilogueUseCase = FakeGetEpilogueUseCase()
+    private val countMessagesUseCase = FakeCountMessagesUseCase()
     private val scannedMissions = ScannedMissions()
     private val expireGameUseCase = FakeExpireGameUseCase()
     private val leaveGameUseCase = FakeLeaveGameUseCase()
@@ -145,6 +147,7 @@ class PlayViewModelTest : MainDispatcherTest() {
             sendDueHintsUseCase = sendDueHintsUseCase,
             cancelHintTriggerUseCase = cancelHintTriggerUseCase,
             getEpilogueUseCase = getEpilogueUseCase,
+            countMessagesUseCase = countMessagesUseCase,
             gameAlert = gameAlert,
             scannedMissions = scannedMissions,
             soundPlayer = soundPlayer,
@@ -694,6 +697,41 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertTrue(callsBefore.isEmpty())
         assertEquals(expected = listOf("game:TIME_UP"), actual = getEpilogueUseCase.calls)
         assertEquals(expected = "La nuit tombe.", actual = watching.uiState.value.epilogue)
+    }
+
+    @Test
+    fun `the messages are counted once the game is over and the recap adds the missions and hints`() = playTest {
+        // Given
+        countMessagesUseCase.messageCount = 248
+        val watching = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+        watchMissionsUseCase.missions.emit(
+            listOf(mission(id = "safe", state = MissionState.SOLVED), mission(id = "door"), mission(id = "hidden", state = MissionState.LOCKED)),
+        )
+        watchHintsUseCase.hints.emit(listOf(hint(id = "carpet"), hint(id = "clock")))
+        val callsBefore = countMessagesUseCase.calls.toList()
+
+        // When
+        val over = GameState.Available(
+            game = game(
+                isMaster = false,
+                status = GameStatus.FINISHED,
+                timer = GameTimer(endsAt = null, remaining = Duration.ZERO, addedMinutes = 0),
+                end = GameEnd(result = GameResult.WON, played = 42.minutes),
+            ),
+            players = listOf(player),
+        )
+        watchGameUseCase.states.emit(over)
+        watchGameUseCase.states.emit(over)
+
+        // Then
+        assertTrue(callsBefore.isEmpty())
+        assertEquals(expected = listOf("game"), actual = countMessagesUseCase.calls)
+        val recap = watching.uiState.value.recap
+        assertEquals(expected = 248, actual = recap?.messageCount)
+        assertEquals(expected = 2, actual = recap?.hintCount)
+        assertEquals(expected = 1, actual = recap?.solvedMissionCount)
+        assertEquals(expected = listOf("safe", "door"), actual = recap?.missions?.map { mission -> mission.id })
     }
 
     @Test

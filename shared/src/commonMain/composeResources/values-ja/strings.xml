@@ -358,7 +358,16 @@
     <string name="play_lost_title">敗北</string>
     <string name="play_paused">ゲームマスターが一時停止中</string>
     <string name="play_recap_added">追加時間</string>
+    <string name="play_recap_by_mission">ミッションごと</string>
+    <string name="play_recap_hints">出したヒント</string>
+    <string name="play_recap_messages">やり取りしたメッセージ</string>
+    <string name="play_recap_mission_unsolved">未解決</string>
+    <plurals name="play_recap_mission_wrong_answers">
+        <item quantity="other">誤答%1$d回</item>
+    </plurals>
+    <string name="play_recap_missions_solved">解決したミッション</string>
     <string name="play_recap_played">プレイ時間</string>
+    <string name="play_recap_wrong_answers">誤答</string>
     <string name="play_time_left">残り時間</string>
     <string name="play_time_up_message">タイマーがゼロになりました。</string>
     <string name="play_time_up_title">タイムアップ</string>

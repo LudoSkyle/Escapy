@@ -20,4 +20,9 @@ data class StoredMission(
     // and of the one that unlocks a mission its scan triggers
     val solveQrToken: String? = null,
     val unlockQrToken: String? = null,
+    // For the recap at the end: the time played when it unlocked and when it was solved, missing for a
+    // mission unlocked before the recap existed, and the wrong answers sent to it
+    val unlockedPlayedMs: Long? = null,
+    val solvedPlayedMs: Long? = null,
+    val wrongAnswerCount: Int = 0,
 )

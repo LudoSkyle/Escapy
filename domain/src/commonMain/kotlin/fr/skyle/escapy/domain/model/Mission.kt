@@ -1,5 +1,7 @@
 package fr.skyle.escapy.domain.model
 
+import kotlin.time.Duration
+
 /**
  * A mission of a game. A player sees it once unlocked, without its answers nor its trigger; the
  * game master sees every mission, with both.
@@ -24,6 +26,11 @@ data class Mission(
     // For the game master only, null for a player: what the QR code that unlocks it holds, for a
     // mission its scan triggers
     val unlockQrCode: String? = null,
+    // For the recap at the end: the time played when it unlocked and when it was solved, pauses left
+    // out, null for a mission unlocked before the recap existed; and the wrong answers sent to it
+    val unlockedPlayed: Duration? = null,
+    val solvedPlayed: Duration? = null,
+    val wrongAnswerCount: Int = 0,
 )
 
 enum class MissionType {

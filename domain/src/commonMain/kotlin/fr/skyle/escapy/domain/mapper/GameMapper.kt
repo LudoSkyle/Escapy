@@ -121,4 +121,7 @@ internal fun StoredMission.toMission(currentUserId: String): Mission =
         },
         solveQrCode = solveQrToken?.let(MissionQrCode::contentOf),
         unlockQrCode = unlockQrToken?.let(MissionQrCode::contentOf),
+        unlockedPlayed = unlockedPlayedMs?.milliseconds,
+        solvedPlayed = solvedPlayedMs?.milliseconds,
+        wrongAnswerCount = wrongAnswerCount,
     )

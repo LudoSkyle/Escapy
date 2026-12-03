@@ -18,4 +18,11 @@ interface ChatRepository {
      * when the rules refuse it (a game over, a user excluded).
      */
     suspend fun sendMessage(gameId: String, authorId: String, username: String, avatarId: Int, text: String)
+
+    /**
+     * The number of messages of the chat of a game, all of them, counted by the server without
+     * reading them. Throws AccessDeniedException once the user is no longer a member,
+     * NetworkUnavailableException without network.
+     */
+    suspend fun countMessages(gameId: String): Int
 }

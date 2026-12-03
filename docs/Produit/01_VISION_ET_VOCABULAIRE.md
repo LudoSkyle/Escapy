@@ -45,7 +45,10 @@ documentation.
    - le journal de la partie.
 6. **Fin** : victoire (les missions finales réussies), défaite (temps écoulé) ou fin manuelle, où
    le MJ choisit la victoire ou la défaite. L'épilogue du scénario qui raconte cette fin, s'il en a
-   un, puis un récapitulatif : temps, indices utilisés, journal.
+   un, puis un récapitulatif chiffré, le même pour tous : le temps joué et ajouté, les missions
+   résolues, les indices donnés, les messages échangés, les mauvaises réponses, et mission par
+   mission, dans l'ordre de leur déblocage, le temps passé (pauses exclues) et les mauvaises réponses.
+   Une mission débloquée avant cette version n'a pas ses chiffres.
    Quel que soit l'écran où il est (chat, journal, scan), chaque membre revient à l'écran de jeu
    pour voir la fin.
 

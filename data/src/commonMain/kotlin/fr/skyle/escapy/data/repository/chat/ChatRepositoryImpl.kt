@@ -62,6 +62,9 @@ internal class ChatRepositoryImpl(
         firestoreWrite { messages(gameId).add(message) }
     }
 
+    override suspend fun countMessages(gameId: String): Int =
+        firestoreWrite { messages(gameId).count() }.toInt()
+
     private companion object {
         const val GAMES = "games"
         const val MESSAGES = "messages"

@@ -364,7 +364,17 @@
     <string name="play_lost_title">Nederlaag</string>
     <string name="play_paused">Gepauzeerd door de spelleider</string>
     <string name="play_recap_added">Tijd toegevoegd</string>
+    <string name="play_recap_by_mission">Missie per missie</string>
+    <string name="play_recap_hints">Gegeven hints</string>
+    <string name="play_recap_messages">Uitgewisselde berichten</string>
+    <string name="play_recap_mission_unsolved">Niet opgelost</string>
+    <plurals name="play_recap_mission_wrong_answers">
+        <item quantity="one">%1$d fout antwoord</item>
+        <item quantity="other">%1$d foute antwoorden</item>
+    </plurals>
+    <string name="play_recap_missions_solved">Opgeloste missies</string>
     <string name="play_recap_played">Gespeelde tijd</string>
+    <string name="play_recap_wrong_answers">Foute antwoorden</string>
     <string name="play_time_left">Resterende tijd</string>
     <string name="play_time_up_message">De timer staat op nul.</string>
     <string name="play_time_up_title">De tijd is om</string>

@@ -14,6 +14,11 @@ internal data class MissionDocument(
     val state: String = "",
     val createdAt: Timestamp? = null,
     val solvedBy: SolverDocument? = null,
+    // For the recap at the end: the time played when it unlocked and when it was solved, missing for a
+    // mission unlocked before the recap existed, and the wrong answers sent to it
+    val unlockedPlayedMs: Long? = null,
+    val solvedPlayedMs: Long? = null,
+    val wrongAnswerCount: Int = 0,
 )
 
 /** games/{gameId}/masterMissions/{missionId}: a mission as the game master wrote it, answers included. */
@@ -32,6 +37,11 @@ internal data class MasterMissionDocument(
     // The QR code that solves a QR mission, and the one that unlocks a mission its scan triggers
     val solveQrToken: String? = null,
     val unlockQrToken: String? = null,
+    // For the recap at the end: the time played when it unlocked and when it was solved, missing for a
+    // mission unlocked before the recap existed, and the wrong answers sent to it
+    val unlockedPlayedMs: Long? = null,
+    val solvedPlayedMs: Long? = null,
+    val wrongAnswerCount: Int = 0,
 )
 
 /** Who solved a mission: a player, or the game master in their place. */

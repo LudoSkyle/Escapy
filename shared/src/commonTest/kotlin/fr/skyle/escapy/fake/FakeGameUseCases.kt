@@ -17,6 +17,7 @@ import fr.skyle.escapy.domain.model.MissionType
 import fr.skyle.escapy.domain.model.QrScan
 import fr.skyle.escapy.domain.model.QrScanResult
 import fr.skyle.escapy.domain.model.StoryCharacter
+import fr.skyle.escapy.domain.usecase.chat.CountMessagesUseCase
 import fr.skyle.escapy.domain.usecase.chat.SendMessageUseCase
 import fr.skyle.escapy.domain.usecase.chat.WatchMessagesUseCase
 import fr.skyle.escapy.domain.usecase.clock.EstimateServerClockOffsetUseCase
@@ -122,6 +123,17 @@ class FakeGetEpilogueUseCase(
     override suspend fun invoke(gameId: String, result: GameResult): String? {
         calls += "$gameId:$result"
         return epilogues[result]
+    }
+}
+
+/** Counts [messageCount] messages, null for a failure, and records each game counted. */
+class FakeCountMessagesUseCase(var messageCount: Int? = 0) : CountMessagesUseCase {
+
+    val calls = mutableListOf<String>()
+
+    override suspend fun invoke(gameId: String): Int? {
+        calls += gameId
+        return messageCount
     }
 }
 

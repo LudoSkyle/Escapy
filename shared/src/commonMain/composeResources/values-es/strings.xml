@@ -364,7 +364,17 @@
     <string name="play_lost_title">Derrota</string>
     <string name="play_paused">Pausada por el director del juego</string>
     <string name="play_recap_added">Tiempo añadido</string>
+    <string name="play_recap_by_mission">Misión a misión</string>
+    <string name="play_recap_hints">Pistas dadas</string>
+    <string name="play_recap_messages">Mensajes intercambiados</string>
+    <string name="play_recap_mission_unsolved">Sin resolver</string>
+    <plurals name="play_recap_mission_wrong_answers">
+        <item quantity="one">%1$d respuesta incorrecta</item>
+        <item quantity="other">%1$d respuestas incorrectas</item>
+    </plurals>
+    <string name="play_recap_missions_solved">Misiones resueltas</string>
     <string name="play_recap_played">Tiempo jugado</string>
+    <string name="play_recap_wrong_answers">Respuestas incorrectas</string>
     <string name="play_time_left">Tiempo restante</string>
     <string name="play_time_up_message">El temporizador llegó a cero.</string>
     <string name="play_time_up_title">Se acabó el tiempo</string>

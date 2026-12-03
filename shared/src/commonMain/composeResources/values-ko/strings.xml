@@ -358,7 +358,16 @@
     <string name="play_lost_title">패배</string>
     <string name="play_paused">게임 마스터가 일시정지했어요</string>
     <string name="play_recap_added">추가된 시간</string>
+    <string name="play_recap_by_mission">미션별</string>
+    <string name="play_recap_hints">제공된 힌트</string>
+    <string name="play_recap_messages">주고받은 메시지</string>
+    <string name="play_recap_mission_unsolved">미해결</string>
+    <plurals name="play_recap_mission_wrong_answers">
+        <item quantity="other">오답 %1$d회</item>
+    </plurals>
+    <string name="play_recap_missions_solved">해결한 미션</string>
     <string name="play_recap_played">플레이 시간</string>
+    <string name="play_recap_wrong_answers">오답</string>
     <string name="play_time_left">남은 시간</string>
     <string name="play_time_up_message">타이머가 0이 되었어요.</string>
     <string name="play_time_up_title">시간 종료</string>

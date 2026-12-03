@@ -376,7 +376,19 @@
     <string name="play_lost_title">Поражение</string>
     <string name="play_paused">Ведущий поставил игру на паузу</string>
     <string name="play_recap_added">Добавлено времени</string>
+    <string name="play_recap_by_mission">По миссиям</string>
+    <string name="play_recap_hints">Дано подсказок</string>
+    <string name="play_recap_messages">Отправлено сообщений</string>
+    <string name="play_recap_mission_unsolved">Не решена</string>
+    <plurals name="play_recap_mission_wrong_answers">
+        <item quantity="one">%1$d неверный ответ</item>
+        <item quantity="few">%1$d неверных ответа</item>
+        <item quantity="many">%1$d неверных ответов</item>
+        <item quantity="other">%1$d неверного ответа</item>
+    </plurals>
+    <string name="play_recap_missions_solved">Решено миссий</string>
     <string name="play_recap_played">Время игры</string>
+    <string name="play_recap_wrong_answers">Неверные ответы</string>
     <string name="play_time_left">Осталось</string>
     <string name="play_time_up_message">Таймер дошёл до нуля.</string>
     <string name="play_time_up_title">Время вышло</string>
