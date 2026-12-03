@@ -42,6 +42,7 @@ Le site public (accueil, politique de confidentialité) vit à part, sur la bran
 | [adr/0003-firebase-en-kotlin-commun-avec-gitlive.md](./adr/0003-firebase-en-kotlin-commun-avec-gitlive.md) | SDK Firebase de GitLive épinglé, isolé dans `data`, mesures, paquet de liaison | Toute dépendance Firebase, toute montée de version de GitLive |
 | [adr/0004-firestore-et-le-serveur-source-de-verite.md](./adr/0004-firestore-et-le-serveur-source-de-verite.md) | Firestore à `europe-west1`, callables, règles, horodatage serveur | Toute écriture, toute lecture de données de partie |
 | [adr/0005-le-contrat-des-callables.md](./adr/0005-le-contrat-des-callables.md) | Raison d'erreur stable, profil par `ensureProfile`, suppression du compte | Tout appel à une fonction, toute nouvelle fonction |
+| [adr/0006-une-fonction-par-theme.md](./adr/0006-une-fonction-par-theme.md) | Trois callables par thème (`account`, `game`, `scenario`) qui lancent les actions, contre le démarrage à froid | Toute nouvelle action, tout appel du backend depuis `data` |
 
 ## Résumé rapide des modules
 
