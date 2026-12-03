@@ -81,10 +81,11 @@ describe("users", () => {
     await assertFails(setDoc(doc(alice, "users/alice/games/other"), { title: "Hack", isMaster: true }));
   });
 
-  test("a user does not create, change or delete even their own profile", async () => {
+  test("a user does not create, change or delete even their own profile, nor give it a premium", async () => {
     const alice = testEnv.authenticatedContext("alice").firestore();
     await assertFails(setDoc(doc(alice, "users/alice"), { username: "Alice", avatarId: 2 }));
     await assertFails(updateDoc(doc(alice, "users/alice"), { avatarId: 2 }));
+    await assertFails(updateDoc(doc(alice, "users/alice"), { premium: { until: new Date(Date.UTC(2099, 0, 1)) } }));
     await assertFails(deleteDoc(doc(alice, "users/alice")));
     await assertFails(setDoc(doc(alice, "users/carol"), { username: "Carol", avatarId: 3 }));
   });

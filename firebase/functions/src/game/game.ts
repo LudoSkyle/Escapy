@@ -8,7 +8,7 @@ import { failure } from "../core/errors";
  */
 export type GameStatus = "WAITING" | "RUNNING" | "PAUSED" | "FINISHED";
 
-/** The games that still count towards ACTIVE_GAMES_LIMIT: a finished game only waits to be deleted. */
+/** The games that still count towards the limit of active games: a finished game only waits to be deleted. */
 export const ACTIVE_STATUSES: GameStatus[] = ["WAITING", "RUNNING", "PAUSED"];
 
 /**
@@ -28,8 +28,12 @@ export const GAME_DURATION_STEP_MINUTES = 5;
 export const PLAYER_LIMIT = 20;
 export const MAX_PLAYERS_MIN = 2;
 
-/** The waiting games a user may run at once: more would only fill the codes. */
-export const ACTIVE_GAMES_LIMIT = 5;
+/**
+ * The unfinished games a user runs at once as their game master, free or premium (ADR-0007): more
+ * would only fill the codes. The free limit drops to 1 with the purchase of the premium.
+ */
+export const FREE_ACTIVE_GAMES = 5;
+export const PREMIUM_ACTIVE_GAMES = 5;
 
 /**
  * A waiting game nobody started is deleted this long after its creation; a started game, this long

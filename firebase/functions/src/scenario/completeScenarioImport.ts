@@ -4,7 +4,7 @@ import { requestData, requireUid } from "../core/auth";
 import { db } from "../core/firestore";
 import { bucket } from "../core/storage";
 import { HINT_IMAGE_MAX_BYTES } from "../game/hint";
-import { expiresAtFrom, hintsOf, pendingHintImagesOf, readOwnedScenario, scenarioHintImagePath, scenarioOf, validateScenarioId } from "./scenario";
+import { nextExpiresAt, hintsOf, pendingHintImagesOf, readOwnedScenario, scenarioHintImagePath, scenarioOf, validateScenarioId } from "./scenario";
 
 /**
  * Ends the import of a scenario of the user who calls, once the app sent the images of its hints:
@@ -19,6 +19,7 @@ export const completeScenarioImport: Action = async (request): Promise<{ scenari
   const missingHintIds = await db().runTransaction(async (transaction) => {
     const nowMs = Date.now();
     const scenario = await readOwnedScenario(transaction, scenarioId, uid, nowMs);
+    const expiresAt = await nextExpiresAt(transaction, uid, nowMs, scenario);
     const hints = hintsOf(scenario);
     const pending = pendingHintImagesOf(scenario);
     const imported = pending.filter((hintId) => hints.some((hint) => hint.id === hintId && hint.hasImage));
@@ -36,7 +37,7 @@ export const completeScenarioImport: Action = async (request): Promise<{ scenari
       hints: hints.filter((hint) => !missing.includes(hint.id)),
       pendingHintImages: FieldValue.arrayRemove(...imported),
       updatedAt: FieldValue.serverTimestamp(),
-      expiresAt: expiresAtFrom(nowMs),
+      expiresAt,
     });
     return missing;
   });

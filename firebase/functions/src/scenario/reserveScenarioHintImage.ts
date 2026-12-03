@@ -5,7 +5,7 @@ import { failure } from "../core/errors";
 import { db } from "../core/firestore";
 import { validateHintId } from "../game/hint";
 import {
-  expiresAtFrom,
+  nextExpiresAt,
   hintsOf,
   pendingHintImagesOf,
   readOwnedScenario,
@@ -28,6 +28,7 @@ export const reserveScenarioHintImage: Action = async (request): Promise<{ hintI
   await db().runTransaction(async (transaction) => {
     const nowMs = Date.now();
     const scenario = await readOwnedScenario(transaction, scenarioId, uid, nowMs);
+    const expiresAt = await nextExpiresAt(transaction, uid, nowMs, scenario);
     const hints = hintsOf(scenario);
     const pending = pendingHintImagesOf(scenario);
     if (pending.includes(hintId) || hints.some((hint) => hint.id === hintId)) return;
@@ -37,7 +38,7 @@ export const reserveScenarioHintImage: Action = async (request): Promise<{ hintI
     transaction.update(scenarioOf(scenarioId), {
       pendingHintImages: FieldValue.arrayUnion(hintId),
       updatedAt: FieldValue.serverTimestamp(),
-      expiresAt: expiresAtFrom(nowMs),
+      expiresAt,
     });
   });
   return { hintId };

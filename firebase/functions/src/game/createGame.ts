@@ -2,9 +2,11 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { Action } from "../core/actions";
 import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
+import { readPremium } from "../core/premium";
 import { db, GAMES, JOIN_CODES } from "../core/firestore";
 import {
-  ACTIVE_GAMES_LIMIT,
+  FREE_ACTIVE_GAMES,
+  PREMIUM_ACTIVE_GAMES,
   ACTIVE_STATUSES,
   GameStatus,
   randomJoinCode,
@@ -51,8 +53,9 @@ export const createGame: Action = async (request): Promise<CreateGameResponse> =
     .where("status", "in", ACTIVE_STATUSES)
     .count()
     .get();
-  if (running.data().count >= ACTIVE_GAMES_LIMIT) {
-    throw failure("resource-exhausted", "TOO_MANY_GAMES", `A user runs at most ${ACTIVE_GAMES_LIMIT} unfinished games at once`);
+  const limit = (await readPremium(uid, Date.now())) ? PREMIUM_ACTIVE_GAMES : FREE_ACTIVE_GAMES;
+  if (running.data().count >= limit) {
+    throw failure("resource-exhausted", "TOO_MANY_GAMES", `This user runs at most ${limit} unfinished games at once`);
   }
 
   const master = await readMember(uid);

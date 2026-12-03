@@ -1,4 +1,4 @@
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue } from "firebase-admin/firestore";
 import { Action } from "../core/actions";
 import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
@@ -11,10 +11,10 @@ import {
   expiresAtFrom,
   INTRO_SOUNDS,
   SCENARIO_HINTS_LIMIT,
-  SCENARIOS,
   scenarioOf,
   ScenarioHint,
-  SCENARIOS_PER_USER,
+  readKeeping,
+  scenarioLimitOf,
   validateCharacter,
   validateEpilogue,
   validateIntro,
@@ -57,11 +57,10 @@ export const importScenario: Action = async (request): Promise<{ scenarioId: str
       if (existing.ownerId === uid) return;
       throw failure("not-found", "SCENARIO_NOT_FOUND", "No scenario of this user has this id");
     }
-    const kept = await transaction.get(
-      db().collection(SCENARIOS).where("ownerId", "==", uid).where("expiresAt", ">", Timestamp.fromMillis(nowMs)).count(),
-    );
-    if (kept.data().count >= SCENARIOS_PER_USER) {
-      throw failure("resource-exhausted", "TOO_MANY_SCENARIOS", `A user keeps ${SCENARIOS_PER_USER} scenarios at most`);
+    const keeping = await readKeeping(transaction, uid, nowMs);
+    const limit = scenarioLimitOf(keeping);
+    if (keeping.kept >= limit) {
+      throw failure("resource-exhausted", "TOO_MANY_SCENARIOS", `This user keeps ${limit} scenarios at most`);
     }
     transaction.create(scenario, {
       ...settings,
@@ -72,7 +71,7 @@ export const importScenario: Action = async (request): Promise<{ scenarioId: str
       pendingHintImages: hints.filter((hint) => hint.hasImage).map((hint) => hint.id),
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-      expiresAt: expiresAtFrom(nowMs),
+      expiresAt: expiresAtFrom(nowMs, keeping, undefined),
     });
   });
   return { scenarioId };

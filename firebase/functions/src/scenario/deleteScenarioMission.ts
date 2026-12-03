@@ -4,7 +4,7 @@ import { requestData, requireUid } from "../core/auth";
 import { db } from "../core/firestore";
 import { triggerWithout } from "../game/hintTrigger";
 import { follows, validateMissionId } from "../game/mission";
-import { expiresAtFrom, hintsOf, missionsOf, readOwnedScenario, scenarioOf, validateScenarioId } from "./scenario";
+import { nextExpiresAt, hintsOf, missionsOf, readOwnedScenario, scenarioOf, validateScenarioId } from "./scenario";
 
 /**
  * Deletes a mission of a scenario of the user who calls; the missions that followed it are unlocked
@@ -20,6 +20,7 @@ export const deleteScenarioMission: Action = async (request): Promise<{ deleted:
   await db().runTransaction(async (transaction) => {
     const nowMs = Date.now();
     const scenario = await readOwnedScenario(transaction, scenarioId, uid, nowMs);
+    const expiresAt = await nextExpiresAt(transaction, uid, nowMs, scenario);
     const missions = missionsOf(scenario);
     if (!missions.some((mission) => mission.id === missionId)) return;
     const kept = missions
@@ -33,7 +34,7 @@ export const deleteScenarioMission: Action = async (request): Promise<{ deleted:
         ...(hint.missionId === missionId ? { missionId: null } : {}),
       })),
       updatedAt: FieldValue.serverTimestamp(),
-      expiresAt: expiresAtFrom(nowMs),
+      expiresAt,
     });
   });
   return { deleted: true };

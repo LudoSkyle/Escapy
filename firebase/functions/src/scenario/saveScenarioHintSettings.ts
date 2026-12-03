@@ -5,7 +5,7 @@ import { failure } from "../core/errors";
 import { db } from "../core/firestore";
 import { validateHintId, validateHintMission } from "../game/hint";
 import { validateHintTrigger } from "../game/hintTrigger";
-import { expiresAtFrom, hintsOf, missionsOf, readOwnedScenario, scenarioOf, validateScenarioId } from "./scenario";
+import { nextExpiresAt, hintsOf, missionsOf, readOwnedScenario, scenarioOf, validateScenarioId } from "./scenario";
 
 /**
  * Sets the settings of a hint of a scenario of the user who calls, for the games made from it: the
@@ -23,6 +23,7 @@ export const saveScenarioHintSettings: Action = async (request): Promise<{ hintI
   await db().runTransaction(async (transaction) => {
     const nowMs = Date.now();
     const scenario = await readOwnedScenario(transaction, scenarioId, uid, nowMs);
+    const expiresAt = await nextExpiresAt(transaction, uid, nowMs, scenario);
     const hints = hintsOf(scenario);
     if (!hints.some((hint) => hint.id === hintId)) {
       throw failure("not-found", "HINT_NOT_FOUND", "No hint of this scenario has this id");
@@ -33,7 +34,7 @@ export const saveScenarioHintSettings: Action = async (request): Promise<{ hintI
     transaction.update(scenarioOf(scenarioId), {
       hints: hints.map((hint) => (hint.id === hintId ? { ...hint, missionId, trigger } : hint)),
       updatedAt: FieldValue.serverTimestamp(),
-      expiresAt: expiresAtFrom(nowMs),
+      expiresAt,
     });
   });
   return { hintId };

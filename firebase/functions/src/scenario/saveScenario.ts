@@ -9,9 +9,9 @@ import {
   expiresAtFrom,
   INTRO_SOUNDS,
   isExpired,
-  SCENARIOS,
   scenarioOf,
-  SCENARIOS_PER_USER,
+  readKeeping,
+  scenarioLimitOf,
   validateCharacter,
   validateEpilogue,
   validateIntro,
@@ -46,6 +46,7 @@ export const saveScenario: Action = async (request): Promise<{ scenarioId: strin
     const nowMs = Date.now();
     const scenario = scenarioOf(scenarioId);
     const existing = (await transaction.get(scenario)).data();
+    const keeping = await readKeeping(transaction, uid, nowMs);
     if (existing && (existing.ownerId !== uid || isExpired(existing, nowMs))) {
       throw failure("not-found", "SCENARIO_NOT_FOUND", "No scenario of this user has this id");
     }
@@ -61,17 +62,15 @@ export const saveScenario: Action = async (request): Promise<{ scenarioId: strin
       ...(epilogueLost === undefined ? {} : { epilogueLost }),
       ...(character === undefined ? {} : { character }),
       updatedAt: FieldValue.serverTimestamp(),
-      expiresAt: expiresAtFrom(nowMs),
+      expiresAt: expiresAtFrom(nowMs, keeping, existing?.expiresAt as Timestamp | undefined),
     };
     if (existing) {
       transaction.update(scenario, change);
       return;
     }
-    const kept = await transaction.get(
-      db().collection(SCENARIOS).where("ownerId", "==", uid).where("expiresAt", ">", Timestamp.fromMillis(nowMs)).count(),
-    );
-    if (kept.data().count >= SCENARIOS_PER_USER) {
-      throw failure("resource-exhausted", "TOO_MANY_SCENARIOS", `A user keeps ${SCENARIOS_PER_USER} scenarios at most`);
+    const limit = scenarioLimitOf(keeping);
+    if (keeping.kept >= limit) {
+      throw failure("resource-exhausted", "TOO_MANY_SCENARIOS", `This user keeps ${limit} scenarios at most`);
     }
     transaction.create(scenario, { ...change, ownerId: uid, missions: [], createdAt: FieldValue.serverTimestamp() });
   });

@@ -4,7 +4,7 @@ import { requestData, requireUid } from "../core/auth";
 import { db } from "../core/firestore";
 import { deleteFile } from "../core/storage";
 import { validateHintId } from "../game/hint";
-import { expiresAtFrom, hintsOf, readOwnedScenario, scenarioHintImagePath, scenarioOf, validateScenarioId } from "./scenario";
+import { nextExpiresAt, hintsOf, readOwnedScenario, scenarioHintImagePath, scenarioOf, validateScenarioId } from "./scenario";
 
 /**
  * Removes a hint of a scenario of the user who calls, and its image; the games already created keep
@@ -19,11 +19,12 @@ export const deleteScenarioHint: Action = async (request): Promise<{ deleted: tr
   await db().runTransaction(async (transaction) => {
     const nowMs = Date.now();
     const scenario = await readOwnedScenario(transaction, scenarioId, uid, nowMs);
+    const expiresAt = await nextExpiresAt(transaction, uid, nowMs, scenario);
     transaction.update(scenarioOf(scenarioId), {
       hints: hintsOf(scenario).filter((hint) => hint.id !== hintId),
       pendingHintImages: FieldValue.arrayRemove(hintId),
       updatedAt: FieldValue.serverTimestamp(),
-      expiresAt: expiresAtFrom(nowMs),
+      expiresAt,
     });
   });
   // The document first: the hint is gone before its image
