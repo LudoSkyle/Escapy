@@ -4,7 +4,7 @@ import { db, GAMES } from "../core/firestore";
 import { Journal } from "./journal";
 import { keywordFound } from "./mission";
 import { MASTER_MISSIONS, readMissions, unlock } from "./missionData";
-import { isTimeUp } from "./timer";
+import { isTimeUp, playedMsAt } from "./timer";
 
 /**
  * Unlocks the missions whose keyword a player just wrote in the chat, while the game runs: neither
@@ -43,7 +43,7 @@ export const detectChatKeywords = onDocumentCreated("games/{gameId}/messages/{me
       if (mission.data.state !== "LOCKED" || mission.data.trigger?.type !== "CHAT_KEYWORD") continue;
       const keyword = keywordFound(text, mission.data.trigger.keywords);
       if (keyword !== null) {
-        unlock(transaction, game, mission, journal, { cause: "CHAT_KEYWORD", user, keyword });
+        unlock(transaction, game, mission, journal, { cause: "CHAT_KEYWORD", user, keyword }, playedMsAt(data, nowMs));
       }
     }
   });

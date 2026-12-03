@@ -36,6 +36,22 @@ export function playedMsOf(game: DocumentData, remainingMs: number): number {
   return allottedMs - remainingMs;
 }
 
+/**
+ * The time a game has been played at [nowMs], pauses and added time left out: none before it starts,
+ * all of it once over. What a mission records when it unlocks and when it is solved.
+ */
+export function playedMsAt(game: DocumentData, nowMs: number): number {
+  switch (game.status as GameStatus) {
+    case "RUNNING":
+    case "PAUSED":
+      return playedMsOf(game, remainingMsOf(game, nowMs));
+    case "FINISHED":
+      return (game.playedMs as number | undefined) ?? 0;
+    default:
+      return 0;
+  }
+}
+
 /** Changes the status of a game, in the game and in the list of each of its members. */
 export function setStatus(
   transaction: Transaction,

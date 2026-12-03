@@ -172,7 +172,10 @@ describe("missions", () => {
       // Then
       const visible = await visibleMission(gameId, "safe");
       expect(Object.keys(visible!).sort()).toEqual(
-        ["codeLength", "createdAt", "isFinal", "solvedAt", "solvedBy", "state", "statement", "title", "type", "unlockedAt"],
+        [
+          "codeLength", "createdAt", "isFinal", "solvedAt", "solvedBy", "solvedPlayedMs", "state", "statement", "title",
+          "type", "unlockedAt", "unlockedPlayedMs", "wrongAnswerCount",
+        ],
       );
       expect(visible).toMatchObject({ state: "ACTIVE", codeLength: 4, type: "CODE", solvedBy: null });
       expect(await visibleMission(gameId, "hidden")).toBeUndefined();
@@ -205,6 +208,33 @@ describe("missions", () => {
       expect(solved).toMatchObject({ state: "SOLVED", solvedBy: { userId: player.uid, username: profile.username } });
       expect((await visibleMission(gameId, "word"))?.state).toBe("ACTIVE");
       expect((await masterMission(gameId, "safe"))?.answerWindow.count).toBe(2);
+    });
+
+    test("the recap counts the wrong answers on both sides and keeps the time played, pauses left out", async () => {
+      // Given: two wrong answers, then a change of the mission while the game is played
+      const { master, player, gameId, save } = await runningGame();
+      await save("hidden", { trigger: { type: "MANUAL" } });
+      await player.call("submitAnswer", { gameId, missionId: "safe", answer: "1111" });
+      await player.call("submitAnswer", { gameId, missionId: "safe", answer: "2222" });
+      await save("safe", { statement: "Le coffre du salon." });
+
+      // When: 10 minutes played, written during a pause, then the right answer and a validation
+      await master.call("pauseGame", { gameId });
+      await game(gameId).update({ remainingMs: 50 * 60 * 1000 });
+      await master.call("resumeGame", { gameId });
+      await player.call("submitAnswer", { gameId, missionId: "safe", answer: "0427" });
+      await master.call("validateMission", { gameId, missionId: "hidden" });
+
+      // Then
+      const safe = await visibleMission(gameId, "safe");
+      expect(safe).toMatchObject({ state: "SOLVED", wrongAnswerCount: 2, unlockedPlayedMs: 0 });
+      expect((await masterMission(gameId, "safe"))?.wrongAnswerCount).toBe(2);
+      expect(safe!.solvedPlayedMs).toBeGreaterThanOrEqual(10 * 60 * 1000);
+      expect(safe!.solvedPlayedMs).toBeLessThan(10 * 60 * 1000 + 10_000);
+      // What it unlocked starts when it was solved; a mission validated while locked took no time
+      expect((await visibleMission(gameId, "word"))).toMatchObject({ unlockedPlayedMs: safe!.solvedPlayedMs, wrongAnswerCount: 0 });
+      const hidden = await visibleMission(gameId, "hidden");
+      expect(hidden!.unlockedPlayedMs).toBe(hidden!.solvedPlayedMs);
     });
 
     test("a text is compared without case, accents, typographic apostrophes nor extra spaces", async () => {
