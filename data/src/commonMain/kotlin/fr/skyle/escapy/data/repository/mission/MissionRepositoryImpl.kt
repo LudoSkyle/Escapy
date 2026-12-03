@@ -7,6 +7,7 @@ import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
+import fr.skyle.escapy.data.function.BackendAction
 import fr.skyle.escapy.data.function.MissionRequest
 import fr.skyle.escapy.data.function.SaveMissionRequest
 import fr.skyle.escapy.data.function.ScanQrCodeRequest
@@ -14,6 +15,7 @@ import fr.skyle.escapy.data.function.ScanQrCodeResponse
 import fr.skyle.escapy.data.function.SubmitAnswerRequest
 import fr.skyle.escapy.data.function.SubmitAnswerResponse
 import fr.skyle.escapy.data.function.TriggerRequest
+import fr.skyle.escapy.data.function.action
 import fr.skyle.escapy.data.model.StoredMission
 import fr.skyle.escapy.data.model.StoredQrScan
 import fr.skyle.escapy.data.repository.mission.api.MissionRepository
@@ -100,7 +102,7 @@ internal class MissionRepositoryImpl(
         triggerKeywords: List<String>,
         isFinal: Boolean,
     ) {
-        val callable = services().functions.httpsCallable(SAVE_MISSION)
+        val callable = services().functions.action(SAVE_MISSION)
         val request = SaveMissionRequest(
             gameId = gameId,
             missionId = missionId,
@@ -119,28 +121,28 @@ internal class MissionRepositoryImpl(
     }
 
     override suspend fun deleteMission(gameId: String, missionId: String) =
-        callOnMission(name = DELETE_MISSION, gameId = gameId, missionId = missionId)
+        callOnMission(action = DELETE_MISSION, gameId = gameId, missionId = missionId)
 
     override suspend fun unlockMission(gameId: String, missionId: String) =
-        callOnMission(name = UNLOCK_MISSION, gameId = gameId, missionId = missionId)
+        callOnMission(action = UNLOCK_MISSION, gameId = gameId, missionId = missionId)
 
     override suspend fun validateMission(gameId: String, missionId: String) =
-        callOnMission(name = VALIDATE_MISSION, gameId = gameId, missionId = missionId)
+        callOnMission(action = VALIDATE_MISSION, gameId = gameId, missionId = missionId)
 
     override suspend fun submitAnswer(gameId: String, missionId: String, answer: String): Boolean {
-        val callable = services().functions.httpsCallable(SUBMIT_ANSWER)
+        val callable = services().functions.action(SUBMIT_ANSWER)
         val request = SubmitAnswerRequest(gameId = gameId, missionId = missionId, answer = answer)
         return functionCall { callable.invoke(request).data<SubmitAnswerResponse>() }.correct
     }
 
     override suspend fun scanQrCode(gameId: String, code: String): StoredQrScan {
-        val callable = services().functions.httpsCallable(SCAN_QR_CODE)
+        val callable = services().functions.action(SCAN_QR_CODE)
         val response = functionCall { callable.invoke(ScanQrCodeRequest(gameId = gameId, code = code)).data<ScanQrCodeResponse>() }
         return StoredQrScan(result = response.result, missionId = response.missionId, missionTitle = response.missionTitle)
     }
 
-    private suspend fun callOnMission(name: String, gameId: String, missionId: String) {
-        val callable = services().functions.httpsCallable(name)
+    private suspend fun callOnMission(action: BackendAction, gameId: String, missionId: String) {
+        val callable = services().functions.action(action)
         functionCall { callable.invoke(MissionRequest(gameId = gameId, missionId = missionId)) }
     }
 
@@ -149,11 +151,11 @@ internal class MissionRepositoryImpl(
         const val MISSIONS = "missions"
         const val MASTER_MISSIONS = "masterMissions"
         const val CREATED_AT = "createdAt"
-        const val SAVE_MISSION = "saveMission"
-        const val DELETE_MISSION = "deleteMission"
-        const val UNLOCK_MISSION = "unlockMission"
-        const val VALIDATE_MISSION = "validateMission"
-        const val SUBMIT_ANSWER = "submitAnswer"
-        const val SCAN_QR_CODE = "scanQrCode"
+        val SAVE_MISSION = BackendAction(BackendAction.GAME, "saveMission")
+        val DELETE_MISSION = BackendAction(BackendAction.GAME, "deleteMission")
+        val UNLOCK_MISSION = BackendAction(BackendAction.GAME, "unlockMission")
+        val VALIDATE_MISSION = BackendAction(BackendAction.GAME, "validateMission")
+        val SUBMIT_ANSWER = BackendAction(BackendAction.GAME, "submitAnswer")
+        val SCAN_QR_CODE = BackendAction(BackendAction.GAME, "scanQrCode")
     }
 }

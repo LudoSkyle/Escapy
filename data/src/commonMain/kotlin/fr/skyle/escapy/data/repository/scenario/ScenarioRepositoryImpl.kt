@@ -22,6 +22,7 @@ import fr.skyle.escapy.data.exception.storageExceptionOf
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
+import fr.skyle.escapy.data.function.BackendAction
 import fr.skyle.escapy.data.function.CharacterRequest
 import fr.skyle.escapy.data.function.CompleteScenarioImportResponse
 import fr.skyle.escapy.data.function.HintTriggerRequest
@@ -36,6 +37,7 @@ import fr.skyle.escapy.data.function.ScenarioHintRequest
 import fr.skyle.escapy.data.function.ScenarioMissionRequest
 import fr.skyle.escapy.data.function.ScenarioRequest
 import fr.skyle.escapy.data.function.TriggerRequest
+import fr.skyle.escapy.data.function.action
 import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredMission
@@ -87,7 +89,7 @@ internal class ScenarioRepositoryImpl(
         epilogueLost: String,
         character: StoredCharacter?,
     ) {
-        val callable = services().functions.httpsCallable(SAVE_SCENARIO)
+        val callable = services().functions.action(SAVE_SCENARIO)
         val request = SaveScenarioRequest(
             scenarioId = scenarioId,
             title = title,
@@ -120,14 +122,14 @@ internal class ScenarioRepositoryImpl(
     }
 
     override suspend fun importScenario(scenarioId: String, archive: ScenarioArchive): List<String> {
-        val callable = services().functions.httpsCallable(IMPORT_SCENARIO)
+        val callable = services().functions.action(IMPORT_SCENARIO)
         functionCall { callable.invoke(archive.file.toImportRequest(scenarioId = scenarioId)) }
         try {
             // One after the other: a phone sends them as fast, with less memory at once
             for ((hintId, jpeg) in archive.images) {
                 uploadScenarioHintImage(scenarioId = scenarioId, hintId = hintId, jpeg = jpeg).collect {}
             }
-            val complete = services().functions.httpsCallable(COMPLETE_SCENARIO_IMPORT)
+            val complete = services().functions.action(COMPLETE_SCENARIO_IMPORT)
             return functionCall { complete.invoke(ScenarioRequest(scenarioId = scenarioId)).data<CompleteScenarioImportResponse>() }
                 .missingHintIds
         } catch (exception: CancellationException) {
@@ -152,7 +154,7 @@ internal class ScenarioRepositoryImpl(
     private fun imagePathOf(scenarioId: String, hintId: String): String = "$SCENARIOS/$scenarioId/$HINTS/$hintId$JPEG_EXTENSION"
 
     override suspend fun deleteScenario(scenarioId: String) {
-        val callable = services().functions.httpsCallable(DELETE_SCENARIO)
+        val callable = services().functions.action(DELETE_SCENARIO)
         functionCall { callable.invoke(ScenarioRequest(scenarioId = scenarioId)) }
     }
 
@@ -168,7 +170,7 @@ internal class ScenarioRepositoryImpl(
         triggerKeywords: List<String>,
         isFinal: Boolean,
     ) {
-        val callable = services().functions.httpsCallable(SAVE_SCENARIO_MISSION)
+        val callable = services().functions.action(SAVE_SCENARIO_MISSION)
         val request = SaveScenarioMissionRequest(
             scenarioId = scenarioId,
             missionId = missionId,
@@ -187,7 +189,7 @@ internal class ScenarioRepositoryImpl(
     }
 
     override suspend fun reserveScenarioHintImage(scenarioId: String, hintId: String) {
-        val callable = services().functions.httpsCallable(RESERVE_SCENARIO_HINT_IMAGE)
+        val callable = services().functions.action(RESERVE_SCENARIO_HINT_IMAGE)
         functionCall { callable.invoke(ScenarioHintRequest(scenarioId = scenarioId, hintId = hintId)) }
     }
 
@@ -195,12 +197,12 @@ internal class ScenarioRepositoryImpl(
         services().storage.reference("$SCENARIOS/$scenarioId/$HINTS/$hintId$JPEG_EXTENSION").uploadJpeg(jpeg = jpeg)
 
     override suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean) {
-        val callable = services().functions.httpsCallable(SAVE_SCENARIO_HINT)
+        val callable = services().functions.action(SAVE_SCENARIO_HINT)
         functionCall { callable.invoke(SaveScenarioHintRequest(scenarioId = scenarioId, hintId = hintId, text = text, hasImage = hasImage)) }
     }
 
     override suspend fun saveScenarioHintSettings(scenarioId: String, hintId: String, missionId: String?, trigger: StoredHintTrigger?) {
-        val callable = services().functions.httpsCallable(SAVE_SCENARIO_HINT_SETTINGS)
+        val callable = services().functions.action(SAVE_SCENARIO_HINT_SETTINGS)
         val request = SaveScenarioHintSettingsRequest(
             scenarioId = scenarioId,
             hintId = hintId,
@@ -211,28 +213,28 @@ internal class ScenarioRepositoryImpl(
     }
 
     override suspend fun deleteScenarioHint(scenarioId: String, hintId: String) {
-        val callable = services().functions.httpsCallable(DELETE_SCENARIO_HINT)
+        val callable = services().functions.action(DELETE_SCENARIO_HINT)
         functionCall { callable.invoke(ScenarioHintRequest(scenarioId = scenarioId, hintId = hintId)) }
     }
 
     override suspend fun deleteScenarioMission(scenarioId: String, missionId: String) {
-        val callable = services().functions.httpsCallable(DELETE_SCENARIO_MISSION)
+        val callable = services().functions.action(DELETE_SCENARIO_MISSION)
         functionCall { callable.invoke(ScenarioMissionRequest(scenarioId = scenarioId, missionId = missionId)) }
     }
 
     private companion object {
         const val OWNER_ID = "ownerId"
         const val EXPIRES_AT = "expiresAt"
-        const val SAVE_SCENARIO = "saveScenario"
-        const val DELETE_SCENARIO = "deleteScenario"
-        const val SAVE_SCENARIO_MISSION = "saveScenarioMission"
-        const val DELETE_SCENARIO_MISSION = "deleteScenarioMission"
-        const val RESERVE_SCENARIO_HINT_IMAGE = "reserveScenarioHintImage"
-        const val SAVE_SCENARIO_HINT = "saveScenarioHint"
-        const val SAVE_SCENARIO_HINT_SETTINGS = "saveScenarioHintSettings"
-        const val DELETE_SCENARIO_HINT = "deleteScenarioHint"
-        const val IMPORT_SCENARIO = "importScenario"
-        const val COMPLETE_SCENARIO_IMPORT = "completeScenarioImport"
+        val SAVE_SCENARIO = BackendAction(BackendAction.SCENARIO, "saveScenario")
+        val DELETE_SCENARIO = BackendAction(BackendAction.SCENARIO, "deleteScenario")
+        val SAVE_SCENARIO_MISSION = BackendAction(BackendAction.SCENARIO, "saveScenarioMission")
+        val DELETE_SCENARIO_MISSION = BackendAction(BackendAction.SCENARIO, "deleteScenarioMission")
+        val RESERVE_SCENARIO_HINT_IMAGE = BackendAction(BackendAction.SCENARIO, "reserveScenarioHintImage")
+        val SAVE_SCENARIO_HINT = BackendAction(BackendAction.SCENARIO, "saveScenarioHint")
+        val SAVE_SCENARIO_HINT_SETTINGS = BackendAction(BackendAction.SCENARIO, "saveScenarioHintSettings")
+        val DELETE_SCENARIO_HINT = BackendAction(BackendAction.SCENARIO, "deleteScenarioHint")
+        val IMPORT_SCENARIO = BackendAction(BackendAction.SCENARIO, "importScenario")
+        val COMPLETE_SCENARIO_IMPORT = BackendAction(BackendAction.SCENARIO, "completeScenarioImport")
         const val IMAGE_MAX_BYTES = 3L * 1024 * 1024
     }
 }

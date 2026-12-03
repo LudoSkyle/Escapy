@@ -9,19 +9,21 @@ import dev.gitlive.firebase.storage.toByteArray
 import dev.gitlive.firebase.storage.toData
 import fr.skyle.escapy.data.document.HintDocument
 import fr.skyle.escapy.data.document.PreparedHintDocument
-import fr.skyle.escapy.data.model.StoredPreparedHint
+import fr.skyle.escapy.data.document.toStoredHintTrigger
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.exception.storageExceptionOf
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
-import fr.skyle.escapy.data.document.toStoredHintTrigger
+import fr.skyle.escapy.data.function.BackendAction
 import fr.skyle.escapy.data.function.GameRequest
 import fr.skyle.escapy.data.function.HintRequest
 import fr.skyle.escapy.data.function.SendDueHintsResponse
 import fr.skyle.escapy.data.function.SendHintRequest
+import fr.skyle.escapy.data.function.action
 import fr.skyle.escapy.data.model.StoredHint
+import fr.skyle.escapy.data.model.StoredPreparedHint
 import fr.skyle.escapy.data.repository.hint.api.HintRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -63,12 +65,12 @@ internal class HintRepositoryImpl(
             .withFirestoreErrors()
 
     override suspend fun sendHint(gameId: String, hintId: String, text: String, hasImage: Boolean) {
-        val callable = services().functions.httpsCallable(SEND_HINT)
+        val callable = services().functions.action(SEND_HINT)
         functionCall { callable.invoke(SendHintRequest(gameId = gameId, hintId = hintId, text = text, hasImage = hasImage)) }
     }
 
     override suspend fun reserveHintImage(gameId: String, hintId: String) {
-        val callable = services().functions.httpsCallable(RESERVE_HINT_IMAGE)
+        val callable = services().functions.action(RESERVE_HINT_IMAGE)
         functionCall { callable.invoke(HintRequest(gameId = gameId, hintId = hintId)) }
     }
 
@@ -97,17 +99,17 @@ internal class HintRepositoryImpl(
             .withFirestoreErrors()
 
     override suspend fun sendPreparedHint(gameId: String, hintId: String) {
-        val callable = services().functions.httpsCallable(SEND_PREPARED_HINT)
+        val callable = services().functions.action(SEND_PREPARED_HINT)
         functionCall { callable.invoke(HintRequest(gameId = gameId, hintId = hintId)) }
     }
 
     override suspend fun sendDueHints(gameId: String): List<String> {
-        val callable = services().functions.httpsCallable(SEND_DUE_HINTS)
+        val callable = services().functions.action(SEND_DUE_HINTS)
         return functionCall { callable.invoke(GameRequest(gameId = gameId)).data<SendDueHintsResponse>().sentHintIds }
     }
 
     override suspend fun cancelHintTrigger(gameId: String, hintId: String) {
-        val callable = services().functions.httpsCallable(CANCEL_HINT_TRIGGER)
+        val callable = services().functions.action(CANCEL_HINT_TRIGGER)
         functionCall { callable.invoke(HintRequest(gameId = gameId, hintId = hintId)) }
     }
 
@@ -129,7 +131,7 @@ internal class HintRepositoryImpl(
     }
 
     override suspend fun deleteHint(gameId: String, hintId: String) {
-        val callable = services().functions.httpsCallable(DELETE_HINT)
+        val callable = services().functions.action(DELETE_HINT)
         functionCall { callable.invoke(HintRequest(gameId = gameId, hintId = hintId)) }
     }
 
@@ -137,12 +139,12 @@ internal class HintRepositoryImpl(
         const val GAMES = "games"
         const val HINTS = "hints"
         const val SENT_AT = "sentAt"
-        const val SEND_HINT = "sendHint"
-        const val RESERVE_HINT_IMAGE = "reserveHintImage"
-        const val DELETE_HINT = "deleteHint"
-        const val SEND_PREPARED_HINT = "sendPreparedHint"
-        const val SEND_DUE_HINTS = "sendDueHints"
-        const val CANCEL_HINT_TRIGGER = "cancelHintTrigger"
+        val SEND_HINT = BackendAction(BackendAction.GAME, "sendHint")
+        val RESERVE_HINT_IMAGE = BackendAction(BackendAction.GAME, "reserveHintImage")
+        val DELETE_HINT = BackendAction(BackendAction.GAME, "deleteHint")
+        val SEND_PREPARED_HINT = BackendAction(BackendAction.GAME, "sendPreparedHint")
+        val SEND_DUE_HINTS = BackendAction(BackendAction.GAME, "sendDueHints")
+        val CANCEL_HINT_TRIGGER = BackendAction(BackendAction.GAME, "cancelHintTrigger")
         const val PREPARED_HINTS = "preparedHints"
         const val CREATED_AT = "createdAt"
         const val JPEG_EXTENSION = ".jpg"

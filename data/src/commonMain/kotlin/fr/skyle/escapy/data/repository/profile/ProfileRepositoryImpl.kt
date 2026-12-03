@@ -5,9 +5,11 @@ import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
+import fr.skyle.escapy.data.function.BackendAction
 import fr.skyle.escapy.data.function.EmptyRequest
 import fr.skyle.escapy.data.function.ProfileResponse
 import fr.skyle.escapy.data.function.UpdateProfileRequest
+import fr.skyle.escapy.data.function.action
 import fr.skyle.escapy.data.model.StoredProfile
 import fr.skyle.escapy.data.repository.profile.api.ProfileRepository
 import kotlinx.coroutines.flow.Flow
@@ -29,13 +31,13 @@ internal class ProfileRepositoryImpl(
             .distinctUntilChanged()
 
     override suspend fun ensureProfile(): StoredProfile {
-        val callable = services().functions.httpsCallable(ENSURE_PROFILE)
+        val callable = services().functions.action(ENSURE_PROFILE)
         val response = functionCall { callable.invoke(EmptyRequest).data<ProfileResponse>() }
         return response.toStoredProfile()
     }
 
     override suspend fun updateProfile(username: String?, avatarId: Int?): StoredProfile {
-        val callable = services().functions.httpsCallable(UPDATE_PROFILE)
+        val callable = services().functions.action(UPDATE_PROFILE)
         val request = UpdateProfileRequest(username = username, avatarId = avatarId)
         val response = functionCall {
             // A field left null is not sent: the function changes only what it receives
@@ -46,8 +48,8 @@ internal class ProfileRepositoryImpl(
 
     private companion object {
         const val USERS = "users"
-        const val ENSURE_PROFILE = "ensureProfile"
-        const val UPDATE_PROFILE = "updateProfile"
+        val ENSURE_PROFILE = BackendAction(BackendAction.ACCOUNT, "ensureProfile")
+        val UPDATE_PROFILE = BackendAction(BackendAction.ACCOUNT, "updateProfile")
     }
 }
 
