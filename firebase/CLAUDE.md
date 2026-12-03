@@ -36,8 +36,14 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   (`games/{gameId}/messages`), dont les règles vérifient chaque champ.
 - **Région** `europe-west1` pour toutes les fonctions (`setGlobalOptions` dans `src/index.ts`), la
   région de la base.
-- **Une fonction par fichier**, rangée par domaine (`src/profile/`, `src/account/`, `src/game/`),
-  exportée par `src/index.ts`. Ce qui sert à plusieurs domaines vit dans `src/core/` ; ce qui touche
+- **Une callable par thème** ([ADR-0006](../docs/adr/0006-une-fonction-par-theme.md)) : `account`,
+  `game`, `scenario`, faites par `themed()` (`src/core/actions.ts`) depuis les actions que
+  `src/themes.ts` leur donne. Une nouvelle action s'ajoute au thème de ce que l'app fait au même
+  moment : une action de partie va à `game`, qui reste chaude pendant la partie. Les fonctions
+  déclenchées et planifiées restent chacune la sienne.
+- **Une action ou une fonction par fichier**, rangée par domaine (`src/profile/`, `src/account/`,
+  `src/game/`) ; une action est un `Action`, qui lit sa requête comme une callable. Les fonctions
+  sont exportées par `src/index.ts`. Ce qui sert à plusieurs domaines vit dans `src/core/` ; ce qui touche
   aux données d'un domaine reste dans ce domaine, et les autres l'importent (`game/gameData.ts`, appelé
   par la suppression du compte et par `updateProfile`).
 - **Une fonction déclenchée se teste par son effet**, attendu un instant après l'écriture (`eventually`
@@ -48,8 +54,9 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   émulateurs à part (`firebase.aside.json`), à côté de ceux de l'app. Les tests lisent les adresses
   que donne `emulators:exec` (`support/emulators.ts`).
 - **Tests** : chaque fonction et chaque règle se testent sur l'émulateur, dans `functions/test/`
-  (vitest, un fichier par domaine). Une fonction s'appelle comme l'app l'appelle, par le SDK client
-  (`newClient()` de `test/support/emulators.ts`), et son effet se vérifie par le SDK Admin. Une
+  (vitest, un fichier par domaine). Une action s'appelle comme l'app l'appelle, par le SDK client
+  (`newClient()` de `test/support/emulators.ts`, dont `call(nom, données)` passe par la callable de
+  son thème), et son effet se vérifie par le SDK Admin. Une
   logique pure (une validation, un calcul d'heure) se teste aussi seule, sans émulateur.
 - **L'émulateur tourne sur le projet `demo-escapy`** : un projet de démonstration, qui n'a besoin
   d'aucun identifiant et ne peut pas atteindre le vrai projet. Ni la CI ni les tests ne voient jamais

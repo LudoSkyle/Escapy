@@ -160,8 +160,11 @@ internal expect val platformDataModule: Module
 
 ### Cloud Functions
 
-- Une callable s'appelle par `httpsCallable`, avec une requête et une réponse `@Serializable`
-  (`function/`), dans la région des fonctions (`europe-west1`).
+- Une action du backend s'appelle par `functions.action(ACTION)` (`function/BackendAction.kt`), qui
+  l'envoie à la callable de son thème (`account`, `game`, `scenario`) avec `{ action, data }`
+  ([ADR-0006](../adr/0006-une-fonction-par-theme.md)) ; une requête et une réponse `@Serializable`
+  (`function/`), dans la région des fonctions (`europe-west1`). Une action se déclare dans son
+  Repository, `BackendAction(<thème>, "<nom>")`, du thème que lui donne `src/themes.ts`.
 - **Un délai s'impose avec `withTimeoutOrNull`**, jamais `withTimeout` dans un `try`/`catch` : le
   délai dépassé disparaîtrait sans message (voir
   [Common/02_CONVENTIONS.md](../Common/02_CONVENTIONS.md)).

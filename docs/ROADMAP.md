@@ -698,6 +698,13 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           serveur (le chat n'en lit que les 200 derniers). Chaque mission garde le temps joué à son
           déblocage et à sa résolution, pauses exclues, et ses mauvaises réponses, que les joueurs
           lisent aussi ; aucune fonction de plus. Une mission débloquée avant n'a pas ses chiffres
+    - [x] **Les fonctions regroupées par thème** (2026-12-03), demandé par l'utilisateur contre le
+          démarrage à froid : les 37 callables deviennent les actions de trois, `account`, `game` et
+          `scenario`, que l'app appelle par `{ action, data }`
+          ([ADR-0006](./adr/0006-une-fonction-par-theme.md)) ; les quatre fonctions déclenchées ou
+          planifiées restent à part. Pendant une partie, tous les appels vont à `game`. Vérifié par
+          les tests du backend, qui passent tous par les thèmes, et sur l'émulateur Android (une
+          partie jouée de bout en bout, un scénario, le profil)
 
 ## Décisions prises
 

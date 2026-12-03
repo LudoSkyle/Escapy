@@ -22,9 +22,12 @@ Décidés par l'[ADR-0004](../adr/0004-firestore-et-le-serveur-source-de-verite.
   avec le pseudo et l'avatar de son profil, partie en cours ou en pause avant son heure de fin,
   longueur bornée ; voir le chat plus bas).
 - **Toute heure est un horodatage serveur** : minuteur, messages, journal.
-- Une instance chaude (`minInstances`) pour les fonctions de partie se décide avec leur coût : un
+- **Une callable par thème** ([ADR-0006](../adr/0006-une-fonction-par-theme.md)) : `account`,
+  `game` et `scenario` lancent chacune les actions de leur thème, que l'app appelle par
+  `{ action, data }`. Pendant une partie, tous les appels vont à `game`, qui reste chaude : un
   démarrage à froid coûte de 1,3 à 2,3 s ([ADR-0003](../adr/0003-firebase-en-kotlin-commun-avec-gitlive.md)).
-  Aucune n'en a encore (voir la fin de la section des fonctions).
+  Une instance chaude (`minInstances`) se décide avec son coût ; aucune n'en a encore (voir la fin de
+  la section des fonctions).
 
 ### Données
 
@@ -171,9 +174,19 @@ création : les règles exigent `resource == null`.
 
 ### Fonctions
 
+L'app appelle une action par la callable de son thème, avec `{ action, data }` : `data` est ce que
+dit la colonne Données. Une action inconnue du thème est refusée (`invalid-argument`,
+`INVALID_REQUEST`).
+
+| Callable | Actions |
+|---|---|
+| `account` | `ensureProfile`, `updateProfile`, `deleteAccount` |
+| `game` | `createGame`, `joinGame`, `leaveGame`, `kickPlayer`, `cancelGame`, `startGame`, `pauseGame`, `resumeGame`, `addTime`, `endGame`, `expireGame`, `getServerTime`, `saveMission`, `deleteMission`, `unlockMission`, `validateMission`, `submitAnswer`, `scanQrCode`, `sendHint`, `deleteHint`, `reserveHintImage`, `sendPreparedHint`, `sendDueHints`, `cancelHintTrigger` |
+| `scenario` | `saveScenario`, `deleteScenario`, `saveScenarioMission`, `deleteScenarioMission`, `saveScenarioHint`, `deleteScenarioHint`, `saveScenarioHintSettings`, `reserveScenarioHintImage`, `importScenario`, `completeScenarioImport` |
+
 Toutes exigent un utilisateur connecté (sinon `unauthenticated`, raison `UNAUTHENTICATED`).
 
-| Fonction | Données | Réponse | Rôle |
+| Action | Données | Réponse | Rôle |
 |---|---|---|---|
 | `ensureProfile` | aucune | `{ username, avatarId }` | Crée le profil s'il n'existe pas, et le rend. Appelée par l'app après chaque connexion ; sans risque si elle est rappelée, ou appelée deux fois à la fois. Le pseudo par défaut est `Player_` suivi de six caractères, l'avatar est tiré au hasard. Refuse un compte supprimé, dont le jeton reste valable jusqu'à une heure : l'app voit le profil disparaître pendant la suppression |
 | `updateProfile` | `{ username?, avatarId? }` | `{ username, avatarId }` | Change le pseudo, l'avatar, ou les deux |
@@ -235,7 +248,8 @@ Une fonction planifiée, `deleteStaleGames`, supprime toutes les heures les part
 24 h après sa fin), avec leurs codes. Une partie terminée ne compte plus dans les 5 parties menées à
 la fois.
 
-Aucune fonction n'a encore d'instance gardée chaude (`minInstances`). Créer ou rejoindre une partie
+Aucune fonction n'a encore d'instance gardée chaude (`minInstances`) ; depuis le regroupement par
+thème, une seule suffirait pour toute une partie : celle de `game`. Créer ou rejoindre une partie
 se fait avant de jouer ; les fonctions du minuteur, au lot 7a, sont appelées par le maître du jeu
 (lancer, pause, temps ajouté, fin) ou en tâche de fond par l'app (`expireGame`, `getServerTime`,
 dont l'estimation écarte une réponse lente). Décidé avec l'utilisateur au lot 8 : aucune instance
