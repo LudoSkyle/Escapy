@@ -46,6 +46,9 @@ Chaque lot est livré par une pull request vers `develop` (voir la section Git d
 - Plus tard (v1.1 et v2) : notifications push, journal complet côté maître du jeu, indices liés aux
   missions, nouveaux types de mission, mode écran partagé, historique, premium. Le détail est dans
   [Produit/01_VISION_ET_VOCABULAIRE.md](./Produit/01_VISION_ET_VOCABULAIRE.md).
+- [ ] Premium, payé par le maître du jeu, l'app restant entièrement gratuite : plus de scénarios
+      gardés sans expiration, ses propres sons, plusieurs parties à la fois ; le compte gratuit garde
+      2 scénarios et 1 partie à la fois ([ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md))
 
 ## Lots techniques
 
@@ -722,6 +725,13 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   démarrage à froid (1,3 à 2,3 s) se tolère pour les gestes du maître du jeu, et la validation des
   réponses se mesurera sur un vrai téléphone après le déploiement avant de décider. L'option
   s'ajoute en une ligne, fonction par fonction.
+- **Un premium qui finance le confort de tous** (décidé le 2026-12-03,
+  [ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md)) : l'app reste entièrement utilisable
+  gratuitement, seul le maître du jeu paie, et les revenus paient le confort de toutes les parties
+  (l'instance chaude de `game`, le stockage). Le compte gratuit garde 2 scénarios (48 h après leur
+  dernière modification) et 1 partie non terminée à la fois, à appliquer au lot du premium. Restent
+  ouverts : 5 ou 10 scénarios en premium, les prix, RevenueCat ou une vérification maison, l'achat
+  par un invité.
 - **Le backend se déploie librement tant que l'app n'est pas publiée** (décidé le 2026-11-30) :
   personne ne l'utilise encore. Tout le backend des lots 1 à 10 est déployé ce jour-là (35 fonctions,
   règles Firestore et Storage, index, TTL des scénarios), pour essayer l'app de prod sur deux
@@ -743,8 +753,8 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   **Douze langues en v1** (voir 11c). **Les liens qui ouvrent l'app (6c) passent en v1.1** : le code
   et le QR code d'une partie suffisent à la v1.
 - **Lot 10 découpé en 10a et 10b** (décidé le 2026-11-29) : les scénarios, puis leurs indices
-  préparés. **Un scénario est gardé 48 h après sa dernière modification** (à vie pour les premiums,
-  plus tard) : le TTL de Firestore le supprime ensuite, en général dans les 24 h, et le code le tient
+  préparés. **Un scénario est gardé 48 h après sa dernière modification** (sans expiration pour les
+  premiums, plus tard : [ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md)) : le TTL de Firestore le supprime ensuite, en général dans les 24 h, et le code le tient
   pour absent dès son heure passée. L'intro s'affiche en plein écran pour tous au lancement, puis se
   relit depuis l'écran de jeu.
 - **Lot 9 découpé en 9a et 9b** (décidé le 2026-11-29) : les indices texte, puis les images
