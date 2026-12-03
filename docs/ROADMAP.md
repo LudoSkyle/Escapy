@@ -690,8 +690,14 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           le même `scenario.json` après export, import et export) et le simulateur iOS (l'import
           d'une archive avec image par l'archive simulée, l'export partagé). L'image est réencodée à
           chaque import
-    - [ ] **Un récapitulatif chiffré à la fin** : les indices donnés, les messages échangés, les
-          missions résolues, les mauvaises réponses, le temps par mission. Demandé le 2026-12-02
+    - [x] **Un récapitulatif chiffré à la fin** (2026-12-03), demandé le 2026-12-02 : sous le temps
+          joué, les missions résolues, les indices donnés, les messages échangés et les mauvaises
+          réponses ; puis mission par mission, dans l'ordre de leur déblocage, le temps passé et les
+          mauvaises réponses. Le même pour le MJ et les joueurs : il se calcule dans l'app à partir
+          des missions que les joueurs ont vues, des indices et d'un comptage des messages par le
+          serveur (le chat n'en lit que les 200 derniers). Chaque mission garde le temps joué à son
+          déblocage et à sa résolution, pauses exclues, et ses mauvaises réponses, que les joueurs
+          lisent aussi ; aucune fonction de plus. Une mission débloquée avant n'a pas ses chiffres
 
 ## Décisions prises
 
