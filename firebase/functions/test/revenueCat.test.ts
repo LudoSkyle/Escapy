@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { PASS_DURATION_MS, premiumUntilOf } from "../src/account/revenueCat";
 import { usersOf } from "../src/account/revenueCatWebhook";
 import { KEPT_WHILE_PREMIUM } from "../src/scenario/scenario";
-import { adminFirestore, clearEmulators, FUNCTIONS_PORT, newClient, PROJECT_ID, REGION, TestClient } from "./support/emulators";
+import { adminFirestore, clearEmulators, failureOf, FUNCTIONS_PORT, newClient, PROJECT_ID, REGION, TestClient } from "./support/emulators";
 import { failRevenueCat, givePurchases, resetRevenueCat, revenueCatCalls } from "./support/revenueCat";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -161,6 +161,43 @@ describe("the premium read from RevenueCat", () => {
     expect(callsAfterForged).toEqual([]);
     expect(failed.status).toBe(500);
     expect(await premiumOf(buyer.uid)).toBeUndefined();
+  });
+
+  test("a user without a profile is never read at RevenueCat, which would bring their customer back", async () => {
+    // Given
+    const deleted = await user();
+    await deleted.call("deleteAccount");
+    const neverSetUp = newClient();
+    await signInAnonymously(neverSetUp.auth);
+    clients.push(neverSetUp);
+    await resetRevenueCat();
+
+    // When
+    const notified = await notify({ type: "TEST", app_user_id: deleted.uid });
+    const madeUp = await notify({ type: "TEST", app_user_id: "a-user-of-the-dashboard" });
+    const refreshed = await neverSetUp.call<{ premiumUntilMs: number | null }>("refreshPremium");
+
+    // Then
+    expect(notified.status).toBe(200);
+    expect(madeUp.status).toBe(200);
+    expect(refreshed.premiumUntilMs).toBeNull();
+    expect(await revenueCatCalls()).toEqual([]);
+  });
+
+  test("the app is told to try again when RevenueCat cannot be reached, the premium left as it was", async () => {
+    // Given
+    const buyer = await user();
+    const untilMs = Date.now() + 30 * DAY_MS;
+    await givePurchases(buyer.uid, monthly(untilMs));
+    await buyer.call("refreshPremium");
+    await failRevenueCat(1);
+
+    // When
+    const failed = await failureOf(buyer.call("refreshPremium"));
+
+    // Then
+    expect(failed).toEqual({ code: "functions/unavailable", reason: "PURCHASES_UNAVAILABLE" });
+    expect(await premiumOf(buyer.uid)).toBe(untilMs);
   });
 
   test("the deletion of an account deletes its customer at RevenueCat", async () => {

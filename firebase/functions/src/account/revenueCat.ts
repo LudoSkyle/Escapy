@@ -1,4 +1,5 @@
 import { defineSecret } from "firebase-functions/params";
+import { db, USERS } from "../core/firestore";
 import { setPremium } from "./premium";
 
 /**
@@ -105,9 +106,11 @@ async function call(method: "GET" | "DELETE", uid: string): Promise<Response> {
 /**
  * Reads the purchases of [uid] from RevenueCat and gives them the premium they pay for, or ends it.
  * RevenueCat creates the customer when it does not know them yet: only a user who bought, restored or
- * opened the premium is read. Returns until when the premium lasts, null for none.
+ * opened the premium is read, and never one without a profile (an account deleted, the test event of
+ * the dashboard), whose customer would come back. Returns until when the premium lasts, null for none.
  */
 export async function refreshPremiumOf(uid: string): Promise<number | null> {
+  if (!(await db().collection(USERS).doc(uid).get()).exists) return null;
   const response = await call("GET", uid);
   if (!response.ok) {
     throw new Error(`RevenueCat answered ${response.status} for a subscriber`);

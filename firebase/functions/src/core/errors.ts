@@ -41,7 +41,8 @@ export type FailureReason =
   | "SCENARIO_INVALID"
   | "SCENARIO_NOT_FOUND"
   | "TOO_MANY_SCENARIOS"
-  | "HINT_NOT_FOUND";
+  | "HINT_NOT_FOUND"
+  | "PURCHASES_UNAVAILABLE";
 
 export function failure(code: FunctionsErrorCode, reason: FailureReason, message: string): HttpsError {
   return new HttpsError(code, message, { reason });
