@@ -189,7 +189,7 @@ dit la colonne Données. Une action inconnue du thème est refusée (`invalid-ar
 
 | Callable | Actions |
 |---|---|
-| `account` | `ensureProfile`, `updateProfile`, `deleteAccount` |
+| `account` | `ensureProfile`, `updateProfile`, `deleteAccount`, `refreshPremium` |
 | `game` | `createGame`, `joinGame`, `leaveGame`, `kickPlayer`, `cancelGame`, `startGame`, `pauseGame`, `resumeGame`, `addTime`, `endGame`, `expireGame`, `getServerTime`, `saveMission`, `deleteMission`, `unlockMission`, `validateMission`, `submitAnswer`, `scanQrCode`, `sendHint`, `deleteHint`, `reserveHintImage`, `sendPreparedHint`, `sendDueHints`, `cancelHintTrigger` |
 | `scenario` | `saveScenario`, `deleteScenario`, `saveScenarioMission`, `deleteScenarioMission`, `saveScenarioHint`, `deleteScenarioHint`, `saveScenarioHintSettings`, `reserveScenarioHintImage`, `importScenario`, `completeScenarioImport` |
 
@@ -199,7 +199,8 @@ Toutes exigent un utilisateur connecté (sinon `unauthenticated`, raison `UNAUTH
 |---|---|---|---|
 | `ensureProfile` | aucune | `{ username, avatarId }` | Crée le profil s'il n'existe pas, et le rend. Appelée par l'app après chaque connexion ; sans risque si elle est rappelée, ou appelée deux fois à la fois. Le pseudo par défaut est `Player_` suivi de six caractères, l'avatar est tiré au hasard. Refuse un compte supprimé, dont le jeton reste valable jusqu'à une heure : l'app voit le profil disparaître pendant la suppression |
 | `updateProfile` | `{ username?, avatarId? }` | `{ username, avatarId }` | Change le pseudo, l'avatar, ou les deux |
-| `deleteAccount` | aucune | `{ deleted: true }` | Supprime les données de l'utilisateur, puis son compte : les parties qu'il mène sont supprimées, il quitte les autres. Un membre doit s'être connecté il y a moins de 5 minutes ; un invité, qui n'a pas de mot de passe, n'en a pas besoin |
+| `deleteAccount` | aucune | `{ deleted: true }` | Supprime les données de l'utilisateur, puis son compte : les parties qu'il mène sont supprimées, il quitte les autres. Un membre doit s'être connecté il y a moins de 5 minutes ; un invité, qui n'a pas de mot de passe, n'en a pas besoin. Supprime aussi son client chez RevenueCat ; un abonnement du store continue jusqu'à ce qu'il le résilie dans le store |
+| `refreshPremium` | aucune | `{ premiumUntilMs }` | Relit les achats de l'utilisateur chez RevenueCat et lui donne le premium qu'ils paient, ou le finit (voir [ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md)). `premiumUntilMs` : l'heure de fin, ou `null` sans premium. Appelée par l'app après un achat ou une restauration, et à l'ouverture de l'écran du premium ; RevenueCat crée le client qu'il ne connaît pas encore |
 | `createGame` | `{ title, durationMinutes, maxPlayers?, hintLimit?, scenarioId? }` | `{ gameId, joinCode }` | Crée une partie en attente, menée par l'utilisateur, avec un code libre ; depuis un scénario de l'utilisateur, avec une copie de ses missions, de son intro et du son qui l'accompagne, de ses épilogues et de son personnage. Titre de 3 à 40 caractères, durée de 15 à 180 minutes par pas de 5, maximum de 2 à 20 joueurs ou aucun (20 au plus). Les parties menées à la fois au plus : 5, gratuit ou premium. `hintLimit` : les indices que la partie peut envoyer au plus, de 1 à 20, ou `null` (par défaut) sans limite ; l'app propose celle du scénario |
 | `joinGame` | `{ code }` | `{ gameId }` | Fait entrer l'utilisateur dans la partie en attente d'un code, tapé sans souci de casse ni d'espaces. Rappelée par un membre, ou par le maître du jeu, elle rend la partie sans rien changer. 10 codes inconnus en 10 minutes bloquent l'utilisateur jusqu'à la fin de la fenêtre |
 | `leaveGame` | `{ gameId }` | `{ left: true }` | Fait quitter une partie à un joueur. Une partie supprimée ou déjà quittée n'est pas une erreur |
@@ -255,7 +256,23 @@ réponse : la réponse est la même, quoi qu'il arrive aux indices. Une victoire
 Une fonction planifiée, `deleteStaleGames`, supprime toutes les heures les parties encore en attente
 24 h après leur création, et les parties lancées sans changement depuis 24 h (une partie terminée,
 24 h après sa fin), avec leurs codes. Une partie terminée ne compte plus dans les parties menées à
-la fois. Une autre, `endPremiums`, finit toutes les heures les premiums dont l'heure est passée.
+la fois. Une autre, `endPremiums`, finit toutes les heures les premiums dont l'heure est passée
+depuis plus de 6 h : une notification de renouvellement en retard a le temps d'arriver.
+
+Une fonction HTTP, `revenueCatWebhook`, reçoit les notifications de RevenueCat (achat,
+renouvellement, remboursement, fin, transfert). Elle refuse une requête dont l'en-tête
+`Authorization` n'est pas la valeur choisie dans le tableau de bord de RevenueCat (401), relit
+chaque utilisateur nommé, les identifiants anonymes de RevenueCat à part, puis répond 200, ou 500 si
+une relecture a échoué, et RevenueCat la renvoie plus tard. Le calcul de la fin du premium est dans
+[ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md).
+
+Deux secrets, posés par l'utilisateur (`firebase functions:secrets:set <nom> --project prod`),
+jamais dans le dépôt : `REVENUECAT_SECRET_KEY`, la clé secrète (v1) du projet RevenueCat, lue par la
+callable `account` et par le webhook ; `REVENUECAT_WEBHOOK_AUTH`, la valeur de l'en-tête des
+notifications, lue par le webhook. Ils doivent exister avant le déploiement de ces fonctions. Sur les
+émulateurs, `functions/.secret.local` leur donne des valeurs de test, et `functions/.env.demo-escapy`
+envoie les appels à RevenueCat vers un faux serveur des tests (`test/support/revenueCatStub.ts`, port
+9996), que vitest lance avant les tests.
 
 Aucune fonction n'a encore d'instance gardée chaude (`minInstances`) ; depuis le regroupement par
 thème, une seule suffirait pour toute une partie : celle de `game`. Créer ou rejoindre une partie
