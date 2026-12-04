@@ -23,7 +23,8 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   dans le dépôt ni dans une conversation ; le déploiement d'une fonction qui en déclare un s'arrête,
   ou demande sa valeur, tant qu'il manque. Sur les émulateurs, `functions/.secret.local` leur donne
   des valeurs de test, et un service externe est remplacé par un faux serveur des tests
-  (`test/support/revenueCatStub.ts`), dont `functions/.env.demo-escapy` donne l'adresse.
+  (`test/support/revenueCatStub.mjs`, que `scripts/emulators.sh` lance aussi), dont
+  `functions/.env.demo-escapy` donne l'adresse.
 - **Erreurs** : une callable refuse avec `failure(code, reason, message)` (`src/core/errors.ts`), un
   code HTTPS et une raison stable dans `details.reason`, que l'app traduit en exception typée. Toute
   nouvelle raison s'ajoute au type `FailureReason` et au tableau de `docs/Backend/README.md`. Le

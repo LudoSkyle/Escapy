@@ -1,4 +1,5 @@
-import { REVENUECAT_STUB_URL } from "./revenueCatStub";
+/** The stub of RevenueCat (`revenueCatStub.mjs`), where `.env.demo-escapy` sends the functions. */
+const REVENUECAT_STUB_URL = "http://127.0.0.1:9996";
 
 /** Forgets the customers and the calls of the stub of RevenueCat, between two tests. */
 export async function resetRevenueCat(): Promise<void> {

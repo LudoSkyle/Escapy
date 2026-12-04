@@ -271,8 +271,11 @@ jamais dans le dépôt : `REVENUECAT_SECRET_KEY`, la clé secrète (v1) du proje
 callable `account` et par le webhook ; `REVENUECAT_WEBHOOK_AUTH`, la valeur de l'en-tête des
 notifications, lue par le webhook. Ils doivent exister avant le déploiement de ces fonctions. Sur les
 émulateurs, `functions/.secret.local` leur donne des valeurs de test, et `functions/.env.demo-escapy`
-envoie les appels à RevenueCat vers un faux serveur des tests (`test/support/revenueCatStub.ts`, port
-9996), que vitest lance avant les tests.
+envoie les appels à RevenueCat vers un faux serveur (`test/support/revenueCatStub.mjs`, port 9996),
+que vitest lance avant les tests et `scripts/emulators.sh` à côté des émulateurs de l'app. Il ne
+connaît d'abord aucun achat ; pour essayer l'app en premium, on lui en donne un :
+`curl -X POST localhost:9996/test/subscribers/<uid> -d '{"subscriptions":{"premium:monthly":{"expires_date":"2030-01-01T00:00:00Z"}}}'`,
+puis l'app relit le premium (`refreshPremium`).
 
 Aucune fonction n'a encore d'instance gardée chaude (`minInstances`) ; depuis le regroupement par
 thème, une seule suffirait pour toute une partie : celle de `game`. Créer ou rejoindre une partie
@@ -334,9 +337,9 @@ raison en exception typée (voir [ADR-0005](../adr/0005-le-contrat-des-callables
 ### Émulateur Firebase
 
 `scripts/emulators.sh`, depuis la racine du dépôt, construit les fonctions et lance les émulateurs
-(Auth 9099, Firestore 8080, Functions 5001, Storage 9199, interface 4000) sur le projet de
-démonstration `demo-escapy`, qui n'a besoin d'aucun identifiant et ne peut pas atteindre le vrai
-projet.
+(Auth 9099, Firestore 8080, Functions 5001, Storage 9199, interface 4000), avec le faux RevenueCat
+(9996), sur le projet de démonstration `demo-escapy`, qui n'a besoin d'aucun identifiant et ne
+peut pas atteindre le vrai projet.
 
 - **Depuis Android**, l'hôte de l'émulateur est `localhost` : le script fait
   `adb reverse tcp:<port> tcp:<port>` pour chaque port et chaque appareil connecté. L'adresse
