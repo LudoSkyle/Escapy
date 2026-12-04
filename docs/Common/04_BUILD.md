@@ -178,7 +178,10 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
   Promote la passe en production, sans rien reconstruire : ce qui sort est ce qui a été testé.
 - **La toute première version d'une app** ne passe pas par l'API du Play Store : son premier bundle
   s'envoie à la main dans la Play Console (Test interne > Créer une release), après la création de la
-  fiche. Les workflows prennent le relais ensuite.
+  fiche. Les workflows prennent le relais ensuite ; la version suivante monte `APP_VERSION_NAME`, car
+  le Play Store refuse un `versionCode` déjà envoyé. Les produits du premium ne se créent dans la Play
+  Console (Monétiser avec Play) qu'une fois envoyé un bundle qui déclare la permission
+  `com.android.vending.BILLING`, que le manifeste de `androidApp` porte.
 - La release GitHub porte les fichiers mêmes envoyés au store : créée sur le commit publié, ou
   complétée si elle existe (`gh`).
 - Les secrets des workflows (Settings > Secrets and variables > Actions) :

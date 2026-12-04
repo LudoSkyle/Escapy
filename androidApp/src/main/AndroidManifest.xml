@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- A hint arriving vibrates the phone of the players -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The premium is bought through Google Play (ADR-0007): the Play Console lets products be
+         created only for an app whose bundle declares it -->
+    <uses-permission android:name="com.android.vending.BILLING" />
 
     <!-- A game is also joined by its code: the app stays installable without a camera -->
     <uses-feature
