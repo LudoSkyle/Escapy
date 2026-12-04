@@ -1,5 +1,6 @@
 import { Action } from "./core/actions";
 import { deleteAccount } from "./account/deleteAccount";
+import { refreshPremium } from "./account/refreshPremium";
 import { addTime } from "./game/addTime";
 import { cancelGame } from "./game/cancelGame";
 import { cancelHintTrigger } from "./game/cancelHintTrigger";
@@ -44,6 +45,7 @@ import { saveScenarioMission } from "./scenario/saveScenarioMission";
 export const ACCOUNT_ACTIONS: Record<string, Action> = {
   deleteAccount,
   ensureProfile,
+  refreshPremium,
   updateProfile,
 };
 

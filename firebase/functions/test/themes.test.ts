@@ -45,6 +45,6 @@ describe("the callables by theme", () => {
 
     // Then
     expect(new Set(names).size).toBe(names.length);
-    expect(names.length).toBe(37);
+    expect(names.length).toBe(38);
   });
 });
