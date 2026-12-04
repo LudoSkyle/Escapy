@@ -718,9 +718,16 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
                 `endPremiums` finit chaque heure un premium dont l'heure est passée. Les limites
                 restent de 10 scénarios et 5 parties, gratuit ou premium, jusqu'à 13c. Vérifié par les
                 tests du backend
-          - [ ] **13b, les limites dans l'app** : les places prises dans la liste des scénarios,
-                avant de créer ou d'importer ; un scénario gardé par le premium ; une partie à
-                terminer ou annuler pour en créer une autre ; les textes des limites sans nombre écrit
+          - [x] **13b, les limites dans l'app** (2026-12-04) : la liste des scénarios montre les
+                places prises (« 3 scénarios gardés sur 10 ») ; sans place libre, elle le dit et grise
+                « Nouveau scénario » et « Importer », avant le formulaire plutôt qu'au premier
+                enregistrement ; une suppression libère la place aussitôt. Un scénario gardé par le
+                premium le dit, dans la liste et dans l'éditeur ; au-delà de la limite, après un
+                premium, la liste prévient que modifier ne repousse plus l'expiration. Les textes des
+                limites de scénarios et de parties ne portent plus de nombre. L'app lit le premium dans
+                le profil et reprend les limites du serveur (`ScenarioLimits`, dans `domain`). Vérifié
+                par les tests et sur l'émulateur Android (0 puis 10 sur 10, boutons grisés, une
+                suppression qui rend la place, le premium qui garde les scénarios)
           - [ ] **13c, l'achat** : RevenueCat, l'écran du premium, la restauration, le webhook et
                 l'action qui relit le statut ; un invité lie d'abord son compte. Les limites gratuites
                 passent à 2 scénarios et 1 partie
