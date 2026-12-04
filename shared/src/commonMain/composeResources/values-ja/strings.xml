@@ -225,10 +225,10 @@
     <string name="error_scenario_not_found">このシナリオはもう存在しません。</string>
     <string name="error_too_many_answers">このミッションへの回答が多すぎます。1分ほどお待ちください。</string>
     <string name="error_too_many_attempts">試行回数が多すぎます。数分後にもう一度お試しください。</string>
-    <string name="error_too_many_games">すでに5つのゲームを進行しています。新しく作成するには、1つを中止してください。</string>
+    <string name="error_too_many_games">同時に進行できるゲーム数の上限に達しています。新しく作成するには、1つを終了するか中止してください。</string>
     <string name="error_too_many_hints">ヒントは1ゲームにつき100個までです。</string>
     <string name="error_too_many_missions">ミッションは1ゲームにつき30個までです。</string>
-    <string name="error_too_many_scenarios">シナリオは10個まで保存できます。</string>
+    <string name="error_too_many_scenarios">保存できるシナリオ数の上限に達しています。空きを作るには、1つを削除するかエクスポートしてください。</string>
     <string name="error_unknown">問題が発生しました。もう一度お試しください。</string>
     <string name="error_weak_password">このパスワードは弱すぎます。</string>
     <string name="error_wrong_google_account">このプロフィールの Google アカウントを選んでください。</string>
@@ -427,6 +427,7 @@
     <string name="scenario_epilogue_won_help">ゲームに勝ったときに全員に表示されます。任意です。</string>
     <string name="scenario_expires_in">%1$s時間後に期限切れ</string>
     <string name="scenario_expires_soon">1時間以内に期限切れ</string>
+    <string name="scenario_kept_while_premium">プレミアムの間は保存</string>
     <string name="scenario_export_help">ミッション・ヒント・画像を含む zip ファイルです。48 時間より長く保存したり、人に渡したりできます。保存していない変更は含まれません。</string>
     <string name="scenario_imported">シナリオを読み込みました</string>
     <string name="scenario_imported_without_images">シナリオを読み込みました。送信できなかった一部の画像は含まれていません。</string>
@@ -445,6 +446,9 @@
     <string name="scenario_title">シナリオ</string>
     <string name="scenarios_empty">まだシナリオはありません。</string>
     <string name="scenarios_help">シナリオでは、イントロ・ミッション・ヒントを前もって用意できます。最終更新から48時間保存されます。</string>
+    <string name="scenarios_full">空きがありません。別のシナリオを作成またはインポートするには、シナリオを削除するかエクスポートしてください。</string>
+    <string name="scenarios_kept_count">シナリオ %1$s / %2$s 個を保存中</string>
+    <string name="scenarios_over_limit">プレミアム終了後、上限を超えるシナリオを保存しています。編集しても期限は延びません。残したいシナリオはエクスポートしてください。</string>
     <string name="send_hint_dialog_message">すべてのプレイヤーにすぐ届きます。</string>
     <string name="session_expired">セッションの有効期限が切れました。もう一度ログインしてください。</string>
     <string name="share_game_message">Escapy のゲーム「%1$s」に参加しよう：%2$s</string>

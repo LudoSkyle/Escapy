@@ -25,7 +25,11 @@ data class Scenario(
     val hints: List<PreparedHint>,
     // When it expires, unless changed before
     val expiresAt: Instant?,
-)
+) {
+    /** Kept as long as its owner is premium, rather than until a time. */
+    val isKeptWhilePremium: Boolean
+        get() = expiresAt?.let { expiry -> expiry >= ScenarioLimits.KEPT_WHILE_PREMIUM } ?: false
+}
 
 /** A scenario as the user writes it: [scenarioId] is null for a new one. */
 data class ScenarioDraft(

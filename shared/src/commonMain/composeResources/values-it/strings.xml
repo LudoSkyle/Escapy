@@ -229,10 +229,10 @@
     <string name="error_scenario_not_found">Questo scenario non esiste più.</string>
     <string name="error_too_many_answers">Troppe risposte a questa missione: attendi un minuto.</string>
     <string name="error_too_many_attempts">Troppi tentativi. Riprova tra qualche minuto.</string>
-    <string name="error_too_many_games">Conduci già 5 partite. Annullane una per crearne un’altra.</string>
+    <string name="error_too_many_games">Conduci già tutte le partite possibili contemporaneamente. Terminane o annullane una per crearne un’altra.</string>
     <string name="error_too_many_hints">Una partita ha al massimo 100 indizi.</string>
     <string name="error_too_many_missions">Una partita ha al massimo 30 missioni.</string>
-    <string name="error_too_many_scenarios">Puoi tenere al massimo 10 scenari.</string>
+    <string name="error_too_many_scenarios">Tieni già tutti gli scenari possibili. Eliminane o esportane uno per fare spazio.</string>
     <string name="error_unknown">Qualcosa è andato storto. Riprova.</string>
     <string name="error_weak_password">Questa password è troppo debole.</string>
     <string name="error_wrong_google_account">Scegli l’account Google di questo profilo.</string>
@@ -434,6 +434,7 @@
     <string name="scenario_epilogue_won_help">Letto da tutti quando la partita è vinta. Facoltativo.</string>
     <string name="scenario_expires_in">Scade tra %1$s h</string>
     <string name="scenario_expires_soon">Scade entro un’ora</string>
+    <string name="scenario_kept_while_premium">Tenuto finché sei premium</string>
     <string name="scenario_export_help">Un file zip con missioni, indizi e immagini, per conservarlo oltre 48 ore o condividerlo. Le modifiche non salvate non sono incluse.</string>
     <string name="scenario_imported">Scenario importato</string>
     <string name="scenario_imported_without_images">Scenario importato, senza alcune immagini che non è stato possibile inviare.</string>
@@ -452,6 +453,9 @@
     <string name="scenario_title">Scenario</string>
     <string name="scenarios_empty">Ancora nessuno scenario.</string>
     <string name="scenarios_help">Uno scenario prepara una partita in anticipo: intro, missioni e indizi. Viene conservato 48 ore dopo l’ultima modifica.</string>
+    <string name="scenarios_full">Spazio esaurito: elimina o esporta uno scenario per crearne o importarne un altro.</string>
+    <string name="scenarios_kept_count">%1$s scenari tenuti su %2$s</string>
+    <string name="scenarios_over_limit">Dalla fine del tuo premium tieni più scenari del limite: modificarli non ne rinvia più la scadenza. Esporta quelli che vuoi conservare.</string>
     <string name="send_hint_dialog_message">Tutti i giocatori lo leggono subito.</string>
     <string name="session_expired">La sessione è scaduta. Accedi di nuovo.</string>
     <string name="share_game_message">Unisciti alla mia partita di Escapy «%1$s»: %2$s</string>

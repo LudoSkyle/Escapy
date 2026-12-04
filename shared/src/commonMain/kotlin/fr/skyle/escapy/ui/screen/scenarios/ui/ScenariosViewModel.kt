@@ -16,14 +16,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The scenarios the user keeps, the latest changed first, and the import of one from a zip archive,
- * which then opens.
+ * The scenarios the user keeps, the latest changed first, the places they take, and the import of one
+ * from a zip archive, which then opens. Without a place left, creating or importing one waits for a
+ * scenario deleted or exported (ADR-0007); the server refuses it anyway.
  */
 class ScenariosViewModel(
     watchScenariosUseCase: WatchScenariosUseCase,
@@ -36,24 +36,28 @@ class ScenariosViewModel(
     private val _event = Channel<ScenariosEvent>(Channel.BUFFERED)
     val event = _event.receiveAsFlow()
 
-    private val scenarios = watchScenariosUseCase()
-        .map { scenarios ->
-            val now = clock.now()
-            scenarios.map { scenario ->
-                    ScenarioItem(
-                        id = scenario.id,
-                        title = scenario.title,
-                        missionCount = scenario.missions.size,
-                        hoursLeft = hoursLeft(expiresAt = scenario.expiresAt, now = now),
-                    )
-            }
-        }
+    private val kept = watchScenariosUseCase()
         .catch { exception ->
             Logger.e(throwable = exception) { "Failed to read the scenarios" }
         }
 
-    val uiState: StateFlow<ScenariosUIState> = combine(scenarios, isImporting) { items, importing ->
-        ScenariosUIState(scenarios = items, isImporting = importing)
+    val uiState: StateFlow<ScenariosUIState> = combine(kept, isImporting) { kept, importing ->
+        val now = clock.now()
+        ScenariosUIState(
+            scenarios = kept.scenarios.map { scenario ->
+                ScenarioItem(
+                    id = scenario.id,
+                    title = scenario.title,
+                    missionCount = scenario.missions.size,
+                    hoursLeft = hoursLeft(expiresAt = scenario.expiresAt, now = now),
+                    isKeptWhilePremium = scenario.isKeptWhilePremium,
+                )
+            },
+            limit = kept.limit,
+            isFull = kept.isFull,
+            isOverLimit = kept.isOverLimit,
+            isImporting = importing,
+        )
     }
         // Only while shown, read again when the screen comes back
         .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = ScenariosUIState())
@@ -83,6 +87,12 @@ class ScenariosViewModel(
     data class ScenariosUIState(
         // Null until read
         val scenarios: List<ScenarioItem>? = null,
+        // The scenarios the user keeps at most, null until read
+        val limit: Int? = null,
+        // No place left to create or import one
+        val isFull: Boolean = false,
+        // More than the limit, from a premium that ended
+        val isOverLimit: Boolean = false,
         val isImporting: Boolean = false,
     )
 
@@ -97,5 +107,6 @@ class ScenariosViewModel(
         val title: String,
         val missionCount: Int,
         val hoursLeft: Int?,
+        val isKeptWhilePremium: Boolean = false,
     )
 }

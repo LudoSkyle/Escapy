@@ -229,10 +229,10 @@
     <string name="error_scenario_not_found">Dit scenario bestaat niet meer.</string>
     <string name="error_too_many_answers">Te veel antwoorden op deze missie: wacht een minuut.</string>
     <string name="error_too_many_attempts">Te veel pogingen. Probeer het over een paar minuten opnieuw.</string>
-    <string name="error_too_many_games">Je leidt al 5 spellen. Annuleer er een om een nieuw spel aan te maken.</string>
+    <string name="error_too_many_games">Je leidt al zoveel spellen tegelijk als mogelijk. Beëindig of annuleer er een om een nieuw spel aan te maken.</string>
     <string name="error_too_many_hints">Een spel heeft maximaal 100 hints.</string>
     <string name="error_too_many_missions">Een spel heeft maximaal 30 missies.</string>
-    <string name="error_too_many_scenarios">Je kunt maximaal 10 scenario's bewaren.</string>
+    <string name="error_too_many_scenarios">Je bewaart al zoveel scenario's als mogelijk. Verwijder of exporteer er een om ruimte te maken.</string>
     <string name="error_unknown">Er ging iets mis. Probeer het opnieuw.</string>
     <string name="error_weak_password">Dit wachtwoord is te zwak.</string>
     <string name="error_wrong_google_account">Kies het Google-account van dit profiel.</string>
@@ -434,6 +434,7 @@
     <string name="scenario_epilogue_won_help">Door iedereen gelezen als het spel gewonnen is. Optioneel.</string>
     <string name="scenario_expires_in">Verloopt over %1$s u</string>
     <string name="scenario_expires_soon">Verloopt binnen het uur</string>
+    <string name="scenario_kept_while_premium">Bewaard zolang je premium hebt</string>
     <string name="scenario_export_help">Een zip-bestand met missies, hints en afbeeldingen, om het langer dan 48 uur te bewaren of door te geven. Niet-opgeslagen wijzigingen zitten er niet in.</string>
     <string name="scenario_imported">Scenario geïmporteerd</string>
     <string name="scenario_imported_without_images">Scenario geïmporteerd, zonder enkele afbeeldingen die niet verzonden konden worden.</string>
@@ -452,6 +453,9 @@
     <string name="scenario_title">Scenario</string>
     <string name="scenarios_empty">Nog geen scenario's.</string>
     <string name="scenarios_help">Met een scenario bereid je een spel vooraf voor: de intro, de missies en de hints. Het blijft 48 uur na de laatste wijziging bewaard.</string>
+    <string name="scenarios_full">Geen ruimte meer: verwijder of exporteer een scenario om een ander aan te maken of te importeren.</string>
+    <string name="scenarios_kept_count">%1$s van %2$s scenario's bewaard</string>
+    <string name="scenarios_over_limit">Sinds je premium is afgelopen bewaar je meer scenario's dan de limiet: wijzigen stelt het verlopen niet meer uit. Exporteer de scenario's die je wilt houden.</string>
     <string name="send_hint_dialog_message">Alle spelers lezen hem meteen.</string>
     <string name="session_expired">Je sessie is verlopen. Log opnieuw in.</string>
     <string name="share_game_message">Doe mee aan mijn Escapy-spel ‘%1$s’: %2$s</string>
