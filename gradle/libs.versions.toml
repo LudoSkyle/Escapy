@@ -49,6 +49,10 @@ googleSignInIos = "10.1.0"
 # Logs
 kermit = "2.2.0"
 
+# Google Play Billing, the version RevenueCat (purchases-android) brings: declared alone until its SDK
+# arrives (lot 13c), so that the Play Console sees a current billing library
+playBilling = "9.1.0"
+
 # Tests
 junit = "4.13.2"
 robolectric = "4.18.1"
@@ -88,6 +92,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 # AndroidX
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
+play-billing = { module = "com.android.billingclient:billing", version.ref = "playBilling" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 # Credential Manager below Android 14, through Google Play services
 androidx-credentials-playServicesAuth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }

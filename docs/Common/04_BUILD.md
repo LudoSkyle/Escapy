@@ -181,7 +181,8 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
   fiche. Les workflows prennent le relais ensuite ; la version suivante monte `APP_VERSION_NAME`, car
   le Play Store refuse un `versionCode` déjà envoyé. Les produits du premium ne se créent dans la Play
   Console (Monétiser avec Play) qu'une fois envoyé un bundle qui déclare la permission
-  `com.android.vending.BILLING`, que le manifeste de `androidApp` porte.
+  `com.android.vending.BILLING` ; la console demande aussi une bibliothèque Play Billing récente (8 ou
+  plus), sans quoi elle lit une facturation AIDL ancienne. `androidApp` porte les deux.
 - La release GitHub porte les fichiers mêmes envoyés au store : créée sur le commit publié, ou
   complétée si elle existe (`gh`).
 - Les secrets des workflows (Settings > Secrets and variables > Actions) :

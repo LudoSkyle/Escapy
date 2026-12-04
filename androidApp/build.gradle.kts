@@ -121,6 +121,10 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
 
+    // The billing library of Google Play, for the premium (ADR-0007): its version, in the manifest it
+    // merges, tells the Play Console the app sells with a current library
+    implementation(libs.play.billing)
+
     // Koin
     implementation(libs.koin.android)
 
