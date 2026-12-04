@@ -333,6 +333,7 @@ raison en exception typée (voir [ADR-0005](../adr/0005-le-contrat-des-callables
 | `TOO_MANY_SCENARIOS` | `resource-exhausted` | Un scénario gardé à la fois au-delà de la limite (gratuite ou premium) |
 | `HINT_LIMIT_REACHED` | `failed-precondition` | La partie a envoyé tous les indices que son maître du jeu permet |
 | `HINT_IMAGE_MISSING` | `failed-precondition` | Un indice image envoyé sans réservation, ou dont l'image n'est pas dans Storage (absente, trop lourde, pas un JPEG) |
+| `PURCHASES_UNAVAILABLE` | `unavailable` | `refreshPremium` n'a pas pu lire les achats chez RevenueCat : l'app propose de réessayer, le premium reste tel qu'il était |
 
 ### Émulateur Firebase
 
