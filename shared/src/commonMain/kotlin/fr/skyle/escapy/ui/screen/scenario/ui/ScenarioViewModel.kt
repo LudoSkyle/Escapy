@@ -91,6 +91,7 @@ class ScenarioViewModel(
                             missions = scenario?.missions.orEmpty(),
                             hints = scenario?.hints.orEmpty(),
                             hoursLeft = hoursLeft(expiresAt = scenario?.expiresAt, now = clock.now()),
+                            isKeptWhilePremium = scenario?.isKeptWhilePremium ?: false,
                         )
                     }
                     if (scenario != null) isFilled = true
@@ -402,6 +403,8 @@ class ScenarioViewModel(
         val triggerEditor: HintTriggerEditor? = null,
         // The hours it is still kept, by the clock of the device
         val hoursLeft: Int? = null,
+        // Kept while the user is premium, rather than for some hours
+        val isKeptWhilePremium: Boolean = false,
         val isSaving: Boolean = false,
         val isDeleting: Boolean = false,
         val isExporting: Boolean = false,

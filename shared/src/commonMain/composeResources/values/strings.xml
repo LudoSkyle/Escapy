@@ -230,10 +230,10 @@
     <string name="error_scenario_not_found">This scenario no longer exists.</string>
     <string name="error_too_many_answers">Too many answers to this mission: wait a minute.</string>
     <string name="error_too_many_attempts">Too many attempts. Try again in a few minutes.</string>
-    <string name="error_too_many_games">You already run 5 games. Cancel one to create another.</string>
+    <string name="error_too_many_games">You already run as many games as you can at once. End or cancel one to create another.</string>
     <string name="error_too_many_hints">A game has 100 hints at most.</string>
     <string name="error_too_many_missions">A game has 30 missions at most.</string>
-    <string name="error_too_many_scenarios">You keep 10 scenarios at most.</string>
+    <string name="error_too_many_scenarios">You already keep as many scenarios as you can. Delete or export one to make room.</string>
     <string name="error_unknown">Something went wrong. Try again.</string>
     <string name="error_weak_password">This password is too weak.</string>
     <string name="error_wrong_google_account">Choose the Google account of this profile.</string>
@@ -435,6 +435,7 @@
     <string name="scenario_epilogue_won_help">Read by everyone when the game is won. Optional.</string>
     <string name="scenario_expires_in">Expires in %1$s h</string>
     <string name="scenario_expires_soon">Expires within the hour</string>
+    <string name="scenario_kept_while_premium">Kept while premium</string>
     <string name="scenario_export_help">A zip file with its missions, hints and images, to keep it beyond 48 hours or give it. Unsaved changes are not in it.</string>
     <string name="scenario_imported">Scenario imported</string>
     <string name="scenario_imported_without_images">Scenario imported, without some images that could not be sent.</string>
@@ -453,6 +454,9 @@
     <string name="scenario_title">Scenario</string>
     <string name="scenarios_empty">No scenario yet.</string>
     <string name="scenarios_help">A scenario prepares a game ahead: its intro, its missions and its hints. It is kept 48 hours after its last change.</string>
+    <string name="scenarios_full">No room left: delete or export a scenario to create or import another.</string>
+    <string name="scenarios_kept_count">%1$s of %2$s scenarios kept</string>
+    <string name="scenarios_over_limit">You keep more scenarios than the limit since your premium ended: changing them no longer pushes back their expiry. Export the ones you want to keep.</string>
     <string name="send_hint_dialog_message">Every player reads it at once.</string>
     <string name="session_expired">Your session expired. Sign in again.</string>
     <string name="share_game_message">Join my game of Escapy “%1$s”: %2$s</string>

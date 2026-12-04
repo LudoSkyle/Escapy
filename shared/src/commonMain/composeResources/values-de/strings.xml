@@ -229,10 +229,10 @@
     <string name="error_scenario_not_found">Dieses Szenario existiert nicht mehr.</string>
     <string name="error_too_many_answers">Zu viele Antworten auf diese Mission: Warte eine Minute.</string>
     <string name="error_too_many_attempts">Zu viele Versuche. Versuche es in ein paar Minuten noch einmal.</string>
-    <string name="error_too_many_games">Du leitest schon 5 Spiele. Sag eins ab, um ein neues zu erstellen.</string>
+    <string name="error_too_many_games">Du leitest schon so viele Spiele gleichzeitig wie möglich. Beende eins oder sag eins ab, um ein neues zu erstellen.</string>
     <string name="error_too_many_hints">Ein Spiel hat höchstens 100 Hinweise.</string>
     <string name="error_too_many_missions">Ein Spiel hat höchstens 30 Missionen.</string>
-    <string name="error_too_many_scenarios">Du kannst höchstens 10 Szenarien behalten.</string>
+    <string name="error_too_many_scenarios">Du behältst schon so viele Szenarien wie möglich. Lösche oder exportiere eins, um Platz zu schaffen.</string>
     <string name="error_unknown">Etwas ist schiefgelaufen. Versuche es noch einmal.</string>
     <string name="error_weak_password">Dieses Passwort ist zu schwach.</string>
     <string name="error_wrong_google_account">Wähle das Google-Konto dieses Profils.</string>
@@ -434,6 +434,7 @@
     <string name="scenario_epilogue_won_help">Wird allen angezeigt, wenn das Spiel gewonnen ist. Optional.</string>
     <string name="scenario_expires_in">Läuft in %1$s h ab</string>
     <string name="scenario_expires_soon">Läuft in der nächsten Stunde ab</string>
+    <string name="scenario_kept_while_premium">Behalten, solange du Premium hast</string>
     <string name="scenario_export_help">Eine ZIP-Datei mit Missionen, Hinweisen und Bildern, um es länger als 48 Stunden zu behalten oder weiterzugeben. Nicht gespeicherte Änderungen sind nicht enthalten.</string>
     <string name="scenario_imported">Szenario importiert</string>
     <string name="scenario_imported_without_images">Szenario importiert, ohne einige Bilder, die nicht gesendet werden konnten.</string>
@@ -452,6 +453,9 @@
     <string name="scenario_title">Szenario</string>
     <string name="scenarios_empty">Noch keine Szenarien.</string>
     <string name="scenarios_help">Ein Szenario bereitet ein Spiel vor: sein Intro, seine Missionen und seine Hinweise. Es wird 48 Stunden nach der letzten Änderung aufbewahrt.</string>
+    <string name="scenarios_full">Kein Platz mehr: Lösche oder exportiere ein Szenario, um ein anderes zu erstellen oder zu importieren.</string>
+    <string name="scenarios_kept_count">%1$s von %2$s Szenarien behalten</string>
+    <string name="scenarios_over_limit">Seit dem Ende deines Premiums behältst du mehr Szenarien als erlaubt: Änderungen verschieben ihr Ablaufdatum nicht mehr. Exportiere die, die du behalten willst.</string>
     <string name="send_hint_dialog_message">Alle Spieler lesen ihn sofort.</string>
     <string name="session_expired">Deine Sitzung ist abgelaufen. Melde dich erneut an.</string>
     <string name="share_game_message">Mach mit bei meinem Escapy-Spiel „%1$s“: %2$s</string>

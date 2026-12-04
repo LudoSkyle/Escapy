@@ -237,10 +237,10 @@
     <string name="error_scenario_not_found">Этого сценария больше нет.</string>
     <string name="error_too_many_answers">Слишком много ответов на это задание: подождите минуту.</string>
     <string name="error_too_many_attempts">Слишком много попыток. Повторите через несколько минут.</string>
-    <string name="error_too_many_games">Вы уже ведёте 5 игр. Отмените одну, чтобы создать новую.</string>
+    <string name="error_too_many_games">Вы уже ведёте максимум игр одновременно. Завершите или отмените одну, чтобы создать новую.</string>
     <string name="error_too_many_hints">В игре может быть не больше 100 подсказок.</string>
     <string name="error_too_many_missions">В игре может быть не больше 30 заданий.</string>
-    <string name="error_too_many_scenarios">Можно хранить не больше 10 сценариев.</string>
+    <string name="error_too_many_scenarios">Вы уже храните максимум сценариев. Удалите или экспортируйте один, чтобы освободить место.</string>
     <string name="error_unknown">Что-то пошло не так. Попробуйте ещё раз.</string>
     <string name="error_weak_password">Слишком слабый пароль.</string>
     <string name="error_wrong_google_account">Выберите аккаунт Google, привязанный к этому профилю.</string>
@@ -448,6 +448,7 @@
     <string name="scenario_epilogue_won_help">Показывается всем, когда игра выиграна. Необязательно.</string>
     <string name="scenario_expires_in">Удалится через %1$s ч</string>
     <string name="scenario_expires_soon">Удалится в течение часа</string>
+    <string name="scenario_kept_while_premium">Хранится, пока у вас премиум</string>
     <string name="scenario_export_help">Zip-файл с миссиями, подсказками и изображениями, чтобы хранить сценарий дольше 48 часов или поделиться им. Несохранённые изменения в него не входят.</string>
     <string name="scenario_imported">Сценарий импортирован</string>
     <string name="scenario_imported_without_images">Сценарий импортирован без нескольких изображений, которые не удалось отправить.</string>
@@ -466,6 +467,9 @@
     <string name="scenario_title">Сценарий</string>
     <string name="scenarios_empty">Сценариев пока нет.</string>
     <string name="scenarios_help">Сценарий — это заготовка игры: вступление, задания и подсказки. Он хранится 48 часов после последнего изменения.</string>
+    <string name="scenarios_full">Места нет: удалите или экспортируйте сценарий, чтобы создать или импортировать другой.</string>
+    <string name="scenarios_kept_count">Сохранено сценариев: %1$s из %2$s</string>
+    <string name="scenarios_over_limit">После окончания премиума у вас сценариев больше лимита: изменения больше не продлевают их хранение. Экспортируйте те, что хотите сохранить.</string>
     <string name="send_hint_dialog_message">Все игроки сразу её прочитают.</string>
     <string name="session_expired">Сессия истекла. Войдите снова.</string>
     <string name="share_game_message">Присоединяйся к моей игре Escapy «%1$s»: %2$s</string>

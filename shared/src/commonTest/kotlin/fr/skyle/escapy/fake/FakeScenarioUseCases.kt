@@ -1,5 +1,6 @@
 package fr.skyle.escapy.fake
 
+import fr.skyle.escapy.domain.model.KeptScenarios
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.usecase.scenario.SaveScenarioHintSettingsUseCase
 import fr.skyle.escapy.domain.model.MissionDraft
@@ -24,8 +25,8 @@ import fr.skyle.escapy.domain.usecase.scenario.DeleteScenarioHintUseCase
 import kotlin.time.Instant
 
 class FakeWatchScenariosUseCase : WatchScenariosUseCase {
-    val scenarios = MutableSharedFlow<List<Scenario>>()
-    override fun invoke(): Flow<List<Scenario>> = scenarios
+    val kept = MutableSharedFlow<KeptScenarios>()
+    override fun invoke(): Flow<KeptScenarios> = kept
 }
 
 class FakeWatchScenarioUseCase : WatchScenarioUseCase {

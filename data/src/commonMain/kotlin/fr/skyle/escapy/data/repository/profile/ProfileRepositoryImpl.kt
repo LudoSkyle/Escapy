@@ -1,5 +1,6 @@
 package fr.skyle.escapy.data.repository.profile
 
+import dev.gitlive.firebase.firestore.toMilliseconds
 import fr.skyle.escapy.data.document.ProfileDocument
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.functionCall
@@ -57,6 +58,7 @@ private fun ProfileDocument.toStoredProfile(): StoredProfile =
     StoredProfile(
         username = username,
         avatarId = avatarId,
+        premiumUntilMs = premium?.until?.toMilliseconds()?.toLong(),
     )
 
 private fun ProfileResponse.toStoredProfile(): StoredProfile =

@@ -2,12 +2,15 @@ package fr.skyle.escapy.ui.screen.scenarios
 
 import fr.skyle.escapy.domain.exception.ScenarioArchiveTooNewException
 import fr.skyle.escapy.domain.model.ImportedScenario
+import fr.skyle.escapy.domain.model.KeptScenarios
+import fr.skyle.escapy.domain.model.ScenarioLimits
 import fr.skyle.escapy.fake.FakeImportScenarioUseCase
 import fr.skyle.escapy.fake.FakeWatchScenariosUseCase
 import fr.skyle.escapy.fake.scenario
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel
 import fr.skyle.escapy.ui.core.error.GameError
+import fr.skyle.escapy.ui.core.scenario.hoursLeft
 import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel.ScenarioItem
 import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel.ScenariosEvent
 import kotlinx.coroutines.flow.first
@@ -36,10 +39,14 @@ class ScenariosViewModelTest : MainDispatcherTest() {
         runCurrent()
 
         // When: 30 h 10 min, then 20 min left
-        watchScenariosUseCase.scenarios.emit(
-            listOf(
-                scenario(id = "long", expiresAtMs = NOW_MS + (30 * 60 + 10) * 60_000L, missionIds = listOf("a", "b")),
-                scenario(id = "soon", expiresAtMs = NOW_MS + 20 * 60_000L),
+        watchScenariosUseCase.kept.emit(
+            KeptScenarios(
+                scenarios = listOf(
+                    scenario(id = "long", expiresAtMs = NOW_MS + (30 * 60 + 10) * 60_000L, missionIds = listOf("a", "b")),
+                    scenario(id = "soon", expiresAtMs = NOW_MS + 20 * 60_000L),
+                    scenario(id = "premium", expiresAtMs = ScenarioLimits.KEPT_WHILE_PREMIUM.toEpochMilliseconds()),
+                ),
+                isPremium = true,
             ),
         )
 
@@ -48,9 +55,38 @@ class ScenariosViewModelTest : MainDispatcherTest() {
             expected = listOf(
                 ScenarioItem(id = "long", title = "Le manoir", missionCount = 2, hoursLeft = 31),
                 ScenarioItem(id = "soon", title = "Le manoir", missionCount = 1, hoursLeft = 0),
+                ScenarioItem(
+                    id = "premium",
+                    title = "Le manoir",
+                    missionCount = 1,
+                    hoursLeft = hoursLeft(expiresAt = ScenarioLimits.KEPT_WHILE_PREMIUM, now = clock.now()),
+                    isKeptWhilePremium = true,
+                ),
             ),
             actual = viewModel.uiState.value.scenarios,
         )
+    }
+
+    @Test
+    fun `the places the scenarios take are shown and a full list or one over the limit says so`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+        val places = List(ScenarioLimits.FREE) { index -> scenario(id = "s$index", expiresAtMs = NOW_MS + 60 * 60_000L) }
+
+        // When
+        watchScenariosUseCase.kept.emit(KeptScenarios(scenarios = places.drop(1), isPremium = false))
+        val roomLeft = viewModel.uiState.value
+        watchScenariosUseCase.kept.emit(KeptScenarios(scenarios = places, isPremium = false))
+        val full = viewModel.uiState.value
+        watchScenariosUseCase.kept.emit(KeptScenarios(scenarios = places + scenario(id = "more", expiresAtMs = NOW_MS + 1), isPremium = false))
+        val over = viewModel.uiState.value
+
+        // Then
+        assertEquals(expected = ScenarioLimits.FREE, actual = roomLeft.limit)
+        assertEquals(expected = listOf(false, true, true), actual = listOf(roomLeft, full, over).map { state -> state.isFull })
+        assertEquals(expected = listOf(false, false, true), actual = listOf(roomLeft, full, over).map { state -> state.isOverLimit })
     }
 
     @Test

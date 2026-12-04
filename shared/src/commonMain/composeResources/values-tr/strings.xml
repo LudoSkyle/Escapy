@@ -229,10 +229,10 @@
     <string name="error_scenario_not_found">Bu senaryo artık yok.</string>
     <string name="error_too_many_answers">Bu göreve çok fazla cevap verildi: bir dakika bekleyin.</string>
     <string name="error_too_many_attempts">Çok fazla deneme. Birkaç dakika sonra tekrar deneyin.</string>
-    <string name="error_too_many_games">Zaten 5 oyun yönetiyorsunuz. Yenisini oluşturmak için birini iptal edin.</string>
+    <string name="error_too_many_games">Aynı anda yönetebileceğiniz en fazla oyunu zaten yönetiyorsunuz. Yenisini oluşturmak için birini bitirin ya da iptal edin.</string>
     <string name="error_too_many_hints">Bir oyunda en fazla 100 ipucu olabilir.</string>
     <string name="error_too_many_missions">Bir oyunda en fazla 30 görev olabilir.</string>
-    <string name="error_too_many_scenarios">En fazla 10 senaryo saklayabilirsiniz.</string>
+    <string name="error_too_many_scenarios">Saklayabileceğiniz en fazla senaryoyu zaten saklıyorsunuz. Yer açmak için birini silin ya da dışa aktarın.</string>
     <string name="error_unknown">Bir sorun oluştu. Tekrar deneyin.</string>
     <string name="error_weak_password">Bu şifre çok zayıf.</string>
     <string name="error_wrong_google_account">Bu profilin Google hesabını seçin.</string>
@@ -434,6 +434,7 @@
     <string name="scenario_epilogue_won_help">Oyun kazanıldığında herkes okur. İsteğe bağlı.</string>
     <string name="scenario_expires_in">%1$s sa içinde sona eriyor</string>
     <string name="scenario_expires_soon">Bir saat içinde sona eriyor</string>
+    <string name="scenario_kept_while_premium">Premium süresince saklanır</string>
     <string name="scenario_export_help">Görevleri, ipuçları ve görselleriyle bir zip dosyası; 48 saatten uzun saklamak ya da paylaşmak için. Kaydedilmemiş değişiklikler dahil değildir.</string>
     <string name="scenario_imported">Senaryo içe aktarıldı</string>
     <string name="scenario_imported_without_images">Senaryo içe aktarıldı; gönderilemeyen bazı görseller eklenmedi.</string>
@@ -452,6 +453,9 @@
     <string name="scenario_title">Senaryo</string>
     <string name="scenarios_empty">Henüz senaryo yok.</string>
     <string name="scenarios_help">Senaryo bir oyunu önceden hazırlar: girişini, görevlerini ve ipuçlarını. Son değişiklikten sonra 48 saat saklanır.</string>
+    <string name="scenarios_full">Yer kalmadı: başka bir senaryo oluşturmak ya da içe aktarmak için bir senaryoyu silin ya da dışa aktarın.</string>
+    <string name="scenarios_kept_count">%2$s senaryodan %1$s tanesi saklanıyor</string>
+    <string name="scenarios_over_limit">Premium sona erdiğinden beri sınırdan fazla senaryo saklıyorsunuz: düzenlemek artık süresini uzatmıyor. Saklamak istediklerinizi dışa aktarın.</string>
     <string name="send_hint_dialog_message">Tüm oyuncular hemen okur.</string>
     <string name="session_expired">Oturumunuzun süresi doldu. Yeniden giriş yapın.</string>
     <string name="share_game_message">Escapy oyunuma katıl “%1$s”: %2$s</string>

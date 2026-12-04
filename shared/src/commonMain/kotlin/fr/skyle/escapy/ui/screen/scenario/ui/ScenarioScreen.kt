@@ -323,7 +323,7 @@ private fun ScenarioForm(
     onHintImageRetried: (hintId: String) -> Unit,
     onHintTriggerClicked: (hintId: String) -> Unit,
 ) {
-    expiryText(hoursLeft = uiState.hoursLeft)?.let { expiry ->
+    expiryText(hoursLeft = uiState.hoursLeft, isKeptWhilePremium = uiState.isKeptWhilePremium)?.let { expiry ->
         ESText(
             modifier = Modifier.padding(bottom = ESTheme.spacing.m),
             text = expiry,
