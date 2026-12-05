@@ -168,7 +168,7 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
 | Promote Android | `android promote` | La release de la version, d'une piste à une autre (interne vers production par défaut), à tous ou à une part des utilisateurs, sans nouveau build |
 
 - **La fiche du Play Store est dans le dépôt** : `fastlane/metadata/android/<langue>` (titre,
-  descriptions, notes « Nouveautés » par `versionCode`, `changelogs/20000.txt`), en douze langues ;
+  descriptions, notes « Nouveautés » par `versionCode`, `changelogs/20001.txt`), en douze langues ;
   l'icône 512 px, l'image de présentation et les captures sont dans `en-US/images` (et des captures
   françaises dans `fr-FR/images`), que le Play Store montre aux autres langues. Chaque publication
   l'envoie avec l'app ; elle se change par une pull request. Les notes d'une release GitHub sont
