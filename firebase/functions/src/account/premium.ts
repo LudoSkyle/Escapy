@@ -8,6 +8,12 @@ import { KEPT_WHILE_PREMIUM, SCENARIO_LIFETIME_MS, SCENARIOS } from "../scenario
 const BATCH_SIZE = 100;
 
 /**
+ * How long past its time a premium waits before the sweep ends it: a renewal reaches the server a
+ * little after the store took it, RevenueCat retrying its notification for more than an hour.
+ */
+export const PREMIUM_SWEEP_MARGIN_MS = 6 * 60 * 60 * 1000;
+
+/**
  * Gives [uid] a premium until [untilMs], or ends theirs ([untilMs] null or past) (ADR-0007). A premium
  * keeps every scenario of the user still kept; one that ends lets each of them count down 48 hours
  * from now, as if changed now. Games are left as they are. Writes nothing for a user without a
@@ -50,5 +56,5 @@ export async function endPremiumsBefore(before: Timestamp): Promise<number> {
 }
 
 export const endPremiums = onSchedule("every 60 minutes", async () => {
-  await endPremiumsBefore(Timestamp.now());
+  await endPremiumsBefore(Timestamp.fromMillis(Date.now() - PREMIUM_SWEEP_MARGIN_MS));
 });

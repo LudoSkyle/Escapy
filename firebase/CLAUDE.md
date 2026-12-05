@@ -15,9 +15,16 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   être rappelée pour la même. Une fonction planifiée (`onSchedule`) écrit aussi, avec les mêmes
   précautions : `deleteStaleGames` supprime les parties oubliées, `sendTriggeredHints` envoie les
   indices préparés dont le déclencheur est arrivé, `endPremiums` finit les premiums dont l'heure est
-  passée.
+  passée. Une fonction HTTP (`onRequest`) n'écrit que pour un service qui l'appelle et prouve qui il
+  est : `revenueCatWebhook`, dont l'en-tête `Authorization` est comparé à un secret.
   Une callable commence par `requireUid(request)`, lit ses données par `requestData(request)` et
   vérifie tout ce qu'elle reçoit : un client peut envoyer n'importe quoi.
+- **Secrets** (`defineSecret`) : posés par l'utilisateur (`firebase functions:secrets:set`), jamais
+  dans le dépôt ni dans une conversation ; le déploiement d'une fonction qui en déclare un s'arrête,
+  ou demande sa valeur, tant qu'il manque. Sur les émulateurs, `functions/.secret.local` leur donne
+  des valeurs de test, et un service externe est remplacé par un faux serveur des tests
+  (`test/support/revenueCatStub.mjs`, que `scripts/emulators.sh` lance aussi), dont
+  `functions/.env.demo-escapy` donne l'adresse.
 - **Erreurs** : une callable refuse avec `failure(code, reason, message)` (`src/core/errors.ts`), un
   code HTTPS et une raison stable dans `details.reason`, que l'app traduit en exception typée. Toute
   nouvelle raison s'ajoute au type `FailureReason` et au tableau de `docs/Backend/README.md`. Le

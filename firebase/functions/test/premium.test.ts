@@ -121,6 +121,24 @@ describe("premium", () => {
     expect((await profile(current.uid).get()).data()!.premium).toBeDefined();
   });
 
+  test("a premium renewed after its time passed unswept keeps again a scenario changed meanwhile", async () => {
+    // Given
+    const owner = await user();
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+    await setPremium(owner.uid, Date.now() + 30 * DAY_MS);
+    // The renewal is late: the time of the premium is past, the sweep has not ended it yet
+    await profile(owner.uid).update({ "premium.until": Timestamp.fromMillis(Date.now() - 1000) });
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, title: "Le manoir hanté" });
+    const meanwhile = await expiresAtOf("manor");
+
+    // When
+    await setPremium(owner.uid, Date.now() + 30 * DAY_MS);
+
+    // Then
+    expect(meanwhile).toBeLessThan(KEPT_WHILE_PREMIUM.toMillis());
+    expect(await expiresAtOf("manor")).toBe(KEPT_WHILE_PREMIUM.toMillis());
+  });
+
   test("a premium for an account without a profile writes nothing", async () => {
     // When
     await setPremium("ghost", Date.now() + 30 * DAY_MS);

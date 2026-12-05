@@ -105,6 +105,21 @@ Ensuite, chacun dans son lot :
   store ou RevenueCat confirme un achat, un renouvellement, un remboursement ou une fin ; les
   règles Firestore interdisent au client de l'écrire. Les actions qui appliquent une limite le lisent
   dans leur transaction ; l'app le lit pour l'afficher.
+- **Le serveur calcule lui-même la fin du premium**, depuis les achats que RevenueCat lui donne
+  (`GET /v1/subscribers/{uid}`, avec la clé secrète du projet), produit par produit. Il ne lit pas
+  l'« entitlement » de RevenueCat, qui lit un pass de l'App Store sans renouvellement comme un achat à
+  vie. Un abonnement dure jusqu'à son expiration, période de grâce comprise. Le pass de Google Play,
+  un abonnement prépayé d'une semaine, dure jusqu'à son expiration. Celui de l'App Store dure 7 jours
+  depuis son achat ; un pass acheté avant la fin d'un autre ajoute sa semaine après lui. Un achat
+  remboursé ne donne rien.
+- **Une notification de RevenueCat ne dit que « quelque chose a changé »** : la fonction qui la reçoit
+  vérifie son en-tête `Authorization`, relit chaque utilisateur nommé (alias et transferts compris),
+  et répond une erreur si la relecture échoue, pour que RevenueCat la renvoie. L'app demande aussi la
+  relecture après un achat ou une restauration, sans attendre la notification.
+- **Les achats d'un bac à sable** (testeur du Play Store, TestFlight) donnent le premium jusqu'à la
+  publication, pour essayer l'achat de bout en bout ; une constante du serveur l'arrête ensuite.
+- **La suppression du compte supprime le client RevenueCat** ; l'abonnement du store continue, lui,
+  jusqu'à ce que l'utilisateur le résilie dans le store, ce que l'écran de suppression lui dit.
 - **Il appartient au compte**, pas au téléphone : il suit l'utilisateur sur ses appareils.
 
 ## Alternatives
