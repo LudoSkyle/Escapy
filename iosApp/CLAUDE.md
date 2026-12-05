@@ -74,7 +74,7 @@ paquet de liaison SwiftPM qui apporte Firebase. Ne couvre ni les écrans (dans `
   compilé avec `-Xadd-light-debug=enable` : le dSYM porte les lignes du code Kotlin. Un build Release
   local avec le fichier Firebase envoie donc ses symboles au vrai projet.
 - `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` de `project.yml` suivent `versionName` et
-  `versionCode` de `androidApp` (2.0 et 20000 aujourd'hui).
+  `versionCode` de `androidApp` (2.0.1 et 20001 aujourd'hui).
 - Bundle ID `fr.skyle.escapy`, nom affiché « Escapy ». Cible minimale : **iOS 18.5**.
 - iPhone seulement (`TARGETED_DEVICE_FAMILY: "1"`), en portrait, comme l'app Android.
 - `Info.plist` : `CADisableMinimumFrameDurationOnPhone` reste à `true` (Compose Multiplatform

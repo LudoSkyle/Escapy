@@ -7,7 +7,7 @@ plugins {
 }
 
 // The version of the app, changed by a pull request; iOS follows it (iosApp/project.yml)
-val APP_VERSION_NAME = "2.0"
+val APP_VERSION_NAME = "2.0.1"
 
 // One version code per version name, the same on every build: 2.0 gives 20000, 2.1.3 gives 20103
 fun String.toVersionCode(): Int {
