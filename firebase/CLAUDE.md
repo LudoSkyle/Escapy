@@ -42,8 +42,10 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   un lot, avec ses tests qui couvrent l'accès permis et l'accès refusé (un autre utilisateur
   connecté, un client déconnecté). Aucune écriture client, sauf l'envoi d'un message de chat
   (`games/{gameId}/messages`), dont les règles vérifient chaque champ.
-- **Région** `europe-west1` pour toutes les fonctions (`setGlobalOptions` dans `src/index.ts`), la
-  région de la base.
+- **Région** `europe-west1` pour toutes les fonctions, la région de la base : `setGlobalOptions` dans
+  `src/core/options.ts`, que `src/index.ts` importe en premier. Une fonction créée avant (par un
+  module importé plus haut) partirait en us-central1, et un déploiement prendrait celle d'europe-west1
+  pour supprimée ; `test/functions.test.ts` vérifie la région de chacune.
 - **Une callable par thème** ([ADR-0006](../docs/adr/0006-une-fonction-par-theme.md)) : `account`,
   `game`, `scenario`, faites par `themed()` (`src/core/actions.ts`) depuis les actions que
   `src/themes.ts` leur donne. Une nouvelle action s'ajoute au thème de ce que l'app fait au même
