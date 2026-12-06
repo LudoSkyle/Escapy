@@ -183,6 +183,15 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
   Console (Monétiser avec Play) qu'une fois envoyé un bundle qui déclare la permission
   `com.android.vending.BILLING` ; la console demande aussi une bibliothèque Play Billing récente (8 ou
   plus), sans quoi elle lit une facturation AIDL ancienne. `androidApp` porte les deux.
+- **Les produits du premium** (ADR-0007) se créent par `scripts/play_products.py`, avec la clé du
+  compte de service des workflows : `premium` (offres de base `monthly` et `yearly`) et `event_pass`
+  (offre prépayée `week`), leurs textes et leurs prix y sont écrits. `convert` montre les prix sans
+  rien écrire, `create` crée les abonnements en brouillon, `activate` les met en vente, `list` dit
+  leur état. Google convertit depuis un prix hors taxes et ajoute la taxe de chaque pays : le script
+  part du prix français hors TVA, et chaque pays qui paie en euros reçoit le prix TTC de l'ADR.
+- Les appels de monétisation (prix, abonnements) ont été refusés au compte de service (403), quels
+  que soient ses droits sur l'app et sur le compte, alors qu'il publiait sans peine. Ils sont passés
+  avec le rôle admin, donné le temps de l'opération par le propriétaire du compte, puis retiré.
 - La release GitHub porte les fichiers mêmes envoyés au store : créée sur le commit publié, ou
   complétée si elle existe (`gh`).
 - Les secrets des workflows (Settings > Secrets and variables > Actions) :
