@@ -2,7 +2,7 @@ import { deleteApp, FirebaseApp, initializeApp } from "firebase/app";
 import { Auth, connectAuthEmulator, getAuth } from "firebase/auth";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
 import { getApps as getAdminApps, initializeApp as initializeAdminApp } from "firebase-admin/app";
-import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
+import { getFirestore as getAdminFirestore, Timestamp } from "firebase-admin/firestore";
 import { getStorage as getAdminStorage } from "firebase-admin/storage";
 import { connectStorageEmulator, FirebaseStorage, getStorage } from "firebase/storage";
 import { ACCOUNT_ACTIONS, GAME_ACTIONS, SCENARIO_ACTIONS } from "../../src/themes";
@@ -109,4 +109,12 @@ export async function failureOf(call: Promise<unknown>): Promise<{ code: string;
     return { code: functionsError.code ?? "", reason: functionsError.details?.reason };
   }
   throw new Error("The call succeeded");
+}
+
+/** Makes [uid] premium for a day: a game master who runs several games at once (ADR-0007). */
+export async function makePremium(uid: string): Promise<void> {
+  await adminFirestore()
+    .collection("users")
+    .doc(uid)
+    .update({ premium: { until: Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000) } });
 }

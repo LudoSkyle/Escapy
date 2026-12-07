@@ -2,7 +2,7 @@ import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { HintTrigger, hintVerdict, isTriggerDue, triggerWithout, validateHintTrigger } from "../src/game/hintTrigger";
-import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
+import { adminFirestore, clearEmulators, failureOf, makePremium, newClient, TestClient } from "./support/emulators";
 
 interface Created {
   gameId: string;
@@ -184,6 +184,8 @@ describe("hint triggers", () => {
     test("a scenario sets the trigger of a hint, which its game copies, and a mission deleted takes the trigger that follows it", async () => {
       // Given
       const owner = await user();
+      // Several games at once: a premium game master
+      await makePremium(owner.uid);
       const other = await user();
       await scenario(owner, { carpet: { type: "AFTER_PLAY", minutes: 10 }, clock: { type: "AFTER_MISSION", missionId: "safe" } });
 
@@ -447,6 +449,8 @@ describe("hint triggers", () => {
     test("the planned function sends the hints come in the running games and leaves the paused ones", async () => {
       // Given
       const owner = await user();
+      // Several games at once: a premium game master
+      await makePremium(owner.uid);
       const player = await user();
       await scenario(owner, { carpet: { type: "AFTER_PLAY", minutes: 10 } });
       const running = await startedGame(owner, player);

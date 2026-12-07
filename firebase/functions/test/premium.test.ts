@@ -234,6 +234,24 @@ describe("premium", () => {
     }
   });
 
+  test("a free user over the limit after a premium still changes a scenario and starts a game from it", async () => {
+    // Given
+    const owner = await user();
+    await setPremium(owner.uid, Date.now() + 30 * DAY_MS);
+    for (let index = 0; index <= FREE_SCENARIOS_PER_USER; index++) {
+      await owner.call("saveScenario", { scenarioId: `s${index}`, ...SCENARIO });
+    }
+    await setPremium(owner.uid, null);
+
+    // When
+    await owner.call("saveScenario", { scenarioId: "s0", ...SCENARIO, title: "Le manoir hanté" });
+    const { gameId } = await owner.call<{ gameId: string }>("createGame", { ...NEW_GAME, scenarioId: "s0" });
+
+    // Then
+    expect((await scenario("s0").get()).data()!.title).toBe("Le manoir hanté");
+    expect((await adminFirestore().collection("games").doc(gameId).get()).exists).toBe(true);
+  });
+
   test("a premium that ends leaves the games of its game master as they are", async () => {
     // Given
     const master = await user();
