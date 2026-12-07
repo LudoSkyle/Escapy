@@ -3,7 +3,7 @@ import { getAuth, UserRecord } from "firebase-admin/auth";
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { deleteGuestsIdleSince, isIdleGuest } from "../src/account/deleteIdleGuests";
 import { adminFirestore, clearEmulators, newClient, TestClient } from "./support/emulators";
-import { resetRevenueCat } from "./support/revenueCat";
+import { failRevenueCat, resetRevenueCat } from "./support/revenueCat";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -91,5 +91,25 @@ describe("deleteGuestsIdleSince", () => {
     // Then
     expect(deleted).toBe(0);
     expect((await adminFirestore().collection("users").doc(guest.uid).get()).exists).toBe(true);
+  });
+
+  test("goes on with the other guests when one deletion fails", async () => {
+    // Given
+    const first = newClient();
+    const second = newClient();
+    clients.push(first, second);
+    await signInAnonymously(first.auth);
+    await first.call("ensureProfile");
+    await signInAnonymously(second.auth);
+    await second.call("ensureProfile");
+    await failRevenueCat(1);
+
+    // When
+    const deleted = await deleteGuestsIdleSince(Date.now() + HOUR_MS);
+    const left = await deleteGuestsIdleSince(Date.now() + HOUR_MS);
+
+    // Then
+    expect(deleted).toBe(1);
+    expect(left).toBe(1);
   });
 });
