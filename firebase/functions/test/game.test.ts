@@ -13,7 +13,7 @@ import {
   validateMaxPlayers,
 } from "../src/game/game";
 import { isTimeUp, playedMsOf, remainingMsOf } from "../src/game/timer";
-import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
+import { adminFirestore, clearEmulators, failureOf, makePremium, newClient, TestClient } from "./support/emulators";
 
 interface Created {
   gameId: string;
@@ -426,6 +426,8 @@ describe("games", () => {
     test("deletes the waiting games created before the limit, with their codes, and keeps the others", async () => {
       // Given
       const master = await user();
+      // Several games at once: a premium game master
+      await makePremium(master.uid);
       const old = await master.call<Created>("createGame", NEW_GAME);
       const recent = await master.call<Created>("createGame", NEW_GAME);
       await game(old.gameId).update({ createdAt: Timestamp.fromMillis(Date.now() - 25 * 60 * 60 * 1000) });
@@ -444,6 +446,8 @@ describe("games", () => {
     test("deletes the started games untouched since the limit, and keeps a waiting game and a recent one", async () => {
       // Given
       const master = await user();
+      // Several games at once: a premium game master
+      await makePremium(master.uid);
       const finished = await master.call<Created>("createGame", NEW_GAME);
       await master.call("startGame", { gameId: finished.gameId });
       await master.call("endGame", { gameId: finished.gameId });
@@ -797,7 +801,7 @@ describe("games", () => {
       // Given
       const master = await user();
       const games: Created[] = [];
-      for (let index = 0; index < 5; index++) {
+      for (let index = 0; index < FREE_ACTIVE_GAMES; index++) {
         games.push(await master.call<Created>("createGame", NEW_GAME));
       }
       await master.call("startGame", { gameId: games[0].gameId });
