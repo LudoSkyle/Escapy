@@ -7,6 +7,7 @@ import {
   trimGamesDueBefore,
 } from "../src/game/deleteStaleGames";
 import { FINISHED_GAME_DAYS, HEAVY_DATA_HOURS } from "../src/game/game";
+import { anonymousIdOf, DELETED_MEMBER } from "../src/game/gameData";
 import { adminBucket, adminFirestore, clearEmulators, newClient, TestClient } from "./support/emulators";
 
 interface Created {
@@ -204,5 +205,81 @@ describe("the history of a finished game", () => {
     expect((await game(gameId).collection("players").doc(player.uid).get()).exists).toBe(true);
     expect(await userGame(player.uid, gameId)).toBeUndefined();
     expect(await userGame(master.uid, gameId)).toBeDefined();
+  });
+
+  describe("once an account is deleted", () => {
+    test("a player is anonymized wherever the game copied them, the same everywhere", async () => {
+      // Given
+      const { master, player, gameId } = await playedGame();
+      const reference = game(gameId);
+      const solver = { userId: player.uid, username: "Joueuse" };
+      await reference.collection("messages").doc("byPlayer").set({ authorId: player.uid, author: { username: "Joueuse", avatarId: 4 }, text: "Trouvé !" });
+      await reference.collection("messages").doc("byMaster").set({ authorId: master.uid, author: { username: "Maître", avatarId: 2 }, text: "Bravo" });
+      await reference.collection("events").doc("answer").set({ type: "ANSWER", user: solver, answer: "1234" });
+      await reference.collection("masterMissions").doc("key").set({ title: "La clé", solvedBy: solver });
+      await reference.collection("missions").doc("key").set({ title: "La clé", solvedBy: solver });
+
+      // When
+      await player.call("deleteAccount");
+
+      // Then
+      const anonymousId = anonymousIdOf(gameId, player.uid);
+      const anonymousUser = { userId: anonymousId, username: "" };
+      expect((await reference.collection("messages").doc("byPlayer").get()).data()).toMatchObject({ authorId: anonymousId, author: DELETED_MEMBER, text: "Trouvé !" });
+      expect((await reference.collection("messages").doc("byMaster").get()).data()!.authorId).toBe(master.uid);
+      expect((await reference.collection("events").doc("answer").get()).data()!.user).toEqual(anonymousUser);
+      expect((await reference.collection("masterMissions").doc("key").get()).data()!.solvedBy).toEqual(anonymousUser);
+      expect((await reference.collection("missions").doc("key").get()).data()!.solvedBy).toEqual(anonymousUser);
+      expect((await reference.collection("players").doc(player.uid).get()).exists).toBe(false);
+      expect((await reference.collection("players").doc(anonymousId).get()).data()).toMatchObject(DELETED_MEMBER);
+      const data = (await stored(gameId))!;
+      expect(data.memberIds).toEqual([master.uid]);
+      expect(data.participantIds).toEqual([master.uid, anonymousId]);
+      expect(JSON.stringify(data)).not.toContain(player.uid);
+    });
+
+    test("a game master is anonymized as the game master, for the players too", async () => {
+      // Given
+      const { master, player, gameId } = await playedGame();
+      await game(gameId).collection("messages").doc("byMaster").set({ authorId: master.uid, author: { username: "Maître", avatarId: 2 }, text: "Bravo" });
+
+      // When
+      await master.call("deleteAccount");
+
+      // Then
+      const anonymousId = anonymousIdOf(gameId, master.uid);
+      const data = (await stored(gameId))!;
+      expect(data.masterId).toBe(anonymousId);
+      expect(data.master).toEqual(DELETED_MEMBER);
+      expect(data.memberIds).toEqual([player.uid]);
+      expect((await game(gameId).collection("messages").doc("byMaster").get()).data()!.authorId).toBe(anonymousId);
+      expect((await userGame(player.uid, gameId))!.master).toEqual(DELETED_MEMBER);
+    });
+
+    test("a player who left a game before its end is anonymized in what they wrote", async () => {
+      // Given
+      const { player, gameId } = await playedGame(false);
+      await game(gameId).collection("messages").doc("byPlayer").set({ authorId: player.uid, author: { username: "Joueuse", avatarId: 4 }, text: "Je dois partir" });
+      await player.call("leaveGame", { gameId });
+
+      // When
+      await player.call("deleteAccount");
+
+      // Then
+      expect((await game(gameId).collection("messages").doc("byPlayer").get()).data()!.authorId).toBe(anonymousIdOf(gameId, player.uid));
+      expect((await stored(gameId))!.status).toBe("RUNNING");
+    });
+
+    test("a finished game nobody keeps any more goes with the last account", async () => {
+      // Given
+      const { master, player, gameId } = await playedGame();
+      await master.call("cancelGame", { gameId });
+
+      // When
+      await player.call("deleteAccount");
+
+      // Then
+      expect(await stored(gameId)).toBeUndefined();
+    });
   });
 });
