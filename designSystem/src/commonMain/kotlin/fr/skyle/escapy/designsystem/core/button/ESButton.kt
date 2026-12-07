@@ -62,7 +62,7 @@ fun ESButton(
             }
         },
         enabled = isEnabled,
-        shape = ESTheme.shapes.medium,
+        shape = ESTheme.shapes.full,
         colors = ButtonDefaults.buttonColors(
             containerColor = style.containerColor,
             contentColor = style.contentColor,
