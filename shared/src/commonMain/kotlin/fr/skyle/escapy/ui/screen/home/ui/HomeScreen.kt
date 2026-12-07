@@ -43,7 +43,6 @@ import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.core.textfield.ESTextField
 import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
-import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
@@ -73,6 +72,7 @@ import fr.skyle.escapy.ui.core.avatar.AvatarImage
 import fr.skyle.escapy.ui.core.error.message
 import fr.skyle.escapy.ui.core.game.GameStatusChip
 import fr.skyle.escapy.ui.core.game.durationText
+import fr.skyle.escapy.ui.core.premium.PremiumBadge
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeGames
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeUIState
 import org.jetbrains.compose.resources.painterResource
@@ -98,21 +98,7 @@ fun HomeScreen(
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
         background = { HomeBackground() },
-        topBar = {
-            ESTopAppBar(
-                // The welcome below says where the user is
-                title = "",
-                actions = {
-                    ESIconButton(
-                        icon = painterResource(Res.drawable.ic_person),
-                        contentDescription = stringResource(Res.string.profile_title),
-                        onClick = onProfileClicked,
-                        style = ESIconButtonDefaults.Style.STANDARD,
-                        size = ESIconButtonDefaults.Size.MEDIUM,
-                    )
-                },
-            )
-        },
+        // No bar: the welcome says where the user is, the way to the profile beside it
         snackbarState = snackbarState,
     ) { padding ->
         Column(
@@ -120,9 +106,38 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(ESTheme.spacing.l),
+                .padding(
+                    start = ESTheme.spacing.l,
+                    top = ESTheme.spacing.s,
+                    end = ESTheme.spacing.l,
+                    bottom = ESTheme.spacing.l,
+                ),
         ) {
-            Welcome(username = uiState.username)
+            Row(verticalAlignment = Alignment.Top) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = ESTheme.spacing.s),
+                ) {
+                    Welcome(username = uiState.username)
+
+                    if (uiState.isPremium) {
+                        Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+                        PremiumBadge()
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+                ESIconButton(
+                    icon = painterResource(Res.drawable.ic_person),
+                    contentDescription = stringResource(Res.string.profile_title),
+                    onClick = onProfileClicked,
+                    style = ESIconButtonDefaults.Style.STANDARD,
+                    size = ESIconButtonDefaults.Size.MEDIUM,
+                )
+            }
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
@@ -242,7 +257,7 @@ private fun Welcome(username: String?) {
     )
 }
 
-/** The rings of the first version of the app, at the top left, faint behind the bar and the welcome. */
+/** The rings of the first version of the app, at the top left, faint behind the welcome. */
 @Composable
 private fun HomeBackground() {
     Image(
@@ -399,6 +414,8 @@ private fun PreviewHomeScreen() {
         HomeScreen(
             joinCode = "ABC2",
             uiState = HomeUIState(
+                username = "Player_ABC234",
+                isPremium = true,
                 games = HomeGames.Loaded(
                     games = listOf(
                         previewGame(id = "manor", title = "Le manoir", isMaster = true),

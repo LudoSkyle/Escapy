@@ -735,8 +735,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
                 (2026-12-07) ; l'app Android (2026-12-07) : l'écran du premium, ouvert depuis le
                 profil, avec le statut lu dans le profil, les trois offres au prix du store, l'achat,
                 la restauration, la gestion des abonnements, et un invité renvoyé vers la liaison de
-                son compte ; la suppression du compte rappelle de résilier l'abonnement. Reste : un
-                achat vérifié sur un téléphone testeur, la politique de confidentialité, la baisse
+                son compte ; la suppression du compte rappelle de résilier l'abonnement. Un achat
+                vérifié sur un téléphone testeur et la politique de confidentialité (2026-12-07) ;
+                une pastille « Premium » sur l'accueil, et un premium passé dont le serveur relit
+                les achats, une fois, pour un renouvellement pas encore notifié. Reste : la baisse
                 des limites gratuites
           - [ ] **13d, les sons personnels**
 
