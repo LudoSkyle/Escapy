@@ -1,7 +1,6 @@
 package fr.skyle.escapy.ui.screen.home.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,10 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -51,14 +48,12 @@ import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_create_game
 import fr.skyle.escapy.resources.action_discover_premium
+import fr.skyle.escapy.resources.action_game_history
 import fr.skyle.escapy.resources.action_join
 import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.resources.action_retry
 import fr.skyle.escapy.resources.action_scan_qr_code
 import fr.skyle.escapy.resources.field_join_code
-import fr.skyle.escapy.resources.game_players
-import fr.skyle.escapy.resources.game_summary_master
-import fr.skyle.escapy.resources.game_summary_player
 import fr.skyle.escapy.resources.home_background
 import fr.skyle.escapy.resources.home_games_failed
 import fr.skyle.escapy.resources.home_games_full_free
@@ -72,15 +67,12 @@ import fr.skyle.escapy.resources.home_welcome_anonymous
 import fr.skyle.escapy.resources.ic_person
 import fr.skyle.escapy.resources.ic_qr_code_scanner
 import fr.skyle.escapy.resources.profile_title
-import fr.skyle.escapy.ui.core.avatar.AvatarImage
 import fr.skyle.escapy.ui.core.error.message
-import fr.skyle.escapy.ui.core.game.GameStatusChip
-import fr.skyle.escapy.ui.core.game.durationText
+import fr.skyle.escapy.ui.core.game.GameCell
 import fr.skyle.escapy.ui.core.premium.PremiumBadge
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeGames
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeUIState
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -95,6 +87,7 @@ fun HomeScreen(
     onCreateGameClicked: () -> Unit,
     onPremiumClicked: () -> Unit,
     onScenariosClicked: () -> Unit,
+    onHistoryClicked: () -> Unit,
     onGameClicked: (gameId: String) -> Unit,
     onGamesRetryClicked: () -> Unit,
 ) {
@@ -242,6 +235,17 @@ fun HomeScreen(
                 onGameClicked = onGameClicked,
                 onRetryClicked = onGamesRetryClicked,
             )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+            // The finished games, kept a year (ADR-0008)
+            ESButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.action_game_history),
+                onClick = onHistoryClicked,
+                style = ESButtonDefaults.Style.TEXT,
+                size = ESButtonDefaults.Size.MEDIUM,
+            )
         }
     }
 }
@@ -372,82 +376,6 @@ private fun HomeGames(
     }
 }
 
-/**
- * A game of the user: who leads it, its title and where it is at a glance, then the user's role, its
- * duration and its players. The whole card opens the game, and reads as one button.
- */
-@Composable
-private fun GameCell(game: GameSummary, onClick: () -> Unit) {
-    ESCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(ESTheme.shapes.large)
-            .clickable(role = Role.Button, onClick = onClick),
-        style = ESCardDefaults.Style.STANDARD,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(ESTheme.spacing.m),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // The name under the title tells who leads it
-            AvatarImage(
-                avatarId = game.masterAvatarId,
-                size = GAME_CELL_AVATAR_SIZE,
-                contentDescription = null,
-            )
-
-            Spacer(modifier = Modifier.width(ESTheme.spacing.s))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ESText(
-                        modifier = Modifier.weight(1f),
-                        text = game.title,
-                        style = ESTheme.typography.subtitle,
-                    )
-
-                    Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
-
-                    GameStatusChip(status = game.status)
-                }
-
-                Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
-
-                ESText(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = if (game.isMaster) {
-                        stringResource(Res.string.game_summary_master)
-                    } else {
-                        stringResource(Res.string.game_summary_player, game.masterUsername)
-                    },
-                    style = ESTheme.typography.bodySmall,
-                    color = ESTheme.colors.textSecondary,
-                )
-
-                // Unknown for a game listed before the home screen showed them
-                val details = listOfNotNull(
-                    game.durationMinutes?.let { minutes -> durationText(minutes = minutes) },
-                    game.playerCount?.let { count -> pluralStringResource(Res.plurals.game_players, count, count) },
-                )
-                if (details.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
-
-                    ESText(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = details.joinToString(" · "),
-                        style = ESTheme.typography.caption,
-                        color = ESTheme.colors.textSecondary,
-                    )
-                }
-            }
-        }
-    }
-}
-
-private val GAME_CELL_AVATAR_SIZE = 48.dp
-
 @Preview
 @Composable
 private fun PreviewHomeScreen() {
@@ -472,6 +400,7 @@ private fun PreviewHomeScreen() {
             onCreateGameClicked = {},
             onPremiumClicked = {},
             onScenariosClicked = {},
+            onHistoryClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},
         )
@@ -493,6 +422,7 @@ private fun PreviewHomeScreenWithoutGames() {
             onCreateGameClicked = {},
             onPremiumClicked = {},
             onScenariosClicked = {},
+            onHistoryClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},
         )
@@ -514,6 +444,7 @@ private fun PreviewHomeScreenWhenTheGamesFailed() {
             onCreateGameClicked = {},
             onPremiumClicked = {},
             onScenariosClicked = {},
+            onHistoryClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},
         )

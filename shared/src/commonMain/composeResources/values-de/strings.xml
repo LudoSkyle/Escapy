@@ -22,7 +22,6 @@
     <string name="action_create_game">Spiel erstellen</string>
     <string name="action_create_game_from_scenario">Spiel daraus erstellen</string>
     <string name="action_create_scenario">Szenario erstellen</string>
-    <string name="action_delete_game">Spiel löschen</string>
     <string name="action_delete_hint">Entfernen</string>
     <string name="action_delete_mission">Mission löschen</string>
     <string name="action_delete_scenario">Szenario löschen</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">Einstellungen des Hinweises ändern</string>
     <string name="action_end_game">Spiel beenden</string>
     <string name="action_export_scenario">Szenario exportieren</string>
+    <string name="action_game_history">Spielverlauf</string>
     <string name="action_import_scenario">Szenario importieren</string>
     <string name="action_join">Beitreten</string>
     <string name="action_keep_game">Behalten</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">Pausieren</string>
     <string name="action_pick_image">Galerie</string>
     <string name="action_read_intro">Intro erneut lesen</string>
+    <string name="action_remove">Entfernen</string>
     <string name="action_remove_answer">Antwort %1$s entfernen</string>
+    <string name="action_remove_from_history">Aus meinem Verlauf entfernen</string>
     <string name="action_remove_hint">Hinweis entfernen</string>
     <string name="action_remove_image">Bild entfernen</string>
     <string name="action_remove_keyword">Schlüsselwort %1$s entfernen</string>
@@ -121,14 +123,12 @@
     <string name="create_game_title_help">3 bis 40 Zeichen</string>
     <string name="date_numeric">%1$s.%2$s.%3$s</string>
     <string name="delete_account_action">Konto löschen</string>
-    <string name="delete_account_confirmation_message">Dein Profil und alles in deinem Konto werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="delete_account_confirmation_message">Dein Profil und alles in deinem Konto werden gelöscht. In den beendeten Spielen, die die anderen behalten, wirst du zu einem gelöschten Spieler. Das kann nicht rückgängig gemacht werden.</string>
     <string name="delete_account_confirmation_title">Konto löschen?</string>
     <string name="delete_account_google_hint">Du bestätigst das Löschen mit deinem Google-Konto.</string>
     <string name="delete_account_store_subscription">Ein Premium-Abo läuft nach dem Löschen weiter, bis du es in den Abos deines Stores kündigst: Kündige es zuerst.</string>
     <string name="delete_account_title">Konto löschen</string>
-    <string name="delete_account_warning">Alle Daten deines Kontos werden gelöscht: dein Profil und später deine Spiele und Szenarien. Das lässt sich nicht rückgängig machen.</string>
-    <string name="delete_game_dialog_message">Es verschwindet für alle Spieler, samt Zusammenfassung.</string>
-    <string name="delete_game_dialog_title">Spiel löschen?</string>
+    <string name="delete_account_warning">Alle Daten deines Kontos werden gelöscht: dein Profil, deine Szenarien und die Spiele, die du leitest. In den beendeten Spielen, die die anderen Spieler behalten, wird dein Name entfernt. Das kann nicht rückgängig gemacht werden.</string>
     <string name="delete_hint_dialog_message">Die Spieler sehen ihn nicht mehr.</string>
     <string name="delete_hint_dialog_title">Diesen Hinweis entfernen?</string>
     <string name="delete_mission_dialog_message">Die Spieler sehen sie nicht mehr, und die Missionen danach werden von Hand freigeschaltet.</string>
@@ -261,6 +261,9 @@
         <item quantity="one">%1$d von %2$d Spielern</item>
         <item quantity="other">%1$d von %2$d Spielern</item>
     </plurals>
+    <string name="game_result_lost">Niederlage</string>
+    <string name="game_result_time_up">Zeit abgelaufen</string>
+    <string name="game_result_won">Sieg</string>
     <string name="game_status_finished">Beendet</string>
     <string name="game_status_paused">Pausiert</string>
     <string name="game_status_running">Läuft</string>
@@ -309,6 +312,8 @@
     <string name="hints_empty_master">Noch kein Hinweis gesendet.</string>
     <string name="hints_empty_player">Noch keine Hinweise: Die Spielleitung sendet sie während des Spiels.</string>
     <string name="hints_title">Hinweise</string>
+    <string name="history_empty">Deine beendeten Spiele bleiben hier ein Jahr lang.</string>
+    <string name="history_title">Spielverlauf</string>
     <string name="home_games_failed">Deine Spiele konnten nicht geladen werden.</string>
     <string name="home_games_full_free">Du leitest bereits ein Spiel: Beende es, um ein neues zu erstellen, oder hol dir Premium, um bis zu %1$s gleichzeitig zu leiten.</string>
     <string name="home_games_full_premium">Du leitest %1$s Spiele gleichzeitig: Beende eines, um ein neues zu erstellen.</string>
@@ -343,6 +348,7 @@
     <string name="link_account_or_email">Oder mit E-Mail und Passwort</string>
     <string name="link_account_title">Konto verknüpfen</string>
     <string name="link_account_with_google">Mit Google verknüpfen</string>
+    <string name="member_deleted">Gelöschter Spieler</string>
     <string name="mission_answer_field">Deine Antwort</string>
     <string name="mission_answer_right">Richtige Antwort!</string>
     <string name="mission_answer_wrong">Das ist nicht die richtige Antwort.</string>
@@ -444,6 +450,8 @@
     <string name="profile_your_avatar">Dein Avatar</string>
     <string name="qr_image_solves">Löst die Mission</string>
     <string name="qr_image_unlocks">Schaltet die Mission frei</string>
+    <string name="remove_from_history_dialog_message">Das Spiel verschwindet aus deinem Verlauf. Die anderen Spieler behalten es.</string>
+    <string name="remove_from_history_dialog_title">Aus deinem Verlauf entfernen?</string>
     <string name="scan_mission_already_solved">Dieser QR-Code hat %1$s bereits gelöst.</string>
     <string name="scan_mission_already_unlocked">Dieser QR-Code hat %1$s bereits freigeschaltet.</string>
     <string name="scan_mission_camera_denied">Escapy darf die Kamera nicht nutzen. Erlaube sie in den Einstellungen, um die QR-Codes des Spiels zu scannen.</string>
@@ -495,7 +503,7 @@
     <string name="sign_in_forgot_password">Passwort vergessen?</string>
     <string name="sign_in_title">Anmelden</string>
     <string name="sign_out">Abmelden</string>
-    <string name="sign_out_guest_dialog_message">Als Gast werden dein Konto und alles darin beim Abmelden gelöscht. Verknüpfe in deinem Profil ein Konto, um es zu behalten.</string>
+    <string name="sign_out_guest_dialog_message">Als Gast werden dein Konto und alles darin beim Abmelden gelöscht, und dein Name verschwindet aus den Spielen, die die anderen behalten. Verknüpfe in deinem Profil ein Konto, um es zu behalten.</string>
     <string name="sign_out_guest_dialog_title">Vom Gastkonto abmelden?</string>
     <string name="sign_up_action">Konto erstellen</string>
     <string name="sign_up_title">Konto erstellen</string>

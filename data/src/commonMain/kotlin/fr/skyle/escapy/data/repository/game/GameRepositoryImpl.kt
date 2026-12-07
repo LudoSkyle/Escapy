@@ -189,6 +189,8 @@ private fun UserGameDocument.toStoredGameEntry(gameId: String): StoredGameEntry 
         status = status,
         durationMinutes = durationMinutes,
         playerCount = playerCount,
+        result = result,
+        finishedAtMs = finishedAt?.toMilliseconds()?.toLong(),
     )
 
 private fun MemberDocument.toStoredMember(userId: String): StoredMember =

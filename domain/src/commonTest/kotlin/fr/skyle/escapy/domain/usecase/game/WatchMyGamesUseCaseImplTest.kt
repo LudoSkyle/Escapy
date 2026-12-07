@@ -6,17 +6,19 @@ import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.fake.FakeGameRepository
 import fr.skyle.escapy.domain.fake.FakeSessionRepository
 import fr.skyle.escapy.domain.fake.storedGameEntry
+import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameStatus
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 class WatchMyGamesUseCaseImplTest {
 
@@ -68,6 +70,27 @@ class WatchMyGamesUseCaseImplTest {
         assertEquals(expected = 60, actual = games[0].durationMinutes)
         assertEquals(expected = 3, actual = games[0].playerCount)
         assertEquals(expected = null, actual = games[1].playerCount)
+    }
+
+    @Test
+    fun `a finished game tells its result and when it ended and an older entry neither`() = runTest {
+        // Given
+        sessionRepository.sessions = flowOf(signedIn(userId = "master"))
+        gameRepository.gamesOf = flowOf(
+            listOf(
+                storedGameEntry(gameId = "kept", isMaster = true, status = "FINISHED", result = "TIME_UP", finishedAtMs = 1_796_000_000_000),
+                storedGameEntry(gameId = "old", isMaster = false, status = "FINISHED"),
+            ),
+        )
+
+        // When
+        val games = watchMyGamesUseCase().first()
+
+        // Then
+        assertEquals(expected = GameResult.TIME_UP, actual = games[0].result)
+        assertEquals(expected = Instant.fromEpochMilliseconds(1_796_000_000_000), actual = games[0].finishedAt)
+        assertEquals(expected = null, actual = games[1].result)
+        assertEquals(expected = null, actual = games[1].finishedAt)
     }
 
     @Test

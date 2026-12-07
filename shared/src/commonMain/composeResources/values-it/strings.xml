@@ -22,7 +22,6 @@
     <string name="action_create_game">Crea una partita</string>
     <string name="action_create_game_from_scenario">Crea una partita da qui</string>
     <string name="action_create_scenario">Crea lo scenario</string>
-    <string name="action_delete_game">Elimina la partita</string>
     <string name="action_delete_hint">Rimuovi</string>
     <string name="action_delete_mission">Elimina la missione</string>
     <string name="action_delete_scenario">Elimina lo scenario</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">Modifica le impostazioni dell’indizio</string>
     <string name="action_end_game">Termina la partita</string>
     <string name="action_export_scenario">Esporta lo scenario</string>
+    <string name="action_game_history">Cronologia delle partite</string>
     <string name="action_import_scenario">Importa uno scenario</string>
     <string name="action_join">Entra</string>
     <string name="action_keep_game">Tienila</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">Pausa</string>
     <string name="action_pick_image">Galleria</string>
     <string name="action_read_intro">Rileggi l’intro</string>
+    <string name="action_remove">Rimuovi</string>
     <string name="action_remove_answer">Rimuovi la risposta %1$s</string>
+    <string name="action_remove_from_history">Rimuovi dalla mia cronologia</string>
     <string name="action_remove_hint">Rimuovi l’indizio</string>
     <string name="action_remove_image">Rimuovi l’immagine</string>
     <string name="action_remove_keyword">Rimuovi la parola chiave %1$s</string>
@@ -121,14 +123,12 @@
     <string name="create_game_title_help">Da 3 a 40 caratteri</string>
     <string name="date_numeric">%1$s/%2$s/%3$s</string>
     <string name="delete_account_action">Elimina l’account</string>
-    <string name="delete_account_confirmation_message">Il tuo profilo e tutto ciò che contiene il tuo account verranno eliminati. L’operazione è irreversibile.</string>
+    <string name="delete_account_confirmation_message">Il tuo profilo e tutto ciò che contiene il tuo account saranno eliminati. Nelle partite finite che gli altri conservano, diventi un giocatore eliminato. Non si può annullare.</string>
     <string name="delete_account_confirmation_title">Eliminare l’account?</string>
     <string name="delete_account_google_hint">Confermi l’eliminazione con il tuo account Google.</string>
     <string name="delete_account_store_subscription">Un abbonamento al premium continua dopo l'eliminazione finché non lo annulli negli abbonamenti del tuo store: annullalo prima.</string>
     <string name="delete_account_title">Elimina l’account</string>
-    <string name="delete_account_warning">Tutti i dati del tuo account verranno eliminati: il tuo profilo e, in futuro, le tue partite e i tuoi scenari. L’operazione è irreversibile.</string>
-    <string name="delete_game_dialog_message">Sparisce per tutti i giocatori, riepilogo compreso.</string>
-    <string name="delete_game_dialog_title">Eliminare la partita?</string>
+    <string name="delete_account_warning">Tutti i dati del tuo account saranno eliminati: il tuo profilo, i tuoi scenari e le partite che conduci. Nelle partite finite che gli altri giocatori conservano, il tuo nome viene tolto. Non si può annullare.</string>
     <string name="delete_hint_dialog_message">I giocatori non lo vedranno più.</string>
     <string name="delete_hint_dialog_title">Rimuovere questo indizio?</string>
     <string name="delete_mission_dialog_message">I giocatori non la vedranno più e le missioni successive andranno sbloccate a mano.</string>
@@ -261,6 +261,9 @@
         <item quantity="one">%1$d giocatore su %2$d</item>
         <item quantity="other">%1$d giocatori su %2$d</item>
     </plurals>
+    <string name="game_result_lost">Sconfitta</string>
+    <string name="game_result_time_up">Tempo scaduto</string>
+    <string name="game_result_won">Vittoria</string>
     <string name="game_status_finished">Finita</string>
     <string name="game_status_paused">In pausa</string>
     <string name="game_status_running">In corso</string>
@@ -309,6 +312,8 @@
     <string name="hints_empty_master">Ancora nessun indizio inviato.</string>
     <string name="hints_empty_player">Ancora nessun indizio: il game master li invia durante la partita.</string>
     <string name="hints_title">Indizi</string>
+    <string name="history_empty">Le tue partite finite restano qui per un anno.</string>
+    <string name="history_title">Cronologia delle partite</string>
     <string name="home_games_failed">Impossibile caricare le tue partite.</string>
     <string name="home_games_full_free">Stai già conducendo una partita: terminala per crearne un'altra, o passa al premium per condurne fino a %1$s insieme.</string>
     <string name="home_games_full_premium">Stai conducendo %1$s partite insieme: terminane una per crearne un'altra.</string>
@@ -343,6 +348,7 @@
     <string name="link_account_or_email">Oppure con email e password</string>
     <string name="link_account_title">Collega un account</string>
     <string name="link_account_with_google">Collega con Google</string>
+    <string name="member_deleted">Giocatore eliminato</string>
     <string name="mission_answer_field">La tua risposta</string>
     <string name="mission_answer_right">Risposta giusta!</string>
     <string name="mission_answer_wrong">Non è la risposta giusta.</string>
@@ -444,6 +450,8 @@
     <string name="profile_your_avatar">Il tuo avatar</string>
     <string name="qr_image_solves">Risolve la missione</string>
     <string name="qr_image_unlocks">Sblocca la missione</string>
+    <string name="remove_from_history_dialog_message">La partita esce dalla tua cronologia. Gli altri giocatori la conservano.</string>
+    <string name="remove_from_history_dialog_title">Rimuovere dalla tua cronologia?</string>
     <string name="scan_mission_already_solved">Questo QR code ha già risolto %1$s.</string>
     <string name="scan_mission_already_unlocked">Questo QR code ha già sbloccato %1$s.</string>
     <string name="scan_mission_camera_denied">Escapy non ha accesso alla fotocamera. Consentilo nelle impostazioni per scansionare i QR code della partita.</string>
@@ -495,7 +503,7 @@
     <string name="sign_in_forgot_password">Password dimenticata?</string>
     <string name="sign_in_title">Accedi</string>
     <string name="sign_out">Esci</string>
-    <string name="sign_out_guest_dialog_message">Come ospite, quando esci il tuo account e tutto ciò che contiene vengono eliminati. Collega un account dal tuo profilo per conservarlo.</string>
+    <string name="sign_out_guest_dialog_message">Come ospite, il tuo account e tutto ciò che contiene vengono eliminati quando esci, e il tuo nome lascia le partite che gli altri conservano. Collega un account dal tuo profilo per conservarlo.</string>
     <string name="sign_out_guest_dialog_title">Uscire dall’account ospite?</string>
     <string name="sign_up_action">Crea l’account</string>
     <string name="sign_up_title">Crea un account</string>

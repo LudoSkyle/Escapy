@@ -19,7 +19,9 @@ d'attente a vu la partie en attente puis lancée : l'intro s'affiche alors en pl
 une réouverture depuis l'accueil. Les scénarios : `Route.Scenarios`, `Route.Scenario(scenarioId?)`.
 `Route.ScanMission(gameId)` scanne les QR codes des missions, depuis l'écran de jeu.
 `Route.Premium`, ouvert depuis le profil, montre le premium, ses offres et la restauration des achats ;
-un invité y est renvoyé vers `Route.LinkAccount` avant d'acheter.
+un invité y est renvoyé vers `Route.LinkAccount` avant d'acheter. `Route.History`, ouvert depuis
+l'accueil, liste les parties terminées, gardées un an ([ADR-0008](../adr/0008-un-historique-des-parties-garde-un-an.md)),
+la dernière finie en premier ; une partie s'y ouvre comme depuis l'accueil, sur son récapitulatif.
 `Route.EditMission(target, missionId?)` écrit une mission d'une partie ou d'un scénario
 (`MissionTarget`, sérialisable comme toute route), par un `MissionStore` propre à chaque cible). La session, lue par `MainViewModel` depuis
 Firebase Auth, décide de la racine du back stack :

@@ -67,6 +67,7 @@ import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
 import fr.skyle.escapy.ui.core.avatar.AvatarImage
 import fr.skyle.escapy.ui.core.game.MessageAuthor
+import fr.skyle.escapy.ui.core.game.memberName
 import fr.skyle.escapy.ui.core.game.shownAuthor
 import fr.skyle.escapy.ui.screen.chat.ui.ChatViewModel.ChatUIState
 import org.jetbrains.compose.resources.painterResource
@@ -282,8 +283,8 @@ private fun MessageBubble(message: ChatMessage, author: MessageAuthor, isFromMas
                     // The character speaks as itself: the players see no game master behind it
                     text = when {
                         author.isCharacter -> author.username
-                        isFromMaster -> stringResource(Res.string.chat_author_master, author.username)
-                        else -> author.username
+                        isFromMaster -> stringResource(Res.string.chat_author_master, memberName(username = author.username))
+                        else -> memberName(username = author.username)
                     },
                     style = ESTheme.typography.caption,
                     color = if (isFromMaster) ESTheme.colors.textPrimary else ESTheme.colors.textSecondary,

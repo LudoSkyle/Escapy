@@ -20,6 +20,7 @@ import fr.skyle.escapy.ui.screen.editavatar.entry.editAvatarRouteEntry
 import fr.skyle.escapy.ui.screen.editmission.entry.editMissionRouteEntry
 import fr.skyle.escapy.ui.screen.editusername.entry.editUsernameRouteEntry
 import fr.skyle.escapy.ui.screen.forgotpassword.entry.forgotPasswordRouteEntry
+import fr.skyle.escapy.ui.screen.history.entry.historyRouteEntry
 import fr.skyle.escapy.ui.screen.home.entry.homeRouteEntry
 import fr.skyle.escapy.ui.screen.journal.entry.journalRouteEntry
 import fr.skyle.escapy.ui.screen.linkaccount.entry.linkAccountRouteEntry
@@ -132,6 +133,7 @@ fun RootNavDisplay(
             aboutRouteEntry(backStack = backStack)
 
             premiumRouteEntry(backStack = backStack)
+            historyRouteEntry(backStack = backStack)
         },
     )
 }

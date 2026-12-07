@@ -15,6 +15,7 @@ import fr.skyle.escapy.resources.journal_unlocked_qr
 import fr.skyle.escapy.resources.journal_unlocked_start
 import fr.skyle.escapy.resources.journal_validated
 import fr.skyle.escapy.resources.waiting_room_you
+import fr.skyle.escapy.ui.core.game.memberName
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -38,7 +39,7 @@ fun journalEntryText(entry: JournalEntry): String =
 
 @Composable
 private fun userName(user: JournalUser): String =
-    if (user.isCurrentUser) stringResource(Res.string.waiting_room_you, user.username) else user.username
+    if (user.isCurrentUser) stringResource(Res.string.waiting_room_you, user.username) else memberName(username = user.username)
 
 /**
  * The time of day of a server time, on the clock of the device: 21:04:37 in the journal, where the

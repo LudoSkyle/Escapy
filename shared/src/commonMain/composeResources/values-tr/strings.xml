@@ -22,7 +22,6 @@
     <string name="action_create_game">Oyun oluştur</string>
     <string name="action_create_game_from_scenario">Bu senaryodan oyun oluştur</string>
     <string name="action_create_scenario">Senaryoyu oluştur</string>
-    <string name="action_delete_game">Oyunu sil</string>
     <string name="action_delete_hint">Kaldır</string>
     <string name="action_delete_mission">Görevi sil</string>
     <string name="action_delete_scenario">Senaryoyu sil</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">İpucu ayarlarını değiştir</string>
     <string name="action_end_game">Oyunu bitir</string>
     <string name="action_export_scenario">Senaryoyu dışa aktar</string>
+    <string name="action_game_history">Oyun geçmişi</string>
     <string name="action_import_scenario">Senaryo içe aktar</string>
     <string name="action_join">Katıl</string>
     <string name="action_keep_game">Kalsın</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">Duraklat</string>
     <string name="action_pick_image">Galeri</string>
     <string name="action_read_intro">Girişi yeniden oku</string>
+    <string name="action_remove">Kaldır</string>
     <string name="action_remove_answer">Cevabı kaldır: %1$s</string>
+    <string name="action_remove_from_history">Geçmişimden kaldır</string>
     <string name="action_remove_hint">İpucunu kaldır</string>
     <string name="action_remove_image">Görseli kaldır</string>
     <string name="action_remove_keyword">Anahtar kelimeyi kaldır: %1$s</string>
@@ -121,14 +123,12 @@
     <string name="create_game_title_help">3 ile 40 karakter arası</string>
     <string name="date_numeric">%1$s.%2$s.%3$s</string>
     <string name="delete_account_action">Hesabı sil</string>
-    <string name="delete_account_confirmation_message">Profiliniz ve hesabınızdaki her şey silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_account_confirmation_message">Profilin ve hesabındaki her şey silinecek. Diğerlerinin sakladığı biten oyunlarda silinmiş bir oyuncu olursun. Bu geri alınamaz.</string>
     <string name="delete_account_confirmation_title">Hesap silinsin mi?</string>
     <string name="delete_account_google_hint">Silme işlemini Google hesabınızla onaylarsınız.</string>
     <string name="delete_account_store_subscription">Premium aboneliği, mağazanızın aboneliklerinden iptal edene kadar silmeden sonra da devam eder: önce iptal edin.</string>
     <string name="delete_account_title">Hesabı sil</string>
-    <string name="delete_account_warning">Hesabınızın tüm verileri silinecek: profiliniz ve ileride oyunlarınız ile senaryolarınız. Bu işlem geri alınamaz.</string>
-    <string name="delete_game_dialog_message">Oyun, özeti de dahil, tüm oyuncular için kaybolur.</string>
-    <string name="delete_game_dialog_title">Oyun silinsin mi?</string>
+    <string name="delete_account_warning">Hesabının tüm verileri silinecek: profilin, senaryoların ve yönettiğin oyunlar. Diğer oyuncuların sakladığı biten oyunlarda adın kaldırılır. Bu geri alınamaz.</string>
     <string name="delete_hint_dialog_message">Oyuncular artık bu ipucunu görmez.</string>
     <string name="delete_hint_dialog_title">Bu ipucu kaldırılsın mı?</string>
     <string name="delete_mission_dialog_message">Oyuncular artık bu görevi görmez; ondan sonraki görevlerin kilidi elle açılır.</string>
@@ -261,6 +261,9 @@
         <item quantity="one">%1$d / %2$d oyuncu</item>
         <item quantity="other">%1$d / %2$d oyuncu</item>
     </plurals>
+    <string name="game_result_lost">Yenilgi</string>
+    <string name="game_result_time_up">Süre doldu</string>
+    <string name="game_result_won">Zafer</string>
     <string name="game_status_finished">Bitti</string>
     <string name="game_status_paused">Duraklatıldı</string>
     <string name="game_status_running">Devam ediyor</string>
@@ -309,6 +312,8 @@
     <string name="hints_empty_master">Henüz ipucu gönderilmedi.</string>
     <string name="hints_empty_player">Henüz ipucu yok: oyun ustası ipuçlarını oyun sırasında gönderir.</string>
     <string name="hints_title">İpuçları</string>
+    <string name="history_empty">Biten oyunların burada bir yıl kalır.</string>
+    <string name="history_title">Oyun geçmişi</string>
     <string name="home_games_failed">Oyunlarınız yüklenemedi.</string>
     <string name="home_games_full_free">Zaten bir oyun yönetiyorsunuz: yenisini oluşturmak için bitirin ya da aynı anda %1$s oyuna kadar yönetmek için premium'a geçin.</string>
     <string name="home_games_full_premium">Aynı anda %1$s oyun yönetiyorsunuz: yenisini oluşturmak için birini bitirin.</string>
@@ -343,6 +348,7 @@
     <string name="link_account_or_email">Ya da e-posta ve şifreyle</string>
     <string name="link_account_title">Hesap bağla</string>
     <string name="link_account_with_google">Google ile bağla</string>
+    <string name="member_deleted">Silinmiş oyuncu</string>
     <string name="mission_answer_field">Cevabınız</string>
     <string name="mission_answer_right">Doğru cevap!</string>
     <string name="mission_answer_wrong">Doğru cevap bu değil.</string>
@@ -444,6 +450,8 @@
     <string name="profile_your_avatar">Avatarınız</string>
     <string name="qr_image_solves">Görevi çözer</string>
     <string name="qr_image_unlocks">Görevin kilidini açar</string>
+    <string name="remove_from_history_dialog_message">Oyun geçmişinden çıkar. Diğer oyuncular onu saklar.</string>
+    <string name="remove_from_history_dialog_title">Geçmişinden kaldırılsın mı?</string>
     <string name="scan_mission_already_solved">Bu QR code %1$s görevini zaten çözdü.</string>
     <string name="scan_mission_already_unlocked">Bu QR code %1$s görevinin kilidini zaten açtı.</string>
     <string name="scan_mission_camera_denied">Escapy'nin kamera izni yok. Oyunun QR code'larını taramak için ayarlardan izin verin.</string>
@@ -495,7 +503,7 @@
     <string name="sign_in_forgot_password">Şifrenizi mi unuttunuz?</string>
     <string name="sign_in_title">Giriş yap</string>
     <string name="sign_out">Çıkış yap</string>
-    <string name="sign_out_guest_dialog_message">Misafir hesapla çıkış yaptığınızda hesabınız ve içindeki her şey silinir. Korumak için profilinizden bir hesap bağlayın.</string>
+    <string name="sign_out_guest_dialog_message">Misafir olarak çıkış yaptığında hesabın ve içindeki her şey silinir, adın da diğerlerinin sakladığı oyunlardan çıkar. Saklamak için profilinden bir hesap bağla.</string>
     <string name="sign_out_guest_dialog_title">Misafir hesaptan çıkılsın mı?</string>
     <string name="sign_up_action">Hesabı oluştur</string>
     <string name="sign_up_title">Hesap oluştur</string>

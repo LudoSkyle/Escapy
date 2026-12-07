@@ -69,6 +69,7 @@ import fr.skyle.escapy.resources.missions_empty_master
 import fr.skyle.escapy.resources.missions_empty_player
 import fr.skyle.escapy.resources.missions_title
 import fr.skyle.escapy.resources.waiting_room_you
+import fr.skyle.escapy.ui.core.game.memberName
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -179,7 +180,7 @@ private fun missionStateText(mission: Mission): String {
 @Composable
 private fun solverName(mission: Mission): String {
     val solver = mission.solver ?: return ""
-    return if (solver.isCurrentUser) stringResource(Res.string.waiting_room_you, solver.username) else solver.username
+    return if (solver.isCurrentUser) stringResource(Res.string.waiting_room_you, solver.username) else memberName(username = solver.username)
 }
 
 @Composable

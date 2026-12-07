@@ -22,7 +22,6 @@
     <string name="action_create_game">Create a game</string>
     <string name="action_create_game_from_scenario">Create a game from it</string>
     <string name="action_create_scenario">Create the scenario</string>
-    <string name="action_delete_game">Delete the game</string>
     <string name="action_delete_hint">Remove</string>
     <string name="action_delete_mission">Delete the mission</string>
     <string name="action_delete_scenario">Delete the scenario</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">Change the settings of the hint</string>
     <string name="action_end_game">End the game</string>
     <string name="action_export_scenario">Export the scenario</string>
+    <string name="action_game_history">Game history</string>
     <string name="action_import_scenario">Import a scenario</string>
     <string name="action_join">Join</string>
     <string name="action_keep_game">Keep it</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">Pause</string>
     <string name="action_pick_image">Gallery</string>
     <string name="action_read_intro">Read the intro again</string>
+    <string name="action_remove">Remove</string>
     <string name="action_remove_answer">Remove the answer %1$s</string>
+    <string name="action_remove_from_history">Remove from my history</string>
     <string name="action_remove_hint">Remove the hint</string>
     <string name="action_remove_image">Remove the image</string>
     <string name="action_remove_keyword">Remove the keyword %1$s</string>
@@ -122,14 +124,12 @@
     <string name="create_game_title_help">From 3 to 40 characters</string>
     <string name="date_numeric">%2$s/%1$s/%3$s</string>
     <string name="delete_account_action">Delete the account</string>
-    <string name="delete_account_confirmation_message">Your profile and everything in your account will be deleted. This cannot be undone.</string>
+    <string name="delete_account_confirmation_message">Your profile and everything in your account will be deleted. In the finished games the others keep, you become a deleted player. This cannot be undone.</string>
     <string name="delete_account_confirmation_title">Delete the account?</string>
     <string name="delete_account_google_hint">You confirm the deletion with your Google account.</string>
     <string name="delete_account_store_subscription">A subscription to the premium goes on after the deletion until you cancel it in the subscriptions of your store: cancel it first.</string>
     <string name="delete_account_title">Delete the account</string>
-    <string name="delete_account_warning">All the data of your account will be deleted: your profile, and later your games and scenarios. This cannot be undone.</string>
-    <string name="delete_game_dialog_message">It disappears for every player, recap included.</string>
-    <string name="delete_game_dialog_title">Delete the game?</string>
+    <string name="delete_account_warning">All the data of your account will be deleted: your profile, your scenarios and the games you run. In the finished games the other players keep, your name is removed. This cannot be undone.</string>
     <string name="delete_hint_dialog_message">The players no longer see it.</string>
     <string name="delete_hint_dialog_title">Remove this hint?</string>
     <string name="delete_mission_dialog_message">The players no longer see it, and the missions after it will be unlocked by hand.</string>
@@ -262,6 +262,9 @@
         <item quantity="one">%1$d player out of %2$d</item>
         <item quantity="other">%1$d players out of %2$d</item>
     </plurals>
+    <string name="game_result_lost">Defeat</string>
+    <string name="game_result_time_up">Time up</string>
+    <string name="game_result_won">Victory</string>
     <string name="game_status_finished">Over</string>
     <string name="game_status_paused">Paused</string>
     <string name="game_status_running">In progress</string>
@@ -310,6 +313,8 @@
     <string name="hints_empty_master">No hint sent yet.</string>
     <string name="hints_empty_player">No hint yet: the game master sends them during the game.</string>
     <string name="hints_title">Hints</string>
+    <string name="history_empty">Your finished games stay here for a year.</string>
+    <string name="history_title">Game history</string>
     <string name="home_games_failed">Your games could not be read.</string>
     <string name="home_games_full_free">You already run a game: finish it to create another, or go premium to run up to %1$s at once.</string>
     <string name="home_games_full_premium">You run %1$s games at once: finish one to create another.</string>
@@ -344,6 +349,7 @@
     <string name="link_account_or_email">Or with an email and a password</string>
     <string name="link_account_title">Link an account</string>
     <string name="link_account_with_google">Link with Google</string>
+    <string name="member_deleted">Deleted player</string>
     <string name="mission_answer_field">Your answer</string>
     <string name="mission_answer_right">Right answer!</string>
     <string name="mission_answer_wrong">That is not the right answer.</string>
@@ -445,6 +451,8 @@
     <string name="profile_your_avatar">Your avatar</string>
     <string name="qr_image_solves">Solves the mission</string>
     <string name="qr_image_unlocks">Unlocks the mission</string>
+    <string name="remove_from_history_dialog_message">The game leaves your history. The other players keep it.</string>
+    <string name="remove_from_history_dialog_title">Remove from your history?</string>
     <string name="scan_mission_already_solved">This QR code already solved %1$s.</string>
     <string name="scan_mission_already_unlocked">This QR code already unlocked %1$s.</string>
     <string name="scan_mission_camera_denied">The camera is refused to Escapy. Allow it in the settings to scan the QR codes of the game.</string>
@@ -496,7 +504,7 @@
     <string name="sign_in_forgot_password">Forgot your password?</string>
     <string name="sign_in_title">Sign in</string>
     <string name="sign_out">Sign out</string>
-    <string name="sign_out_guest_dialog_message">As a guest, your account and everything in it are deleted when you sign out. Link an account from your profile to keep it.</string>
+    <string name="sign_out_guest_dialog_message">As a guest, your account and everything in it are deleted when you sign out, and your name leaves the games the others keep. Link an account from your profile to keep it.</string>
     <string name="sign_out_guest_dialog_title">Sign out of the guest account?</string>
     <string name="sign_up_action">Create the account</string>
     <string name="sign_up_title">Create an account</string>

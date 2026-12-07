@@ -22,7 +22,6 @@
     <string name="action_create_game">Spel aanmaken</string>
     <string name="action_create_game_from_scenario">Spel aanmaken met dit scenario</string>
     <string name="action_create_scenario">Scenario aanmaken</string>
-    <string name="action_delete_game">Spel verwijderen</string>
     <string name="action_delete_hint">Verwijderen</string>
     <string name="action_delete_mission">Missie verwijderen</string>
     <string name="action_delete_scenario">Scenario verwijderen</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">Instellingen van de hint wijzigen</string>
     <string name="action_end_game">Spel beëindigen</string>
     <string name="action_export_scenario">Scenario exporteren</string>
+    <string name="action_game_history">Spelgeschiedenis</string>
     <string name="action_import_scenario">Scenario importeren</string>
     <string name="action_join">Meedoen</string>
     <string name="action_keep_game">Behouden</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">Pauzeren</string>
     <string name="action_pick_image">Galerij</string>
     <string name="action_read_intro">Intro herlezen</string>
+    <string name="action_remove">Verwijderen</string>
     <string name="action_remove_answer">Antwoord %1$s verwijderen</string>
+    <string name="action_remove_from_history">Uit mijn geschiedenis verwijderen</string>
     <string name="action_remove_hint">Hint verwijderen</string>
     <string name="action_remove_image">Afbeelding verwijderen</string>
     <string name="action_remove_keyword">Trefwoord %1$s verwijderen</string>
@@ -121,14 +123,12 @@
     <string name="create_game_title_help">3 tot 40 tekens</string>
     <string name="date_numeric">%1$s-%2$s-%3$s</string>
     <string name="delete_account_action">Account verwijderen</string>
-    <string name="delete_account_confirmation_message">Je profiel en alles in je account worden verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_account_confirmation_message">Je profiel en alles in je account worden verwijderd. In de afgelopen spellen die de anderen bewaren, word je een verwijderde speler. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="delete_account_confirmation_title">Account verwijderen?</string>
     <string name="delete_account_google_hint">Je bevestigt het verwijderen met je Google-account.</string>
     <string name="delete_account_store_subscription">Een premium-abonnement loopt na het verwijderen door tot je het opzegt in de abonnementen van je store: zeg het eerst op.</string>
     <string name="delete_account_title">Account verwijderen</string>
-    <string name="delete_account_warning">Alle gegevens van je account worden verwijderd: je profiel, en later ook je spellen en scenario's. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="delete_game_dialog_message">Het verdwijnt voor alle spelers, inclusief het overzicht.</string>
-    <string name="delete_game_dialog_title">Spel verwijderen?</string>
+    <string name="delete_account_warning">Alle gegevens van je account worden verwijderd: je profiel, je scenario's en de spellen die je leidt. In de afgelopen spellen die de andere spelers bewaren, wordt je naam weggehaald. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="delete_hint_dialog_message">De spelers zien hem niet meer.</string>
     <string name="delete_hint_dialog_title">Deze hint verwijderen?</string>
     <string name="delete_mission_dialog_message">De spelers zien deze missie niet meer, en de missies erna ontgrendel je voortaan handmatig.</string>
@@ -261,6 +261,9 @@
         <item quantity="one">%1$d van %2$d spelers</item>
         <item quantity="other">%1$d van %2$d spelers</item>
     </plurals>
+    <string name="game_result_lost">Nederlaag</string>
+    <string name="game_result_time_up">Tijd op</string>
+    <string name="game_result_won">Overwinning</string>
     <string name="game_status_finished">Afgelopen</string>
     <string name="game_status_paused">Gepauzeerd</string>
     <string name="game_status_running">Bezig</string>
@@ -309,6 +312,8 @@
     <string name="hints_empty_master">Nog geen hints verstuurd.</string>
     <string name="hints_empty_player">Nog geen hints: de spelleider verstuurt ze tijdens het spel.</string>
     <string name="hints_title">Hints</string>
+    <string name="history_empty">Je afgelopen spellen blijven hier een jaar staan.</string>
+    <string name="history_title">Spelgeschiedenis</string>
     <string name="home_games_failed">Je spellen konden niet worden geladen.</string>
     <string name="home_games_full_free">Je leidt al een spel: rond het af om een nieuw te maken, of neem premium om er tot %1$s tegelijk te leiden.</string>
     <string name="home_games_full_premium">Je leidt %1$s spellen tegelijk: rond er een af om een nieuw te maken.</string>
@@ -343,6 +348,7 @@
     <string name="link_account_or_email">Of met een e-mailadres en wachtwoord</string>
     <string name="link_account_title">Account koppelen</string>
     <string name="link_account_with_google">Koppelen met Google</string>
+    <string name="member_deleted">Verwijderde speler</string>
     <string name="mission_answer_field">Je antwoord</string>
     <string name="mission_answer_right">Goed antwoord!</string>
     <string name="mission_answer_wrong">Dat is niet het goede antwoord.</string>
@@ -444,6 +450,8 @@
     <string name="profile_your_avatar">Je avatar</string>
     <string name="qr_image_solves">Lost de missie op</string>
     <string name="qr_image_unlocks">Ontgrendelt de missie</string>
+    <string name="remove_from_history_dialog_message">Het spel verdwijnt uit je geschiedenis. De andere spelers houden het.</string>
+    <string name="remove_from_history_dialog_title">Uit je geschiedenis verwijderen?</string>
     <string name="scan_mission_already_solved">Deze QR code heeft %1$s al opgelost.</string>
     <string name="scan_mission_already_unlocked">Deze QR code heeft %1$s al ontgrendeld.</string>
     <string name="scan_mission_camera_denied">Escapy heeft geen toegang tot de camera. Sta die toe in de instellingen om de QR codes van het spel te scannen.</string>
@@ -495,7 +503,7 @@
     <string name="sign_in_forgot_password">Wachtwoord vergeten?</string>
     <string name="sign_in_title">Inloggen</string>
     <string name="sign_out">Uitloggen</string>
-    <string name="sign_out_guest_dialog_message">Als gast worden je account en alles erin verwijderd wanneer je uitlogt. Koppel een account via je profiel om het te bewaren.</string>
+    <string name="sign_out_guest_dialog_message">Als gast worden je account en alles erin verwijderd wanneer je uitlogt, en verdwijnt je naam uit de spellen die de anderen bewaren. Koppel een account via je profiel om het te houden.</string>
     <string name="sign_out_guest_dialog_title">Uitloggen uit het gastaccount?</string>
     <string name="sign_up_action">Account aanmaken</string>
     <string name="sign_up_title">Account aanmaken</string>
