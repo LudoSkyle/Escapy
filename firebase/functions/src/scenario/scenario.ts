@@ -15,10 +15,9 @@ export const SCENARIOS = "scenarios";
 export const SCENARIO_LIFETIME_MS = 48 * 60 * 60 * 1000;
 
 /**
- * The scenarios a user keeps at once, the expired ones apart, free or premium (ADR-0007). The free
- * limit drops to 2 with the purchase of the premium.
+ * The scenarios a user keeps at once, the expired ones apart, free or premium (ADR-0007).
  */
-export const FREE_SCENARIOS_PER_USER = 10;
+export const FREE_SCENARIOS_PER_USER = 2;
 export const PREMIUM_SCENARIOS_PER_USER = 10;
 
 /**

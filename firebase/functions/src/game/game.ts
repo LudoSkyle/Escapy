@@ -30,9 +30,9 @@ export const MAX_PLAYERS_MIN = 2;
 
 /**
  * The unfinished games a user runs at once as their game master, free or premium (ADR-0007): more
- * would only fill the codes. The free limit drops to 1 with the purchase of the premium.
+ * would only fill the codes.
  */
-export const FREE_ACTIVE_GAMES = 5;
+export const FREE_ACTIVE_GAMES = 1;
 export const PREMIUM_ACTIVE_GAMES = 5;
 
 /**

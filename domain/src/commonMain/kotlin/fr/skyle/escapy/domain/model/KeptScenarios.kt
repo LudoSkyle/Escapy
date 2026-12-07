@@ -4,11 +4,10 @@ import kotlin.time.Instant
 
 /**
  * The scenarios a user keeps at once, free or premium (ADR-0007), as the server counts them: the
- * same numbers, which the server checks anyway. The free limit drops to 2 with the purchase of the
- * premium.
+ * same numbers, which the server checks anyway.
  */
 object ScenarioLimits {
-    const val FREE = 10
+    const val FREE = 2
     const val PREMIUM = 10
 
     /** The expiry the server gives a scenario kept while its owner is premium. */
@@ -33,10 +32,12 @@ data class KeptScenarios(
 }
 
 /**
- * The games a user runs at once as game master, free or premium (ADR-0007), as the server counts
- * them. The free limit drops to 1 with the purchase of the premium.
+ * The unfinished games a user runs at once as game master, free or premium (ADR-0007), as the server
+ * counts them.
  */
 object GameLimits {
-    const val FREE = 5
+    const val FREE = 1
     const val PREMIUM = 5
+
+    fun of(isPremium: Boolean): Int = if (isPremium) PREMIUM else FREE
 }

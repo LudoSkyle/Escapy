@@ -1,6 +1,6 @@
 import { signInAnonymously } from "firebase/auth";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
+import { adminFirestore, clearEmulators, failureOf, makePremium, newClient, TestClient } from "./support/emulators";
 
 interface Created {
   gameId: string;
@@ -68,6 +68,8 @@ describe("the limit of hints", () => {
   test("a scenario keeps its limit when an app leaves it out and a game takes the one sent", async () => {
     // Given
     const owner = await user();
+    // Several games at once: a premium game master
+    await makePremium(owner.uid);
 
     // When
     await scenario(owner, {}, 3);

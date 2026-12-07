@@ -2,7 +2,7 @@ import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { FREE_SCENARIOS_PER_USER, SCENARIO_LIFETIME_MS } from "../src/scenario/scenario";
-import { adminBucket, adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
+import { adminBucket, adminFirestore, clearEmulators, failureOf, makePremium, newClient, TestClient } from "./support/emulators";
 
 interface Created {
   gameId: string;
@@ -221,6 +221,8 @@ describe("scenarios", () => {
   test("a scenario chooses the sound of its intro, keeps it when an app leaves them out, and its games take them", async () => {
     // Given
     const owner = await user();
+    // Several games at once: a premium game master
+    await makePremium(owner.uid);
 
     // When
     await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, introSound: "GONG" });
@@ -272,6 +274,8 @@ describe("scenarios", () => {
   test("a game takes the character of its scenario at once, and keeps its epilogues apart for the end", async () => {
     // Given
     const owner = await user();
+    // Several games at once: a premium game master
+    await makePremium(owner.uid);
     const character = { name: "Le Professeur", avatarId: 7 };
     await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO, epilogueWon: "Le jour se lève.", epilogueLost: "", character });
     await owner.call("saveScenario", { scenarioId: "plain", ...SCENARIO });

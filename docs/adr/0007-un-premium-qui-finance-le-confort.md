@@ -140,7 +140,9 @@ Ensuite, chacun dans son lot :
 ## Conséquences
 
 - Les limites du compte gratuit baissent au lot du premium : 10 scénarios deviennent 2, et 5 parties
-  à la fois deviennent 1. Les scénarios déjà gardés au-delà restent jusqu'à leur expiration.
+  à la fois deviennent 1. Les scénarios déjà gardés au-delà restent jusqu'à leur expiration. Fait le
+  2026-12-07, une fois un achat vérifié ; l'accueil le dit avant le formulaire d'une partie, comme la
+  liste des scénarios, et propose le premium à un compte gratuit.
 - La décision « aucune instance chaude pour l'instant » (lot 8) tient jusqu'à ce que le premium la
   paie.
 - Ce qui reste d'un achat est faible : la TVA (20 % en France) est comprise dans le prix affiché,
