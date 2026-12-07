@@ -45,6 +45,8 @@ interface ScenarioRepository {
         triggerMissionId: String?,
         triggerKeywords: List<String>,
         isFinal: Boolean,
+        // The wrong answers it takes at most before it closes, null for no limit
+        maxAttempts: Int?,
     )
 
     suspend fun deleteScenarioMission(scenarioId: String, missionId: String)

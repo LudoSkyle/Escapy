@@ -2,6 +2,7 @@ package fr.skyle.escapy.ui.screen.play
 
 import androidx.lifecycle.viewModelScope
 import fr.skyle.escapy.domain.exception.GameFinishedException
+import fr.skyle.escapy.domain.exception.MissionClosedException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.model.GameEnd
 import fr.skyle.escapy.domain.model.GameResult
@@ -16,12 +17,12 @@ import fr.skyle.escapy.domain.model.QrScanResult
 import fr.skyle.escapy.fake.FakeAddTimeUseCase
 import fr.skyle.escapy.fake.FakeCancelGameUseCase
 import fr.skyle.escapy.fake.FakeCancelHintTriggerUseCase
+import fr.skyle.escapy.fake.FakeCountMessagesUseCase
 import fr.skyle.escapy.fake.FakeDeleteHintUseCase
 import fr.skyle.escapy.fake.FakeEndGameUseCase
 import fr.skyle.escapy.fake.FakeEstimateServerClockOffsetUseCase
 import fr.skyle.escapy.fake.FakeExpireGameUseCase
 import fr.skyle.escapy.fake.FakeGameAlert
-import fr.skyle.escapy.fake.FakeCountMessagesUseCase
 import fr.skyle.escapy.fake.FakeGetEpilogueUseCase
 import fr.skyle.escapy.fake.FakeKickPlayerUseCase
 import fr.skyle.escapy.fake.FakeLeaveGameUseCase
@@ -475,6 +476,27 @@ class PlayViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = listOf("safe:0427"), actual = submitAnswerUseCase.calls)
         assertEquals(expected = "safe", actual = viewModel.uiState.value.answeringMissionId)
+    }
+
+    @Test
+    fun `an answer sent as another player used the last attempt is told closed`() = playTest {
+        // Given: one attempt left, which another player uses while this answer travels
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "side", wrongAnswerCount = 2, maxAttempts = 3)))
+        submitAnswerUseCase.gate = CompletableDeferred()
+        submitAnswerUseCase.failure = MissionClosedException()
+        viewModel.onAnswerSubmitted(missionId = "side", answer = "1111")
+
+        // When
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "side", state = MissionState.CLOSED, wrongAnswerCount = 3, maxAttempts = 3)))
+        submitAnswerUseCase.gate?.complete(Unit)
+
+        // Then
+        assertEquals(expected = PlayEvent.ShowError(error = GameError.MISSION_CLOSED), actual = viewModel.event.first())
+        assertNull(viewModel.uiState.value.answeringMissionId)
+        assertEquals(expected = MissionState.CLOSED, actual = viewModel.uiState.value.missions?.single()?.state)
+        assertEquals(expected = 0, actual = viewModel.uiState.value.missions?.single()?.attemptsLeft)
     }
 
     @Test

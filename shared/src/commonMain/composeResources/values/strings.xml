@@ -220,6 +220,7 @@
     <string name="error_join_code_invalid">A code has 6 letters and digits.</string>
     <string name="error_message_invalid">A message has 1 to 500 characters.</string>
     <string name="error_message_refused">This message could not be sent: the game may be over.</string>
+    <string name="error_mission_closed">This mission is closed: it has no attempts left.</string>
     <string name="error_mission_invalid">This mission breaks a rule: check its title and answers.</string>
     <string name="error_mission_not_found">This mission no longer exists.</string>
     <string name="error_mission_qr_code_at_home">This QR code belongs to a mission: scan it from the screen of its game.</string>
@@ -329,6 +330,7 @@
     <string name="journal_answer">%1$s answered “%2$s” to %3$s</string>
     <string name="journal_answer_right">Right</string>
     <string name="journal_answer_wrong">Wrong</string>
+    <string name="journal_closed">%1$s closed: no attempts left</string>
     <string name="journal_empty">Nothing yet. The answers of the players and the missions unlocked show here.</string>
     <string name="journal_preview_empty">Nothing yet.</string>
     <string name="journal_qr_scanned">%1$s solved by %2$s, who scanned its QR code</string>
@@ -350,14 +352,25 @@
     <string name="link_account_or_email">Or with an email and a password</string>
     <string name="link_account_title">Link an account</string>
     <string name="link_account_with_google">Link with Google</string>
+    <string name="max_attempts">Attempts at most</string>
+    <string name="max_attempts_fewer">Fewer attempts</string>
+    <string name="max_attempts_help">Each wrong answer uses one. With none left, the mission closes and the story goes on without it.</string>
+    <string name="max_attempts_more">More attempts</string>
     <string name="member_deleted">Deleted player</string>
     <string name="mission_answer_field">Your answer</string>
     <string name="mission_answer_right">Right answer!</string>
     <string name="mission_answer_wrong">That is not the right answer.</string>
+    <plurals name="mission_attempts_left">
+        <item quantity="one">%1$d attempt left</item>
+        <item quantity="other">%1$d attempts left</item>
+    </plurals>
+    <string name="mission_closed">No attempts left: the mission is closed. The story goes on without it.</string>
     <string name="mission_final">Final</string>
+    <string name="mission_last_attempt">Last attempt</string>
     <string name="mission_qr_code_description">QR code of the mission %1$s</string>
     <string name="mission_solved_notice">Mission solved: %1$s</string>
     <string name="mission_state_active">In progress</string>
+    <string name="mission_state_closed">Closed: no attempts left</string>
     <string name="mission_state_locked">Locked</string>
     <string name="mission_state_solved_by">Solved by %1$s</string>
     <string name="mission_unknown_type">Update Escapy to play this mission.</string>
@@ -380,6 +393,7 @@
     <string name="play_recap_by_mission">Mission by mission</string>
     <string name="play_recap_hints">Hints given</string>
     <string name="play_recap_messages">Messages exchanged</string>
+    <string name="play_recap_mission_closed">Closed</string>
     <string name="play_recap_mission_unsolved">Not solved</string>
     <plurals name="play_recap_mission_wrong_answers">
         <item quantity="one">%1$d wrong answer</item>

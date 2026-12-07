@@ -20,6 +20,7 @@ import fr.skyle.escapy.domain.exception.InvalidMissionException
 import fr.skyle.escapy.domain.exception.InvalidScenarioArchiveException
 import fr.skyle.escapy.domain.exception.InvalidScenarioException
 import fr.skyle.escapy.domain.exception.MessageRefusedException
+import fr.skyle.escapy.domain.exception.MissionClosedException
 import fr.skyle.escapy.domain.exception.MissionNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.QrCodeUnknownException
@@ -50,6 +51,7 @@ import fr.skyle.escapy.resources.error_hint_not_found
 import fr.skyle.escapy.resources.error_join_code_invalid
 import fr.skyle.escapy.resources.error_message_invalid
 import fr.skyle.escapy.resources.error_message_refused
+import fr.skyle.escapy.resources.error_mission_closed
 import fr.skyle.escapy.resources.error_mission_invalid
 import fr.skyle.escapy.resources.error_mission_not_found
 import fr.skyle.escapy.resources.error_mission_qr_code_at_home
@@ -87,6 +89,7 @@ enum class GameError {
     GAME_PAUSED,
     INVALID_MISSION,
     MISSION_NOT_FOUND,
+    MISSION_CLOSED,
     TOO_MANY_MISSIONS,
     TOO_MANY_ANSWERS,
     INVALID_HINT,
@@ -139,6 +142,7 @@ internal fun Throwable.toGameError(): GameError =
         is GamePausedException -> GameError.GAME_PAUSED
         is InvalidMissionException -> GameError.INVALID_MISSION
         is MissionNotFoundException -> GameError.MISSION_NOT_FOUND
+        is MissionClosedException -> GameError.MISSION_CLOSED
         is TooManyMissionsException -> GameError.TOO_MANY_MISSIONS
         is TooManyAnswersException -> GameError.TOO_MANY_ANSWERS
         is InvalidHintException -> GameError.INVALID_HINT
@@ -176,6 +180,7 @@ internal fun GameError.message(): String =
             GameError.GAME_PAUSED -> Res.string.error_game_paused
             GameError.INVALID_MISSION -> Res.string.error_mission_invalid
             GameError.MISSION_NOT_FOUND -> Res.string.error_mission_not_found
+            GameError.MISSION_CLOSED -> Res.string.error_mission_closed
             GameError.TOO_MANY_MISSIONS -> Res.string.error_too_many_missions
             GameError.TOO_MANY_ANSWERS -> Res.string.error_too_many_answers
             GameError.INVALID_HINT -> Res.string.error_hint_invalid

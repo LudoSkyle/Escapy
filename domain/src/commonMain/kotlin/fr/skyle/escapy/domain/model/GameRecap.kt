@@ -33,6 +33,7 @@ data class GameRecap(
                     id = mission.id,
                     title = mission.title,
                     isSolved = mission.state == MissionState.SOLVED,
+                    isClosed = mission.state == MissionState.CLOSED,
                     time = if (unlockedPlayed != null && solvedPlayed != null) {
                         (solvedPlayed - unlockedPlayed).coerceAtLeast(Duration.ZERO)
                     } else {
@@ -61,6 +62,8 @@ data class MissionRecap(
     val id: String,
     val title: String,
     val isSolved: Boolean,
+    // Its attempts ran out before it was solved
+    val isClosed: Boolean = false,
     // The time played from its unlocking to its solving, pauses left out; null when not solved, or
     // unlocked before the recap existed
     val time: Duration?,

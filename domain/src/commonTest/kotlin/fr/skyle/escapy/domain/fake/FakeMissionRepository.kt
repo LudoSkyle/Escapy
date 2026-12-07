@@ -43,9 +43,11 @@ class FakeMissionRepository : MissionRepository {
         triggerMissionId: String?,
         triggerKeywords: List<String>,
         isFinal: Boolean,
+        maxAttempts: Int?,
     ) = record(
         "save:$missionId:$title:$type:${answers.joinToString("|")}:$triggerType:$triggerMissionId:$isFinal" +
-            if (triggerKeywords.isEmpty()) "" else ":${triggerKeywords.joinToString("|")}",
+            (if (triggerKeywords.isEmpty()) "" else ":${triggerKeywords.joinToString("|")}") +
+            (if (maxAttempts == null) "" else ":attempts=$maxAttempts"),
     )
 
     override suspend fun deleteMission(gameId: String, missionId: String) = record("delete:$missionId")
@@ -77,6 +79,8 @@ fun storedMission(
     triggerType: String? = null,
     triggerMissionId: String? = null,
     triggerKeywords: List<String> = emptyList(),
+    wrongAnswerCount: Int = 0,
+    maxAttempts: Int? = null,
 ): StoredMission =
     StoredMission(
         id = id,
@@ -92,4 +96,6 @@ fun storedMission(
         triggerType = triggerType,
         triggerMissionId = triggerMissionId,
         triggerKeywords = triggerKeywords,
+        wrongAnswerCount = wrongAnswerCount,
+        maxAttempts = maxAttempts,
     )

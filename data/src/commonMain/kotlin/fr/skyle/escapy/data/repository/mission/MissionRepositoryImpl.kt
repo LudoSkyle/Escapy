@@ -54,6 +54,7 @@ internal class MissionRepositoryImpl(
                         unlockedPlayedMs = mission.unlockedPlayedMs,
                         solvedPlayedMs = mission.solvedPlayedMs,
                         wrongAnswerCount = mission.wrongAnswerCount,
+                        maxAttempts = mission.maxAttempts,
                     )
                 }
             }
@@ -84,6 +85,7 @@ internal class MissionRepositoryImpl(
                         unlockedPlayedMs = mission.unlockedPlayedMs,
                         solvedPlayedMs = mission.solvedPlayedMs,
                         wrongAnswerCount = mission.wrongAnswerCount,
+                        maxAttempts = mission.maxAttempts,
                     )
                 }
             }
@@ -101,6 +103,7 @@ internal class MissionRepositoryImpl(
         triggerMissionId: String?,
         triggerKeywords: List<String>,
         isFinal: Boolean,
+        maxAttempts: Int?,
     ) {
         val callable = services().functions.action(SAVE_MISSION)
         val request = SaveMissionRequest(
@@ -116,6 +119,7 @@ internal class MissionRepositoryImpl(
                 keywords = triggerKeywords.takeIf { keywords -> keywords.isNotEmpty() },
             ),
             isFinal = isFinal,
+            maxAttempts = maxAttempts,
         )
         functionCall { callable.invoke(request) }
     }

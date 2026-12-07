@@ -65,6 +65,8 @@ fun EditMissionRoute(
         onKeywordAdded = viewModel::onKeywordAdded,
         onKeywordRemoved = viewModel::onKeywordRemoved,
         onFinalChanged = viewModel::onFinalChanged,
+        onMaxAttemptsDecreased = viewModel::onMaxAttemptsDecreased,
+        onMaxAttemptsIncreased = viewModel::onMaxAttemptsIncreased,
         onShareQrCodeClicked = { role ->
             val content = if (role == MissionQrCodeRole.SOLVE) uiState.solveQrCode else uiState.unlockQrCode
             if (content != null) {

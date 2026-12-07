@@ -13,6 +13,8 @@ internal data class SaveMissionRequest(
     val answers: List<String>,
     val trigger: TriggerRequest,
     val isFinal: Boolean,
+    // Null for no limit
+    val maxAttempts: Int?,
 )
 
 @Serializable

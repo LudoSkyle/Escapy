@@ -126,4 +126,5 @@ internal fun StoredMission.toMission(currentUserId: String): Mission =
         unlockedPlayed = unlockedPlayedMs?.milliseconds,
         solvedPlayed = solvedPlayedMs?.milliseconds,
         wrongAnswerCount = wrongAnswerCount,
+        maxAttempts = maxAttempts,
     )

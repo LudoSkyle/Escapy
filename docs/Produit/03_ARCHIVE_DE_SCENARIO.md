@@ -61,6 +61,8 @@ Elle refuse une archive chiffrée, ZIP64, de plus de 64 Mo ou de plus de 200 fic
   - `trigger` : `ON_START`, `MANUAL`, `AFTER_MISSION` (avec `missionId`, une autre mission, sans
     cercle), `CHAT_KEYWORD` (avec `keywords`, 1 à 10 mots), `QR_SCAN`.
   - `isFinal` : les missions finales résolues font la victoire.
+  - `maxAttempts` : facultatif, les mauvaises réponses qu'accepte une mission avant de se fermer, de 1
+    à 10 ; jamais sur une mission finale ni `QR`. Absent ou `null` : aucune limite.
   - `solveQrToken`, `unlockQrToken` : les codes des QR codes, écrits par l'export. Gardés à l'import
     (bien formés et chacun une fois), un QR code déjà imprimé marche dans le scénario importé ; sinon
     l'app en fabrique.

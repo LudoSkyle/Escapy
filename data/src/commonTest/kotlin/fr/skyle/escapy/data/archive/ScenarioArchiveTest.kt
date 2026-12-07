@@ -20,7 +20,7 @@ class ScenarioArchiveTest {
         intro = "Minuit sonne.\nLa porte claque.",
         character = ArchiveCharacter(name = "Le gardien", avatarId = 12),
         missions = listOf(
-            ArchiveMission(id = "safe", title = "Le coffre", type = "CODE", answers = listOf("0427"), trigger = ArchiveMissionTrigger(type = "ON_START")),
+            ArchiveMission(id = "safe", title = "Le coffre", type = "CODE", answers = listOf("0427"), trigger = ArchiveMissionTrigger(type = "ON_START"), maxAttempts = 3),
             ArchiveMission(id = "poster", title = "L'affiche", type = "QR", trigger = ArchiveMissionTrigger(type = "QR_SCAN"), solveQrToken = "ABCDEFGHIJKLMNOP"),
         ),
         hints = listOf(
@@ -49,6 +49,7 @@ class ScenarioArchiveTest {
         assertTrue(text.contains("\n    \"title\": \"Le manoir\""), text)
         assertTrue(text.contains("\"image\": \"hints/map.jpg\""))
         assertTrue(!text.contains("unlockQrToken"))
+        assertTrue(text.contains("\"maxAttempts\": 3"))
     }
 
     @Test
@@ -71,6 +72,7 @@ class ScenarioArchiveTest {
         // Then
         assertEquals(expected = "Le manoir", actual = archive.title)
         assertEquals(expected = false, actual = archive.file.missions.single().isFinal)
+        assertEquals(expected = null, actual = archive.file.missions.single().maxAttempts)
         assertEquals(expected = emptyList(), actual = archive.file.hints)
     }
 

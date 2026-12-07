@@ -48,6 +48,9 @@ class InvalidMissionException(cause: Throwable? = null) : Exception("Invalid mis
 /** No mission the user may see has this id: deleted, or locked for a player. */
 class MissionNotFoundException(cause: Throwable? = null) : Exception("Mission not found", cause)
 
+/** The mission has no attempt left: it is closed, and takes no more answers. */
+class MissionClosedException(cause: Throwable? = null) : Exception("Mission closed", cause)
+
 /** The game has as many missions as it may. */
 class TooManyMissionsException(cause: Throwable? = null) : Exception("Too many missions", cause)
 

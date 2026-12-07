@@ -63,6 +63,8 @@ internal data class ScenarioMissionDocument(
     val codeLength: Int? = null,
     val trigger: TriggerDocument = TriggerDocument(),
     val isFinal: Boolean = false,
+    // The wrong answers it takes at most before it closes, null for no limit
+    val maxAttempts: Int? = null,
     val solveQrToken: String? = null,
     val unlockQrToken: String? = null,
 )

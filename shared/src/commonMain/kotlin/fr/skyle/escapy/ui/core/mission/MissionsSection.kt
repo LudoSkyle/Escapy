@@ -60,8 +60,11 @@ import fr.skyle.escapy.resources.action_validate
 import fr.skyle.escapy.resources.logo_keyhole
 import fr.skyle.escapy.resources.mission_answer_field
 import fr.skyle.escapy.resources.mission_answer_wrong
+import fr.skyle.escapy.resources.mission_attempts_left
+import fr.skyle.escapy.resources.mission_closed
 import fr.skyle.escapy.resources.mission_final
 import fr.skyle.escapy.resources.mission_state_active
+import fr.skyle.escapy.resources.mission_state_closed
 import fr.skyle.escapy.resources.mission_state_locked
 import fr.skyle.escapy.resources.mission_state_solved_by
 import fr.skyle.escapy.resources.mission_unknown_type
@@ -71,6 +74,7 @@ import fr.skyle.escapy.resources.missions_title
 import fr.skyle.escapy.resources.waiting_room_you
 import fr.skyle.escapy.ui.core.game.memberName
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -166,13 +170,22 @@ fun MissionsSection(
     }
 }
 
-/** Where a mission is, for the game master: locked, in progress, or solved by someone. */
+/**
+ * Where a mission is, for the game master: locked, in progress with the attempts left when it has a
+ * limit, solved by someone, or closed.
+ */
 @Composable
 private fun missionStateText(mission: Mission): String {
+    val attemptsLeft = mission.attemptsLeft
     val state = when (mission.state) {
         MissionState.LOCKED -> stringResource(Res.string.mission_state_locked)
-        MissionState.ACTIVE -> stringResource(Res.string.mission_state_active)
+        MissionState.ACTIVE -> if (attemptsLeft != null) {
+            "${stringResource(Res.string.mission_state_active)} · ${pluralStringResource(Res.plurals.mission_attempts_left, attemptsLeft, attemptsLeft)}"
+        } else {
+            stringResource(Res.string.mission_state_active)
+        }
         MissionState.SOLVED -> stringResource(Res.string.mission_state_solved_by, solverName(mission))
+        MissionState.CLOSED -> stringResource(Res.string.mission_state_closed)
     }
     return if (mission.isFinal) "$state · ${stringResource(Res.string.mission_final)}" else state
 }
@@ -308,6 +321,18 @@ private fun PlayerMissionCard(
                 return@Column
             }
 
+            // Its attempts ran out: nothing to answer any more, the story goes on without it
+            if (mission.state == MissionState.CLOSED) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+                ESText(
+                    text = stringResource(Res.string.mission_closed),
+                    style = ESTheme.typography.bodySmall,
+                    color = ESTheme.colors.textSecondary,
+                )
+                return@Column
+            }
+
             if (mission.statement.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
 
@@ -315,6 +340,17 @@ private fun PlayerMissionCard(
             }
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+            val maxAttempts = mission.maxAttempts
+            val attemptsLeft = mission.attemptsLeft
+            if (maxAttempts != null && attemptsLeft != null) {
+                MissionAttempts(
+                    maxAttempts = maxAttempts,
+                    attemptsLeft = attemptsLeft,
+                )
+
+                Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+            }
 
             // Nothing to write: its QR code, found in the house, solves it
             if (mission.type == MissionType.QR) {
@@ -463,6 +499,20 @@ private fun PreviewMissionsSectionForAPlayer() {
                     solver = null,
                     answers = emptyList(),
                     trigger = null,
+                ),
+                Mission(
+                    id = "bonus",
+                    title = "Le tiroir",
+                    statement = "Un mot de cinq lettres.",
+                    type = MissionType.TEXT,
+                    codeLength = null,
+                    isFinal = false,
+                    state = MissionState.ACTIVE,
+                    solver = null,
+                    answers = emptyList(),
+                    trigger = null,
+                    wrongAnswerCount = 2,
+                    maxAttempts = 3,
                 ),
             ),
             isMaster = false,

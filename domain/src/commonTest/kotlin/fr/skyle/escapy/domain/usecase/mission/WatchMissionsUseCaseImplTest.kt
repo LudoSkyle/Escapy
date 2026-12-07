@@ -92,6 +92,25 @@ class WatchMissionsUseCaseImplTest {
     }
 
     @Test
+    fun `a player reads the attempts left of a mission with a limit and a closed one`() = runTest {
+        // Given
+        missionRepository.missions = flowOf(
+            listOf(
+                storedMission(id = "drawer", wrongAnswerCount = 2, maxAttempts = 3),
+                storedMission(id = "side", state = "CLOSED", wrongAnswerCount = 2, maxAttempts = 2),
+                storedMission(id = "safe", wrongAnswerCount = 5),
+            ),
+        )
+
+        // When
+        val missions = watchMissionsUseCase(gameId = "game", isMaster = false).toList().single()
+
+        // Then
+        assertEquals(expected = listOf(1, 0, null), actual = missions.map { mission -> mission.attemptsLeft })
+        assertEquals(expected = MissionState.CLOSED, actual = missions[1].state)
+    }
+
+    @Test
     fun `missions that can no longer be read end without an error`() = runTest {
         // Given
         missionRepository.missions = flow {

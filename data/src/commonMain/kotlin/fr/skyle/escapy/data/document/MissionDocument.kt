@@ -19,6 +19,8 @@ internal data class MissionDocument(
     val unlockedPlayedMs: Long? = null,
     val solvedPlayedMs: Long? = null,
     val wrongAnswerCount: Int = 0,
+    // The wrong answers it takes at most before it closes, null for no limit
+    val maxAttempts: Int? = null,
 )
 
 /** games/{gameId}/masterMissions/{missionId}: a mission as the game master wrote it, answers included. */
@@ -42,6 +44,8 @@ internal data class MasterMissionDocument(
     val unlockedPlayedMs: Long? = null,
     val solvedPlayedMs: Long? = null,
     val wrongAnswerCount: Int = 0,
+    // The wrong answers it takes at most before it closes, null for no limit
+    val maxAttempts: Int? = null,
 )
 
 /** Who solved a mission: a player, or the game master in their place. */

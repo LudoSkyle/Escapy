@@ -29,6 +29,7 @@ internal class SaveScenarioMissionUseCaseImpl(
                 triggerMissionId = draft.triggerMissionId,
                 triggerKeywords = draft.triggerKeywords,
                 isFinal = draft.isFinal,
+                maxAttempts = MissionRules.maxAttemptsOf(draft),
             )
         }
         return missionId

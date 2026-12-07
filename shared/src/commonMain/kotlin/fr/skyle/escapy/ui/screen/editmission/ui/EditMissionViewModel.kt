@@ -121,6 +121,14 @@ class EditMissionViewModel(
 
     fun onFinalChanged(isFinal: Boolean) = _uiState.update { uiState -> uiState.copy(isFinal = isFinal) }
 
+    fun onMaxAttemptsDecreased() = _uiState.update { uiState ->
+        uiState.copy(maxAttempts = MissionRules.lowerMaxAttempts(uiState.maxAttempts))
+    }
+
+    fun onMaxAttemptsIncreased() = _uiState.update { uiState ->
+        uiState.copy(maxAttempts = MissionRules.raiseMaxAttempts(uiState.maxAttempts))
+    }
+
     /** Hands the QR code of the mission, drawn as a page to print, to the share sheet of the phone. */
     fun onShareQrCodeClicked(image: ImageBitmap, fileName: String) {
         viewModelScope.launch {
@@ -198,6 +206,9 @@ class EditMissionViewModel(
         // The words of a chat trigger, kept while another trigger is chosen
         val keywords: List<String> = listOf(""),
         val isFinal: Boolean = false,
+        // The wrong answers it takes at most before it closes, null for no limit: kept while the
+        // mission is final or a QR one, which have none, and saved only for the others
+        val maxAttempts: Int? = null,
         val followableMissions: List<Mission> = emptyList(),
         // What the QR codes of the mission hold, once saved: the one that solves a QR mission, and
         // the one that unlocks a mission its scan triggers
@@ -212,6 +223,10 @@ class EditMissionViewModel(
         val answers: List<String>
             get() = if (type == MissionType.CODE) codeAnswers else textAnswers
 
+        // The story needs a final mission, and a scan is no attempt: neither has a limit
+        val canLimitAttempts: Boolean
+            get() = MissionRules.canLimitAttempts(type = type, isFinal = isFinal)
+
         fun withAnswers(answers: List<String>): EditMissionUIState =
             if (type == MissionType.CODE) copy(codeAnswers = answers) else copy(textAnswers = answers)
 
@@ -224,6 +239,7 @@ class EditMissionViewModel(
                 answers = answers,
                 trigger = if (trigger is MissionTrigger.ChatKeyword) MissionTrigger.ChatKeyword(keywords = keywords) else trigger,
                 isFinal = isFinal,
+                maxAttempts = maxAttempts,
             )
 
         val canSave: Boolean
@@ -240,6 +256,7 @@ class EditMissionViewModel(
                 isUnknown = mission.type == MissionType.UNKNOWN || mission.trigger == MissionTrigger.Unknown,
                 keywords = (mission.trigger as? MissionTrigger.ChatKeyword)?.keywords?.ifEmpty { null } ?: listOf(""),
                 isFinal = mission.isFinal,
+                maxAttempts = mission.maxAttempts,
             )
     }
 

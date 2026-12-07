@@ -751,6 +751,19 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
                 retrait depuis l'écran de fin, le nombre d'indices du récapitulatif, « Joueur
                 supprimé » pour un compte anonymisé, les textes ; la politique de confidentialité
                 (2026-12-07)
+    - [x] **Les essais limités** (2026-12-07), proposés par l'utilisateur : une mission qui n'est
+          pas finale peut n'accepter que de 1 à 10 essais, réglés dans l'éditeur, d'un scénario comme
+          d'une partie, et repris du scénario dans la partie. Chaque mauvaise réponse en consomme un ;
+          les joueurs voient leurs essais restants (des points, « Dernier essai »), le MJ aussi. Le
+          dernier épuisé, le serveur ferme la mission : elle ne se résout plus, l'histoire continue
+          sans elle (les missions qui la suivent se débloquent), le journal du MJ le dit, et le
+          récapitulatif la dit « Fermée ». Le MJ peut toujours la valider, ou la rouvrir en relevant
+          la limite ([Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md)). Vérifié par les tests et sur
+          l'émulateur Android, contre un script en MJ puis en joueur : chez le joueur, les points,
+          « Dernier essai », la mission fermée et celle qui la suivait débloquée ; chez le MJ, le réglage
+          dans l'éditeur (caché pour une mission finale, gardé quand elle ne l'est plus), les essais
+          restants, la mission fermée au journal, le refus d'une réponse de plus et « Fermée » au
+          récapitulatif. Sur iOS, compilé seulement
 
 ## Décisions prises
 

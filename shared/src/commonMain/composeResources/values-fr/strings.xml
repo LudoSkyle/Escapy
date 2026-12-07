@@ -219,6 +219,7 @@
     <string name="error_join_code_invalid">Un code a 6 lettres et chiffres.</string>
     <string name="error_message_invalid">Un message a de 1 à 500 caractères.</string>
     <string name="error_message_refused">Ce message n’a pas pu partir : la partie est peut-être terminée.</string>
+    <string name="error_mission_closed">Cette mission est fermée : il ne reste aucun essai.</string>
     <string name="error_mission_invalid">Cette mission enfreint une règle : vérifiez son titre et ses réponses.</string>
     <string name="error_mission_not_found">Cette mission n’existe plus.</string>
     <string name="error_mission_qr_code_at_home">Ce QR code est celui d’une mission : scannez-le depuis l’écran de sa partie.</string>
@@ -328,6 +329,7 @@
     <string name="journal_answer">%1$s a répondu « %2$s » à %3$s</string>
     <string name="journal_answer_right">Juste</string>
     <string name="journal_answer_wrong">Fausse</string>
+    <string name="journal_closed">%1$s fermée : plus aucun essai</string>
     <string name="journal_empty">Rien pour l’instant. Les réponses des joueurs et les missions débloquées s’affichent ici.</string>
     <string name="journal_preview_empty">Rien pour l’instant.</string>
     <string name="journal_qr_scanned">%1$s résolue par %2$s, qui a scanné son QR code</string>
@@ -349,14 +351,25 @@
     <string name="link_account_or_email">Ou avec un e-mail et un mot de passe</string>
     <string name="link_account_title">Lier un compte</string>
     <string name="link_account_with_google">Lier avec Google</string>
+    <string name="max_attempts">Essais au maximum</string>
+    <string name="max_attempts_fewer">Moins d’essais</string>
+    <string name="max_attempts_help">Chaque mauvaise réponse en utilise un. Sans essai restant, la mission se ferme : l’histoire continue sans elle.</string>
+    <string name="max_attempts_more">Plus d’essais</string>
     <string name="member_deleted">Joueur supprimé</string>
     <string name="mission_answer_field">Votre réponse</string>
     <string name="mission_answer_right">Bonne réponse !</string>
     <string name="mission_answer_wrong">Ce n’est pas la bonne réponse.</string>
+    <plurals name="mission_attempts_left">
+        <item quantity="one">%1$d essai restant</item>
+        <item quantity="other">%1$d essais restants</item>
+    </plurals>
+    <string name="mission_closed">Sans essai restant, la mission se ferme : l’histoire continue sans elle.</string>
     <string name="mission_final">Finale</string>
+    <string name="mission_last_attempt">Dernier essai</string>
     <string name="mission_qr_code_description">QR code de la mission %1$s</string>
     <string name="mission_solved_notice">Mission résolue : %1$s</string>
     <string name="mission_state_active">En cours</string>
+    <string name="mission_state_closed">Fermée : plus aucun essai</string>
     <string name="mission_state_locked">Verrouillée</string>
     <string name="mission_state_solved_by">Réussie par %1$s</string>
     <string name="mission_unknown_type">Mettez Escapy à jour pour jouer cette mission.</string>
@@ -379,6 +392,7 @@
     <string name="play_recap_by_mission">Mission par mission</string>
     <string name="play_recap_hints">Indices donnés</string>
     <string name="play_recap_messages">Messages échangés</string>
+    <string name="play_recap_mission_closed">Fermée</string>
     <string name="play_recap_mission_unsolved">Non résolue</string>
     <plurals name="play_recap_mission_wrong_answers">
         <item quantity="one">%1$d mauvaise réponse</item>
