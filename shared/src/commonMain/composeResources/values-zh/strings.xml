@@ -26,6 +26,7 @@
     <string name="action_delete_hint">移除</string>
     <string name="action_delete_mission">删除任务</string>
     <string name="action_delete_scenario">删除剧本</string>
+    <string name="action_discover_premium">了解高级版</string>
     <string name="action_edit_hint_settings">更改提示设置</string>
     <string name="action_end_game">结束游戏</string>
     <string name="action_export_scenario">导出剧本</string>
@@ -303,6 +304,8 @@
     <string name="hints_empty_player">还没有提示：主持人会在游戏中发送。</string>
     <string name="hints_title">提示</string>
     <string name="home_games_failed">无法读取你的游戏。</string>
+    <string name="home_games_full_free">你已在主持一场游戏：结束后才能创建新游戏，或升级高级版，同时主持最多 %1$s 场。</string>
+    <string name="home_games_full_premium">你正同时主持 %1$s 场游戏：结束一场后才能创建新游戏。</string>
     <string name="home_join_code_help">6 个字符，由主持人提供</string>
     <string name="home_join_title">加入游戏</string>
     <string name="home_my_games">我的游戏</string>

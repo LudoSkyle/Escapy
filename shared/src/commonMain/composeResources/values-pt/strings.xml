@@ -26,6 +26,7 @@
     <string name="action_delete_hint">Remover</string>
     <string name="action_delete_mission">Excluir a missão</string>
     <string name="action_delete_scenario">Excluir o cenário</string>
+    <string name="action_discover_premium">Conhecer o premium</string>
     <string name="action_edit_hint_settings">Mudar as configurações da dica</string>
     <string name="action_end_game">Encerrar a partida</string>
     <string name="action_export_scenario">Exportar o cenário</string>
@@ -309,6 +310,8 @@
     <string name="hints_empty_player">Nenhuma dica ainda: o mestre do jogo as envia durante a partida.</string>
     <string name="hints_title">Dicas</string>
     <string name="home_games_failed">Não foi possível carregar suas partidas.</string>
+    <string name="home_games_full_free">Você já conduz uma partida: termine-a para criar outra ou assine o premium para conduzir até %1$s ao mesmo tempo.</string>
+    <string name="home_games_full_premium">Você conduz %1$s partidas ao mesmo tempo: termine uma para criar outra.</string>
     <string name="home_join_code_help">6 caracteres, dados pelo mestre do jogo</string>
     <string name="home_join_title">Entrar em uma partida</string>
     <string name="home_my_games">Minhas partidas</string>

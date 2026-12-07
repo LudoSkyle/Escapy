@@ -26,6 +26,7 @@
     <string name="action_delete_hint">Убрать</string>
     <string name="action_delete_mission">Удалить задание</string>
     <string name="action_delete_scenario">Удалить сценарий</string>
+    <string name="action_discover_premium">Узнать о премиуме</string>
     <string name="action_edit_hint_settings">Изменить настройки подсказки</string>
     <string name="action_end_game">Завершить игру</string>
     <string name="action_export_scenario">Экспортировать сценарий</string>
@@ -321,6 +322,8 @@
     <string name="hints_empty_player">Подсказок пока нет: ведущий отправляет их во время игры.</string>
     <string name="hints_title">Подсказки</string>
     <string name="home_games_failed">Не удалось загрузить ваши игры.</string>
+    <string name="home_games_full_free">Вы уже ведёте игру: завершите её, чтобы создать новую, или оформите премиум, чтобы вести до %1$s игр одновременно.</string>
+    <string name="home_games_full_premium">Вы ведёте %1$s игр одновременно: завершите одну, чтобы создать новую.</string>
     <string name="home_join_code_help">6 символов, их даёт ведущий</string>
     <string name="home_join_title">Войти в игру</string>
     <string name="home_my_games">Мои игры</string>

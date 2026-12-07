@@ -56,6 +56,7 @@ class ScenariosViewModel(
             limit = kept.limit,
             isFull = kept.isFull,
             isOverLimit = kept.isOverLimit,
+            isPremium = kept.isPremium,
             isImporting = importing,
         )
     }
@@ -93,6 +94,7 @@ class ScenariosViewModel(
         val isFull: Boolean = false,
         // More than the limit, from a premium that ended
         val isOverLimit: Boolean = false,
+        val isPremium: Boolean = false,
         val isImporting: Boolean = false,
     )
 

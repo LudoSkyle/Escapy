@@ -728,7 +728,7 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
                 le profil et reprend les limites du serveur (`ScenarioLimits`, dans `domain`). Vérifié
                 par les tests et sur l'émulateur Android (0 puis 10 sur 10, boutons grisés, une
                 suppression qui rend la place, le premium qui garde les scénarios)
-          - [ ] **13c, l'achat** : RevenueCat, l'écran du premium, la restauration, le webhook et
+          - [x] **13c, l'achat** : RevenueCat, l'écran du premium, la restauration, le webhook et
                 l'action qui relit le statut ; un invité lie d'abord son compte. Les limites gratuites
                 passent à 2 scénarios et 1 partie. Fait : le serveur (le webhook, `refreshPremium`,
                 déployés le 2026-12-06), les produits de Google Play et le catalogue RevenueCat
@@ -738,8 +738,9 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
                 son compte ; la suppression du compte rappelle de résilier l'abonnement. Un achat
                 vérifié sur un téléphone testeur et la politique de confidentialité (2026-12-07) ;
                 une pastille « Premium » sur l'accueil, et un premium passé dont le serveur relit
-                les achats, une fois, pour un renouvellement pas encore notifié. Reste : la baisse
-                des limites gratuites
+                les achats, une fois, pour un renouvellement pas encore notifié. Les limites
+                gratuites à 2 scénarios et 1 partie (2026-12-07), dites avant le formulaire sur
+                l'accueil et dans les scénarios, avec un lien vers le premium
           - [ ] **13d, les sons personnels**
           - [ ] **L'historique des parties** ([ADR-0008](./adr/0008-un-historique-des-parties-garde-un-an.md)),
                 pour tous : une partie terminée gardée un an, allégée 24 h après sa fin. Fait : le

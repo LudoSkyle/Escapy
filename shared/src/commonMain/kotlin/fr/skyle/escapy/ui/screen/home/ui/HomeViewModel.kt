@@ -3,6 +3,8 @@ package fr.skyle.escapy.ui.screen.home.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import fr.skyle.escapy.domain.model.GameLimits
+import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.domain.usecase.game.JoinGameUseCase
@@ -152,7 +154,15 @@ class HomeViewModel(
         val isPremium: Boolean = false,
         val joinCodeError: GameError? = null,
         val isJoining: Boolean = false,
-    )
+    ) {
+        /**
+         * The user runs as many unfinished games as they may (ADR-0007): told before the form, rather
+         * than refused once filled in. The server checks it anyway.
+         */
+        val isGameLimitReached: Boolean
+            get() = games is HomeGames.Loaded &&
+                games.games.count { game -> game.isMaster && game.status != GameStatus.FINISHED } >= GameLimits.of(isPremium)
+    }
 
     private data class HomeWelcome(
         val username: String? = null,

@@ -26,6 +26,7 @@
     <string name="action_delete_hint">Verwijderen</string>
     <string name="action_delete_mission">Missie verwijderen</string>
     <string name="action_delete_scenario">Scenario verwijderen</string>
+    <string name="action_discover_premium">Ontdek premium</string>
     <string name="action_edit_hint_settings">Instellingen van de hint wijzigen</string>
     <string name="action_end_game">Spel beëindigen</string>
     <string name="action_export_scenario">Scenario exporteren</string>
@@ -309,6 +310,8 @@
     <string name="hints_empty_player">Nog geen hints: de spelleider verstuurt ze tijdens het spel.</string>
     <string name="hints_title">Hints</string>
     <string name="home_games_failed">Je spellen konden niet worden geladen.</string>
+    <string name="home_games_full_free">Je leidt al een spel: rond het af om een nieuw te maken, of neem premium om er tot %1$s tegelijk te leiden.</string>
+    <string name="home_games_full_premium">Je leidt %1$s spellen tegelijk: rond er een af om een nieuw te maken.</string>
     <string name="home_join_code_help">6 tekens, gekregen van de spelleider</string>
     <string name="home_join_title">Meedoen aan een spel</string>
     <string name="home_my_games">Mijn spellen</string>
