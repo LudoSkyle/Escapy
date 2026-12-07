@@ -20,6 +20,7 @@ class ESColorsContrastTest {
             assertContrast(foreground = colors.textSecondary, background = surface, minimum = TEXT)
             assertContrast(foreground = colors.primary, background = surface, minimum = TEXT)
             assertContrast(foreground = colors.error, background = surface, minimum = TEXT)
+            assertContrast(foreground = colors.success, background = surface, minimum = TEXT)
         }
         // Never on surfaceHighest
         listOf(colors.background, colors.surface, colors.surfaceHigh).forEach { surface ->
