@@ -71,7 +71,11 @@ class FakeScenarioRepository : ScenarioRepository {
         triggerMissionId: String?,
         triggerKeywords: List<String>,
         isFinal: Boolean,
-    ) = record("saveMission:$scenarioId:$missionId:$title:$type:${answers.joinToString("|")}:$triggerType:$triggerMissionId:$isFinal")
+        maxAttempts: Int?,
+    ) = record(
+        "saveMission:$scenarioId:$missionId:$title:$type:${answers.joinToString("|")}:$triggerType:$triggerMissionId:$isFinal" +
+            if (maxAttempts == null) "" else ":attempts=$maxAttempts",
+    )
 
     override suspend fun deleteScenarioMission(scenarioId: String, missionId: String) = record("deleteMission:$scenarioId:$missionId")
 

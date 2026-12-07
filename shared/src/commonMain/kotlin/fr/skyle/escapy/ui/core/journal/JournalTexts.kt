@@ -7,6 +7,7 @@ import fr.skyle.escapy.domain.model.JournalUser
 import fr.skyle.escapy.domain.model.UnlockCause
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.journal_answer
+import fr.skyle.escapy.resources.journal_closed
 import fr.skyle.escapy.resources.journal_qr_scanned
 import fr.skyle.escapy.resources.journal_unlocked_after
 import fr.skyle.escapy.resources.journal_unlocked_keyword
@@ -28,6 +29,7 @@ fun journalEntryText(entry: JournalEntry): String =
         is JournalEvent.Answer -> stringResource(Res.string.journal_answer, userName(event.user), event.answer, entry.missionTitle)
         is JournalEvent.Validated -> stringResource(Res.string.journal_validated, entry.missionTitle, userName(event.user))
         is JournalEvent.QrScanned -> stringResource(Res.string.journal_qr_scanned, entry.missionTitle, userName(event.user))
+        JournalEvent.Closed -> stringResource(Res.string.journal_closed, entry.missionTitle)
         is JournalEvent.Unlocked -> when (val cause = event.cause) {
             UnlockCause.OnStart -> stringResource(Res.string.journal_unlocked_start, entry.missionTitle)
             UnlockCause.Manual -> stringResource(Res.string.journal_unlocked_manual, entry.missionTitle)

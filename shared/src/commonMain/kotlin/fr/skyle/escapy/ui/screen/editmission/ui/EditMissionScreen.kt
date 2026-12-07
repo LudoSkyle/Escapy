@@ -35,6 +35,8 @@ import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructure
 import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructureDefaults
 import fr.skyle.escapy.designsystem.core.snackbar.ESSnackbarState
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
+import fr.skyle.escapy.designsystem.core.stepper.ESStepper
+import fr.skyle.escapy.designsystem.core.stepper.ESStepperDefaults
 import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.core.textfield.ESTextField
 import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
@@ -52,6 +54,7 @@ import fr.skyle.escapy.resources.action_remove_answer
 import fr.skyle.escapy.resources.action_remove_keyword
 import fr.skyle.escapy.resources.action_save_mission
 import fr.skyle.escapy.resources.action_share_qr_code
+import fr.skyle.escapy.resources.create_game_no_limit
 import fr.skyle.escapy.resources.delete_mission_dialog_message
 import fr.skyle.escapy.resources.delete_mission_dialog_title
 import fr.skyle.escapy.resources.edit_mission_answer
@@ -88,6 +91,10 @@ import fr.skyle.escapy.resources.edit_mission_type_text
 import fr.skyle.escapy.resources.edit_mission_unknown
 import fr.skyle.escapy.resources.error_mission_not_found
 import fr.skyle.escapy.resources.ic_close
+import fr.skyle.escapy.resources.max_attempts
+import fr.skyle.escapy.resources.max_attempts_fewer
+import fr.skyle.escapy.resources.max_attempts_help
+import fr.skyle.escapy.resources.max_attempts_more
 import fr.skyle.escapy.resources.mission_qr_code_description
 import fr.skyle.escapy.ui.core.mission.MissionQrCode
 import fr.skyle.escapy.ui.core.mission.MissionQrCodeRole
@@ -112,6 +119,8 @@ fun EditMissionScreen(
     onKeywordAdded: () -> Unit,
     onKeywordRemoved: (index: Int) -> Unit,
     onFinalChanged: (Boolean) -> Unit,
+    onMaxAttemptsDecreased: () -> Unit,
+    onMaxAttemptsIncreased: () -> Unit,
     onShareQrCodeClicked: (MissionQrCodeRole) -> Unit,
     onSaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
@@ -161,6 +170,8 @@ fun EditMissionScreen(
                     onKeywordAdded = onKeywordAdded,
                     onKeywordRemoved = onKeywordRemoved,
                     onFinalChanged = onFinalChanged,
+                    onMaxAttemptsDecreased = onMaxAttemptsDecreased,
+                    onMaxAttemptsIncreased = onMaxAttemptsIncreased,
                     onShareQrCodeClicked = onShareQrCodeClicked,
                     onSaveClicked = onSaveClicked,
                     onDeleteClicked = onDeleteClicked,
@@ -197,6 +208,8 @@ private fun MissionForm(
     onKeywordAdded: () -> Unit,
     onKeywordRemoved: (index: Int) -> Unit,
     onFinalChanged: (Boolean) -> Unit,
+    onMaxAttemptsDecreased: () -> Unit,
+    onMaxAttemptsIncreased: () -> Unit,
     onShareQrCodeClicked: (MissionQrCodeRole) -> Unit,
     onSaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
@@ -305,6 +318,25 @@ private fun MissionForm(
             onClick = { onFinalChanged(!uiState.isFinal) },
             kind = ESChoiceRowDefaults.Kind.MULTIPLE,
         )
+
+        // Not for a final mission, which the story needs, nor a QR one, whose scans are no attempts
+        if (uiState.canLimitAttempts) {
+            ESDivider()
+
+            ESStepper(
+                label = stringResource(Res.string.max_attempts),
+                supportingText = stringResource(Res.string.max_attempts_help),
+                value = uiState.maxAttempts?.toString() ?: stringResource(Res.string.create_game_no_limit),
+                onDecrease = onMaxAttemptsDecreased,
+                onIncrease = onMaxAttemptsIncreased,
+                decreaseContentDescription = stringResource(Res.string.max_attempts_fewer),
+                increaseContentDescription = stringResource(Res.string.max_attempts_more),
+                style = ESStepperDefaults.Style.STANDARD,
+                size = ESStepperDefaults.Size.MEDIUM,
+                isDecreaseEnabled = uiState.maxAttempts != null,
+                isIncreaseEnabled = uiState.maxAttempts.let { limit -> limit == null || limit < MissionRules.ATTEMPTS_MAX },
+            )
+        }
     }
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
@@ -595,6 +627,8 @@ private fun PreviewEditMissionScreen() {
             onKeywordAdded = {},
             onKeywordRemoved = {},
             onFinalChanged = {},
+            onMaxAttemptsDecreased = {},
+            onMaxAttemptsIncreased = {},
             onShareQrCodeClicked = {},
             onSaveClicked = {},
             onDeleteClicked = {},

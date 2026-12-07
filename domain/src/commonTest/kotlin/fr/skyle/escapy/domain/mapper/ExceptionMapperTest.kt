@@ -4,12 +4,14 @@ import fr.skyle.escapy.data.exception.AuthFailure
 import fr.skyle.escapy.data.exception.AuthFailureException
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.FunctionFailureException
-import fr.skyle.escapy.domain.exception.HintLimitReachedException
+import fr.skyle.escapy.data.exception.NetworkUnavailableException as DataNetworkUnavailableException
 import fr.skyle.escapy.domain.exception.AccountUnavailableException
 import fr.skyle.escapy.domain.exception.EmailAlreadyInUseException
+import fr.skyle.escapy.domain.exception.HintLimitReachedException
 import fr.skyle.escapy.domain.exception.InvalidCredentialsException
 import fr.skyle.escapy.domain.exception.InvalidEmailException
 import fr.skyle.escapy.domain.exception.InvalidUsernameException
+import fr.skyle.escapy.domain.exception.MissionClosedException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.RecentSignInRequiredException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
@@ -17,7 +19,6 @@ import fr.skyle.escapy.domain.exception.WeakPasswordException
 import kotlin.test.Test
 import kotlin.test.assertIs
 import kotlin.test.assertSame
-import fr.skyle.escapy.data.exception.NetworkUnavailableException as DataNetworkUnavailableException
 
 class ExceptionMapperTest {
 
@@ -43,6 +44,7 @@ class ExceptionMapperTest {
         assertIs<InvalidUsernameException>(FunctionFailureException(reason = "USERNAME_INVALID").toDomainException())
         assertIs<RecentSignInRequiredException>(FunctionFailureException(reason = "RECENT_SIGN_IN_REQUIRED").toDomainException())
         assertIs<HintLimitReachedException>(FunctionFailureException(reason = "HINT_LIMIT_REACHED").toDomainException())
+        assertIs<MissionClosedException>(FunctionFailureException(reason = "MISSION_CLOSED").toDomainException())
         assertIs<RecentSignInRequiredException>(AuthFailureException(AuthFailure.RECENT_SIGN_IN_REQUIRED).toDomainException())
     }
 

@@ -219,6 +219,7 @@
     <string name="error_join_code_invalid">Kod 6 harf ve rakamdan oluşur.</string>
     <string name="error_message_invalid">Bir mesaj 1 ile 500 karakter arasında olmalı.</string>
     <string name="error_message_refused">Bu mesaj gönderilemedi: oyun bitmiş olabilir.</string>
+    <string name="error_mission_closed">Bu görev kapandı: hiç deneme hakkı kalmadı.</string>
     <string name="error_mission_invalid">Bu görev bir kurala uymuyor: başlığını ve cevaplarını kontrol edin.</string>
     <string name="error_mission_not_found">Bu görev artık yok.</string>
     <string name="error_mission_qr_code_at_home">Bu QR code bir göreve ait: görevin oyun ekranından tarayın.</string>
@@ -328,6 +329,7 @@
     <string name="journal_answer">%1$s, %3$s görevine “%2$s” cevabını verdi</string>
     <string name="journal_answer_right">Doğru</string>
     <string name="journal_answer_wrong">Yanlış</string>
+    <string name="journal_closed">%1$s kapandı: deneme hakkı bitti</string>
     <string name="journal_empty">Henüz bir şey yok. Oyuncuların cevapları ve kilidi açılan görevler burada görünür.</string>
     <string name="journal_preview_empty">Henüz bir şey yok.</string>
     <string name="journal_qr_scanned">%1$s çözüldü: %2$s QR code'unu taradı</string>
@@ -349,14 +351,25 @@
     <string name="link_account_or_email">Ya da e-posta ve şifreyle</string>
     <string name="link_account_title">Hesap bağla</string>
     <string name="link_account_with_google">Google ile bağla</string>
+    <string name="max_attempts">En fazla deneme</string>
+    <string name="max_attempts_fewer">Daha az deneme</string>
+    <string name="max_attempts_help">Her yanlış cevap bir hak harcar. Hak kalmayınca görev kapanır ve hikâye onsuz devam eder.</string>
+    <string name="max_attempts_more">Daha fazla deneme</string>
     <string name="member_deleted">Silinmiş oyuncu</string>
     <string name="mission_answer_field">Cevabınız</string>
     <string name="mission_answer_right">Doğru cevap!</string>
     <string name="mission_answer_wrong">Doğru cevap bu değil.</string>
+    <plurals name="mission_attempts_left">
+        <item quantity="one">%1$d deneme hakkı kaldı</item>
+        <item quantity="other">%1$d deneme hakkı kaldı</item>
+    </plurals>
+    <string name="mission_closed">Deneme hakkı kalmadı: görev kapandı. Hikâye onsuz devam ediyor.</string>
     <string name="mission_final">Final</string>
+    <string name="mission_last_attempt">Son deneme</string>
     <string name="mission_qr_code_description">%1$s görevinin QR code'u</string>
     <string name="mission_solved_notice">Görev çözüldü: %1$s</string>
     <string name="mission_state_active">Devam ediyor</string>
+    <string name="mission_state_closed">Kapandı: deneme hakkı bitti</string>
     <string name="mission_state_locked">Kilitli</string>
     <string name="mission_state_solved_by">Çözen: %1$s</string>
     <string name="mission_unknown_type">Bu görevi oynamak için Escapy'yi güncelleyin.</string>
@@ -379,6 +392,7 @@
     <string name="play_recap_by_mission">Görev görev</string>
     <string name="play_recap_hints">Verilen ipuçları</string>
     <string name="play_recap_messages">Gönderilen mesajlar</string>
+    <string name="play_recap_mission_closed">Kapandı</string>
     <string name="play_recap_mission_unsolved">Çözülmedi</string>
     <plurals name="play_recap_mission_wrong_answers">
         <item quantity="one">%1$d yanlış cevap</item>

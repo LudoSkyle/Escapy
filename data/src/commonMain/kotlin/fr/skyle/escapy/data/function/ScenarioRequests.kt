@@ -43,6 +43,8 @@ internal data class SaveScenarioMissionRequest(
     val answers: List<String>,
     val trigger: TriggerRequest,
     val isFinal: Boolean,
+    // Null for no limit
+    val maxAttempts: Int?,
 )
 
 /** The data of deleteScenarioMission. */
@@ -77,6 +79,7 @@ internal data class ImportMissionRequest(
     val answers: List<String>,
     val trigger: TriggerRequest,
     val isFinal: Boolean,
+    val maxAttempts: Int?,
     val solveQrToken: String?,
     val unlockQrToken: String?,
 )

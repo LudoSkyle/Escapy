@@ -1,8 +1,8 @@
 ## Missions
 
 Une mission est une épreuve que les joueurs résolvent dans l'app. Ce document fixe ses règles. Tout
-est codé (lots 8a, 8b et 12a, voir [../ROADMAP.md](../ROADMAP.md)). Le contrat des fonctions est dans
-[../Backend/README.md](../Backend/README.md).
+est codé (lots 8a, 8b et 12a, et les essais limités, voir [../ROADMAP.md](../ROADMAP.md)). Le
+contrat des fonctions est dans [../Backend/README.md](../Backend/README.md).
 
 **Toute la logique d'une mission vit sur le serveur** (voir
 [ADR-0004](../adr/0004-firestore-et-le-serveur-source-de-verite.md)) : la comparaison d'une réponse,
@@ -84,7 +84,8 @@ déclenchée par `QR_SCAN` a les deux.
 ### États
 
 Une mission est **verrouillée** (elle n'existe pas encore côté partie), **active** (visible, à
-résoudre) ou **réussie** (avec son heure, serveur, et qui l'a résolue).
+résoudre), **réussie** (avec son heure, serveur, et qui l'a résolue) ou **fermée** (ses essais sont
+épuisés, voir « Essais limités »).
 
 ### Mission finale
 
@@ -92,6 +93,33 @@ Une ou plusieurs missions sont marquées « finale ». Les réussir toutes décl
 les joueurs les aient résolues ou que le MJ les ait validées. Seule une mission réussie fait gagner :
 ni une modification ni une suppression. Une partie sans mission finale ne se gagne pas, elle finit
 sur le temps ou à la main.
+
+### Essais limités
+
+Une mission qui n'est pas essentielle à l'histoire peut n'accepter qu'un nombre d'essais : le MJ le
+règle en la créant ou en la modifiant, dans un scénario comme dans une partie, de 1 à 10, sans limite
+par défaut. Une partie créée depuis un scénario reprend la limite de chaque mission.
+
+- Jamais sur une mission finale, que l'histoire attend, ni sur une mission `QR`, dont les scans ne
+  comptent pas : l'éditeur ne propose pas le réglage, le serveur le refuse.
+- Chaque mauvaise réponse consomme un essai ; la bonne réponse résout la mission comme sans limite.
+  Le compte est celui des mauvaises réponses de la mission, tous joueurs confondus (celles du
+  récapitulatif). Une réponse refusée (pause, trop de réponses dans la minute) ne compte pas.
+- Les joueurs voient leurs essais restants sur la carte de la mission : un point par essai, plein
+  tant qu'il reste, et le nombre en toutes lettres, que lit un lecteur d'écran ; le dernier se dit
+  « Dernier essai ». Le MJ lit les essais restants sous l'état de la mission.
+- La mauvaise réponse qui épuise le dernier essai **ferme** la mission : elle ne se résout plus, et
+  la carte dit « Sans essai restant, la mission se ferme : l'histoire continue sans elle. ». Le
+  serveur refuse toute réponse à une mission fermée (`MISSION_CLOSED`) : un joueur qui répond en
+  même temps que celui qui a épuisé le dernier essai le lit en message d'erreur.
+- **L'histoire continue sans elle** : les missions qui la suivent (`AFTER_MISSION`) se débloquent
+  comme après une mission réussie, et une mission ajoutée en jeu après une mission fermée se débloque
+  aussitôt. Une mission fermée ne fait jamais gagner, et un indice préparé qui attend sa résolution
+  ne part pas.
+- Le MJ garde la main : il valide une mission fermée à la place des joueurs, comme une autre. En
+  jeu, relever ou retirer la limite rouvre une mission fermée ; l'abaisser sous les mauvaises
+  réponses déjà données la ferme aussitôt, avec ce qui la suit.
+- Le récapitulatif de fin dit « Fermée » pour une mission fermée, au lieu de « Non résolue ».
 
 ### Anti-force brute
 
@@ -104,7 +132,8 @@ au hasard : il ne se devine pas, un scan ne compte pas les essais.
 Le MJ lit le journal de la partie, dans un écran à part ouvert depuis son écran de jeu : chaque
 réponse envoyée (qui, le texte, juste ou fausse), chaque mission débloquée et pourquoi (au lancement,
 après une autre, à la main, par un mot-clé et qui l'a écrit, par un QR code et qui l'a scanné),
-chaque mission résolue par un scan, chaque validation, avec l'heure. Les
+chaque mission résolue par un scan, chaque validation, chaque mission fermée faute d'essais, avec
+l'heure. Les
 joueurs ne le lisent pas : il contient les réponses tentées. Le journal complet de la partie (indices,
 temps ajouté, fin) viendra en v1.1.
 

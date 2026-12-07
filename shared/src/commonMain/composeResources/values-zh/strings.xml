@@ -215,6 +215,7 @@
     <string name="error_join_code_invalid">游戏码由 6 位字母和数字组成。</string>
     <string name="error_message_invalid">消息需为 1 到 500 个字符。</string>
     <string name="error_message_refused">消息无法发送：游戏可能已结束。</string>
+    <string name="error_mission_closed">该任务已关闭：没有剩余尝试次数了。</string>
     <string name="error_mission_invalid">此任务不符合规则：请检查标题和答案。</string>
     <string name="error_mission_not_found">此任务已不存在。</string>
     <string name="error_mission_qr_code_at_home">这是任务的 QR code：请在所属游戏的界面中扫描。</string>
@@ -322,6 +323,7 @@
     <string name="journal_answer">%1$s 对 %3$s 回答了“%2$s”</string>
     <string name="journal_answer_right">正确</string>
     <string name="journal_answer_wrong">错误</string>
+    <string name="journal_closed">%1$s 已关闭：尝试次数用完</string>
     <string name="journal_empty">暂无记录。玩家的回答和已解锁的任务会显示在这里。</string>
     <string name="journal_preview_empty">暂无记录。</string>
     <string name="journal_qr_scanned">%1$s 已完成：%2$s 扫描了它的 QR code</string>
@@ -343,14 +345,24 @@
     <string name="link_account_or_email">或使用邮箱和密码</string>
     <string name="link_account_title">绑定账号</string>
     <string name="link_account_with_google">绑定 Google</string>
+    <string name="max_attempts">最多尝试次数</string>
+    <string name="max_attempts_fewer">减少尝试次数</string>
+    <string name="max_attempts_help">每次答错用掉一次。次数用完后，任务关闭，故事继续进行。</string>
+    <string name="max_attempts_more">增加尝试次数</string>
     <string name="member_deleted">已删除的玩家</string>
     <string name="mission_answer_field">你的答案</string>
     <string name="mission_answer_right">回答正确！</string>
     <string name="mission_answer_wrong">答案不对哦。</string>
+    <plurals name="mission_attempts_left">
+        <item quantity="other">还剩 %1$d 次</item>
+    </plurals>
+    <string name="mission_closed">尝试次数已用完：任务已关闭。故事继续进行。</string>
     <string name="mission_final">最终</string>
+    <string name="mission_last_attempt">最后一次机会</string>
     <string name="mission_qr_code_description">任务 %1$s 的 QR code</string>
     <string name="mission_solved_notice">任务完成：%1$s</string>
     <string name="mission_state_active">进行中</string>
+    <string name="mission_state_closed">已关闭：尝试次数用完</string>
     <string name="mission_state_locked">未解锁</string>
     <string name="mission_state_solved_by">由 %1$s 破解</string>
     <string name="mission_unknown_type">请更新 Escapy 以进行此任务。</string>
@@ -373,6 +385,7 @@
     <string name="play_recap_by_mission">逐个任务</string>
     <string name="play_recap_hints">给出的提示</string>
     <string name="play_recap_messages">交流的消息</string>
+    <string name="play_recap_mission_closed">已关闭</string>
     <string name="play_recap_mission_unsolved">未解决</string>
     <plurals name="play_recap_mission_wrong_answers">
         <item quantity="other">答错 %1$d 次</item>

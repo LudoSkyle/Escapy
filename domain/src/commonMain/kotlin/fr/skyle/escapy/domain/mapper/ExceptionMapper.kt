@@ -32,6 +32,7 @@ import fr.skyle.escapy.domain.exception.InvalidJoinCodeException
 import fr.skyle.escapy.domain.exception.InvalidMissionException
 import fr.skyle.escapy.domain.exception.InvalidScenarioException
 import fr.skyle.escapy.domain.exception.InvalidUsernameException
+import fr.skyle.escapy.domain.exception.MissionClosedException
 import fr.skyle.escapy.domain.exception.MissionNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.NotGameMasterException
@@ -101,6 +102,7 @@ internal fun Throwable.toDomainException(): Throwable =
             "GAME_PAUSED" -> GamePausedException(cause = this)
             "MISSION_INVALID" -> InvalidMissionException(cause = this)
             "MISSION_NOT_FOUND" -> MissionNotFoundException(cause = this)
+            "MISSION_CLOSED" -> MissionClosedException(cause = this)
             "TOO_MANY_MISSIONS" -> TooManyMissionsException(cause = this)
             "TOO_MANY_ANSWERS" -> TooManyAnswersException(cause = this)
             "QR_CODE_UNKNOWN" -> QrCodeUnknownException(cause = this)

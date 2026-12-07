@@ -45,6 +45,8 @@ internal data class ArchiveMission(
     val answers: List<String> = emptyList(),
     val trigger: ArchiveMissionTrigger = ArchiveMissionTrigger(),
     val isFinal: Boolean = false,
+    // The wrong answers it takes at most before it closes, left out for no limit
+    val maxAttempts: Int? = null,
     val solveQrToken: String? = null,
     val unlockQrToken: String? = null,
 )

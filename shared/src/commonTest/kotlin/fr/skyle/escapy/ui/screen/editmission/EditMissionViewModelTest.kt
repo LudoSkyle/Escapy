@@ -4,12 +4,13 @@ import fr.skyle.escapy.domain.exception.TooManyMissionsException
 import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
+import fr.skyle.escapy.domain.validation.MissionRules
 import fr.skyle.escapy.fake.FakeDeleteMissionUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioMissionUseCase
 import fr.skyle.escapy.fake.FakeImageBitmap
-import fr.skyle.escapy.fake.FakeShareSheet
 import fr.skyle.escapy.fake.FakeSaveMissionUseCase
 import fr.skyle.escapy.fake.FakeSaveScenarioMissionUseCase
+import fr.skyle.escapy.fake.FakeShareSheet
 import fr.skyle.escapy.fake.FakeWatchMissionsUseCase
 import fr.skyle.escapy.fake.FakeWatchScenarioUseCase
 import fr.skyle.escapy.fake.mission
@@ -23,6 +24,7 @@ import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -186,6 +188,52 @@ class EditMissionViewModelTest : MainDispatcherTest() {
         assertEquals(expected = listOf("Lumière", "Lampe"), actual = draft.answers)
         assertTrue(draft.isFinal)
         assertEquals(expected = EditMissionEvent.Closed, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a limit of attempts steps up and down and is saved with the mission`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+        viewModel.onTitleChanged("Le tiroir")
+        viewModel.onAnswerChanged(index = 0, answer = "0427")
+
+        // When
+        viewModel.onMaxAttemptsDecreased()
+        val none = viewModel.uiState.value.maxAttempts
+        repeat(MissionRules.ATTEMPTS_MAX + 1) { viewModel.onMaxAttemptsIncreased() }
+        val highest = viewModel.uiState.value.maxAttempts
+        repeat(MissionRules.ATTEMPTS_MAX - 3) { viewModel.onMaxAttemptsDecreased() }
+        viewModel.onSaveClicked()
+
+        // Then
+        assertNull(none)
+        assertEquals(expected = MissionRules.ATTEMPTS_MAX, actual = highest)
+        assertEquals(expected = 3, actual = saveMissionUseCase.drafts.single().maxAttempts)
+    }
+
+    @Test
+    fun `neither a final mission nor a QR one offers a limit of attempts and a mission fills its own`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = "drawer")
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "drawer", answers = listOf("0427"), maxAttempts = 4)))
+        val filled = viewModel.uiState.value
+
+        // When
+        viewModel.onFinalChanged(true)
+        val final = viewModel.uiState.value.canLimitAttempts
+        viewModel.onFinalChanged(false)
+        viewModel.onTypeChanged(MissionType.QR)
+        val qr = viewModel.uiState.value.canLimitAttempts
+        viewModel.onTypeChanged(MissionType.TEXT)
+
+        // Then
+        assertEquals(expected = 4, actual = filled.maxAttempts)
+        assertTrue(filled.canLimitAttempts)
+        assertFalse(final)
+        assertFalse(qr)
+        assertTrue(viewModel.uiState.value.canLimitAttempts)
+        assertEquals(expected = 4, actual = viewModel.uiState.value.maxAttempts)
     }
 
     @Test

@@ -31,6 +31,8 @@ interface MissionRepository {
         // The words of a CHAT_KEYWORD trigger, empty for the others
         triggerKeywords: List<String>,
         isFinal: Boolean,
+        // The wrong answers it takes at most before it closes, null for no limit
+        maxAttempts: Int?,
     )
 
     suspend fun deleteMission(gameId: String, missionId: String)

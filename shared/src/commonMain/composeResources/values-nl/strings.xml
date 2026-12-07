@@ -219,6 +219,7 @@
     <string name="error_join_code_invalid">Een code bestaat uit 6 letters en cijfers.</string>
     <string name="error_message_invalid">Een bericht heeft 1 tot 500 tekens.</string>
     <string name="error_message_refused">Dit bericht kon niet worden verstuurd: misschien is het spel afgelopen.</string>
+    <string name="error_mission_closed">Deze missie is gesloten: er zijn geen pogingen meer over.</string>
     <string name="error_mission_invalid">Deze missie overtreedt een regel: controleer de titel en de antwoorden.</string>
     <string name="error_mission_not_found">Deze missie bestaat niet meer.</string>
     <string name="error_mission_qr_code_at_home">Deze QR code hoort bij een missie: scan hem vanuit het scherm van het spel.</string>
@@ -328,6 +329,7 @@
     <string name="journal_answer">%1$s antwoordde ‘%2$s’ op %3$s</string>
     <string name="journal_answer_right">Goed</string>
     <string name="journal_answer_wrong">Fout</string>
+    <string name="journal_closed">%1$s gesloten: geen pogingen meer</string>
     <string name="journal_empty">Nog niets. De antwoorden van de spelers en de ontgrendelde missies verschijnen hier.</string>
     <string name="journal_preview_empty">Nog niets.</string>
     <string name="journal_qr_scanned">%1$s opgelost door %2$s, die de QR code scande</string>
@@ -349,14 +351,25 @@
     <string name="link_account_or_email">Of met een e-mailadres en wachtwoord</string>
     <string name="link_account_title">Account koppelen</string>
     <string name="link_account_with_google">Koppelen met Google</string>
+    <string name="max_attempts">Pogingen maximaal</string>
+    <string name="max_attempts_fewer">Minder pogingen</string>
+    <string name="max_attempts_help">Elk fout antwoord kost er één. Zijn ze op, dan sluit de missie en gaat het verhaal zonder haar verder.</string>
+    <string name="max_attempts_more">Meer pogingen</string>
     <string name="member_deleted">Verwijderde speler</string>
     <string name="mission_answer_field">Je antwoord</string>
     <string name="mission_answer_right">Goed antwoord!</string>
     <string name="mission_answer_wrong">Dat is niet het goede antwoord.</string>
+    <plurals name="mission_attempts_left">
+        <item quantity="one">Nog %1$d poging</item>
+        <item quantity="other">Nog %1$d pogingen</item>
+    </plurals>
+    <string name="mission_closed">Geen pogingen meer: de missie is gesloten. Het verhaal gaat zonder haar verder.</string>
     <string name="mission_final">Eindmissie</string>
+    <string name="mission_last_attempt">Laatste poging</string>
     <string name="mission_qr_code_description">QR code van de missie %1$s</string>
     <string name="mission_solved_notice">Missie opgelost: %1$s</string>
     <string name="mission_state_active">Bezig</string>
+    <string name="mission_state_closed">Gesloten: geen pogingen meer</string>
     <string name="mission_state_locked">Vergrendeld</string>
     <string name="mission_state_solved_by">Opgelost door %1$s</string>
     <string name="mission_unknown_type">Werk Escapy bij om deze missie te spelen.</string>
@@ -379,6 +392,7 @@
     <string name="play_recap_by_mission">Missie per missie</string>
     <string name="play_recap_hints">Gegeven hints</string>
     <string name="play_recap_messages">Uitgewisselde berichten</string>
+    <string name="play_recap_mission_closed">Gesloten</string>
     <string name="play_recap_mission_unsolved">Niet opgelost</string>
     <plurals name="play_recap_mission_wrong_answers">
         <item quantity="one">%1$d fout antwoord</item>

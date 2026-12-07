@@ -241,6 +241,8 @@ fun mission(
     state: MissionState = MissionState.ACTIVE,
     trigger: MissionTrigger? = null,
     answers: List<String> = emptyList(),
+    wrongAnswerCount: Int = 0,
+    maxAttempts: Int? = null,
 ): Mission =
     Mission(
         id = id,
@@ -253,6 +255,8 @@ fun mission(
         solver = null,
         answers = answers,
         trigger = trigger,
+        wrongAnswerCount = wrongAnswerCount,
+        maxAttempts = maxAttempts,
     )
 
 fun gameMember(userId: String, isCurrentUser: Boolean = false): GameMember =

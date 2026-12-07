@@ -215,6 +215,7 @@
     <string name="error_join_code_invalid">コードは英数字6文字です。</string>
     <string name="error_message_invalid">メッセージは1〜500文字です。</string>
     <string name="error_message_refused">メッセージを送信できませんでした。ゲームが終了している可能性があります。</string>
+    <string name="error_mission_closed">このミッションは終了しました：挑戦回数が残っていません。</string>
     <string name="error_mission_invalid">このミッションはルールに反しています。タイトルと答えを確認してください。</string>
     <string name="error_mission_not_found">このミッションはもう存在しません。</string>
     <string name="error_mission_qr_code_at_home">このQRコードはミッションのものです。そのゲームの画面からスキャンしてください。</string>
@@ -322,6 +323,7 @@
     <string name="journal_answer">%1$sが%3$sに「%2$s」と回答</string>
     <string name="journal_answer_right">正解</string>
     <string name="journal_answer_wrong">不正解</string>
+    <string name="journal_closed">%1$sを終了：挑戦回数切れ</string>
     <string name="journal_empty">まだ記録はありません。プレイヤーの回答や解放されたミッションがここに表示されます。</string>
     <string name="journal_preview_empty">まだ記録はありません。</string>
     <string name="journal_qr_scanned">%2$sがQRコードをスキャンして%1$sをクリアしました</string>
@@ -343,14 +345,24 @@
     <string name="link_account_or_email">またはメールアドレスとパスワードで</string>
     <string name="link_account_title">アカウントを連携</string>
     <string name="link_account_with_google">Google で連携</string>
+    <string name="max_attempts">挑戦回数の上限</string>
+    <string name="max_attempts_fewer">挑戦回数を減らす</string>
+    <string name="max_attempts_help">誤答ごとに1回使います。残りがなくなるとミッションは終了し、物語はそのまま進みます。</string>
+    <string name="max_attempts_more">挑戦回数を増やす</string>
     <string name="member_deleted">削除されたプレイヤー</string>
     <string name="mission_answer_field">あなたの答え</string>
     <string name="mission_answer_right">正解！</string>
     <string name="mission_answer_wrong">残念、正しい答えではありません。</string>
+    <plurals name="mission_attempts_left">
+        <item quantity="other">残り%1$d回</item>
+    </plurals>
+    <string name="mission_closed">挑戦回数切れ：ミッションは終了しました。物語はそのまま進みます。</string>
     <string name="mission_final">最終</string>
+    <string name="mission_last_attempt">最後の挑戦</string>
     <string name="mission_qr_code_description">ミッション%1$sのQRコード</string>
     <string name="mission_solved_notice">ミッションクリア：%1$s</string>
     <string name="mission_state_active">進行中</string>
+    <string name="mission_state_closed">終了：挑戦回数切れ</string>
     <string name="mission_state_locked">ロック中</string>
     <string name="mission_state_solved_by">%1$sがクリア</string>
     <string name="mission_unknown_type">このミッションをプレイするには Escapy を更新してください。</string>
@@ -373,6 +385,7 @@
     <string name="play_recap_by_mission">ミッションごと</string>
     <string name="play_recap_hints">出したヒント</string>
     <string name="play_recap_messages">やり取りしたメッセージ</string>
+    <string name="play_recap_mission_closed">終了</string>
     <string name="play_recap_mission_unsolved">未解決</string>
     <plurals name="play_recap_mission_wrong_answers">
         <item quantity="other">誤答%1$d回</item>

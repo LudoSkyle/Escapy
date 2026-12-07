@@ -25,4 +25,6 @@ data class StoredMission(
     val unlockedPlayedMs: Long? = null,
     val solvedPlayedMs: Long? = null,
     val wrongAnswerCount: Int = 0,
+    // The wrong answers it takes at most before it closes, null for no limit
+    val maxAttempts: Int? = null,
 )

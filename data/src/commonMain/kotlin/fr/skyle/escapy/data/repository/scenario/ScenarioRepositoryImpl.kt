@@ -169,6 +169,7 @@ internal class ScenarioRepositoryImpl(
         triggerMissionId: String?,
         triggerKeywords: List<String>,
         isFinal: Boolean,
+        maxAttempts: Int?,
     ) {
         val callable = services().functions.action(SAVE_SCENARIO_MISSION)
         val request = SaveScenarioMissionRequest(
@@ -184,6 +185,7 @@ internal class ScenarioRepositoryImpl(
                 keywords = triggerKeywords.takeIf { keywords -> keywords.isNotEmpty() },
             ),
             isFinal = isFinal,
+            maxAttempts = maxAttempts,
         )
         functionCall { callable.invoke(request) }
     }
@@ -284,6 +286,7 @@ private fun ScenarioMissionDocument.toStoredMission(): StoredMission =
         triggerKeywords = trigger.keywords,
         solveQrToken = solveQrToken,
         unlockQrToken = unlockQrToken,
+        maxAttempts = maxAttempts,
     )
 
 private const val SCENARIOS = "scenarios"
@@ -316,6 +319,7 @@ private fun ScenarioDocument.toArchiveFile(): ScenarioArchiveFile =
                     keywords = mission.trigger.keywords.takeIf { keywords -> keywords.isNotEmpty() },
                 ),
                 isFinal = mission.isFinal,
+                maxAttempts = mission.maxAttempts,
                 solveQrToken = mission.solveQrToken,
                 unlockQrToken = mission.unlockQrToken,
             )
@@ -353,6 +357,7 @@ private fun ScenarioArchiveFile.toImportRequest(scenarioId: String): ImportScena
                 answers = mission.answers,
                 trigger = TriggerRequest(type = mission.trigger.type, missionId = mission.trigger.missionId, keywords = mission.trigger.keywords),
                 isFinal = mission.isFinal,
+                maxAttempts = mission.maxAttempts,
                 solveQrToken = mission.solveQrToken,
                 unlockQrToken = mission.unlockQrToken,
             )

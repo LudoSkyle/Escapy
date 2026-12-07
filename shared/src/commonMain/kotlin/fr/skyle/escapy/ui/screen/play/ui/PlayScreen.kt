@@ -152,6 +152,7 @@ import fr.skyle.escapy.resources.play_recap_added
 import fr.skyle.escapy.resources.play_recap_by_mission
 import fr.skyle.escapy.resources.play_recap_hints
 import fr.skyle.escapy.resources.play_recap_messages
+import fr.skyle.escapy.resources.play_recap_mission_closed
 import fr.skyle.escapy.resources.play_recap_mission_unsolved
 import fr.skyle.escapy.resources.play_recap_mission_wrong_answers
 import fr.skyle.escapy.resources.play_recap_missions_solved
@@ -1269,6 +1270,7 @@ private fun MissionsRecap(missions: List<MissionRecap>) {
                     pluralStringResource(Res.plurals.play_recap_mission_wrong_answers, count, count)
                 },
                 value = when {
+                    mission.isClosed -> stringResource(Res.string.play_recap_mission_closed)
                     !mission.isSolved -> stringResource(Res.string.play_recap_mission_unsolved)
                     time != null -> timerText(duration = time)
                     // Solved, unlocked before the recap existed: no time to tell

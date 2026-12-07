@@ -77,6 +77,18 @@ class WatchJournalUseCaseImplTest {
     }
 
     @Test
+    fun `the game master reads a mission closed when its attempts ran out`() = runTest {
+        // Given
+        journalRepository.journal = flowOf(listOf(storedJournalEntry(id = "0", type = "MISSION_CLOSED")))
+
+        // When
+        val entries = watchJournalUseCase(gameId = "game").toList().single()
+
+        // Then
+        assertEquals(expected = listOf<JournalEvent>(JournalEvent.Closed), actual = entries.map { entry -> entry.event })
+    }
+
+    @Test
     fun `an entry of an unknown kind is left out`() = runTest {
         // Given
         journalRepository.journal = flowOf(

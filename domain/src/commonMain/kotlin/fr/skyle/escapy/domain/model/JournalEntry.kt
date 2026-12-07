@@ -22,6 +22,9 @@ sealed interface JournalEvent {
 
     // [user] scanned the QR code of a QR mission, which solved it
     data class QrScanned(val user: JournalUser) : JournalEvent
+
+    // Its attempts ran out: it can no longer be solved, and the story goes on without it
+    data object Closed : JournalEvent
 }
 
 /** Why a mission unlocked: its trigger, or the game master by hand. */

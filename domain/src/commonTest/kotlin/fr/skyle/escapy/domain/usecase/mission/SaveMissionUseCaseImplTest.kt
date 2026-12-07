@@ -49,6 +49,22 @@ class SaveMissionUseCaseImplTest {
     }
 
     @Test
+    fun `a limit of attempts is sent for a mission that may have one and dropped for a final one`() = runTest {
+        // When
+        saveMissionUseCase(gameId = "game", draft = draft.copy(missionId = "drawer", isFinal = false, maxAttempts = 3))
+        saveMissionUseCase(gameId = "game", draft = draft.copy(missionId = "word", maxAttempts = 3))
+
+        // Then
+        assertEquals(
+            expected = listOf(
+                "save:drawer:Le mot:TEXT:Lumière:AFTER_MISSION:safe:false:attempts=3",
+                "save:word:Le mot:TEXT:Lumière:AFTER_MISSION:safe:true",
+            ),
+            actual = missionRepository.calls,
+        )
+    }
+
+    @Test
     fun `a mission changed keeps its id`() = runTest {
         // When
         val missionId = saveMissionUseCase(gameId = "game", draft = draft.copy(missionId = "word", trigger = MissionTrigger.Manual))

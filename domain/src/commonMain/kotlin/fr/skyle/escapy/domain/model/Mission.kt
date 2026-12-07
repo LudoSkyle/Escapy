@@ -31,7 +31,13 @@ data class Mission(
     val unlockedPlayed: Duration? = null,
     val solvedPlayed: Duration? = null,
     val wrongAnswerCount: Int = 0,
-)
+    // The wrong answers it takes at most before it closes, null for no limit
+    val maxAttempts: Int? = null,
+) {
+    /** The attempts the players have left, null without a limit: never below zero. */
+    val attemptsLeft: Int?
+        get() = maxAttempts?.let { limit -> (limit - wrongAnswerCount).coerceAtLeast(0) }
+}
 
 enum class MissionType {
     // Digits of a fixed length, on a combination lock
@@ -52,6 +58,9 @@ enum class MissionState {
     LOCKED,
     ACTIVE,
     SOLVED,
+
+    // Its attempts ran out: it can no longer be solved, and the story goes on without it
+    CLOSED,
 }
 
 data class MissionSolver(
@@ -106,4 +115,6 @@ data class MissionDraft(
     val answers: List<String>,
     val trigger: MissionTrigger,
     val isFinal: Boolean,
+    // The wrong answers it takes at most before it closes, null for no limit
+    val maxAttempts: Int? = null,
 )

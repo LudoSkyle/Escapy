@@ -60,6 +60,29 @@ class GameRecapTest {
     }
 
     @Test
+    fun `a mission closed by its attempts is told apart from one left unsolved`() {
+        // Given
+        val missions = listOf(
+            mission(id = "side", state = MissionState.CLOSED, unlockedPlayed = Duration.ZERO, wrongAnswerCount = 3),
+            mission(id = "late", state = MissionState.ACTIVE, unlockedPlayed = 5.minutes),
+        )
+
+        // When
+        val recap = GameRecap.of(missions = missions, hintCount = 0, messageCount = 0)
+
+        // Then
+        assertEquals(expected = 0, actual = recap.solvedMissionCount)
+        assertEquals(expected = 3, actual = recap.wrongAnswerCount)
+        assertEquals(
+            expected = listOf(
+                MissionRecap(id = "side", title = "Mission side", isSolved = false, isClosed = true, time = null, wrongAnswerCount = 3),
+                MissionRecap(id = "late", title = "Mission late", isSolved = false, isClosed = false, time = null, wrongAnswerCount = 0),
+            ),
+            actual = recap.missions,
+        )
+    }
+
+    @Test
     fun `a mission unlocked before the recap existed has no figures and hides the total of wrong answers`() {
         // Given
         val missions = listOf(
