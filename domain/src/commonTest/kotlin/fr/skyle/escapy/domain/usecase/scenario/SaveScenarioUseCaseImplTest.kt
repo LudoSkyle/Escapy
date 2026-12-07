@@ -104,4 +104,25 @@ class SaveScenarioUseCaseImplTest {
         // Then
         assertEquals(expected = listOf("saveMission:manor:word:Le mot:TEXT:Lumière:AFTER_MISSION:safe:true"), actual = scenarioRepository.calls)
     }
+
+    @Test
+    fun `a mission of a scenario is sent with its limit of attempts`() = runTest {
+        // When
+        SaveScenarioMissionUseCaseImpl(scenarioRepository = scenarioRepository)(
+            scenarioId = "manor",
+            draft = MissionDraft(
+                missionId = "drawer",
+                title = "Le tiroir",
+                statement = "",
+                type = MissionType.CODE,
+                answers = listOf("427"),
+                trigger = MissionTrigger.OnStart,
+                isFinal = false,
+                maxAttempts = 3,
+            ),
+        )
+
+        // Then
+        assertEquals(expected = listOf("saveMission:manor:drawer:Le tiroir:CODE:427:ON_START:null:false:attempts=3"), actual = scenarioRepository.calls)
+    }
 }
