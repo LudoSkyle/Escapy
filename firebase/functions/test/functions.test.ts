@@ -10,7 +10,7 @@ describe("the functions deployed", () => {
     }));
 
     // Then
-    expect(endpoints.length).toBe(9);
+    expect(endpoints.length).toBe(10);
     for (const endpoint of endpoints) {
       expect(endpoint).toEqual({ name: endpoint.name, region: ["europe-west1"] });
     }

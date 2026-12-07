@@ -268,7 +268,11 @@ plus dans les parties menées à
 la fois. Une autre, `endPremiums`, relit toutes les heures chez RevenueCat les premiums dont l'heure
 est passée depuis plus de 6 h, qui les renouvelle ou les finit : le store renouvelle un abonnement
 sans que RevenueCat le notifie toujours. Un premium que RevenueCat ne sait pas relire attend le
-passage suivant, puis se finit 3 jours après son heure.
+passage suivant, puis se finit 3 jours après son heure. Une
+dernière, `deleteIdleGuests`, supprime chaque jour les invités qui n'ont pas ouvert l'app depuis
+30 jours (le dernier rafraîchissement de leur jeton, sinon leur dernière connexion), compte et
+données, comme s'ils s'étaient déconnectés ; un membre n'est jamais supprimé ainsi. La politique de
+confidentialité le dit.
 
 Une fonction HTTP, `revenueCatWebhook`, reçoit les notifications de RevenueCat (achat,
 renouvellement, remboursement, fin, transfert). Elle refuse une requête dont l'en-tête
