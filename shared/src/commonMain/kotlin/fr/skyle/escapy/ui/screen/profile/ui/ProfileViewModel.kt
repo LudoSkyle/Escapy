@@ -7,6 +7,7 @@ import fr.skyle.escapy.domain.model.Profile
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.domain.usecase.account.SignOutGuestUseCase
 import fr.skyle.escapy.domain.usecase.auth.SignOutUseCase
+import fr.skyle.escapy.domain.usecase.premium.WatchPremiumUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
 import fr.skyle.escapy.ui.core.error.AccountError
@@ -18,12 +19,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** The profile of the user: their name, their avatar, their account, and the way out of it. */
@@ -33,7 +34,7 @@ class ProfileViewModel(
     private val watchProfileUseCase: WatchProfileUseCase,
     private val signOutUseCase: SignOutUseCase,
     private val signOutGuestUseCase: SignOutGuestUseCase,
-    private val clock: Clock,
+    private val watchPremiumUseCase: WatchPremiumUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUIState())
@@ -54,7 +55,10 @@ class ProfileViewModel(
                                 hasPassword = session.hasPassword,
                             )
                         }
-                        watchProfileUseCase(userId = session.userId)
+                        combine(
+                            watchProfileUseCase(userId = session.userId),
+                            watchPremiumUseCase(userId = session.userId),
+                        ) { profile, premiumUntil -> profile to premiumUntil }
                     } else {
                         emptyFlow()
                     }
@@ -62,12 +66,11 @@ class ProfileViewModel(
                 .catch { exception ->
                     Logger.e(throwable = exception) { "Failed to read the profile" }
                 }
-                .collect { profile ->
+                .collect { (profile, premiumUntil) ->
                     _uiState.update { uiState ->
                         uiState.copy(
                             profile = profile,
-                            // A premium whose time has passed is over, even before the server ends it
-                            premiumUntil = profile?.premiumUntil?.takeIf { until -> until > clock.now() },
+                            premiumUntil = premiumUntil,
                         )
                     }
                 }

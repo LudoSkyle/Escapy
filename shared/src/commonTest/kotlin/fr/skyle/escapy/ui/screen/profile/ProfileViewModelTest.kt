@@ -4,6 +4,7 @@ import fr.skyle.escapy.domain.model.Profile
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.fake.FakeSignOutGuestUseCase
 import fr.skyle.escapy.fake.FakeSignOutUseCase
+import fr.skyle.escapy.fake.FakeWatchPremiumUseCase
 import fr.skyle.escapy.fake.FakeWatchProfileUseCase
 import fr.skyle.escapy.fake.FakeWatchSessionUseCase
 import fr.skyle.escapy.test.MainDispatcherTest
@@ -12,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 class ProfileViewModelTest : MainDispatcherTest() {
@@ -21,35 +21,31 @@ class ProfileViewModelTest : MainDispatcherTest() {
     private val watchProfileUseCase = FakeWatchProfileUseCase()
     private val signOutUseCase = FakeSignOutUseCase()
     private val signOutGuestUseCase = FakeSignOutGuestUseCase()
-
-    private val now = Instant.parse("2026-12-07T10:00:00Z")
+    private val watchPremiumUseCase = FakeWatchPremiumUseCase()
 
     private val viewModel = ProfileViewModel(
         watchSessionUseCase = watchSessionUseCase,
         watchProfileUseCase = watchProfileUseCase,
         signOutUseCase = signOutUseCase,
         signOutGuestUseCase = signOutGuestUseCase,
-        clock = object : Clock {
-            override fun now(): Instant = now
-        },
+        watchPremiumUseCase = watchPremiumUseCase,
     )
 
     @Test
-    fun `the premium shows until when it lasts and not once its time has passed`() = runTest {
+    fun `the premium shows until when it lasts and not once it is over`() = runTest {
         // Given
         watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "member", isGuest = false, email = "member@escapy.app", hasPassword = true))
+        watchProfileUseCase.profiles.emit(Profile(username = "Player_ABC234", avatarId = 7))
         val until = Instant.parse("2027-01-07T10:00:00Z")
 
         // When
-        watchProfileUseCase.profiles.emit(Profile(username = "Player_ABC234", avatarId = 7, premiumUntil = until))
+        watchPremiumUseCase.premiumUntil.value = until
 
         // Then
         assertEquals(expected = until, actual = viewModel.uiState.value.premiumUntil)
 
         // When
-        watchProfileUseCase.profiles.emit(
-            Profile(username = "Player_ABC234", avatarId = 7, premiumUntil = Instant.parse("2026-12-07T09:00:00Z")),
-        )
+        watchPremiumUseCase.premiumUntil.value = null
 
         // Then
         assertEquals(expected = null, actual = viewModel.uiState.value.premiumUntil)

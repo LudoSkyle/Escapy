@@ -8,6 +8,9 @@ import fr.skyle.escapy.domain.usecase.premium.BuyPremiumUseCase
 import fr.skyle.escapy.domain.usecase.premium.GetPremiumOffersUseCase
 import fr.skyle.escapy.domain.usecase.premium.RefreshPremiumUseCase
 import fr.skyle.escapy.domain.usecase.premium.RestorePurchasesUseCase
+import fr.skyle.escapy.domain.usecase.premium.WatchPremiumUseCase
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.time.Instant
 
 class FakeGetPremiumOffersUseCase : FakeAction(), GetPremiumOffersUseCase {
@@ -52,4 +55,12 @@ class FakeRefreshPremiumUseCase : FakeAction(), RefreshPremiumUseCase {
         record("refresh")
         return null
     }
+}
+
+class FakeWatchPremiumUseCase : WatchPremiumUseCase {
+
+    // No premium until a test gives one: the profile shows without waiting for it
+    val premiumUntil = MutableStateFlow<Instant?>(null)
+
+    override fun invoke(userId: String): Flow<Instant?> = premiumUntil
 }
