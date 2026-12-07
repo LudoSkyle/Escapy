@@ -15,7 +15,7 @@ export const game = themed(GAME_ACTIONS);
 export const scenario = themed(SCENARIO_ACTIONS);
 
 // What runs on its own: on a write, on a schedule
-export { endPremiums } from "./account/premium";
+export { endPremiums } from "./account/endPremiums";
 export { revenueCatWebhook } from "./account/revenueCatWebhook";
 export { deleteStaleGames } from "./game/deleteStaleGames";
 export { detectChatKeywords } from "./game/detectChatKeywords";

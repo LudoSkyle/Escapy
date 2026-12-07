@@ -1,7 +1,8 @@
 import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { endPremiumsBefore, setPremium } from "../src/account/premium";
+import { endPremiumsBefore } from "../src/account/endPremiums";
+import { setPremium } from "../src/account/premium";
 import { FREE_ACTIVE_GAMES, PREMIUM_ACTIVE_GAMES } from "../src/game/game";
 import {
   expiresAtFrom,
@@ -11,6 +12,7 @@ import {
   SCENARIO_LIFETIME_MS,
 } from "../src/scenario/scenario";
 import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
+import { failRevenueCat, givePurchases, resetRevenueCat } from "./support/revenueCat";
 
 const SCENARIO = { title: "Le manoir", durationMinutes: 45, intro: "Minuit sonne au manoir." };
 const NEW_GAME = { title: "Le manoir", durationMinutes: 60 };
@@ -48,8 +50,11 @@ describe("premium", () => {
   beforeEach(async () => {
     await clearEmulators();
     clients = [];
-    // The code under test runs here, on the Admin SDK of the tests
+    // The code under test runs here, on the Admin SDK of the tests, and asks the stub of RevenueCat
     adminFirestore();
+    process.env.REVENUECAT_API_URL = "http://127.0.0.1:9996";
+    process.env.REVENUECAT_SECRET_KEY = "test-revenuecat-secret";
+    await resetRevenueCat();
   });
 
   afterEach(async () => {
@@ -119,6 +124,41 @@ describe("premium", () => {
     expect((await profile(ended.uid).get()).data()!.premium).toBeUndefined();
     expect(await expiresAtOf("attic")).toBe(KEPT_WHILE_PREMIUM.toMillis());
     expect((await profile(current.uid).get()).data()!.premium).toBeDefined();
+  });
+
+  test("a premium renewed by the store without notice is renewed as it is swept", async () => {
+    // Given
+    const owner = await user();
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+    await setPremium(owner.uid, Date.now() + 30 * DAY_MS);
+    await profile(owner.uid).update({ "premium.until": Timestamp.fromMillis(Date.now() - 1000) });
+    const renewedUntil = Date.now() + 30 * DAY_MS;
+    await givePurchases(owner.uid, { subscriptions: { "premium:monthly": { expires_date: new Date(renewedUntil).toISOString() } } });
+
+    // When
+    await endPremiumsBefore(Timestamp.now());
+
+    // Then
+    expect(((await profile(owner.uid).get()).data()!.premium.until as Timestamp).toMillis()).toBe(renewedUntil);
+    expect(await expiresAtOf("manor")).toBe(KEPT_WHILE_PREMIUM.toMillis());
+  });
+
+  test("a past premium RevenueCat cannot be asked about waits for the next sweep then ends days later", async () => {
+    // Given
+    const recent = await user();
+    const old = await user();
+    await setPremium(recent.uid, Date.now() + 30 * DAY_MS);
+    await setPremium(old.uid, Date.now() + 30 * DAY_MS);
+    await profile(recent.uid).update({ "premium.until": Timestamp.fromMillis(Date.now() - 1000) });
+    await profile(old.uid).update({ "premium.until": Timestamp.fromMillis(Date.now() - 4 * DAY_MS) });
+    await failRevenueCat(2);
+
+    // When
+    await endPremiumsBefore(Timestamp.now());
+
+    // Then
+    expect((await profile(recent.uid).get()).data()!.premium).toBeDefined();
+    expect((await profile(old.uid).get()).data()!.premium).toBeUndefined();
   });
 
   test("a premium renewed after its time passed unswept keeps again a scenario changed meanwhile", async () => {
