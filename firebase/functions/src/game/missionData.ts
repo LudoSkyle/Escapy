@@ -55,6 +55,11 @@ export function visibleMissionData(mission: DocumentData): DocumentData {
     unlockedPlayedMs: mission.unlockedPlayedMs ?? null,
     solvedPlayedMs: mission.solvedPlayedMs ?? null,
     wrongAnswerCount: mission.wrongAnswerCount ?? 0,
+    // The wrong answers it takes at most before it closes, null for no limit, and when it closed,
+    // at what time played
+    maxAttempts: mission.maxAttempts ?? null,
+    closedAt: mission.closedAt ?? null,
+    closedPlayedMs: mission.closedPlayedMs ?? null,
   };
 }
 
@@ -104,11 +109,10 @@ export function unlockOnStart(
  * rather than waiting for an event already past.
  */
 export function isDue(missions: StoredMission[], trigger: DocumentData | undefined): boolean {
-  return (
-    trigger?.type === "ON_START" ||
-    (trigger?.type === "AFTER_MISSION" &&
-      missions.find((other) => other.id === trigger.missionId)?.data.state === "SOLVED")
-  );
+  if (trigger?.type === "ON_START") return true;
+  if (trigger?.type !== "AFTER_MISSION") return false;
+  const state = missions.find((other) => other.id === trigger.missionId)?.data.state;
+  return state === "SOLVED" || state === "CLOSED";
 }
 
 /**
@@ -149,16 +153,62 @@ export function solve(
   transaction.update(masterMissionOf(game, mission.id), change);
   transaction.set(visibleMissionOf(game, mission.id), visibleMissionData(mission.data));
 
-  for (const next of missions) {
-    if (next.data.trigger?.type === "AFTER_MISSION" && next.data.trigger.missionId === mission.id) {
-      unlock(transaction, game, next, journal, { cause: "AFTER_MISSION", afterMissionTitle: mission.data.title }, solvedPlayedMs);
-    }
-  }
+  unlockFollowers(transaction, game, missions, mission, journal, solvedPlayedMs);
 
   const finals = missions.filter((candidate) => candidate.data.isFinal === true);
   if (finals.length > 0 && finals.every((final) => final.data.state === "SOLVED")) {
     finish(transaction, game, gameData, "WON", nowMs);
   }
+}
+
+/** Unlocks the missions after [mission], now solved or closed. */
+function unlockFollowers(
+  transaction: Transaction,
+  game: DocumentReference,
+  missions: StoredMission[],
+  mission: StoredMission,
+  journal: Journal,
+  playedMs: number,
+): void {
+  for (const next of missions) {
+    if (next.data.trigger?.type === "AFTER_MISSION" && next.data.trigger.missionId === mission.id) {
+      unlock(transaction, game, next, journal, { cause: "AFTER_MISSION", afterMissionTitle: mission.data.title }, playedMs);
+    }
+  }
+}
+
+/** Whether a mission has no attempt left: its wrong answers reached its limit, when it has one. */
+export function hasNoAttemptLeft(mission: DocumentData): boolean {
+  const maxAttempts = mission.maxAttempts as number | null | undefined;
+  return maxAttempts != null && ((mission.wrongAnswerCount as number | undefined) ?? 0) >= maxAttempts;
+}
+
+/** The change that closes a mission, at [nowMs] and [playedMs] of the game. */
+export function closedChange(nowMs: number, playedMs: number): DocumentData {
+  const state: MissionState = "CLOSED";
+  return { state, closedAt: Timestamp.fromMillis(nowMs), closedPlayedMs: playedMs };
+}
+
+/** The change that opens again a closed mission, given more attempts by its game master. */
+export function reopenedChange(): DocumentData {
+  const state: MissionState = "ACTIVE";
+  return { state, closedAt: null, closedPlayedMs: null };
+}
+
+/**
+ * What follows the closing of a mission, once its change is written by the caller: the journal says
+ * it, and the missions after it unlock, as after a mission solved, for the story to go on without it.
+ */
+export function afterClosing(
+  transaction: Transaction,
+  game: DocumentReference,
+  missions: StoredMission[],
+  mission: StoredMission,
+  journal: Journal,
+  playedMs: number,
+): void {
+  journal.add({ type: "MISSION_CLOSED", missionId: mission.id, missionTitle: mission.data.title });
+  unlockFollowers(transaction, game, missions, mission, journal, playedMs);
 }
 
 /** The changes that start the count of answers again, or add one to it, in the window of a minute. */

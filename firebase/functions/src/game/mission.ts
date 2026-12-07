@@ -19,8 +19,11 @@ export type MissionTrigger =
   | { type: "CHAT_KEYWORD"; keywords: string[] }
   | { type: "QR_SCAN" };
 
-/** Locked, a mission does not exist for the players; active, they solve it; solved, it is done. */
-export type MissionState = "LOCKED" | "ACTIVE" | "SOLVED";
+/**
+ * Locked, a mission does not exist for the players; active, they solve it; solved, it is done;
+ * closed, its attempts ran out: it can no longer be solved, and the story goes on without it.
+ */
+export type MissionState = "LOCKED" | "ACTIVE" | "SOLVED" | "CLOSED";
 
 export const MISSION_TITLE_MAX_LENGTH = 60;
 export const MISSION_STATEMENT_MAX_LENGTH = 1000;
@@ -39,6 +42,10 @@ export const MISSIONS_PER_GAME_LIMIT = 30;
 /** The answers all the players together may send to one mission in a minute, against guessing. */
 export const ANSWERS_PER_MINUTE = 10;
 
+/** The attempts a mission may allow, when it has a limit: none by default. */
+export const MISSION_ATTEMPTS_MIN = 1;
+export const MISSION_ATTEMPTS_MAX = 10;
+
 /** A mission as the game master writes it. */
 export interface MissionDefinition {
   title: string;
@@ -49,6 +56,9 @@ export interface MissionDefinition {
   codeLength: number | null;
   trigger: MissionTrigger;
   isFinal: boolean;
+  // The wrong answers it takes at most before it closes, null for no limit: never on a final
+  // mission, which the story needs, nor on a QR code mission, whose scans are not counted
+  maxAttempts: number | null;
 }
 
 const CODE_PATTERN = /^[0-9]+$/u;
@@ -109,8 +119,20 @@ export function validateMission(
 
   const trigger = validateTrigger(raw.trigger, missionId, otherTriggers);
   if (typeof raw.isFinal !== "boolean") invalid("isFinal is a boolean");
+  const maxAttempts = validateMaxAttempts(raw.maxAttempts, type, raw.isFinal);
 
-  return { title, statement, type, answers: [...new Set(answers)], codeLength, trigger, isFinal: raw.isFinal };
+  return { title, statement, type, answers: [...new Set(answers)], codeLength, trigger, isFinal: raw.isFinal, maxAttempts };
+}
+
+/** The limit of attempts of a mission: left out or null, there is none, as for a mission written before. */
+function validateMaxAttempts(raw: unknown, type: MissionType, isFinal: boolean): number | null {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== "number" || !Number.isInteger(raw) || raw < MISSION_ATTEMPTS_MIN || raw > MISSION_ATTEMPTS_MAX) {
+    invalid(`The limit of attempts is none or ${MISSION_ATTEMPTS_MIN} to ${MISSION_ATTEMPTS_MAX}`);
+  }
+  if (isFinal) invalid("A final mission has no limit of attempts: the story needs it");
+  if (type === "QR") invalid("A QR code mission has no limit of attempts: its scans are not counted");
+  return raw;
 }
 
 function validateTrigger(raw: unknown, missionId: string, otherTriggers: Map<string, MissionTrigger>): MissionTrigger {
