@@ -88,8 +88,8 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   (`outlineVariant`) autant que par sa couleur : la différence de couleur seule est trop faible.
 - **Typographie** (`ESTypography`, Exo 2) : `display` (64, Bold, chiffres de même largeur, le
   minuteur d'une partie), `headline` (32, Bold), `title` (24, SemiBold),
-  `subtitle` (18, SemiBold), `body` (16), `bodySmall` (14), `label` (16, SemiBold, le texte d'un
-  bouton), `caption` (13, Medium). Chaque interligne dépasse sa taille. Les polices se lisent dans
+  `subtitle` (18, SemiBold), `body` (16), `bodySmall` (14), `button` (18, SemiBold, le texte d'un
+  bouton), `label` (16, SemiBold, un texte court qui ressort), `caption` (13, Medium). Chaque interligne dépasse sa taille. Les polices se lisent dans
   Compose Resources, ce qui ne se fait que dans un composable : `escapyTypography()` est
   `@Composable`.
 - **Formes** (`ESShapes`) : `small` (12 dp, un message, une case d'un code), `medium` (16 dp, un
