@@ -192,6 +192,13 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
 - Les appels de monétisation (prix, abonnements) ont été refusés au compte de service (403), quels
   que soient ses droits sur l'app et sur le compte, alors qu'il publiait sans peine. Ils sont passés
   avec le rôle admin, donné le temps de l'opération par le propriétaire du compte, puis retiré.
+- **Le catalogue RevenueCat** se remplit par `scripts/revenuecat_catalog.py`, une fois les produits
+  créés sur Google Play : les trois produits rattachés à l'app Play Store, l'entitlement `premium` qui
+  les porte tous, et l'offering courante `default` que l'app affiche, avec ses packages `$rc_monthly`,
+  `$rc_annual` et `event_pass`. `show` dit ce que le catalogue contient sans rien écrire, `apply` crée
+  ce qui manque ; relancé, il ne crée rien deux fois. Il lui faut une clé secrète v2 du projet
+  (Project configuration : apps en lecture ; products, entitlements, offerings et packages en
+  écriture), lue depuis un fichier, jamais commitée, supprimée une fois le catalogue fait.
 - La release GitHub porte les fichiers mêmes envoyés au store : créée sur le commit publié, ou
   complétée si elle existe (`gh`).
 - Les secrets des workflows (Settings > Secrets and variables > Actions) :
