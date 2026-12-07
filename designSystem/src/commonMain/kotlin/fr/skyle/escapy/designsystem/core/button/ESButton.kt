@@ -91,7 +91,7 @@ fun ESButton(
 
                 ESText(
                     text = text,
-                    style = ESTheme.typography.label,
+                    style = ESTheme.typography.button,
                     textAlign = TextAlign.Center,
                 )
             }

@@ -29,6 +29,8 @@ data class ESTypography(
     val body: TextStyle,
     val bodySmall: TextStyle,
     // The text of a button
+    val button: TextStyle,
+    // A short text that stands out (the action of a message, a link in a list)
     val label: TextStyle,
     // Under a field, beside a value
     val caption: TextStyle,
@@ -62,6 +64,7 @@ internal fun escapyTypography(): ESTypography {
         subtitle = TextStyle(fontFamily = exo2, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
         body = TextStyle(fontFamily = exo2, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
         bodySmall = TextStyle(fontFamily = exo2, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+        button = TextStyle(fontFamily = exo2, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
         label = TextStyle(fontFamily = exo2, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp),
         caption = TextStyle(fontFamily = exo2, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp),
     )
@@ -75,6 +78,7 @@ internal val LocalTypography = staticCompositionLocalOf {
         subtitle = TextStyle.Default,
         body = TextStyle.Default,
         bodySmall = TextStyle.Default,
+        button = TextStyle.Default,
         label = TextStyle.Default,
         caption = TextStyle.Default,
     )
