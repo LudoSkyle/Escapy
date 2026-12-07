@@ -31,3 +31,12 @@ data class KeptScenarios(
     /** More than the limit, kept from a premium that ended: changing them no longer keeps them longer. */
     val isOverLimit: Boolean get() = scenarios.size > limit
 }
+
+/**
+ * The games a user runs at once as game master, free or premium (ADR-0007), as the server counts
+ * them. The free limit drops to 1 with the purchase of the premium.
+ */
+object GameLimits {
+    const val FREE = 5
+    const val PREMIUM = 5
+}

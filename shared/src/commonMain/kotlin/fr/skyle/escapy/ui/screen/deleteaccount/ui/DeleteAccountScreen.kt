@@ -22,6 +22,7 @@ import fr.skyle.escapy.resources.delete_account_confirmation_message
 import fr.skyle.escapy.resources.delete_account_confirmation_title
 import fr.skyle.escapy.resources.delete_account_title
 import fr.skyle.escapy.resources.delete_account_google_hint
+import fr.skyle.escapy.resources.delete_account_store_subscription
 import fr.skyle.escapy.resources.delete_account_warning
 import fr.skyle.escapy.resources.field_current_password
 import fr.skyle.escapy.ui.core.error.currentPasswordMessage
@@ -53,6 +54,16 @@ fun DeleteAccountScreen(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.delete_account_warning),
             style = ESTheme.typography.body,
+        )
+
+        Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+        // The store goes on charging a subscription it was not told to stop (ADR-0007)
+        ESText(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.delete_account_store_subscription),
+            style = ESTheme.typography.body,
+            color = ESTheme.colors.textSecondary,
         )
 
         when (uiState.method) {

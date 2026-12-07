@@ -12,6 +12,8 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 class ProfileViewModelTest : MainDispatcherTest() {
 
@@ -20,12 +22,38 @@ class ProfileViewModelTest : MainDispatcherTest() {
     private val signOutUseCase = FakeSignOutUseCase()
     private val signOutGuestUseCase = FakeSignOutGuestUseCase()
 
+    private val now = Instant.parse("2026-12-07T10:00:00Z")
+
     private val viewModel = ProfileViewModel(
         watchSessionUseCase = watchSessionUseCase,
         watchProfileUseCase = watchProfileUseCase,
         signOutUseCase = signOutUseCase,
         signOutGuestUseCase = signOutGuestUseCase,
+        clock = object : Clock {
+            override fun now(): Instant = now
+        },
     )
+
+    @Test
+    fun `the premium shows until when it lasts and not once its time has passed`() = runTest {
+        // Given
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "member", isGuest = false, email = "member@escapy.app", hasPassword = true))
+        val until = Instant.parse("2027-01-07T10:00:00Z")
+
+        // When
+        watchProfileUseCase.profiles.emit(Profile(username = "Player_ABC234", avatarId = 7, premiumUntil = until))
+
+        // Then
+        assertEquals(expected = until, actual = viewModel.uiState.value.premiumUntil)
+
+        // When
+        watchProfileUseCase.profiles.emit(
+            Profile(username = "Player_ABC234", avatarId = 7, premiumUntil = Instant.parse("2026-12-07T09:00:00Z")),
+        )
+
+        // Then
+        assertEquals(expected = null, actual = viewModel.uiState.value.premiumUntil)
+    }
 
     @Test
     fun `the profile and the email of the session are shown`() = runTest {

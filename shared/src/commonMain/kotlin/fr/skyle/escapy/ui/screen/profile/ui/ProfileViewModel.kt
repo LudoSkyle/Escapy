@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** The profile of the user: their name, their avatar, their account, and the way out of it. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -31,6 +33,7 @@ class ProfileViewModel(
     private val watchProfileUseCase: WatchProfileUseCase,
     private val signOutUseCase: SignOutUseCase,
     private val signOutGuestUseCase: SignOutGuestUseCase,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUIState())
@@ -61,7 +64,11 @@ class ProfileViewModel(
                 }
                 .collect { profile ->
                     _uiState.update { uiState ->
-                        uiState.copy(profile = profile)
+                        uiState.copy(
+                            profile = profile,
+                            // A premium whose time has passed is over, even before the server ends it
+                            premiumUntil = profile?.premiumUntil?.takeIf { until -> until > clock.now() },
+                        )
                     }
                 }
         }
@@ -123,6 +130,8 @@ class ProfileViewModel(
 
     data class ProfileUIState(
         val profile: Profile? = null,
+        // Until when the premium of the user lasts, null for none
+        val premiumUntil: Instant? = null,
         val isGuest: Boolean = false,
         val email: String? = null,
         val hasPassword: Boolean = false,
