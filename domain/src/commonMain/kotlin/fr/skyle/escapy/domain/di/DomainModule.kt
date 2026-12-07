@@ -18,6 +18,8 @@ import fr.skyle.escapy.domain.usecase.premium.RefreshPremiumUseCase
 import fr.skyle.escapy.domain.usecase.premium.RefreshPremiumUseCaseImpl
 import fr.skyle.escapy.domain.usecase.premium.RestorePurchasesUseCase
 import fr.skyle.escapy.domain.usecase.premium.RestorePurchasesUseCaseImpl
+import fr.skyle.escapy.domain.usecase.premium.WatchPremiumUseCase
+import fr.skyle.escapy.domain.usecase.premium.WatchPremiumUseCaseImpl
 import fr.skyle.escapy.domain.usecase.account.LinkGuestAccountUseCaseImpl
 import fr.skyle.escapy.domain.usecase.account.LinkGuestWithGoogleUseCase
 import fr.skyle.escapy.domain.usecase.account.LinkGuestWithGoogleUseCaseImpl
@@ -237,6 +239,7 @@ val domainModule = module {
     factoryOf(::BuyPremiumUseCaseImpl) bind BuyPremiumUseCase::class
     factoryOf(::RestorePurchasesUseCaseImpl) bind RestorePurchasesUseCase::class
     factoryOf(::RefreshPremiumUseCaseImpl) bind RefreshPremiumUseCase::class
+    factoryOf(::WatchPremiumUseCaseImpl) bind WatchPremiumUseCase::class
 }
 
 /** The Koin property a debug host sets to "true" to use the Firebase emulators. */
