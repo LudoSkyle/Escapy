@@ -742,15 +742,15 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
                 gratuites à 2 scénarios et 1 partie (2026-12-07), dites avant le formulaire sur
                 l'accueil et dans les scénarios, avec un lien vers le premium
           - [ ] **13d, les sons personnels**
-          - [ ] **L'historique des parties** ([ADR-0008](./adr/0008-un-historique-des-parties-garde-un-an.md)),
+          - [x] **L'historique des parties** ([ADR-0008](./adr/0008-un-historique-des-parties-garde-un-an.md)),
                 pour tous : une partie terminée gardée un an, allégée 24 h après sa fin. Fait : le
                 serveur (2026-12-07) : la fin écrite dans l'historique de chaque membre, une partie
                 laissée en cours finie sur le temps, l'allègement, la suppression après un an, le
                 retrait de son seul historique, l'anonymisation d'un compte supprimé ; l'app
                 (2026-12-07) : l'écran d'historique, l'accueil sans les parties terminées, le
                 retrait depuis l'écran de fin, le nombre d'indices du récapitulatif, « Joueur
-                supprimé » pour un compte anonymisé, les textes. Reste : la politique de
-                confidentialité
+                supprimé » pour un compte anonymisé, les textes ; la politique de confidentialité
+                (2026-12-07)
 
 ## Décisions prises
 

@@ -58,5 +58,6 @@ qui l'a préparée ; son chat, son journal, ses missions et ses joueurs sont du 
   textes de la suppression du compte et de la déconnexion d'un invité disent ce qui reste. Fait le
   2026-12-07.
 - La politique de confidentialité dit ce qui est gardé, combien de temps, et l'anonymisation.
+  Fait le 2026-12-07.
 - Les requêtes des balayages portent sur un seul champ (`heavyDataExpiresAt`, `finishedAt`) ou sur
   l'index existant (`status`, `updatedAt`) : aucun index nouveau.
