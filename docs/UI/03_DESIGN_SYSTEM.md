@@ -16,7 +16,7 @@ On y trouve :
 - le thème : `ESColors`, `ESTypography`, `ESShapes`, `ESSpacing`, `ESTheme` ;
 - les composants génériques : `ESScreenStructure` (fond, insets, barre du haut, barre fixée en bas,
   messages), `ESTopAppBar`, `ESIconButton`, `ESButton`, `ESText`, `ESTextField`, `ESCodeField`,
-  `ESDialog`, `ESBottomSheet`, `ESCard`, `ESTile`, `ESDivider`, `ESProgressIndicator`, `ESStepper`,
+  `ESDialog`, `ESBottomSheet`, `ESCard`, `ESDivider`, `ESProgressIndicator`, `ESStepper`,
   `ESSnackbarState` ;
 - le catalogue `ESCatalog`, tous les composants sur un écran ;
 - les polices (Exo 2), les icônes des composants et leurs textes, dans Compose Resources.
@@ -51,7 +51,6 @@ designSystem/
     │       ├── stepper/           (ESStepper : une valeur choisie pas à pas, entre deux boutons)
     │       ├── text/              (ESText : un texte dans un style du thème)
     │       ├── textfield/         (ESTextField, ESTextFieldDefaults)
-    │       ├── tile/              (ESTile : un endroit où aller, à côté d'un autre de même rang)
     │       └── topappbar/         (ESTopAppBar : retour, titre, actions)
     └── composeResources/
         ├── drawable/              (ic_*.xml, Material Symbols Rounded)
@@ -170,9 +169,6 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   l'envoi. Une case montre le curseur où ira le prochain caractère. `STANDARD` ou `ON_PRIMARY`
   (cases claires cernées de sombre, caractères sombres : la case seule se distingue trop peu de
   l'ambre) ; sur l'ambre, l'erreur s'écrit sur une bande sombre, où sa couleur se lit.
-- **`ESTile`** : un endroit où aller, à côté d'un autre de même rang (créer une partie, les
-  scénarios) : une icône au-dessus de son nom, dans un bloc aussi large que sa colonne. Désactivée,
-  elle garde sa place et se lit comme telle.
 - **`ESDialog`** : `STANDARD` ou `DESTRUCTIVE` (l'action en couleur d'erreur). Pendant
   `isConfirmLoading`, l'action montre sa progression et le dialogue ne se ferme pas. Un `content`
   facultatif, sous le message, porte ce que l'utilisateur règle avant de confirmer (les minutes à
