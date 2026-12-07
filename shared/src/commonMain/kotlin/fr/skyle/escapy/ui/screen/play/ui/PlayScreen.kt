@@ -1071,7 +1071,7 @@ private fun EndHero(result: GameResult?, isRevealed: Boolean, isPlayer: Boolean)
             launch {
                 jolt.animateTo(
                     targetValue = 1f,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
                     initialVelocity = END_JOLT_VELOCITY,
                 )
             }
@@ -1238,8 +1238,9 @@ private const val END_RING_GAP = 0.2f
 private const val END_RING_ALPHA = 0.6f
 private val END_RING_WIDTH = 2.dp
 
-// The push of a lock giving way, given to the keyhole at rest: the spring of a mission solved brings it back
-private const val END_JOLT_VELOCITY = 2f
+// The push of a lock giving way, given to the keyhole at rest: the bouncy spring of a lock that opens
+// brings it back, slow enough to be seen, after swelling it by about an eighth
+private const val END_JOLT_VELOCITY = 3f
 
 // The words rise with the keyhole, a beat after it: the result is read before the light ends
 private const val END_WORDS_DELAY_MS = 150
