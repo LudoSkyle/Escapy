@@ -54,8 +54,9 @@ export const FINISHED_GAME_DAYS = 365;
 export const HEAVY_DATA_EXPIRES_AT = "heavyDataExpiresAt";
 
 /**
- * Who was in a finished game as it ended, game master included: never shrinks, when a member takes
- * it out of their history, so that their account deletion still finds it.
+ * Who ever was in a game, game master included: never shrinks, when a player leaves or a member takes
+ * a finished game out of their history, so that their account deletion still finds what the game
+ * copied of them (ADR-0008).
  */
 export const PARTICIPANT_IDS = "participantIds";
 

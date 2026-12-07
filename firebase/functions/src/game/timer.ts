@@ -91,7 +91,8 @@ export function finish(
     playedMs: playedMsOf(data, remainingMs),
     finishedAt: FieldValue.serverTimestamp(),
     [HEAVY_DATA_EXPIRES_AT]: Timestamp.fromMillis(nowMs + HEAVY_DATA_HOURS * 60 * 60 * 1000),
-    [PARTICIPANT_IDS]: data.memberIds,
+    // A game created before the participants were kept has none yet
+    [PARTICIPANT_IDS]: FieldValue.arrayUnion(...(data.memberIds as string[])),
   }, { result, finishedAt: FieldValue.serverTimestamp() });
 }
 

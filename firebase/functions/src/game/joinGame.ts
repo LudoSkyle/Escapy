@@ -3,7 +3,7 @@ import { Action } from "../core/actions";
 import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db, GAMES, JOIN_ATTEMPTS, JOIN_CODES, PLAYERS } from "../core/firestore";
-import { hasRoomLeft, JOIN_FAILURES_LIMIT, JOIN_FAILURES_WINDOW_MINUTES, validateJoinCode } from "./game";
+import { hasRoomLeft, JOIN_FAILURES_LIMIT, JOIN_FAILURES_WINDOW_MINUTES, PARTICIPANT_IDS, validateJoinCode } from "./game";
 import { accessOf, readMember, setEntriesPlayerCount, userGameData, userGameOf } from "./gameData";
 
 export interface JoinGameResponse {
@@ -54,6 +54,7 @@ export const joinGame: Action = async (request): Promise<JoinGameResponse> => {
     setEntriesPlayerCount(transaction, game.id, data.memberIds as string[], playerCount);
     transaction.update(game, {
       memberIds: FieldValue.arrayUnion(uid),
+      [PARTICIPANT_IDS]: FieldValue.arrayUnion(uid),
       playerCount: FieldValue.increment(1),
       updatedAt: FieldValue.serverTimestamp(),
     });

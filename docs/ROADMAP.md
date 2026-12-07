@@ -745,7 +745,7 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
                 pour tous : une partie terminée gardée un an, allégée 24 h après sa fin. Fait : le
                 serveur (2026-12-07) : la fin écrite dans l'historique de chaque membre, une partie
                 laissée en cours finie sur le temps, l'allègement, la suppression après un an, le
-                retrait de son seul historique. Reste : l'anonymisation d'un compte supprimé, l'app
+                retrait de son seul historique, l'anonymisation d'un compte supprimé. Reste : l'app
                 (l'écran d'historique, l'accueil sans les parties terminées, le retrait depuis
                 l'écran de fin, le nombre d'indices du récapitulatif, les textes), la politique de
                 confidentialité

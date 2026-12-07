@@ -32,13 +32,13 @@ qui l'a préparée ; son chat, son journal, ses missions et ses joueurs sont du 
   supprimée quand plus personne ne la garde. Supprimer une partie terminée pour tous n'existe plus :
   une app plus ancienne qui le demande (« supprimer », « quitter ») la retire de l'historique de
   celui qui le demande.
-- **Une partie terminée garde qui l'a jouée** (`participantIds`, figé à la fin, maître du jeu
-  compris), qui ne diminue jamais : la suppression d'un compte retrouve ainsi une partie même retirée
-  de son historique.
-- **Un compte supprimé est anonymisé dans les parties gardées**, pas effacé : son nom devient
-  « Joueur supprimé » dans le chat, le journal, les missions résolues et la liste des joueurs, et son
-  identifiant y est remplacé par un identifiant anonyme propre à la partie, le même partout dans
-  celle-ci (le chat distingue toujours le maître du jeu). Un invité qui se déconnecte, ou supprimé
+- **Une partie garde qui y est passé** (`participantIds`, tenu dès qu'on la rejoint, maître du jeu
+  compris), qui ne diminue jamais : la suppression d'un compte retrouve ainsi une partie quittée en
+  cours ou retirée de son historique.
+- **Un compte supprimé est anonymisé dans les parties gardées**, pas effacé : son nom est vidé
+  (l'app affiche « Joueur supprimé ») dans le chat, le journal, les missions résolues et la liste des
+  joueurs, et son identifiant y est remplacé par un identifiant anonyme propre à la partie, le même
+  partout dans celle-ci (le chat distingue toujours le maître du jeu). Un invité qui se déconnecte, ou supprimé
   après 30 jours sans venir, l'est de même. Une partie non terminée se supprime ou se quitte comme
   avant.
 
@@ -50,7 +50,9 @@ qui l'a préparée ; son chat, son journal, ses missions et ses joueurs sont du 
   supprime celles finies depuis un an ; `cancelGame` et `leaveGame` retirent une partie terminée de
   l'historique de celui qui appelle. Une partie supprimée ne supprime le code que s'il est encore le
   sien. Fait le 2026-12-07.
-- L'anonymisation à la suppression d'un compte, puis l'app : l'accueil ne montre que les parties non
+- L'anonymisation à la suppression d'un compte, par lots (`BulkWriter`) et relançable : faite le
+  2026-12-07.
+- L'app : l'accueil ne montre que les parties non
   terminées, un écran d'historique montre les autres par date de fin, l'écran de fin propose de
   retirer la partie de son historique, le récapitulatif compte les indices depuis la partie, et les
   textes de la suppression du compte et de la déconnexion d'un invité disent ce qui reste.
