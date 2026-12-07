@@ -209,20 +209,23 @@ export async function anonymizeInGame(game: DocumentReference, uid: string): Pro
     game.collection(MISSIONS).where("solvedBy.userId", "==", uid).get(),
     game.collection(PLAYERS).doc(uid).get(),
   ]);
-  for (const message of messages.docs) {
-    void writer.update(message.ref, { authorId: anonymousId, author: DELETED_MEMBER });
-  }
-  for (const event of events.docs) {
-    void writer.update(event.ref, { user: anonymousUser });
-  }
-  for (const mission of [...masterMissions.docs, ...missions.docs]) {
-    void writer.update(mission.ref, { solvedBy: anonymousUser });
-  }
+  const writes: Promise<unknown>[] = [
+    ...messages.docs.map((message) => writer.update(message.ref, { authorId: anonymousId, author: DELETED_MEMBER })),
+    ...events.docs.map((event) => writer.update(event.ref, { user: anonymousUser })),
+    ...[...masterMissions.docs, ...missions.docs].map((mission) => writer.update(mission.ref, { solvedBy: anonymousUser })),
+  ];
   if (player.exists) {
-    void writer.set(game.collection(PLAYERS).doc(anonymousId), { ...player.data(), ...DELETED_MEMBER });
-    void writer.delete(player.ref);
+    writes.push(writer.set(game.collection(PLAYERS).doc(anonymousId), { ...player.data(), ...DELETED_MEMBER }));
+    writes.push(writer.delete(player.ref));
   }
+  // Settled as they are made: a write that fails is no unhandled rejection, and stops the game from
+  // being changed, so that a next run still finds it by participantIds
+  const settled = Promise.allSettled(writes);
   await writer.close();
+  const failed = (await settled).find((result) => result.status === "rejected");
+  if (failed) {
+    throw (failed as PromiseRejectedResult).reason;
+  }
 
   const isLeftToNobody = await db().runTransaction(async (transaction) => {
     const snapshot = await transaction.get(game);
