@@ -18,6 +18,7 @@
     <string name="action_cancel_game">게임 취소</string>
     <string name="action_cancel_hint_trigger">자동 보내기 취소</string>
     <string name="action_choose">선택</string>
+    <string name="action_close">닫기</string>
     <string name="action_create">게임 만들기</string>
     <string name="action_create_game">게임 만들기</string>
     <string name="action_create_game_from_scenario">이 시나리오로 게임 만들기</string>

@@ -18,6 +18,7 @@
     <string name="action_cancel_game">取消游戏</string>
     <string name="action_cancel_hint_trigger">取消自动发送</string>
     <string name="action_choose">选择</string>
+    <string name="action_close">关闭</string>
     <string name="action_create">创建游戏</string>
     <string name="action_create_game">创建游戏</string>
     <string name="action_create_game_from_scenario">用此剧本创建游戏</string>

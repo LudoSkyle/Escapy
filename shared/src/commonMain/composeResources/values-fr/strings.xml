@@ -18,6 +18,7 @@
     <string name="action_cancel_game">Annuler la partie</string>
     <string name="action_cancel_hint_trigger">Annuler l’envoi automatique</string>
     <string name="action_choose">Choisir</string>
+    <string name="action_close">Fermer</string>
     <string name="action_create">Créer la partie</string>
     <string name="action_create_game">Créer une partie</string>
     <string name="action_create_game_from_scenario">Créer une partie depuis ce scénario</string>

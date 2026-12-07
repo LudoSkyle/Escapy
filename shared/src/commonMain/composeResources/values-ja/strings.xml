@@ -18,6 +18,7 @@
     <string name="action_cancel_game">ゲームを中止</string>
     <string name="action_cancel_hint_trigger">自動送信をキャンセル</string>
     <string name="action_choose">選択</string>
+    <string name="action_close">閉じる</string>
     <string name="action_create">ゲームを作成</string>
     <string name="action_create_game">ゲームを作成</string>
     <string name="action_create_game_from_scenario">このシナリオでゲームを作成</string>
