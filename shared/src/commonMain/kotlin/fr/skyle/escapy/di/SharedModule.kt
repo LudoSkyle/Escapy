@@ -19,6 +19,7 @@ import fr.skyle.escapy.ui.screen.editmission.ui.GameMissionStore
 import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
 import fr.skyle.escapy.ui.screen.editusername.ui.EditUsernameViewModel
 import fr.skyle.escapy.ui.screen.forgotpassword.ui.ForgotPasswordViewModel
+import fr.skyle.escapy.ui.screen.history.ui.HistoryViewModel
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
 import fr.skyle.escapy.ui.screen.journal.ui.JournalViewModel
 import fr.skyle.escapy.ui.screen.linkaccount.ui.LinkAccountViewModel
@@ -61,6 +62,7 @@ val sharedModule = module {
     viewModelOf(::ChangePasswordViewModel)
     viewModelOf(::DeleteAccountViewModel)
     viewModelOf(::PremiumViewModel)
+    viewModelOf(::HistoryViewModel)
     viewModelOf(::HomeViewModel)
     viewModel { parameters ->
         CreateGameViewModel(

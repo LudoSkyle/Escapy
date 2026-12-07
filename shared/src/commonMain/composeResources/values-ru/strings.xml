@@ -22,7 +22,6 @@
     <string name="action_create_game">Создать игру</string>
     <string name="action_create_game_from_scenario">Создать игру по сценарию</string>
     <string name="action_create_scenario">Создать сценарий</string>
-    <string name="action_delete_game">Удалить игру</string>
     <string name="action_delete_hint">Убрать</string>
     <string name="action_delete_mission">Удалить задание</string>
     <string name="action_delete_scenario">Удалить сценарий</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">Изменить настройки подсказки</string>
     <string name="action_end_game">Завершить игру</string>
     <string name="action_export_scenario">Экспортировать сценарий</string>
+    <string name="action_game_history">История игр</string>
     <string name="action_import_scenario">Импортировать сценарий</string>
     <string name="action_join">Войти в игру</string>
     <string name="action_keep_game">Оставить</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">Пауза</string>
     <string name="action_pick_image">Галерея</string>
     <string name="action_read_intro">Перечитать вступление</string>
+    <string name="action_remove">Убрать</string>
     <string name="action_remove_answer">Удалить ответ %1$s</string>
+    <string name="action_remove_from_history">Убрать из моей истории</string>
     <string name="action_remove_hint">Убрать подсказку</string>
     <string name="action_remove_image">Убрать изображение</string>
     <string name="action_remove_keyword">Удалить ключевое слово %1$s</string>
@@ -123,14 +125,12 @@
     <string name="create_game_title_help">От 3 до 40 символов</string>
     <string name="date_numeric">%1$s.%2$s.%3$s</string>
     <string name="delete_account_action">Удалить аккаунт</string>
-    <string name="delete_account_confirmation_message">Ваш профиль и все данные аккаунта будут удалены. Это необратимо.</string>
+    <string name="delete_account_confirmation_message">Ваш профиль и всё, что есть в аккаунте, будут удалены. В завершённых играх, которые хранят другие, вы станете удалённым игроком. Это нельзя отменить.</string>
     <string name="delete_account_confirmation_title">Удалить аккаунт?</string>
     <string name="delete_account_google_hint">Удаление подтверждается через ваш аккаунт Google.</string>
     <string name="delete_account_store_subscription">Подписка на премиум продолжится после удаления, пока вы не отмените её в подписках магазина: сначала отмените её.</string>
     <string name="delete_account_title">Удаление аккаунта</string>
-    <string name="delete_account_warning">Все данные вашего аккаунта будут удалены: профиль, а позже и ваши игры и сценарии. Это необратимо.</string>
-    <string name="delete_game_dialog_message">Она исчезнет у всех игроков вместе с итогами.</string>
-    <string name="delete_game_dialog_title">Удалить игру?</string>
+    <string name="delete_account_warning">Все данные аккаунта будут удалены: профиль, сценарии и игры, которые вы ведёте. В завершённых играх, которые хранят другие игроки, ваше имя будет стёрто. Это нельзя отменить.</string>
     <string name="delete_hint_dialog_message">Игроки больше не будут её видеть.</string>
     <string name="delete_hint_dialog_title">Убрать эту подсказку?</string>
     <string name="delete_mission_dialog_message">Игроки больше не увидят его, а следующие за ним задания придётся открывать вручную.</string>
@@ -273,6 +273,9 @@
         <item quantity="many">%1$d игроков из %2$d</item>
         <item quantity="other">%1$d игрока из %2$d</item>
     </plurals>
+    <string name="game_result_lost">Поражение</string>
+    <string name="game_result_time_up">Время вышло</string>
+    <string name="game_result_won">Победа</string>
     <string name="game_status_finished">Окончена</string>
     <string name="game_status_paused">На паузе</string>
     <string name="game_status_running">Идёт</string>
@@ -321,6 +324,8 @@
     <string name="hints_empty_master">Вы ещё не отправили ни одной подсказки.</string>
     <string name="hints_empty_player">Подсказок пока нет: ведущий отправляет их во время игры.</string>
     <string name="hints_title">Подсказки</string>
+    <string name="history_empty">Завершённые игры хранятся здесь год.</string>
+    <string name="history_title">История игр</string>
     <string name="home_games_failed">Не удалось загрузить ваши игры.</string>
     <string name="home_games_full_free">Вы уже ведёте игру: завершите её, чтобы создать новую, или оформите премиум, чтобы вести до %1$s игр одновременно.</string>
     <string name="home_games_full_premium">Вы ведёте %1$s игр одновременно: завершите одну, чтобы создать новую.</string>
@@ -355,6 +360,7 @@
     <string name="link_account_or_email">Или по почте и паролю</string>
     <string name="link_account_title">Привязка аккаунта</string>
     <string name="link_account_with_google">Привязать Google</string>
+    <string name="member_deleted">Удалённый игрок</string>
     <string name="mission_answer_field">Ваш ответ</string>
     <string name="mission_answer_right">Правильный ответ!</string>
     <string name="mission_answer_wrong">Это неправильный ответ.</string>
@@ -458,6 +464,8 @@
     <string name="profile_your_avatar">Ваш аватар</string>
     <string name="qr_image_solves">Решает задание</string>
     <string name="qr_image_unlocks">Открывает задание</string>
+    <string name="remove_from_history_dialog_message">Игра исчезнет из вашей истории. У других игроков она останется.</string>
+    <string name="remove_from_history_dialog_title">Убрать из истории?</string>
     <string name="scan_mission_already_solved">Этот QR-код уже решил задание %1$s.</string>
     <string name="scan_mission_already_unlocked">Этот QR-код уже открыл задание %1$s.</string>
     <string name="scan_mission_camera_denied">У Escapy нет доступа к камере. Разрешите его в настройках, чтобы сканировать QR-коды игры.</string>
@@ -509,7 +517,7 @@
     <string name="sign_in_forgot_password">Забыли пароль?</string>
     <string name="sign_in_title">Вход</string>
     <string name="sign_out">Выйти</string>
-    <string name="sign_out_guest_dialog_message">При выходе гостевой аккаунт и все его данные удаляются. Привяжите аккаунт в профиле, чтобы сохранить его.</string>
+    <string name="sign_out_guest_dialog_message">У гостя при выходе удаляются аккаунт и всё, что в нём есть, а имя исчезает из игр, которые хранят другие. Чтобы сохранить его, привяжите аккаунт в профиле.</string>
     <string name="sign_out_guest_dialog_title">Выйти из гостевого аккаунта?</string>
     <string name="sign_up_action">Создать аккаунт</string>
     <string name="sign_up_title">Регистрация</string>

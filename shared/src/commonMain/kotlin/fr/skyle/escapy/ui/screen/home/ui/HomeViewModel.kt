@@ -57,12 +57,14 @@ class HomeViewModel(
      * The games are observed only while the screen is shown, and read again when it shows again: the
      * Android SDK may leave a game the user just lost access to in an observation that stays open
      * meanwhile, until its next change (see docs/KMP/01_MODULE_DATA.md). A failed read is told, not
-     * shown as no game.
+     * shown as no game. A finished game goes to the history of the user (ADR-0008).
      */
     private val games: StateFlow<HomeGames> = gamesReadAttempt
         .flatMapLatest {
             watchMyGamesUseCase()
-                .map<List<GameSummary>, HomeGames> { games -> HomeGames.Loaded(games = games) }
+                .map<List<GameSummary>, HomeGames> { games ->
+                    HomeGames.Loaded(games = games.filter { game -> game.status != GameStatus.FINISHED })
+                }
                 .onStart { emit(HomeGames.Loading) }
                 .catch { exception ->
                     Logger.e(throwable = exception) { "Failed to read the games" }
@@ -160,8 +162,7 @@ class HomeViewModel(
          * than refused once filled in. The server checks it anyway.
          */
         val isGameLimitReached: Boolean
-            get() = games is HomeGames.Loaded &&
-                games.games.count { game -> game.isMaster && game.status != GameStatus.FINISHED } >= GameLimits.of(isPremium)
+            get() = games is HomeGames.Loaded && games.games.count { game -> game.isMaster } >= GameLimits.of(isPremium)
     }
 
     private data class HomeWelcome(

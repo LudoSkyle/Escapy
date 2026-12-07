@@ -116,6 +116,26 @@ class HomeViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a finished game leaves the home screen for the history`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        // When
+        watchMyGamesUseCase.games.emit(
+            listOf(
+                gameSummary(isMaster = true, status = GameStatus.RUNNING, gameId = "running"),
+                gameSummary(isMaster = true, status = GameStatus.FINISHED, gameId = "finished"),
+            ),
+        )
+
+        // Then
+        assertEquals(
+            expected = HomeGames.Loaded(games = listOf(gameSummary(isMaster = true, status = GameStatus.RUNNING, gameId = "running"))),
+            actual = viewModel.uiState.value.games,
+        )
+    }
+
+    @Test
     fun `the games of the user are shown once read`() = runTest {
         // Given
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }

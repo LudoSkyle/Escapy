@@ -75,6 +75,8 @@ internal fun StoredGameEntry.toGameSummary(): GameSummary =
         status = status.toGameStatus(),
         durationMinutes = durationMinutes,
         playerCount = playerCount,
+        result = result?.toGameResult(),
+        finishedAt = finishedAtMs?.let { ms -> Instant.fromEpochMilliseconds(ms) },
     )
 
 // A status this version does not know, from a newer server, reads as a game not started

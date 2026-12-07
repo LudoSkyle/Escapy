@@ -110,6 +110,8 @@ fun storedGameEntry(
     status: String = "WAITING",
     durationMinutes: Int? = null,
     playerCount: Int? = null,
+    result: String? = null,
+    finishedAtMs: Long? = null,
 ): StoredGameEntry =
     StoredGameEntry(
         gameId = gameId,
@@ -120,4 +122,6 @@ fun storedGameEntry(
         status = status,
         durationMinutes = durationMinutes,
         playerCount = playerCount,
+        result = result,
+        finishedAtMs = finishedAtMs,
     )

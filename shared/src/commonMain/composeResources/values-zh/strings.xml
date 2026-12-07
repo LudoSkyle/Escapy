@@ -22,7 +22,6 @@
     <string name="action_create_game">创建游戏</string>
     <string name="action_create_game_from_scenario">用此剧本创建游戏</string>
     <string name="action_create_scenario">创建剧本</string>
-    <string name="action_delete_game">删除游戏</string>
     <string name="action_delete_hint">移除</string>
     <string name="action_delete_mission">删除任务</string>
     <string name="action_delete_scenario">删除剧本</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">更改提示设置</string>
     <string name="action_end_game">结束游戏</string>
     <string name="action_export_scenario">导出剧本</string>
+    <string name="action_game_history">游戏历史</string>
     <string name="action_import_scenario">导入剧本</string>
     <string name="action_join">加入</string>
     <string name="action_keep_game">保留</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">暂停</string>
     <string name="action_pick_image">相册</string>
     <string name="action_read_intro">重温开场故事</string>
+    <string name="action_remove">移除</string>
     <string name="action_remove_answer">移除答案 %1$s</string>
+    <string name="action_remove_from_history">从我的历史中移除</string>
     <string name="action_remove_hint">移除提示</string>
     <string name="action_remove_image">移除图片</string>
     <string name="action_remove_keyword">移除关键词 %1$s</string>
@@ -120,14 +122,12 @@
     <string name="create_game_title_help">3 到 40 个字符</string>
     <string name="date_numeric">%3$s/%2$s/%1$s</string>
     <string name="delete_account_action">删除账号</string>
-    <string name="delete_account_confirmation_message">你的个人资料及账号中的所有内容都将被删除，且无法恢复。</string>
+    <string name="delete_account_confirmation_message">你的个人资料和账号中的所有内容都将被删除。在其他人保留的已结束游戏中，你会显示为已删除的玩家。此操作无法撤销。</string>
     <string name="delete_account_confirmation_title">删除账号？</string>
     <string name="delete_account_google_hint">你需要用 Google 账号确认删除。</string>
     <string name="delete_account_store_subscription">高级版订阅在删除后仍会继续，直到你在商店的订阅中取消：请先取消订阅。</string>
     <string name="delete_account_title">删除账号</string>
-    <string name="delete_account_warning">你账号中的所有数据都将被删除：你的个人资料，以及之后的游戏和剧本。此操作无法恢复。</string>
-    <string name="delete_game_dialog_message">游戏将对所有玩家消失，包括战报。</string>
-    <string name="delete_game_dialog_title">删除游戏？</string>
+    <string name="delete_account_warning">你账号的所有数据都将被删除：个人资料、剧本以及你主持的游戏。在其他玩家保留的已结束游戏中，你的名字会被移除。此操作无法撤销。</string>
     <string name="delete_hint_dialog_message">玩家将不再看到它。</string>
     <string name="delete_hint_dialog_title">移除此提示？</string>
     <string name="delete_mission_dialog_message">玩家将不再看到它，其后的任务需要手动解锁。</string>
@@ -255,6 +255,9 @@
     <plurals name="game_players_of_max">
         <item quantity="other">%1$d/%2$d 名玩家</item>
     </plurals>
+    <string name="game_result_lost">失败</string>
+    <string name="game_result_time_up">时间到</string>
+    <string name="game_result_won">胜利</string>
     <string name="game_status_finished">已结束</string>
     <string name="game_status_paused">已暂停</string>
     <string name="game_status_running">进行中</string>
@@ -303,6 +306,8 @@
     <string name="hints_empty_master">还没有发送提示。</string>
     <string name="hints_empty_player">还没有提示：主持人会在游戏中发送。</string>
     <string name="hints_title">提示</string>
+    <string name="history_empty">已结束的游戏会在这里保留一年。</string>
+    <string name="history_title">游戏历史</string>
     <string name="home_games_failed">无法读取你的游戏。</string>
     <string name="home_games_full_free">你已在主持一场游戏：结束后才能创建新游戏，或升级高级版，同时主持最多 %1$s 场。</string>
     <string name="home_games_full_premium">你正同时主持 %1$s 场游戏：结束一场后才能创建新游戏。</string>
@@ -337,6 +342,7 @@
     <string name="link_account_or_email">或使用邮箱和密码</string>
     <string name="link_account_title">绑定账号</string>
     <string name="link_account_with_google">绑定 Google</string>
+    <string name="member_deleted">已删除的玩家</string>
     <string name="mission_answer_field">你的答案</string>
     <string name="mission_answer_right">回答正确！</string>
     <string name="mission_answer_wrong">答案不对哦。</string>
@@ -437,6 +443,8 @@
     <string name="profile_your_avatar">你的头像</string>
     <string name="qr_image_solves">完成任务</string>
     <string name="qr_image_unlocks">解锁任务</string>
+    <string name="remove_from_history_dialog_message">这局游戏会从你的历史中消失。其他玩家仍会保留它。</string>
+    <string name="remove_from_history_dialog_title">要从历史中移除吗？</string>
     <string name="scan_mission_already_solved">这个 QR code 已完成过 %1$s。</string>
     <string name="scan_mission_already_unlocked">这个 QR code 已解锁过 %1$s。</string>
     <string name="scan_mission_camera_denied">Escapy 没有相机权限。请在设置中允许，以扫描游戏的 QR code。</string>
@@ -488,7 +496,7 @@
     <string name="sign_in_forgot_password">忘记密码？</string>
     <string name="sign_in_title">登录</string>
     <string name="sign_out">退出登录</string>
-    <string name="sign_out_guest_dialog_message">游客账号退出登录后，账号及其中的所有内容都将被删除。可在个人资料中绑定账号以保留。</string>
+    <string name="sign_out_guest_dialog_message">作为访客，退出登录时你的账号及其中的所有内容都会被删除，你的名字也会从其他人保留的游戏中移除。在个人资料中关联账号即可保留。</string>
     <string name="sign_out_guest_dialog_title">退出游客账号？</string>
     <string name="sign_up_action">创建账号</string>
     <string name="sign_up_title">创建账号</string>

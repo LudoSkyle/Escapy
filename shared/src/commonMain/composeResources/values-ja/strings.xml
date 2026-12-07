@@ -22,7 +22,6 @@
     <string name="action_create_game">ゲームを作成</string>
     <string name="action_create_game_from_scenario">このシナリオでゲームを作成</string>
     <string name="action_create_scenario">シナリオを作成</string>
-    <string name="action_delete_game">ゲームを削除</string>
     <string name="action_delete_hint">削除</string>
     <string name="action_delete_mission">ミッションを削除</string>
     <string name="action_delete_scenario">シナリオを削除</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">ヒントの設定を変更</string>
     <string name="action_end_game">ゲームを終了</string>
     <string name="action_export_scenario">シナリオを書き出す</string>
+    <string name="action_game_history">ゲーム履歴</string>
     <string name="action_import_scenario">シナリオを読み込む</string>
     <string name="action_join">参加</string>
     <string name="action_keep_game">やめておく</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">一時停止</string>
     <string name="action_pick_image">ギャラリー</string>
     <string name="action_read_intro">イントロを読み直す</string>
+    <string name="action_remove">削除</string>
     <string name="action_remove_answer">答え「%1$s」を削除</string>
+    <string name="action_remove_from_history">自分の履歴から削除</string>
     <string name="action_remove_hint">ヒントを削除</string>
     <string name="action_remove_image">画像を削除</string>
     <string name="action_remove_keyword">キーワード「%1$s」を削除</string>
@@ -120,14 +122,12 @@
     <string name="create_game_title_help">3〜40文字</string>
     <string name="date_numeric">%3$s/%2$s/%1$s</string>
     <string name="delete_account_action">アカウントを削除</string>
-    <string name="delete_account_confirmation_message">プロフィールとアカウント内のすべてのデータが削除されます。この操作は取り消せません。</string>
+    <string name="delete_account_confirmation_message">プロフィールとアカウント内のすべてが削除されます。ほかのプレイヤーが残している終了済みのゲームでは、あなたは削除されたプレイヤーになります。元に戻せません。</string>
     <string name="delete_account_confirmation_title">アカウントを削除しますか？</string>
     <string name="delete_account_google_hint">Google アカウントで削除を確認します。</string>
     <string name="delete_account_store_subscription">プレミアムの定期購入は、ストアの定期購入で解約するまで削除後も続きます。先に解約してください。</string>
     <string name="delete_account_title">アカウントを削除</string>
-    <string name="delete_account_warning">アカウントのすべてのデータ（プロフィール、そして今後はゲームやシナリオも）が削除されます。この操作は取り消せません。</string>
-    <string name="delete_game_dialog_message">結果のまとめも含め、すべてのプレイヤーの画面から消えます。</string>
-    <string name="delete_game_dialog_title">ゲームを削除しますか？</string>
+    <string name="delete_account_warning">アカウントのすべてのデータが削除されます：プロフィール、シナリオ、あなたが進行するゲーム。ほかのプレイヤーが残している終了済みのゲームからは、あなたの名前が消えます。元に戻せません。</string>
     <string name="delete_hint_dialog_message">プレイヤーには表示されなくなります。</string>
     <string name="delete_hint_dialog_title">このヒントを削除しますか？</string>
     <string name="delete_mission_dialog_message">プレイヤーには表示されなくなり、後続のミッションは手動で解放することになります。</string>
@@ -255,6 +255,9 @@
     <plurals name="game_players_of_max">
         <item quantity="other">プレイヤー%1$d/%2$d人</item>
     </plurals>
+    <string name="game_result_lost">敗北</string>
+    <string name="game_result_time_up">時間切れ</string>
+    <string name="game_result_won">勝利</string>
     <string name="game_status_finished">終了</string>
     <string name="game_status_paused">一時停止中</string>
     <string name="game_status_running">進行中</string>
@@ -303,6 +306,8 @@
     <string name="hints_empty_master">まだヒントを送っていません。</string>
     <string name="hints_empty_player">まだヒントはありません。ゲーム中にゲームマスターが送ってくれます。</string>
     <string name="hints_title">ヒント</string>
+    <string name="history_empty">終了したゲームはここに1年間残ります。</string>
+    <string name="history_title">ゲーム履歴</string>
     <string name="home_games_failed">ゲームを読み込めませんでした。</string>
     <string name="home_games_full_free">すでにゲームを進行中です。新しく作るには終了するか、プレミアムで最大%1$s件を同時に進行できます。</string>
     <string name="home_games_full_premium">%1$s件のゲームを同時に進行中です。新しく作るには1件を終了してください。</string>
@@ -337,6 +342,7 @@
     <string name="link_account_or_email">またはメールアドレスとパスワードで</string>
     <string name="link_account_title">アカウントを連携</string>
     <string name="link_account_with_google">Google で連携</string>
+    <string name="member_deleted">削除されたプレイヤー</string>
     <string name="mission_answer_field">あなたの答え</string>
     <string name="mission_answer_right">正解！</string>
     <string name="mission_answer_wrong">残念、正しい答えではありません。</string>
@@ -437,6 +443,8 @@
     <string name="profile_your_avatar">あなたのアバター</string>
     <string name="qr_image_solves">ミッションをクリア</string>
     <string name="qr_image_unlocks">ミッションを解放</string>
+    <string name="remove_from_history_dialog_message">このゲームはあなたの履歴から消えます。ほかのプレイヤーの履歴には残ります。</string>
+    <string name="remove_from_history_dialog_title">履歴から削除しますか？</string>
     <string name="scan_mission_already_solved">このQRコードで%1$sはすでにクリアされています。</string>
     <string name="scan_mission_already_unlocked">このQRコードで%1$sはすでに解放されています。</string>
     <string name="scan_mission_camera_denied">Escapy はカメラの使用を許可されていません。ゲームのQRコードをスキャンするには、設定で許可してください。</string>
@@ -488,7 +496,7 @@
     <string name="sign_in_forgot_password">パスワードをお忘れですか？</string>
     <string name="sign_in_title">ログイン</string>
     <string name="sign_out">ログアウト</string>
-    <string name="sign_out_guest_dialog_message">ゲストの場合、ログアウトするとアカウントとそのデータはすべて削除されます。残すには、プロフィールからアカウントを連携してください。</string>
+    <string name="sign_out_guest_dialog_message">ゲストの場合、ログアウトするとアカウントとその中身はすべて削除され、ほかのプレイヤーが残しているゲームからあなたの名前が消えます。残すには、プロフィールからアカウントを連携してください。</string>
     <string name="sign_out_guest_dialog_title">ゲストアカウントからログアウトしますか？</string>
     <string name="sign_up_action">アカウントを作成</string>
     <string name="sign_up_title">アカウントを作成</string>

@@ -23,6 +23,9 @@ fun EntryProviderScope<Route>.homeRouteEntry(
             navigateToScenarios = {
                 backStack.navigateTo(route = Route.Scenarios)
             },
+            navigateToHistory = {
+                backStack.navigateTo(route = Route.History)
+            },
             navigateToScanCode = {
                 backStack.navigateTo(route = Route.ScanCode)
             },

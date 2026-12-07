@@ -20,6 +20,7 @@ fun HomeRoute(
     navigateToCreateGame: () -> Unit,
     navigateToPremium: () -> Unit,
     navigateToScenarios: () -> Unit,
+    navigateToHistory: () -> Unit,
     navigateToScanCode: () -> Unit,
     navigateToGame: (gameId: String) -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
@@ -64,6 +65,7 @@ fun HomeRoute(
         onCreateGameClicked = navigateToCreateGame,
         onPremiumClicked = navigateToPremium,
         onScenariosClicked = navigateToScenarios,
+        onHistoryClicked = navigateToHistory,
         onGameClicked = navigateToGame,
         onGamesRetryClicked = viewModel::onGamesRetryClicked,
     )

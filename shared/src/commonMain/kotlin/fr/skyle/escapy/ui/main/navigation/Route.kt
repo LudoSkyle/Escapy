@@ -95,4 +95,8 @@ sealed interface Route : NavKey {
     /** The premium: what it gives, its offers, and until when the user has it. */
     @Serializable
     data object Premium : Route
+
+    /** The finished games of the user, kept a year (ADR-0008). */
+    @Serializable
+    data object History : Route
 }

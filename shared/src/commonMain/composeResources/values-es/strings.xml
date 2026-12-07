@@ -22,7 +22,6 @@
     <string name="action_create_game">Crear una partida</string>
     <string name="action_create_game_from_scenario">Crear una partida con él</string>
     <string name="action_create_scenario">Crear el escenario</string>
-    <string name="action_delete_game">Eliminar la partida</string>
     <string name="action_delete_hint">Quitar</string>
     <string name="action_delete_mission">Eliminar la misión</string>
     <string name="action_delete_scenario">Eliminar el escenario</string>
@@ -30,6 +29,7 @@
     <string name="action_edit_hint_settings">Cambiar los ajustes de la pista</string>
     <string name="action_end_game">Terminar la partida</string>
     <string name="action_export_scenario">Exportar el escenario</string>
+    <string name="action_game_history">Historial de partidas</string>
     <string name="action_import_scenario">Importar un escenario</string>
     <string name="action_join">Unirse</string>
     <string name="action_keep_game">Conservarla</string>
@@ -49,7 +49,9 @@
     <string name="action_pause">Pausar</string>
     <string name="action_pick_image">Galería</string>
     <string name="action_read_intro">Releer la introducción</string>
+    <string name="action_remove">Quitar</string>
     <string name="action_remove_answer">Quitar la respuesta %1$s</string>
+    <string name="action_remove_from_history">Quitar de mi historial</string>
     <string name="action_remove_hint">Quitar la pista</string>
     <string name="action_remove_image">Quitar la imagen</string>
     <string name="action_remove_keyword">Quitar la palabra clave %1$s</string>
@@ -121,14 +123,12 @@
     <string name="create_game_title_help">De 3 a 40 caracteres</string>
     <string name="date_numeric">%1$s/%2$s/%3$s</string>
     <string name="delete_account_action">Eliminar la cuenta</string>
-    <string name="delete_account_confirmation_message">Se eliminarán tu perfil y todo lo que contiene tu cuenta. No se puede deshacer.</string>
+    <string name="delete_account_confirmation_message">Se eliminarán tu perfil y todo lo que contiene tu cuenta. En las partidas terminadas que conservan los demás, pasas a ser un jugador eliminado. No se puede deshacer.</string>
     <string name="delete_account_confirmation_title">¿Eliminar la cuenta?</string>
     <string name="delete_account_google_hint">Confirmas la eliminación con tu cuenta de Google.</string>
     <string name="delete_account_store_subscription">Una suscripción al premium continúa tras la eliminación hasta que la canceles en las suscripciones de tu tienda: cancélala primero.</string>
     <string name="delete_account_title">Eliminar la cuenta</string>
-    <string name="delete_account_warning">Se eliminarán todos los datos de tu cuenta: tu perfil y, más adelante, tus partidas y escenarios. No se puede deshacer.</string>
-    <string name="delete_game_dialog_message">Desaparece para todos los jugadores, resumen incluido.</string>
-    <string name="delete_game_dialog_title">¿Eliminar la partida?</string>
+    <string name="delete_account_warning">Se eliminarán todos los datos de tu cuenta: tu perfil, tus escenarios y las partidas que diriges. En las partidas terminadas que conservan los demás jugadores, se quita tu nombre. No se puede deshacer.</string>
     <string name="delete_hint_dialog_message">Los jugadores dejan de verla.</string>
     <string name="delete_hint_dialog_title">¿Quitar esta pista?</string>
     <string name="delete_mission_dialog_message">Los jugadores dejan de verla, y las misiones que la seguían se desbloquearán a mano.</string>
@@ -261,6 +261,9 @@
         <item quantity="one">%1$d jugador de %2$d</item>
         <item quantity="other">%1$d jugadores de %2$d</item>
     </plurals>
+    <string name="game_result_lost">Derrota</string>
+    <string name="game_result_time_up">Tiempo agotado</string>
+    <string name="game_result_won">Victoria</string>
     <string name="game_status_finished">Terminada</string>
     <string name="game_status_paused">En pausa</string>
     <string name="game_status_running">En curso</string>
@@ -309,6 +312,8 @@
     <string name="hints_empty_master">Aún no has enviado ninguna pista.</string>
     <string name="hints_empty_player">Aún no hay pistas: el director del juego las envía durante la partida.</string>
     <string name="hints_title">Pistas</string>
+    <string name="history_empty">Tus partidas terminadas se quedan aquí durante un año.</string>
+    <string name="history_title">Historial de partidas</string>
     <string name="home_games_failed">No se pudieron cargar tus partidas.</string>
     <string name="home_games_full_free">Ya diriges una partida: termínala para crear otra o hazte premium para dirigir hasta %1$s a la vez.</string>
     <string name="home_games_full_premium">Diriges %1$s partidas a la vez: termina una para crear otra.</string>
@@ -343,6 +348,7 @@
     <string name="link_account_or_email">O con un correo y una contraseña</string>
     <string name="link_account_title">Vincular una cuenta</string>
     <string name="link_account_with_google">Vincular con Google</string>
+    <string name="member_deleted">Jugador eliminado</string>
     <string name="mission_answer_field">Tu respuesta</string>
     <string name="mission_answer_right">¡Respuesta correcta!</string>
     <string name="mission_answer_wrong">Esa no es la respuesta correcta.</string>
@@ -444,6 +450,8 @@
     <string name="profile_your_avatar">Tu avatar</string>
     <string name="qr_image_solves">Resuelve la misión</string>
     <string name="qr_image_unlocks">Desbloquea la misión</string>
+    <string name="remove_from_history_dialog_message">La partida sale de tu historial. Los demás jugadores la conservan.</string>
+    <string name="remove_from_history_dialog_title">¿Quitar de tu historial?</string>
     <string name="scan_mission_already_solved">Este código QR ya resolvió %1$s.</string>
     <string name="scan_mission_already_unlocked">Este código QR ya desbloqueó %1$s.</string>
     <string name="scan_mission_camera_denied">Escapy no tiene acceso a la cámara. Permítelo en la configuración para escanear los códigos QR de la partida.</string>
@@ -495,7 +503,7 @@
     <string name="sign_in_forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="sign_in_title">Iniciar sesión</string>
     <string name="sign_out">Cerrar sesión</string>
-    <string name="sign_out_guest_dialog_message">Como invitado, tu cuenta y todo lo que contiene se eliminan al cerrar sesión. Vincula una cuenta desde tu perfil para conservarla.</string>
+    <string name="sign_out_guest_dialog_message">Como invitado, tu cuenta y todo lo que contiene se eliminan al cerrar sesión, y tu nombre sale de las partidas que conservan los demás. Vincula una cuenta desde tu perfil para conservarla.</string>
     <string name="sign_out_guest_dialog_title">¿Cerrar la sesión de invitado?</string>
     <string name="sign_up_action">Crear la cuenta</string>
     <string name="sign_up_title">Crear una cuenta</string>

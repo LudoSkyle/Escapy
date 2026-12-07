@@ -55,7 +55,7 @@ fun GameMemberRow(
             text = if (member.isCurrentUser) {
                 stringResource(Res.string.waiting_room_you, member.username)
             } else {
-                member.username
+                memberName(username = member.username)
             },
             style = ESTheme.typography.body,
         )

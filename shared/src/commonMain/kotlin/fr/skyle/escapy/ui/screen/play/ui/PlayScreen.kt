@@ -96,10 +96,8 @@ import fr.skyle.escapy.resources.action_add_time_short
 import fr.skyle.escapy.resources.action_back_to_home
 import fr.skyle.escapy.resources.action_cancel
 import fr.skyle.escapy.resources.action_cancel_hint_trigger
-import fr.skyle.escapy.resources.action_delete_game
 import fr.skyle.escapy.resources.action_delete_hint
 import fr.skyle.escapy.resources.action_end_game
-import fr.skyle.escapy.resources.action_keep_game
 import fr.skyle.escapy.resources.action_keep_hint_trigger
 import fr.skyle.escapy.resources.action_keep_playing
 import fr.skyle.escapy.resources.action_kick
@@ -108,6 +106,8 @@ import fr.skyle.escapy.resources.action_leave_game
 import fr.skyle.escapy.resources.action_mute_sounds
 import fr.skyle.escapy.resources.action_pause
 import fr.skyle.escapy.resources.action_read_intro
+import fr.skyle.escapy.resources.action_remove
+import fr.skyle.escapy.resources.action_remove_from_history
 import fr.skyle.escapy.resources.action_resume
 import fr.skyle.escapy.resources.action_scan_mission_qr_code
 import fr.skyle.escapy.resources.action_send
@@ -125,8 +125,6 @@ import fr.skyle.escapy.resources.chat_preview_empty_master
 import fr.skyle.escapy.resources.chat_preview_message
 import fr.skyle.escapy.resources.chat_title
 import fr.skyle.escapy.resources.chat_unread
-import fr.skyle.escapy.resources.delete_game_dialog_message
-import fr.skyle.escapy.resources.delete_game_dialog_title
 import fr.skyle.escapy.resources.delete_hint_dialog_message
 import fr.skyle.escapy.resources.delete_hint_dialog_title
 import fr.skyle.escapy.resources.end_game_defeat
@@ -164,6 +162,8 @@ import fr.skyle.escapy.resources.play_time_up_message
 import fr.skyle.escapy.resources.play_time_up_title
 import fr.skyle.escapy.resources.play_won_message
 import fr.skyle.escapy.resources.play_won_title
+import fr.skyle.escapy.resources.remove_from_history_dialog_message
+import fr.skyle.escapy.resources.remove_from_history_dialog_title
 import fr.skyle.escapy.resources.send_hint_dialog_message
 import fr.skyle.escapy.resources.validate_mission_dialog_message
 import fr.skyle.escapy.resources.validate_mission_dialog_title
@@ -174,6 +174,7 @@ import fr.skyle.escapy.ui.core.game.CountdownDialog
 import fr.skyle.escapy.ui.core.game.GameMembers
 import fr.skyle.escapy.ui.core.game.IntroDialog
 import fr.skyle.escapy.ui.core.game.durationText
+import fr.skyle.escapy.ui.core.game.memberName
 import fr.skyle.escapy.ui.core.game.shownAuthor
 import fr.skyle.escapy.ui.core.game.timerSpokenText
 import fr.skyle.escapy.ui.core.game.timerText
@@ -1018,25 +1019,16 @@ private fun EndContent(
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
-    if (game.isMaster) {
-        ESButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.action_delete_game),
-            onClick = onDeleteClicked,
-            style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
-            size = ESButtonDefaults.Size.MEDIUM,
-            isLoading = uiState.action == PlayAction.DELETE,
-        )
-    } else {
-        ESButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.action_leave_game),
-            onClick = onLeaveClicked,
-            style = ESButtonDefaults.Style.SECONDARY,
-            size = ESButtonDefaults.Size.LARGE,
-            isLoading = uiState.action == PlayAction.LEAVE,
-        )
-    }
+    // A finished game stays in the history of each member, who takes it out of theirs only (ADR-0008):
+    // the server does it for the game master as for a player
+    ESButton(
+        modifier = Modifier.fillMaxWidth(),
+        text = stringResource(Res.string.action_remove_from_history),
+        onClick = if (game.isMaster) onDeleteClicked else onLeaveClicked,
+        style = ESButtonDefaults.Style.DESTRUCTIVE_TEXT,
+        size = ESButtonDefaults.Size.MEDIUM,
+        isLoading = uiState.action == PlayAction.DELETE || uiState.action == PlayAction.LEAVE,
+    )
 }
 
 /**
@@ -1175,7 +1167,8 @@ private fun ChatCard(uiState: PlayUIState, game: Game, onClick: () -> Unit) {
             supportingText = when {
                 lastMessage != null -> stringResource(
                     Res.string.chat_preview_message,
-                    lastMessage.shownAuthor(masterId = masterId, character = character).username,
+                    lastMessage.shownAuthor(masterId = masterId, character = character)
+                        .let { author -> if (author.isCharacter) author.username else memberName(username = author.username) },
                     lastMessage.text,
                 )
                 uiState.hasReadChat -> stringResource(
@@ -1419,7 +1412,19 @@ private fun PlayDialogs(
         )
     }
 
-    if (isLeaveDialogShown) {
+    val isOver = (uiState.state as? GameState.Available)?.game?.status == GameStatus.FINISHED
+    if (isOver && (isLeaveDialogShown || isDeleteDialogShown)) {
+        ESDialog(
+            title = stringResource(Res.string.remove_from_history_dialog_title),
+            message = stringResource(Res.string.remove_from_history_dialog_message),
+            confirmText = stringResource(Res.string.action_remove),
+            onConfirm = if (isDeleteDialogShown) onDeleteConfirmed else onLeaveConfirmed,
+            dismissText = stringResource(Res.string.action_cancel),
+            onDismiss = if (isDeleteDialogShown) onDeleteDismissed else onLeaveDismissed,
+            style = ESDialogDefaults.Style.DESTRUCTIVE,
+            isConfirmLoading = uiState.action == PlayAction.DELETE || uiState.action == PlayAction.LEAVE,
+        )
+    } else if (isLeaveDialogShown) {
         ESDialog(
             title = stringResource(Res.string.leave_game_dialog_title),
             message = stringResource(Res.string.leave_game_dialog_message),
@@ -1429,19 +1434,6 @@ private fun PlayDialogs(
             onDismiss = onLeaveDismissed,
             style = ESDialogDefaults.Style.STANDARD,
             isConfirmLoading = uiState.action == PlayAction.LEAVE,
-        )
-    }
-
-    if (isDeleteDialogShown) {
-        ESDialog(
-            title = stringResource(Res.string.delete_game_dialog_title),
-            message = stringResource(Res.string.delete_game_dialog_message),
-            confirmText = stringResource(Res.string.action_delete_game),
-            onConfirm = onDeleteConfirmed,
-            dismissText = stringResource(Res.string.action_keep_game),
-            onDismiss = onDeleteDismissed,
-            style = ESDialogDefaults.Style.DESTRUCTIVE,
-            isConfirmLoading = uiState.action == PlayAction.DELETE,
         )
     }
 }
