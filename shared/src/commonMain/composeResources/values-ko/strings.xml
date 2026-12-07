@@ -26,6 +26,7 @@
     <string name="action_delete_hint">제거</string>
     <string name="action_delete_mission">미션 삭제</string>
     <string name="action_delete_scenario">시나리오 삭제</string>
+    <string name="action_discover_premium">프리미엄 알아보기</string>
     <string name="action_edit_hint_settings">힌트 설정 변경</string>
     <string name="action_end_game">게임 끝내기</string>
     <string name="action_export_scenario">시나리오 내보내기</string>
@@ -303,6 +304,8 @@
     <string name="hints_empty_player">아직 힌트가 없어요. 게임 마스터가 게임 중에 보내 줄 거예요.</string>
     <string name="hints_title">힌트</string>
     <string name="home_games_failed">게임 목록을 불러오지 못했어요.</string>
+    <string name="home_games_full_free">이미 게임을 진행 중이에요. 새로 만들려면 끝내거나, 프리미엄으로 최대 %1$s개를 동시에 진행하세요.</string>
+    <string name="home_games_full_premium">게임 %1$s개를 동시에 진행 중이에요. 새로 만들려면 하나를 끝내세요.</string>
     <string name="home_join_code_help">게임 마스터가 알려 준 6자리 코드</string>
     <string name="home_join_title">게임 참여</string>
     <string name="home_my_games">내 게임</string>

@@ -19,6 +19,7 @@ fun ScenariosRoute(
     navigateBack: () -> Unit,
     // A scenario to change, or null for a new one
     navigateToScenario: (scenarioId: String?) -> Unit,
+    navigateToPremium: () -> Unit,
     viewModel: ScenariosViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -48,5 +49,6 @@ fun ScenariosRoute(
         onBackClicked = navigateBack,
         onScenarioClicked = { scenarioId -> navigateToScenario(scenarioId) },
         onNewScenarioClicked = { navigateToScenario(null) },
+        onPremiumClicked = navigateToPremium,
     )
 }

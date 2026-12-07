@@ -26,6 +26,7 @@
     <string name="action_delete_hint">Entfernen</string>
     <string name="action_delete_mission">Mission löschen</string>
     <string name="action_delete_scenario">Szenario löschen</string>
+    <string name="action_discover_premium">Premium entdecken</string>
     <string name="action_edit_hint_settings">Einstellungen des Hinweises ändern</string>
     <string name="action_end_game">Spiel beenden</string>
     <string name="action_export_scenario">Szenario exportieren</string>
@@ -309,6 +310,8 @@
     <string name="hints_empty_player">Noch keine Hinweise: Die Spielleitung sendet sie während des Spiels.</string>
     <string name="hints_title">Hinweise</string>
     <string name="home_games_failed">Deine Spiele konnten nicht geladen werden.</string>
+    <string name="home_games_full_free">Du leitest bereits ein Spiel: Beende es, um ein neues zu erstellen, oder hol dir Premium, um bis zu %1$s gleichzeitig zu leiten.</string>
+    <string name="home_games_full_premium">Du leitest %1$s Spiele gleichzeitig: Beende eines, um ein neues zu erstellen.</string>
     <string name="home_join_code_help">6 Zeichen, von der Spielleitung</string>
     <string name="home_join_title">Spiel beitreten</string>
     <string name="home_my_games">Meine Spiele</string>

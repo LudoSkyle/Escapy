@@ -18,6 +18,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeRoute(
     navigateToProfile: () -> Unit,
     navigateToCreateGame: () -> Unit,
+    navigateToPremium: () -> Unit,
     navigateToScenarios: () -> Unit,
     navigateToScanCode: () -> Unit,
     navigateToGame: (gameId: String) -> Unit,
@@ -61,6 +62,7 @@ fun HomeRoute(
         onJoinClicked = { viewModel.onJoinClicked(code = joinCode) },
         onScanClicked = navigateToScanCode,
         onCreateGameClicked = navigateToCreateGame,
+        onPremiumClicked = navigateToPremium,
         onScenariosClicked = navigateToScenarios,
         onGameClicked = navigateToGame,
         onGamesRetryClicked = viewModel::onGamesRetryClicked,

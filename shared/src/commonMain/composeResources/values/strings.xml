@@ -26,6 +26,7 @@
     <string name="action_delete_hint">Remove</string>
     <string name="action_delete_mission">Delete the mission</string>
     <string name="action_delete_scenario">Delete the scenario</string>
+    <string name="action_discover_premium">Discover the premium</string>
     <string name="action_edit_hint_settings">Change the settings of the hint</string>
     <string name="action_end_game">End the game</string>
     <string name="action_export_scenario">Export the scenario</string>
@@ -310,6 +311,8 @@
     <string name="hints_empty_player">No hint yet: the game master sends them during the game.</string>
     <string name="hints_title">Hints</string>
     <string name="home_games_failed">Your games could not be read.</string>
+    <string name="home_games_full_free">You already run a game: finish it to create another, or go premium to run up to %1$s at once.</string>
+    <string name="home_games_full_premium">You run %1$s games at once: finish one to create another.</string>
     <string name="home_join_code_help">6 characters, given by the game master</string>
     <string name="home_join_title">Join a game</string>
     <string name="home_my_games">My games</string>

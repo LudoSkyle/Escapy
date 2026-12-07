@@ -2,6 +2,8 @@ package fr.skyle.escapy.ui.screen.home
 
 import fr.skyle.escapy.domain.exception.GameNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
+import fr.skyle.escapy.domain.model.GameLimits
+import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.Profile
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.fake.FakeJoinGameUseCase
@@ -76,6 +78,41 @@ class HomeViewModelTest : MainDispatcherTest() {
 
         // Then
         assertEquals(expected = listOf(false, true, false), actual = listOf(before, during, viewModel.uiState.value.isPremium))
+    }
+
+    @Test
+    fun `a free game master running a game reaches the limit while a finished game or a joined one does not count`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        // When
+        watchMyGamesUseCase.games.emit(
+            listOf(gameSummary(isMaster = true, status = GameStatus.FINISHED), gameSummary(isMaster = false, status = GameStatus.RUNNING)),
+        )
+        val withoutGameRun = viewModel.uiState.value.isGameLimitReached
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = true, status = GameStatus.PAUSED)))
+
+        // Then
+        assertEquals(expected = false, actual = withoutGameRun)
+        assertTrue(viewModel.uiState.value.isGameLimitReached)
+    }
+
+    @Test
+    fun `a premium game master runs more games before the limit`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "member", isGuest = false, email = "member@escapy.app", hasPassword = true))
+        watchProfileUseCase.profiles.emit(Profile(username = "Player_ABC234", avatarId = 7))
+        watchPremiumUseCase.premiumUntil.value = Instant.parse("2027-01-07T10:00:00Z")
+
+        // When
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = true)))
+        val withOneGame = viewModel.uiState.value.isGameLimitReached
+        watchMyGamesUseCase.games.emit(List(GameLimits.PREMIUM) { gameSummary(isMaster = true) })
+
+        // Then
+        assertEquals(expected = false, actual = withOneGame)
+        assertTrue(viewModel.uiState.value.isGameLimitReached)
     }
 
     @Test

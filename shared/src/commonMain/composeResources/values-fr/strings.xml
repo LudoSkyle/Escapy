@@ -26,6 +26,7 @@
     <string name="action_delete_hint">Retirer</string>
     <string name="action_delete_mission">Supprimer la mission</string>
     <string name="action_delete_scenario">Supprimer le scénario</string>
+    <string name="action_discover_premium">Découvrir le premium</string>
     <string name="action_edit_hint_settings">Modifier les réglages de l’indice</string>
     <string name="action_end_game">Terminer la partie</string>
     <string name="action_export_scenario">Exporter le scénario</string>
@@ -309,6 +310,8 @@
     <string name="hints_empty_player">Aucun indice pour l’instant : le maître du jeu les envoie pendant la partie.</string>
     <string name="hints_title">Indices</string>
     <string name="home_games_failed">Vos parties n’ont pas pu être lues.</string>
+    <string name="home_games_full_free">Vous menez déjà une partie : terminez-la pour en créer une autre, ou passez premium pour en mener jusqu'à %1$s à la fois.</string>
+    <string name="home_games_full_premium">Vous menez %1$s parties à la fois : terminez-en une pour en créer une autre.</string>
     <string name="home_join_code_help">6 caractères, donnés par le maître du jeu</string>
     <string name="home_join_title">Rejoindre une partie</string>
     <string name="home_my_games">Mes parties</string>

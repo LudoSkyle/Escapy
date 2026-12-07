@@ -18,6 +18,9 @@ fun EntryProviderScope<Route>.scenariosRouteEntry(
             navigateToScenario = { scenarioId ->
                 backStack.navigateTo(route = Route.Scenario(scenarioId = scenarioId))
             },
+            navigateToPremium = {
+                backStack.navigateTo(route = Route.Premium)
+            },
         )
     }
 }

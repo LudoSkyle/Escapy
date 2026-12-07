@@ -26,6 +26,7 @@
     <string name="action_delete_hint">Rimuovi</string>
     <string name="action_delete_mission">Elimina la missione</string>
     <string name="action_delete_scenario">Elimina lo scenario</string>
+    <string name="action_discover_premium">Scopri il premium</string>
     <string name="action_edit_hint_settings">Modifica le impostazioni dell’indizio</string>
     <string name="action_end_game">Termina la partita</string>
     <string name="action_export_scenario">Esporta lo scenario</string>
@@ -309,6 +310,8 @@
     <string name="hints_empty_player">Ancora nessun indizio: il game master li invia durante la partita.</string>
     <string name="hints_title">Indizi</string>
     <string name="home_games_failed">Impossibile caricare le tue partite.</string>
+    <string name="home_games_full_free">Stai già conducendo una partita: terminala per crearne un'altra, o passa al premium per condurne fino a %1$s insieme.</string>
+    <string name="home_games_full_premium">Stai conducendo %1$s partite insieme: terminane una per crearne un'altra.</string>
     <string name="home_join_code_help">6 caratteri, forniti dal game master</string>
     <string name="home_join_title">Entra in una partita</string>
     <string name="home_my_games">Le mie partite</string>
