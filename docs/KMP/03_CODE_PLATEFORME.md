@@ -105,6 +105,32 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
 | Notifications push | Firebase Messaging | Firebase Messaging, APNs | écartées pour l'instant (voir la feuille de route) | — |
 | Garder l'écran allumé pendant une partie | ✅ `View.keepScreenOn` | `idleTimerDisabled` de `UIApplication`, livré ; à vérifier sur un appareil | `KeepScreenOn()`, `@Composable` `expect` | 13 |
+| Acheter le premium | RevenueCat (`purchases-kmp-core`) sur Google Play, livré ; un achat à vérifier sur un téléphone testeur | Rien de vendu jusqu'aux produits de l'App Store | `PurchaseRepository` de `data`, fourni par `platformDataModule` | 13c |
+
+### Les achats du premium
+
+- `PurchaseRepository` (`data`) donne les offres de l'offering courante, achète et restaure, pour
+  l'`uid` Firebase de l'utilisateur, l'identifiant que le serveur lit chez RevenueCat
+  ([ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md)). Chaque plateforme le fournit dans
+  son `platformDataModule` : `RevenueCatPurchaseRepository` sur Android quand l'hôte donne la clé de
+  RevenueCat (le build release seul), `UnavailablePurchaseRepository` sinon, et sur iOS jusqu'aux
+  produits de l'App Store. Le SDK n'est déclaré que dans `data/androidMain` : le framework iOS et le
+  paquet de liaison SwiftPM n'en savent rien. Son API est celle, multiplateforme, de `purchases-kmp` :
+  le passer en `commonMain` le moment venu ne change pas le code.
+- Le SDK démarre au premier appel, avec l'`uid`, jamais sans : un achat fait sous un identifiant
+  anonyme de RevenueCat serait un achat que le serveur ne lit pas. Chaque appel se connecte d'abord
+  avec l'`uid` de la session (`logIn`) si l'utilisateur a changé. Le SDK ne collecte aucun identifiant
+  de l'appareil (`DeviceIdentifierCollectionMode.MANUAL_ONLY`). Un invité est refusé dans le domaine,
+  avant tout appel au SDK.
+- Le SDK trouve seul l'activité depuis laquelle acheter, par AndroidX App Startup : le fournisseur
+  `androidx.startup.InitializationProvider` ne se retire jamais du manifest.
+- `MainActivity` est en `singleTask`, pour les liens d'une partie. RevenueCat le déconseille : un
+  utilisateur que Google Play envoie valider son paiement dans l'app de sa banque, et qui revient par
+  l'icône d'Escapy plutôt que par les apps récentes, ferme la feuille de Google Play, et l'achat se lit
+  comme annulé alors qu'il peut aboutir. Le statut ne vient jamais du résultat de l'achat : l'écran du
+  premium le lit dans le profil, que le serveur écrit à la notification de RevenueCat, et un achat
+  abouti s'y montre quand même.
+- L'écran du premium lit le prix écrit par le store (`price.formatted`), jamais un prix de l'app.
 
 ### L'écran allumé
 

@@ -21,10 +21,11 @@ data/src/
 │   ├── function/                  (requêtes et réponses des callables, internal)
 │   ├── model/                     (modèles exposés : StoredSession, StoredProfile, StoredGame, StoredMember)
 │   └── repository/
-│       ├── account/               (AccountRepository : suppression du compte, puis déconnexion)
+│       ├── account/               (AccountRepository : suppression du compte, puis déconnexion ; relecture du premium)
 │       ├── auth/                  (AuthRepository : connexion par e-mail ou Google, inscription, invité, liaison, réauthentification, e-mail, mot de passe, déconnexion)
 │       ├── game/                  (GameRepository : parties observées, une partie et ses joueurs, créer, rejoindre, quitter, exclure, annuler)
 │       ├── profile/               (ProfileRepository : profil observé, ensureProfile, updateProfile)
+│       ├── purchase/              (PurchaseRepository : offres, achat et restauration du premium ; RevenueCat sur Android, rien ailleurs)
 │       └── session/               (SessionRepository : la session observée)
 ├── androidMain/kotlin/fr/skyle/escapy/data/
 │   └── di/DataModule.android.kt   (FirebaseProvider : émulateurs, app par défaut, ou rien)

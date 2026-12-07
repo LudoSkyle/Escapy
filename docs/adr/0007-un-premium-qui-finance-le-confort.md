@@ -94,8 +94,11 @@ Ensuite, chacun dans son lot :
   l'app.
 - **Par les achats intégrés du Play Store et de l'App Store** : obligatoires pour un service
   numérique. Un bouton restaure les achats.
-- **Par RevenueCat** : son SDK Kotlin Multiplatform officiel (dans `commonMain`, Android et iOS) fait
-  l'achat, et son webhook appelle une fonction qui écrit le statut. Gratuit tant que le revenu suivi
+- **Par RevenueCat** : son SDK Kotlin Multiplatform officiel fait l'achat, et son webhook appelle une
+  fonction qui écrit le statut. *Précisé le 2026-12-07 (lot 13c)* : Android d'abord, le compte Apple
+  payant restant à confirmer ; le SDK est déclaré dans `data/androidMain` seulement, derrière
+  `PurchaseRepository`, et iOS ne vend rien jusqu'à ses produits. Seul le build release reçoit la clé
+  de RevenueCat : un build debug ou sur les émulateurs ne l'atteint jamais. Gratuit tant que le revenu suivi
   reste sous 2 500 $ par mois, puis 1 % de ce revenu (tarifs lus le 2026-12-03). Son identifiant
   d'utilisateur est l'`uid` Firebase.
 - **Un compte invité n'achète pas** : un achat lié à un compte anonyme se perdrait avec le téléphone.

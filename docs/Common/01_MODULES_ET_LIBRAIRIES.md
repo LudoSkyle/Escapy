@@ -87,7 +87,7 @@ Communes (`commonMain`), en place :
 | Heure du jour affichée | kotlinx-datetime (fuseau de l'appareil), dans `shared` ; les durées et les instants viennent de `kotlin.time` |
 | Logs | Kermit (`Logger`) : la console en debug ; en release, Crashlytics, par `kermit-crashlytics` (voir la remontée des crashs ci-dessous) |
 | Remontée des crashs | Crashlytics, en release seulement, sans réglage : le module `firebase-crashlytics` de GitLive apporte le SDK natif (Maven sur Android, le paquet de liaison sur iOS), `kermit-crashlytics` y envoie les logs et, sur iOS, les crashs de Kotlin avec leur pile Kotlin. Un build debug ne collecte rien (`firebase_crashlytics_collection_enabled` du manifest, `FirebaseCrashlyticsCollectionEnabled` de l'`Info.plist`) |
-| Achats intégrés | Google Play Billing (`billing`), dans `androidApp` : la version qu'apporte RevenueCat, déclarée seule tant que son SDK n'est pas là (lot 13c), car la Play Console demande une bibliothèque récente pour créer les produits du premium ([ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md)) |
+| Achats intégrés | RevenueCat (`purchases-kmp-core`), dans `data/androidMain` seulement tant que les produits de l'App Store n'existent pas ; il apporte Google Play Billing 9.1.0, la bibliothèque récente que demande la Play Console ([ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md)) |
 
 Android (`androidApp`) : `activity-compose`, `core-splashscreen`, les plugins Google Services et
 Crashlytics (appliqués seulement avec le fichier Firebase).
