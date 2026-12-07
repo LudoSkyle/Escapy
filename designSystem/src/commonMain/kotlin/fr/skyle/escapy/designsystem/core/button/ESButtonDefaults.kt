@@ -63,7 +63,7 @@ object ESButtonDefaults {
         // A minimum: the button grows with a larger font
         val minHeight: Dp
             get() = when (this) {
-                MEDIUM -> 48.dp
+                MEDIUM -> 52.dp
                 LARGE -> 56.dp
             }
 
