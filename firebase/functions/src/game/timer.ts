@@ -1,7 +1,7 @@
 import { DocumentData, DocumentReference, FieldValue, Timestamp, Transaction } from "firebase-admin/firestore";
 import { failure } from "../core/errors";
 import { db, GAMES } from "../core/firestore";
-import { GameResult, GameStatus, validateGameId } from "./game";
+import { GameResult, GameStatus, HEAVY_DATA_EXPIRES_AT, HEAVY_DATA_HOURS, PARTICIPANT_IDS, validateGameId } from "./game";
 import { userGameOf } from "./gameData";
 
 export const MINUTE_MS = 60 * 1000;
@@ -52,22 +52,29 @@ export function playedMsAt(game: DocumentData, nowMs: number): number {
   }
 }
 
-/** Changes the status of a game, in the game and in the list of each of its members. */
+/**
+ * Changes the status of a game, in the game and in the list of each of its members, with
+ * [entryChange] in each list.
+ */
 export function setStatus(
   transaction: Transaction,
   game: DocumentReference,
   data: DocumentData,
   status: GameStatus,
   change: DocumentData,
+  entryChange: DocumentData = {},
 ): void {
   transaction.update(game, { ...change, status, updatedAt: FieldValue.serverTimestamp() });
   // Each member has their entry, written with them: memberIds was read in this transaction
   for (const memberId of data.memberIds as string[]) {
-    transaction.set(userGameOf(memberId, game.id), { status }, { merge: true });
+    transaction.set(userGameOf(memberId, game.id), { ...entryChange, status }, { merge: true });
   }
 }
 
-/** Finishes a started game for good, with what its recap shows. */
+/**
+ * Finishes a started game for good, with what its recap shows, in the game and in the history of
+ * each member. It keeps what weighs [HEAVY_DATA_HOURS] more, for its end screen (ADR-0008).
+ */
 export function finish(
   transaction: Transaction,
   game: DocumentReference,
@@ -83,7 +90,9 @@ export function finish(
     remainingMs,
     playedMs: playedMsOf(data, remainingMs),
     finishedAt: FieldValue.serverTimestamp(),
-  });
+    [HEAVY_DATA_EXPIRES_AT]: Timestamp.fromMillis(nowMs + HEAVY_DATA_HOURS * 60 * 60 * 1000),
+    [PARTICIPANT_IDS]: data.memberIds,
+  }, { result, finishedAt: FieldValue.serverTimestamp() });
 }
 
 export interface GameInTransaction {

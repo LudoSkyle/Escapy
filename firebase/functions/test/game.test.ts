@@ -440,30 +440,6 @@ describe("games", () => {
       expect((await adminFirestore().collection("joinCodes").doc(old.joinCode).get()).exists).toBe(false);
       expect((await game(recent.gameId).get()).exists).toBe(true);
     });
-
-    test("deletes the started games untouched since the limit, and keeps a waiting game and a recent one", async () => {
-      // Given
-      const master = await user();
-      const finished = await master.call<Created>("createGame", NEW_GAME);
-      await master.call("startGame", { gameId: finished.gameId });
-      await master.call("endGame", { gameId: finished.gameId });
-      const running = await master.call<Created>("createGame", NEW_GAME);
-      await master.call("startGame", { gameId: running.gameId });
-      const waiting = await master.call<Created>("createGame", NEW_GAME);
-      const longAgo = Timestamp.fromMillis(Date.now() - 25 * 60 * 60 * 1000);
-      await game(finished.gameId).update({ updatedAt: longAgo });
-      await game(waiting.gameId).update({ updatedAt: longAgo });
-      const { deleteGamesStartedAndIdleSince } = await import("../src/game/deleteStaleGames");
-
-      // When
-      const deleted = await deleteGamesStartedAndIdleSince(Timestamp.fromMillis(Date.now() - 24 * 60 * 60 * 1000));
-
-      // Then
-      expect(deleted).toBe(1);
-      expect((await game(finished.gameId).get()).exists).toBe(false);
-      expect((await game(running.gameId).get()).exists).toBe(true);
-      expect((await game(waiting.gameId).get()).exists).toBe(true);
-    });
   });
 
   /** A game with one player, started by its game master. */

@@ -2,8 +2,8 @@ import { DocumentData, DocumentReference, FieldValue, Transaction } from "fireba
 import { failure } from "../core/errors";
 import { db, GAMES, isNotFound, JOIN_CODES, PLAYERS, USER_GAMES, USERS } from "../core/firestore";
 import { bucket } from "../core/storage";
-import { GameMember } from "./game";
-import { gameFilesPrefix } from "./hint";
+import { GameMember, HEAVY_DATA_EXPIRES_AT } from "./game";
+import { gameFilesPrefix, HINTS, PENDING_HINT_IMAGES, PREPARED_HINTS } from "./hint";
 
 /** Where a game keeps what no client reads: the players its game master excluded. */
 export function accessOf(game: DocumentReference): DocumentReference {
@@ -118,7 +118,11 @@ export async function deleteGame(game: DocumentReference): Promise<void> {
       return;
     }
     const data = snapshot.data()!;
-    transaction.delete(db().collection(JOIN_CODES).doc(data.joinCode as string));
+    const code = await transaction.get(db().collection(JOIN_CODES).doc(data.joinCode as string));
+    // A finished game frees its code: another game may have it since
+    if (code.exists && code.data()!.gameId === game.id) {
+      transaction.delete(code.ref);
+    }
     for (const memberId of data.memberIds as string[]) {
       transaction.delete(userGameOf(memberId, game.id));
     }
@@ -128,6 +132,48 @@ export async function deleteGame(game: DocumentReference): Promise<void> {
   // hints, which no Firestore deletion reaches. Run again, both go on where they stopped
   await db().recursiveDelete(game);
   await bucket().deleteFiles({ prefix: gameFilesPrefix(game.id) });
+}
+
+/**
+ * Takes away from a finished game what weighs, once its end screen no longer needs it (ADR-0008): its
+ * hints and their images, its prepared hints, what prepared it, and its code, free for another game.
+ * Keeps its history: the chat, the journal, the missions, who played and the story. Safe to run
+ * again: the due date goes last, so a run that stops is taken up by the next.
+ */
+export async function trimGame(game: DocumentReference): Promise<void> {
+  await db().recursiveDelete(game.collection(HINTS));
+  await db().recursiveDelete(game.collection(PREPARED_HINTS));
+  await db().recursiveDelete(game.collection("private"));
+  await bucket().deleteFiles({ prefix: gameFilesPrefix(game.id) });
+  await db().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(game);
+    if (!snapshot.exists) return;
+    const code = await transaction.get(db().collection(JOIN_CODES).doc(snapshot.data()!.joinCode as string));
+    if (code.exists && code.data()!.gameId === game.id) {
+      transaction.delete(code.ref);
+    }
+    transaction.update(game, { [HEAVY_DATA_EXPIRES_AT]: FieldValue.delete(), [PENDING_HINT_IMAGES]: FieldValue.delete() });
+  });
+}
+
+/**
+ * Takes a finished game out of the history of [uid], and only theirs (ADR-0008): their entry and
+ * their place in memberIds go, what they wrote and their player document stay for the others. The
+ * game is deleted once nobody keeps it. Nothing happens to a user who is not in the game.
+ */
+export async function removeFromHistory(game: DocumentReference, uid: string): Promise<void> {
+  const isLeftToNobody = await db().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(game);
+    if (!snapshot.exists) return false;
+    const memberIds = snapshot.data()!.memberIds as string[];
+    if (!memberIds.includes(uid)) return false;
+    transaction.delete(userGameOf(uid, game.id));
+    transaction.update(game, { memberIds: FieldValue.arrayRemove(uid) });
+    return memberIds.length === 1;
+  });
+  if (isLeftToNobody) {
+    await deleteGame(game);
+  }
 }
 
 /**
