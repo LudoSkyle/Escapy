@@ -174,8 +174,10 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
   l'envoie avec l'app ; elle se change par une pull request. Les notes d'une release GitHub sont
   `fastlane/release_notes/X.Y.md` ; celles des testeurs, `fastlane/release_notes/X.Y-testers.txt`, en
   français, prises quand le workflow n'en donne pas.
-- **Une version suit toujours le même chemin** : Release and Publish la publie en test interne, puis
-  Promote la passe en production, sans rien reconstruire : ce qui sort est ce qui a été testé.
+- **Une version suit toujours le même chemin** : Distribute Android l'envoie d'abord, en release, aux
+  testeurs de Firebase App Distribution ; une fois essayée là, Release and Publish la publie en test
+  interne, jamais avant ; puis Promote la passe en production, sans rien reconstruire : ce qui sort
+  est ce qui a été testé.
 - **La toute première version d'une app** ne passe pas par l'API du Play Store : son premier bundle
   s'envoie à la main dans la Play Console (Test interne > Créer une release), après la création de la
   fiche. Les workflows prennent le relais ensuite ; la version suivante monte `APP_VERSION_NAME`, car
