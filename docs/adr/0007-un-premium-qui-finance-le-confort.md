@@ -56,8 +56,8 @@ sur son téléphone, sans limite de durée.
 
 Ensuite, chacun dans son lot :
 
-- **L'historique des parties** : leurs récapitulatifs, au-delà des 24 h après lesquelles une partie
-  terminée est supprimée ; leur export.
+- **L'export de l'historique des parties**. L'historique lui-même est gardé un an pour tous
+  ([ADR-0008](./0008-un-historique-des-parties-garde-un-an.md)).
 - **La personnalisation** : sa propre image du personnage, des images dans les missions, un logo et
   des couleurs sur les écrans des joueurs.
 - **Un second maître du jeu** sur une partie.
