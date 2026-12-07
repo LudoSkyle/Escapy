@@ -36,10 +36,28 @@ export const FREE_ACTIVE_GAMES = 5;
 export const PREMIUM_ACTIVE_GAMES = 5;
 
 /**
- * A waiting game nobody started is deleted this long after its creation; a started game, this long
- * after its last change (a finished game, after its end).
+ * A waiting game nobody started is deleted this long after its creation; a game left running is
+ * finished this long after its last change, a game left paused deleted.
  */
 export const STALE_GAME_HOURS = 24;
+
+/**
+ * A finished game keeps what weighs, its hints and what prepared it, this long after its end, for its
+ * end screen; then only its history, the chat, the journal, the missions and who played (ADR-0008).
+ */
+export const HEAVY_DATA_HOURS = 24;
+
+/** A finished game is deleted this long after its end (ADR-0008). */
+export const FINISHED_GAME_DAYS = 365;
+
+/** Until when a finished game keeps what weighs: the field goes once it is taken away. */
+export const HEAVY_DATA_EXPIRES_AT = "heavyDataExpiresAt";
+
+/**
+ * Who was in a finished game as it ended, game master included: never shrinks, when a member takes
+ * it out of their history, so that their account deletion still finds it.
+ */
+export const PARTICIPANT_IDS = "participantIds";
 
 /** The time the game master adds at once, and in all, in minutes. */
 export const ADDED_MINUTES_MIN = 1;

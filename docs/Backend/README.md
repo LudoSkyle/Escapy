@@ -203,9 +203,9 @@ Toutes exigent un utilisateur connecté (sinon `unauthenticated`, raison `UNAUTH
 | `refreshPremium` | aucune | `{ premiumUntilMs }` | Relit les achats de l'utilisateur chez RevenueCat et lui donne le premium qu'ils paient, ou le finit (voir [ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md)). `premiumUntilMs` : l'heure de fin, ou `null` sans premium. Appelée par l'app après un achat ou une restauration, et à l'ouverture de l'écran du premium ; RevenueCat crée le client qu'il ne connaît pas encore |
 | `createGame` | `{ title, durationMinutes, maxPlayers?, hintLimit?, scenarioId? }` | `{ gameId, joinCode }` | Crée une partie en attente, menée par l'utilisateur, avec un code libre ; depuis un scénario de l'utilisateur, avec une copie de ses missions, de son intro et du son qui l'accompagne, de ses épilogues et de son personnage. Titre de 3 à 40 caractères, durée de 15 à 180 minutes par pas de 5, maximum de 2 à 20 joueurs ou aucun (20 au plus). Les parties menées à la fois au plus : 5, gratuit ou premium. `hintLimit` : les indices que la partie peut envoyer au plus, de 1 à 20, ou `null` (par défaut) sans limite ; l'app propose celle du scénario |
 | `joinGame` | `{ code }` | `{ gameId }` | Fait entrer l'utilisateur dans la partie en attente d'un code, tapé sans souci de casse ni d'espaces. Rappelée par un membre, ou par le maître du jeu, elle rend la partie sans rien changer. 10 codes inconnus en 10 minutes bloquent l'utilisateur jusqu'à la fin de la fenêtre |
-| `leaveGame` | `{ gameId }` | `{ left: true }` | Fait quitter une partie à un joueur. Une partie supprimée ou déjà quittée n'est pas une erreur |
+| `leaveGame` | `{ gameId }` | `{ left: true }` | Fait quitter une partie à un joueur ; une partie terminée, il la retire de son seul historique, où les autres le voient encore. Une partie supprimée ou déjà quittée n'est pas une erreur |
 | `kickPlayer` | `{ gameId, playerId }` | `{ kicked: true }` | Exclut un joueur, pour le maître du jeu : il quitte la partie et son code ne le laisse plus entrer |
-| `cancelGame` | `{ gameId }` | `{ cancelled: true }` | Supprime la partie pour tous, pour le maître du jeu, et libère son code, quel que soit son état (une partie terminée aussi). Une partie déjà supprimée n'est pas une erreur |
+| `cancelGame` | `{ gameId }` | `{ cancelled: true }` | Supprime la partie pour tous, pour le maître du jeu, et libère son code ; une partie terminée, il la retire de son seul historique, et elle n'est supprimée que quand plus personne ne la garde. Une partie déjà supprimée n'est pas une erreur |
 | `startGame` | `{ gameId }` | `{ status, remainingMs }` | Lance une partie en attente, pour le maître du jeu, même sans joueur : le minuteur part de la durée, la partie ne prend plus personne, et l'intro de son scénario devient lisible par ses membres. Rappelée, elle laisse une partie lancée telle quelle |
 | `pauseGame` | `{ gameId }` | `{ status, remainingMs }` | Met en pause une partie qui tourne, pour le maître du jeu, en gardant le temps qui reste. Sans effet sur une partie en pause ou terminée |
 | `resumeGame` | `{ gameId }` | `{ status, remainingMs }` | Relance une partie en pause, pour le maître du jeu, du temps qui lui restait. Sans effet sur une partie qui tourne ou terminée |
@@ -254,8 +254,17 @@ cours qui ont `hintTriggersPending`. Après une mission résolue, l'envoi suit l
 réponse : la réponse est la même, quoi qu'il arrive aux indices. Une victoire n'envoie rien.
 
 Une fonction planifiée, `deleteStaleGames`, supprime toutes les heures les parties encore en attente
-24 h après leur création, et les parties lancées sans changement depuis 24 h (une partie terminée,
-24 h après sa fin), avec leurs codes. Une partie terminée ne compte plus dans les parties menées à
+24 h après leur création, avec leurs codes, et règle les parties lancées sans changement depuis
+24 h : une partie laissée en cours se finit sur le temps et reste dans l'historique, une partie
+laissée en pause est supprimée. Une partie terminée reste un an dans l'historique de ses membres
+([ADR-0008](../adr/0008-un-historique-des-parties-garde-un-an.md)) : `finish()` écrit le résultat et
+l'heure de fin dans l'entrée de chaque membre, qui l'a jouée (`participantIds`, qui ne diminue
+jamais) et l'heure jusqu'à laquelle elle garde ce qui pèse (`heavyDataExpiresAt`, 24 h après la fin).
+Passée cette heure, `deleteStaleGames` lui retire ses indices et leurs images, ses indices préparés,
+`private/` et son code, puis le champ ; elle garde le chat, le journal, les missions, les joueurs et
+l'épilogue. Elle supprime la partie 365 jours après sa fin. Une partie supprimée ne supprime son code
+que s'il pointe encore vers elle : une autre partie a pu le prendre. Une partie terminée ne compte
+plus dans les parties menées à
 la fois. Une autre, `endPremiums`, finit toutes les heures les premiums dont l'heure est passée
 depuis plus de 6 h : une notification de renouvellement en retard a le temps d'arriver.
 
