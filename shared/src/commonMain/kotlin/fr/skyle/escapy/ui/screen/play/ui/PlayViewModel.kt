@@ -833,10 +833,15 @@ class PlayViewModel(
         // when they could not be
         val messageCount: Int? = null,
     ) {
-        /** The figures of the game, once its missions are read: the same for every member. */
+        /**
+         * The figures of the game, once its missions are read: the same for every member. The hints
+         * are counted by the game, which keeps the count once they are taken away a day after its end
+         * (ADR-0008); a game played before it counted them has its hints still.
+         */
         val recap: GameRecap?
             get() = missions?.let { missions ->
-                GameRecap.of(missions = missions, hintCount = hints.orEmpty().size, messageCount = messageCount)
+                val sentHintCount = (state as? GameState.Available)?.game?.sentHintCount ?: 0
+                GameRecap.of(missions = missions, hintCount = maxOf(sentHintCount, hints.orEmpty().size), messageCount = messageCount)
             }
 
         /** The missions solved, which hold back the prepared hints of their condition. */

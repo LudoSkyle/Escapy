@@ -43,6 +43,7 @@ import fr.skyle.escapy.domain.usecase.mission.UnlockMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.ValidateMissionUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
 import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
@@ -263,6 +264,7 @@ fun game(
     timer: GameTimer = GameTimer(endsAt = null, remaining = null, addedMinutes = 0),
     end: GameEnd? = null,
     character: StoryCharacter? = null,
+    sentHintCount: Int = 0,
 ): Game =
     Game(
         id = "game",
@@ -277,14 +279,21 @@ fun game(
         end = end,
         intro = null,
         character = character,
+        sentHintCount = sentHintCount,
     )
 
-fun gameSummary(isMaster: Boolean, status: GameStatus = GameStatus.WAITING): GameSummary =
+fun gameSummary(
+    isMaster: Boolean,
+    status: GameStatus = GameStatus.WAITING,
+    gameId: String = "game",
+    finishedAt: Instant? = null,
+): GameSummary =
     GameSummary(
-        gameId = "game",
+        gameId = gameId,
         title = "Le manoir",
         isMaster = isMaster,
         masterUsername = "Maître",
         masterAvatarId = 3,
         status = status,
+        finishedAt = finishedAt,
     )

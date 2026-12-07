@@ -735,6 +735,32 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `the recap counts the hints from the game once they are taken away`() = playTest {
+        // Given
+        val watching = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+        watchMissionsUseCase.missions.emit(listOf(mission(id = "safe", state = MissionState.SOLVED)))
+        watchHintsUseCase.hints.emit(emptyList())
+
+        // When
+        watchGameUseCase.states.emit(
+            GameState.Available(
+                game = game(
+                    isMaster = false,
+                    status = GameStatus.FINISHED,
+                    timer = GameTimer(endsAt = null, remaining = Duration.ZERO, addedMinutes = 0),
+                    end = GameEnd(result = GameResult.WON, played = 42.minutes),
+                    sentHintCount = 3,
+                ),
+                players = listOf(player),
+            ),
+        )
+
+        // Then
+        assertEquals(expected = 3, actual = watching.uiState.value.recap?.hintCount)
+    }
+
+    @Test
     fun `the game master is never alerted of the hints they send`() = playTest {
         // Given
         viewModel()
