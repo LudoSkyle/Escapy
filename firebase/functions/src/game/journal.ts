@@ -17,11 +17,12 @@ export type UnlockCause =
   | { cause: "CHAT_KEYWORD"; user: JournalUser; keyword: string }
   | { cause: "QR_SCAN"; user: JournalUser };
 
-/** An entry of the journal, about a mission: an answer sent, a mission unlocked or validated. */
+/** An entry of the journal, about a mission: an answer sent, a mission unlocked, validated or closed. */
 export type JournalEntry =
   | { type: "ANSWER"; missionId: string; missionTitle: string; user: JournalUser; answer: string; correct: boolean }
   | ({ type: "MISSION_UNLOCKED"; missionId: string; missionTitle: string } & UnlockCause)
   | { type: "MISSION_VALIDATED"; missionId: string; missionTitle: string; user: JournalUser }
+  | { type: "MISSION_CLOSED"; missionId: string; missionTitle: string }
   | { type: "QR_SCANNED"; missionId: string; missionTitle: string; user: JournalUser };
 
 /**

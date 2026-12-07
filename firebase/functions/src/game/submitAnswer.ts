@@ -5,8 +5,18 @@ import { PLAYERS } from "../core/firestore";
 import { ANSWERS_PER_MINUTE, isCorrectAnswer, SUBMITTED_ANSWER_MAX_LENGTH, validateMissionId } from "./mission";
 import { TriggeringEvent } from "./hintTrigger";
 import { Journal } from "./journal";
-import { answersThisMinute, countedAnswer, masterMissionOf, readMissions, solve, visibleMissionOf } from "./missionData";
-import { onGame, requireStarted } from "./timer";
+import {
+  afterClosing,
+  answersThisMinute,
+  closedChange,
+  countedAnswer,
+  hasNoAttemptLeft,
+  masterMissionOf,
+  readMissions,
+  solve,
+  visibleMissionOf,
+} from "./missionData";
+import { onGame, playedMsAt, requireStarted } from "./timer";
 
 export interface SubmitAnswerResponse {
   correct: boolean;
@@ -16,7 +26,8 @@ export interface SubmitAnswerResponse {
  * Checks the answer of a member to an active mission of a running game, by the server only: the
  * answer is right or wrong, nothing more. A right answer solves the mission, with what follows. The
  * answers to one mission are limited per minute, all the players together, against guessing. A wrong
- * answer is an answer, not a failure: it counts.
+ * answer is an answer, not a failure: it counts, and the one that uses the last attempt of a mission
+ * with a limit closes it. A closed mission refuses any answer.
  */
 export const submitAnswer: Action = async (request): Promise<SubmitAnswerResponse> => {
   const uid = requireUid(request);
@@ -44,6 +55,9 @@ export const submitAnswer: Action = async (request): Promise<SubmitAnswerRespons
       throw failure("not-found", "MISSION_NOT_FOUND", "No mission the players see has this id");
     }
     if (mission.data.state === "SOLVED") return true;
+    if (mission.data.state === "CLOSED") {
+      throw failure("failed-precondition", "MISSION_CLOSED", "The mission has no attempt left: it is closed");
+    }
     if (mission.data.type === "QR") {
       throw failure("invalid-argument", "INVALID_REQUEST", "A QR code mission is solved by scanning its code, not by an answer");
     }
@@ -62,8 +76,12 @@ export const submitAnswer: Action = async (request): Promise<SubmitAnswerRespons
     if (!correct) {
       // Counted for the recap at the end, which the players read too
       const wrongAnswerCount = ((mission.data.wrongAnswerCount as number | undefined) ?? 0) + 1;
-      transaction.update(masterMissionOf(game, missionId), { ...counted, wrongAnswerCount });
-      transaction.update(visibleMissionOf(game, missionId), { wrongAnswerCount });
+      const playedMs = playedMsAt(current, nowMs);
+      const closing = hasNoAttemptLeft({ ...mission.data, wrongAnswerCount }) ? closedChange(nowMs, playedMs) : {};
+      mission.data = { ...mission.data, wrongAnswerCount, ...closing };
+      transaction.update(masterMissionOf(game, missionId), { ...counted, wrongAnswerCount, ...closing });
+      transaction.update(visibleMissionOf(game, missionId), { wrongAnswerCount, ...closing });
+      if (mission.data.state === "CLOSED") afterClosing(transaction, game, missions, mission, journal, playedMs);
       return false;
     }
     solve(transaction, game, current, missions, mission, user, nowMs, journal, counted);

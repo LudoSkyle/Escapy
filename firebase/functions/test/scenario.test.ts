@@ -162,6 +162,25 @@ describe("scenarios", () => {
     expect(played).toMatchObject({ intro: SCENARIO.intro, status: "FINISHED", result: "WON" });
   });
 
+  test("the limit of attempts of a scenario's mission goes into its games, and a mission written before has none", async () => {
+    // Given
+    const owner = await user();
+    await owner.call("saveScenario", { scenarioId: "manor", ...SCENARIO });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("safe", { maxAttempts: 3 }) });
+    await owner.call("saveScenarioMission", { scenarioId: "manor", ...mission("door") });
+    const missions = (await scenario("manor").get()).data()!.missions as Array<Record<string, unknown>>;
+    await scenario("manor").update({ missions: missions.map(({ maxAttempts: _, ...before }) => (before.id === "door" ? before : { ...before, maxAttempts: 3 })) });
+
+    // When
+    const created = await owner.call<Created>("createGame", { title: "Le manoir", durationMinutes: 45, scenarioId: "manor" });
+    await owner.call("startGame", { gameId: created.gameId });
+
+    // Then
+    const visible = game(created.gameId).collection("missions");
+    expect((await visible.doc("safe").get()).data()).toMatchObject({ maxAttempts: 3, wrongAnswerCount: 0, closedAt: null });
+    expect((await visible.doc("door").get()).data()?.maxAttempts).toBeNull();
+  });
+
   test("the QR codes of a scenario's missions stay across its changes, and its games keep them", async () => {
     // Given
     const owner = await user();

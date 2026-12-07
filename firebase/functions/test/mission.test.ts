@@ -173,8 +173,8 @@ describe("missions", () => {
       const visible = await visibleMission(gameId, "safe");
       expect(Object.keys(visible!).sort()).toEqual(
         [
-          "codeLength", "createdAt", "isFinal", "solvedAt", "solvedBy", "solvedPlayedMs", "state", "statement", "title",
-          "type", "unlockedAt", "unlockedPlayedMs", "wrongAnswerCount",
+          "closedAt", "closedPlayedMs", "codeLength", "createdAt", "isFinal", "maxAttempts", "solvedAt", "solvedBy",
+          "solvedPlayedMs", "state", "statement", "title", "type", "unlockedAt", "unlockedPlayedMs", "wrongAnswerCount",
         ],
       );
       expect(visible).toMatchObject({ state: "ACTIVE", codeLength: 4, type: "CODE", solvedBy: null });
@@ -310,6 +310,108 @@ describe("missions", () => {
       // Then
       expect(afterOne).toBe("RUNNING");
       expect((await game(gameId).get()).data()).toMatchObject({ status: "FINISHED", result: "WON" });
+    });
+  });
+
+  describe("the limit of attempts", () => {
+    /** A running game whose "side" mission allows [maxAttempts] wrong answers, with "next" after it. */
+    async function limitedGame(maxAttempts: number) {
+      const context = await waitingGame();
+      await context.save("side", { maxAttempts });
+      await context.save("next", { type: "TEXT", answers: ["Lumière"], trigger: { type: "AFTER_MISSION", missionId: "side" } });
+      await context.master.call("startGame", { gameId: context.gameId });
+      return context;
+    }
+
+    test("the last wrong answer closes the mission, what follows unlocks, and no answer is taken after", async () => {
+      // Given
+      const { player, gameId } = await limitedGame(2);
+      await player.call("submitAnswer", { gameId, missionId: "side", answer: "1111" });
+      const stillActive = await visibleMission(gameId, "side");
+
+      // When
+      const last = await player.call<{ correct: boolean }>("submitAnswer", { gameId, missionId: "side", answer: "2222" });
+      const afterwards = await failureOf(player.call("submitAnswer", { gameId, missionId: "side", answer: "0427" }));
+
+      // Then
+      expect(stillActive).toMatchObject({ state: "ACTIVE", maxAttempts: 2, wrongAnswerCount: 1, closedAt: null });
+      expect(last).toEqual({ correct: false });
+      expect(afterwards).toEqual({ code: "functions/failed-precondition", reason: "MISSION_CLOSED" });
+      const closed = await visibleMission(gameId, "side");
+      expect(closed).toMatchObject({ state: "CLOSED", wrongAnswerCount: 2, solvedBy: null });
+      expect(closed!.closedAt).toBeInstanceOf(Timestamp);
+      expect((await masterMission(gameId, "side"))?.state).toBe("CLOSED");
+      expect((await visibleMission(gameId, "next"))?.state).toBe("ACTIVE");
+      const entries = await journal(gameId);
+      expect(entries.slice(-3)).toMatchObject([
+        { type: "ANSWER", missionId: "side", answer: "2222", correct: false },
+        { type: "MISSION_CLOSED", missionId: "side", missionTitle: "Mission side" },
+        { type: "MISSION_UNLOCKED", missionId: "next", cause: "AFTER_MISSION", afterMissionTitle: "Mission side" },
+      ]);
+      expect(entries.filter((entry) => entry.type === "ANSWER")).toHaveLength(2);
+    });
+
+    test("a right answer before the last attempt solves the mission as any other", async () => {
+      // Given
+      const { player, gameId } = await limitedGame(1);
+
+      // When
+      const right = await player.call<{ correct: boolean }>("submitAnswer", { gameId, missionId: "side", answer: "0427" });
+
+      // Then
+      expect(right).toEqual({ correct: true });
+      expect((await visibleMission(gameId, "side"))).toMatchObject({ state: "SOLVED", closedAt: null });
+    });
+
+    test("the game master validates a closed mission, or gives it attempts again, and a lower limit closes one", async () => {
+      // Given
+      const { master, player, gameId, save } = await limitedGame(1);
+      await save("other", { maxAttempts: 3 });
+      await player.call("submitAnswer", { gameId, missionId: "side", answer: "1111" });
+      await player.call("submitAnswer", { gameId, missionId: "other", answer: "1111" });
+
+      // When: more attempts for the closed one, then fewer for the other
+      await save("side", { maxAttempts: 2 });
+      const reopened = await visibleMission(gameId, "side");
+      await save("other", { maxAttempts: 1 });
+      const lowered = await visibleMission(gameId, "other");
+      await master.call("validateMission", { gameId, missionId: "other" });
+
+      // Then
+      expect(reopened).toMatchObject({ state: "ACTIVE", maxAttempts: 2, wrongAnswerCount: 1, closedAt: null });
+      expect(lowered).toMatchObject({ state: "CLOSED", maxAttempts: 1 });
+      expect((await visibleMission(gameId, "other"))).toMatchObject({ state: "SOLVED", solvedBy: { userId: master.uid } });
+      const closings = (await journal(gameId)).filter((entry) => entry.type === "MISSION_CLOSED").map((entry) => entry.missionId);
+      expect(closings).toEqual(["side", "other"]);
+    });
+
+    test("a mission added while the game runs after a closed one unlocks at once", async () => {
+      // Given
+      const { player, gameId, save } = await limitedGame(1);
+      await player.call("submitAnswer", { gameId, missionId: "side", answer: "1111" });
+
+      // When
+      await save("later", { trigger: { type: "AFTER_MISSION", missionId: "side" } });
+
+      // Then
+      expect((await visibleMission(gameId, "later"))?.state).toBe("ACTIVE");
+    });
+
+    test("a limit is refused on a final mission, on a QR code mission, and out of bounds", async () => {
+      // Given
+      const { save } = await waitingGame();
+
+      // When
+      const onFinal = await failureOf(save("final", { maxAttempts: 3, isFinal: true }));
+      const onQr = await failureOf(save("qr", { type: "QR", answers: [], maxAttempts: 3 }));
+      const tooMany = await failureOf(save("many", { maxAttempts: 11 }));
+      const none = await failureOf(save("none", { maxAttempts: 0 }));
+      await save("free", { maxAttempts: null });
+
+      // Then
+      for (const refused of [onFinal, onQr, tooMany, none]) {
+        expect(refused).toEqual({ code: "functions/invalid-argument", reason: "MISSION_INVALID" });
+      }
     });
   });
 
@@ -630,5 +732,16 @@ describe("mission values", () => {
     expect(() => validateMission({ ...base, trigger: { type: "AFTER_MISSION", missionId: "zzz" } }, "c", triggers)).toThrow();
     // b after a, while a is after b: a circle nobody unlocks
     expect(() => validateMission({ ...base, trigger: { type: "AFTER_MISSION", missionId: "a" } }, "b", triggers)).toThrow();
+  });
+
+  test("a limit of attempts is none or 1 to 10 whole attempts, left out reading as none", () => {
+    const base = { title: "Coffre", type: "CODE", answers: ["123"], trigger: { type: "MANUAL" }, isFinal: false };
+    const none = new Map();
+    expect(validateMission(base, "c", none).maxAttempts).toBeNull();
+    expect(validateMission({ ...base, maxAttempts: null }, "c", none).maxAttempts).toBeNull();
+    expect(validateMission({ ...base, maxAttempts: 1 }, "c", none).maxAttempts).toBe(1);
+    expect(validateMission({ ...base, type: "TEXT", answers: ["Clé"], maxAttempts: 10 }, "c", none).maxAttempts).toBe(10);
+    expect(() => validateMission({ ...base, maxAttempts: 2.5 }, "c", none)).toThrow();
+    expect(() => validateMission({ ...base, maxAttempts: "3" }, "c", none)).toThrow();
   });
 });
