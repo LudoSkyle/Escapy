@@ -13,4 +13,14 @@ class FakeAccountRepository(
         calls += "deleteAccount"
         failure?.let { exception -> throw exception }
     }
+
+    // Until when the server says the premium lasts, in milliseconds since 1970
+    var premiumUntilMs: Long? = null
+    var refreshFailure: Exception? = null
+
+    override suspend fun refreshPremium(): Long? {
+        calls += "refreshPremium"
+        refreshFailure?.let { exception -> throw exception }
+        return premiumUntilMs
+    }
 }

@@ -5,9 +5,12 @@ import fr.skyle.escapy.data.exception.AuthFailureException
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.FunctionFailureException
 import fr.skyle.escapy.data.exception.NetworkUnavailableException as DataNetworkUnavailableException
+import fr.skyle.escapy.data.exception.PurchaseFailure
+import fr.skyle.escapy.data.exception.PurchaseFailureException
 import fr.skyle.escapy.data.exception.StorageFailureException
 import fr.skyle.escapy.domain.exception.AccountExistsWithPasswordException
 import fr.skyle.escapy.domain.exception.AccountUnavailableException
+import fr.skyle.escapy.domain.exception.AlreadyPurchasedException
 import fr.skyle.escapy.domain.exception.EmailAlreadyInUseException
 import fr.skyle.escapy.domain.exception.ExcludedFromGameException
 import fr.skyle.escapy.domain.exception.GameFinishedException
@@ -32,6 +35,11 @@ import fr.skyle.escapy.domain.exception.InvalidUsernameException
 import fr.skyle.escapy.domain.exception.MissionNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
 import fr.skyle.escapy.domain.exception.NotGameMasterException
+import fr.skyle.escapy.domain.exception.PremiumRefreshFailedException
+import fr.skyle.escapy.domain.exception.PurchaseCancelledException
+import fr.skyle.escapy.domain.exception.PurchaseFailedException
+import fr.skyle.escapy.domain.exception.PurchasePendingException
+import fr.skyle.escapy.domain.exception.PurchasesUnavailableException
 import fr.skyle.escapy.domain.exception.QrCodeUnknownException
 import fr.skyle.escapy.domain.exception.RecentSignInRequiredException
 import fr.skyle.escapy.domain.exception.ScenarioNotFoundException
@@ -65,6 +73,14 @@ internal fun Throwable.toDomainException(): Throwable =
         is DataNetworkUnavailableException -> NetworkUnavailableException(cause = this)
         is StorageFailureException -> HintImageFailedException(cause = this)
         is FirebaseUnavailableException -> AccountUnavailableException(cause = this)
+        is PurchaseFailureException -> when (failure) {
+            PurchaseFailure.CANCELLED -> PurchaseCancelledException(cause = this)
+            PurchaseFailure.UNAVAILABLE -> PurchasesUnavailableException(cause = this)
+            PurchaseFailure.PENDING -> PurchasePendingException(cause = this)
+            PurchaseFailure.ALREADY_OWNED -> AlreadyPurchasedException(cause = this)
+            PurchaseFailure.NETWORK -> NetworkUnavailableException(cause = this)
+            PurchaseFailure.UNKNOWN -> PurchaseFailedException(cause = this)
+        }
         is FunctionFailureException -> when (reason) {
             "USERNAME_INVALID" -> InvalidUsernameException(cause = this)
             "RECENT_SIGN_IN_REQUIRED" -> RecentSignInRequiredException(cause = this)
@@ -97,6 +113,7 @@ internal fun Throwable.toDomainException(): Throwable =
             "SCENARIO_INVALID" -> InvalidScenarioException(cause = this)
             "TOO_MANY_SCENARIOS" -> TooManyScenariosException(cause = this)
             "HINT_NOT_FOUND" -> HintNotFoundException(cause = this)
+            "PURCHASES_UNAVAILABLE" -> PremiumRefreshFailedException(cause = this)
             else -> AccountUnavailableException(cause = this)
         }
         else -> this

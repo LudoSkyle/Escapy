@@ -1,6 +1,7 @@
 package fr.skyle.escapy.domain.di
 
 import fr.skyle.escapy.data.di.FIREBASE_EMULATOR_PROPERTY as DATA_FIREBASE_EMULATOR_PROPERTY
+import fr.skyle.escapy.data.di.PURCHASES_KEY_PROPERTY as DATA_PURCHASES_KEY_PROPERTY
 import fr.skyle.escapy.data.di.dataModule
 import fr.skyle.escapy.domain.usecase.account.ChangeEmailUseCase
 import fr.skyle.escapy.domain.usecase.account.ChangeEmailUseCaseImpl
@@ -9,6 +10,14 @@ import fr.skyle.escapy.domain.usecase.account.ChangePasswordUseCaseImpl
 import fr.skyle.escapy.domain.usecase.account.DeleteAccountUseCase
 import fr.skyle.escapy.domain.usecase.account.DeleteAccountUseCaseImpl
 import fr.skyle.escapy.domain.usecase.account.LinkGuestAccountUseCase
+import fr.skyle.escapy.domain.usecase.premium.BuyPremiumUseCase
+import fr.skyle.escapy.domain.usecase.premium.BuyPremiumUseCaseImpl
+import fr.skyle.escapy.domain.usecase.premium.GetPremiumOffersUseCase
+import fr.skyle.escapy.domain.usecase.premium.GetPremiumOffersUseCaseImpl
+import fr.skyle.escapy.domain.usecase.premium.RefreshPremiumUseCase
+import fr.skyle.escapy.domain.usecase.premium.RefreshPremiumUseCaseImpl
+import fr.skyle.escapy.domain.usecase.premium.RestorePurchasesUseCase
+import fr.skyle.escapy.domain.usecase.premium.RestorePurchasesUseCaseImpl
 import fr.skyle.escapy.domain.usecase.account.LinkGuestAccountUseCaseImpl
 import fr.skyle.escapy.domain.usecase.account.LinkGuestWithGoogleUseCase
 import fr.skyle.escapy.domain.usecase.account.LinkGuestWithGoogleUseCaseImpl
@@ -222,7 +231,16 @@ val domainModule = module {
 
     // Clock
     factoryOf(::EstimateServerClockOffsetUseCaseImpl) bind EstimateServerClockOffsetUseCase::class
+
+    // Premium
+    factoryOf(::GetPremiumOffersUseCaseImpl) bind GetPremiumOffersUseCase::class
+    factoryOf(::BuyPremiumUseCaseImpl) bind BuyPremiumUseCase::class
+    factoryOf(::RestorePurchasesUseCaseImpl) bind RestorePurchasesUseCase::class
+    factoryOf(::RefreshPremiumUseCaseImpl) bind RefreshPremiumUseCase::class
 }
 
 /** The Koin property a debug host sets to "true" to use the Firebase emulators. */
 const val FIREBASE_EMULATOR_PROPERTY = DATA_FIREBASE_EMULATOR_PROPERTY
+
+/** The Koin property a host sets to the public key of RevenueCat for its store, to sell the premium. */
+const val PURCHASES_KEY_PROPERTY = DATA_PURCHASES_KEY_PROPERTY

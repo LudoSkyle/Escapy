@@ -70,9 +70,15 @@ android {
                 "USE_FIREBASE_EMULATOR",
                 (findProperty("escapy.firebaseEmulator") == "true").toString(),
             )
+            // No key of RevenueCat: a debug build (fr.skyle.escapy.debug) has no product in the store,
+            // and on the emulators it would make customers of RevenueCat out of test accounts
+            buildConfigField("String", "REVENUECAT_KEY", "\"\"")
         }
         release {
             buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
+            // The public key of RevenueCat for Google Play, made to be in the app: it sells the premium
+            // (ADR-0007) and reads nothing a secret key reads
+            buildConfigField("String", "REVENUECAT_KEY", "\"goog_uMmJCwPdOSVnqhsAWAajVsQoKAy\"")
             manifestPlaceholders["crashlyticsCollectionEnabled"] = "true"
             isMinifyEnabled = true
             isShrinkResources = true
@@ -120,10 +126,6 @@ dependencies {
     // AndroidX
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
-
-    // The billing library of Google Play, for the premium (ADR-0007): its version, in the manifest it
-    // merges, tells the Play Console the app sells with a current library
-    implementation(libs.play.billing)
 
     // Koin
     implementation(libs.koin.android)
