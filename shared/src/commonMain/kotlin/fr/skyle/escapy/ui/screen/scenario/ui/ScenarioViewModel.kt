@@ -128,6 +128,9 @@ class ScenarioViewModel(
     }
 
     /** The image picked for the hint being prepared, as a JPEG. */
+    /** The sheet of a hint opens empty: nothing picked for a hint before, added or not, comes back. */
+    fun onHintSheetOpened() = _uiState.update { uiState -> uiState.copy(hintImage = null) }
+
     fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg) }
 
     fun onHintImageRemoved() = _uiState.update { uiState -> uiState.copy(hintImage = null) }

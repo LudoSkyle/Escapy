@@ -816,6 +816,20 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `an image picked for a hint does not come back when its sheet opens again`() = playTest {
+        // Given: an image picked, then its sheet closed without sending it
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = true))
+        viewModel.onHintImagePicked(jpeg = ByteArray(10))
+
+        // When
+        viewModel.onHintSheetOpened()
+
+        // Then
+        assertNull(viewModel.uiState.value.hintImage)
+    }
+
+    @Test
     fun `the image of a hint is read once and one that failed is read again on demand`() = playTest {
         // Given
         val viewModel = viewModel()
