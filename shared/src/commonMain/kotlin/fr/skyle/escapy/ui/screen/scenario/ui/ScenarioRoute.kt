@@ -114,7 +114,9 @@ fun ScenarioRoute(
         onDeleteDismissed = { if (!uiState.isDeleting) isDeleteDialogShown = false },
         onDeleteConfirmed = viewModel::onDeleteConfirmed,
         onAddHintClicked = {
+            hintDraft = ""
             hintImageFailure = null
+            viewModel.onHintSheetOpened()
             isHintDialogShown = true
         },
         onHintDraftChanged = { text -> hintDraft = text },

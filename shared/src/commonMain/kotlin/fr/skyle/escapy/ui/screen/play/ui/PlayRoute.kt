@@ -66,7 +66,7 @@ fun PlayRoute(
     var isLeaveDialogShown by rememberSaveable { mutableStateOf(false) }
     var isDeleteDialogShown by rememberSaveable { mutableStateOf(false) }
     var missionIdToValidate by rememberSaveable { mutableStateOf<String?>(null) }
-    // The hint being written stays when its dialog closes on a failure, to be sent again
+    // The sheet of a hint opens empty, whatever the last one held: its text, its image, its error
     var isHintDialogShown by rememberSaveable { mutableStateOf(false) }
     var hintDraft by rememberSaveable { mutableStateOf("") }
     var hintIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
@@ -242,7 +242,9 @@ fun PlayRoute(
         onValidateDismissed = { if (!isActing) missionIdToValidate = null },
         onValidateConfirmed = { missionToValidate?.let { mission -> viewModel.onValidateConfirmed(missionId = mission.id) } },
         onSendHintClicked = {
+            hintDraft = ""
             hintImageFailure = null
+            viewModel.onHintSheetOpened()
             isHintDialogShown = true
         },
         onPickImageClicked = imagePicker::pickFromGallery,

@@ -207,6 +207,20 @@ class ScenarioViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `an image picked for a prepared hint does not come back when its sheet opens again`() = runTest {
+        // Given: an image picked, then its sheet closed without adding it
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor"))
+        viewModel.onHintImagePicked(jpeg = ByteArray(10))
+
+        // When
+        viewModel.onHintSheetOpened()
+
+        // Then
+        assertEquals(expected = null, actual = viewModel.uiState.value.hintImage)
+    }
+
+    @Test
     fun `a trigger of time keeps its minutes from one kind to the other and stays under the duration`() = runTest {
         // Given: a scenario of 45 minutes
         val viewModel = viewModel(scenarioId = "manor")

@@ -163,7 +163,9 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   l'écran, au-dessus du clavier, ouverte en entier d'un coup : un titre, un message facultatif, le
   contenu à saisir, l'action et une sortie, comme `ESDialog`. On la ferme en la glissant vers le bas
   ou en touchant à côté, sauf pendant `isConfirmLoading`. Une question avant une action reste un
-  `ESDialog`.
+  `ESDialog`. **Une feuille s'ouvre toujours vide** : ce que la précédente tenait (un texte, une image
+  choisie, une erreur), envoyé ou non, ne revient jamais ; l'écran le remet à zéro à chaque
+  ouverture, son ViewModel compris, qui vit plus longtemps que la feuille.
 - **`ESScreenStructure`** : le cadre de chaque écran, qui garde son contenu hors des barres
   système et du clavier (`safeDrawing`) et lui passe ces marges (`PaddingValues`). Un toucher hors
   d'un champ et d'un bouton retire le focus, ce qui ferme le clavier : iOS le garde sinon, sur les
