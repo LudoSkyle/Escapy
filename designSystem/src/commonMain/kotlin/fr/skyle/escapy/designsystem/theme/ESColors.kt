@@ -29,6 +29,8 @@ data class ESColors(
     // The accent, and what is drawn on it
     val primary: Color,
     val onPrimary: Color,
+    // A light block on the accent (a box of a code, on an amber card), drawn on in onPrimary
+    val primaryContainer: Color,
     val error: Color,
     val onError: Color,
     val success: Color,
@@ -51,6 +53,7 @@ internal val escapyColors = ESColors(
     textTertiary = Color(0xFFA99B86),
     primary = Color(0xFFF5B856),
     onPrimary = Color(0xFF1E1407),
+    primaryContainer = Color(0xFFFFF4DF),
     error = Color(0xFFFF8576),
     onError = Color(0xFF1E1407),
     success = Color(0xFF5CCB8F),
@@ -72,6 +75,7 @@ internal val LocalColors = staticCompositionLocalOf {
         textTertiary = Color.Unspecified,
         primary = Color.Unspecified,
         onPrimary = Color.Unspecified,
+        primaryContainer = Color.Unspecified,
         error = Color.Unspecified,
         onError = Color.Unspecified,
         success = Color.Unspecified,
