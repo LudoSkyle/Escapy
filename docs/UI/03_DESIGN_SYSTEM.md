@@ -141,7 +141,8 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   `DESTRUCTIVE_TEXT` (la même chose en texte seul, en bas d'un écran, loin des gestes fréquents : la
   fin d'une partie, l'annulation d'une partie qui attend), `ON_PRIMARY` (l'action d'un bloc en
   ambre : sombre, le texte en ambre) ; `MEDIUM` (52 dp au moins) et `LARGE`. L'ambre ne sert qu'à
-  ce qu'on regarde pendant une partie (le minuteur, le cadenas) et à l'action principale : plusieurs
+  ce qu'on regarde pendant une partie (le minuteur, le cadenas), à la victoire (le trou de serrure
+  ouvert, en haut de la fin) et à l'action principale : plusieurs
   actions de même rang (envoyer chacun des indices préparés) sont `SECONDARY`. **Pendant `isLoading`, il garde sa taille et ses couleurs, montre sa
   progression à la place du texte, ignore le toucher et se lit comme désactivé** : une action n'est
   jamais envoyée deux fois. Un écran désactive aussi la touche du clavier qui enverrait le formulaire.

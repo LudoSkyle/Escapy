@@ -2,6 +2,9 @@ package fr.skyle.escapy.ui.screen.play.ui
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -32,9 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
@@ -190,11 +196,10 @@ import fr.skyle.escapy.ui.core.mission.WrongAnswer
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayAction
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayUIState
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -1033,51 +1038,89 @@ private fun EndContent(
 }
 
 /**
- * How a game ended, at the top of its recap: a large keyhole in the color of the result, its title and
- * a word. Ended while the player looked ([isRevealed]), once per game: the keyhole springs in, then the
- * words rise, and the phone of a player tells it. Opened on a game already over, or less motion asked,
- * it shows at rest.
+ * How a game ended, at the top of its recap: a large keyhole, its title and a word. Won, the keyhole
+ * is open: amber, in the glow of its light. Lost or out of time, it stays shut, in the color of an
+ * error. Ended while the player looked ([isRevealed]), once per game: a victory opens the keyhole, which
+ * turns amber with a jolt while its light spreads in rings; a defeat only fades it in. The words rise
+ * beside it from the start, so the result reads before the moment ends, and the phone of a player
+ * tells it. Opened on a game already over, or less motion asked, it shows at rest, which tells the same.
  */
 @Composable
 private fun EndHero(result: GameResult?, isRevealed: Boolean, isPlayer: Boolean) {
     // Played once, through a rotation: the recap below stays to read
     var hasRevealed by rememberSaveable { mutableStateOf(false) }
     val isAnimated = isRevealed && !hasRevealed && !isReduceMotionRequested()
-    val keyhole = remember { Animatable(if (isAnimated) 0f else 1f) }
+    val isWon = result == GameResult.WON
+    val appearing = remember { Animatable(if (isAnimated) 0f else 1f) }
+    // The light through the keyhole of a victory, from shut (0) to open (1)
+    val light = remember { Animatable(if (isAnimated) 0f else 1f) }
+    val jolt = remember { Animatable(1f) }
     val words = remember { Animatable(if (isAnimated) 0f else 1f) }
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(Unit) {
-        if (isRevealed && !hasRevealed && isPlayer) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        val isTold = isRevealed && !hasRevealed && isPlayer
         hasRevealed = hasRevealed || isRevealed
-        keyhole.animateTo(targetValue = 1f, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+        launch {
+            words.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = END_WORDS_MS, delayMillis = END_WORDS_DELAY_MS))
+        }
+        if (isTold && !isWon) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        appearing.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = END_APPEAR_MS))
+        if (!isWon) return@LaunchedEffect
+        // The lock gives way, the moment the phone of a player tells
+        if (isTold) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (light.value < 1f) {
+            launch {
+                jolt.animateTo(
+                    targetValue = 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                    initialVelocity = END_JOLT_VELOCITY,
+                )
+            }
+        }
+        light.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = END_LIGHT_MS, easing = LinearEasing))
     }
-    LaunchedEffect(Unit) {
-        if (words.value < 1f) delay(END_WORDS_DELAY)
-        words.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = END_WORDS_MS))
-    }
-    val color = when (result) {
-        GameResult.WON -> ESTheme.colors.success
+    val shut = when (result) {
+        GameResult.WON -> ESTheme.colors.outline
         GameResult.TIME_UP, GameResult.LOST -> ESTheme.colors.error
         // A game ended before the game master chose its end
         null -> ESTheme.colors.textSecondary
     }
+    val open = ESTheme.colors.primary
     val rise = with(LocalDensity.current) { ESTheme.spacing.l.toPx() }
 
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // A decoration: the title says how the game ended
-        Image(
+        Box(
             modifier = Modifier
                 .size(END_KEYHOLE_SIZE)
                 .graphicsLayer {
-                    val scale = END_KEYHOLE_START_SCALE + (1f - END_KEYHOLE_START_SCALE) * keyhole.value
+                    val scale = (END_KEYHOLE_START_SCALE + (1f - END_KEYHOLE_START_SCALE) * appearing.value) * jolt.value
                     scaleX = scale
                     scaleY = scale
-                    alpha = keyhole.value.coerceIn(0f, 1f)
-                },
-            painter = painterResource(Res.drawable.logo_keyhole),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(color),
-        )
+                    alpha = appearing.value
+                }
+                .then(if (isWon) Modifier.drawBehind { drawKeyholeLight(progress = light.value, color = open) } else Modifier),
+        ) {
+            Image(
+                modifier = Modifier
+                    .matchParentSize()
+                    .graphicsLayer { alpha = if (isWon) 1f - lightShare(progress = light.value, share = END_AMBER_SHARE) else 1f },
+                painter = painterResource(Res.drawable.logo_keyhole),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(shut),
+            )
+
+            if (isWon) {
+                Image(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = lightShare(progress = light.value, share = END_AMBER_SHARE) },
+                    painter = painterResource(Res.drawable.logo_keyhole),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(open),
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
@@ -1147,9 +1190,60 @@ private fun EpilogueCard(epilogue: String, character: StoryCharacter?, isReveale
     }
 }
 
+/**
+ * The light of an open keyhole, drawn from its glyph, at [progress] of its opening: a glow that stays,
+ * and rings that spread and fade out, gone at rest.
+ */
+private fun DrawScope.drawKeyholeLight(progress: Float, color: Color) {
+    val outer = size.minDimension / 2
+    val glow = lightShare(progress = progress, share = END_GLOW_SHARE)
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(color.copy(alpha = END_GLOW_ALPHA * glow), Color.Transparent),
+            center = center,
+            radius = outer,
+        ),
+        radius = outer,
+    )
+    val ringWidth = END_RING_WIDTH.toPx()
+    val inner = size.minDimension * END_GLYPH_SHARE / 2
+    repeat(END_RING_COUNT) { index ->
+        val ring = ((progress - index * END_RING_GAP) / (1f - (END_RING_COUNT - 1) * END_RING_GAP)).coerceIn(0f, 1f)
+        if (ring <= 0f || ring >= 1f) return@repeat
+        drawCircle(
+            color = color.copy(alpha = END_RING_ALPHA * (1f - ring)),
+            radius = inner + (outer - ringWidth - inner) * LinearOutSlowInEasing.transform(ring),
+            style = Stroke(width = ringWidth),
+        )
+    }
+}
+
+/** How far a part of the opening that takes its first [share] has gone, at [progress] of the whole. */
+private fun lightShare(progress: Float, share: Float): Float = FastOutSlowInEasing.transform((progress / share).coerceIn(0f, 1f))
+
 private val END_KEYHOLE_SIZE = 140.dp
-private const val END_KEYHOLE_START_SCALE = 0.3f
-private val END_WORDS_DELAY = 350.milliseconds
+
+// The glyph of the keyhole takes this share of the height of its drawable, around its center
+private const val END_GLYPH_SHARE = 0.38f
+
+// The keyhole fades in from a little smaller, then a victory opens it: the color turns amber in the
+// first part of the light, the glow comes in its first half and stays, the rings spread over all of it
+private const val END_KEYHOLE_START_SCALE = 0.8f
+private const val END_APPEAR_MS = 300
+private const val END_LIGHT_MS = 1100
+private const val END_AMBER_SHARE = 0.3f
+private const val END_GLOW_SHARE = 0.5f
+private const val END_GLOW_ALPHA = 0.3f
+private const val END_RING_COUNT = 2
+private const val END_RING_GAP = 0.2f
+private const val END_RING_ALPHA = 0.6f
+private val END_RING_WIDTH = 2.dp
+
+// The push of a lock giving way, given to the keyhole at rest: the spring of a mission solved brings it back
+private const val END_JOLT_VELOCITY = 2f
+
+// The words rise with the keyhole, a beat after it: the result is read before the light ends
+private const val END_WORDS_DELAY_MS = 150
 private const val END_WORDS_MS = 400
 
 /** The latest message of the chat, which opens it. */
@@ -1579,6 +1673,23 @@ private fun PreviewPlayScreenOver() {
                     status = GameStatus.FINISHED,
                     timer = GameTimer(endsAt = null, remaining = null, addedMinutes = 10),
                     end = GameEnd(result = GameResult.TIME_UP, played = 70.minutes),
+                ),
+                players = previewPlayers,
+            ),
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewPlayScreenWon() {
+    PreviewPlayScreen(
+        uiState = PlayUIState(
+            state = GameState.Available(
+                game = previewGame.copy(
+                    status = GameStatus.FINISHED,
+                    timer = GameTimer(endsAt = null, remaining = null, addedMinutes = 0),
+                    end = GameEnd(result = GameResult.WON, played = 52.minutes),
                 ),
                 players = previewPlayers,
             ),
