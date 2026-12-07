@@ -57,7 +57,9 @@ object ESIconButtonDefaults {
         // Detached from its surface
         FILLED,
         // The main action of its place, in the accent color (sending a message)
-        PRIMARY;
+        PRIMARY,
+        // On a block drawn in the accent (an ESCard PRIMARY): dark on the amber
+        ON_PRIMARY;
 
         val containerColor: Color
             @Composable
@@ -65,6 +67,7 @@ object ESIconButtonDefaults {
                 STANDARD -> Color.Transparent
                 FILLED -> ESTheme.colors.surfaceHigh
                 PRIMARY -> ESTheme.colors.primary
+                ON_PRIMARY -> ESTheme.colors.onPrimary
             }
 
         val contentColor: Color
@@ -72,6 +75,7 @@ object ESIconButtonDefaults {
             get() = when (this) {
                 STANDARD, FILLED -> ESTheme.colors.textPrimary
                 PRIMARY -> ESTheme.colors.onPrimary
+                ON_PRIMARY -> ESTheme.colors.primary
             }
 
         val disabledContainerColor: Color
@@ -80,6 +84,7 @@ object ESIconButtonDefaults {
                 STANDARD -> Color.Transparent
                 FILLED -> ESTheme.colors.surfaceHigh
                 PRIMARY -> ESTheme.colors.disabledContainer
+                ON_PRIMARY -> ESTheme.colors.onPrimary
             }
     }
 
