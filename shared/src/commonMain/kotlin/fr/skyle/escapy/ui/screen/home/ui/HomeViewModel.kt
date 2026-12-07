@@ -7,6 +7,7 @@ import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.domain.usecase.game.JoinGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchMyGamesUseCase
+import fr.skyle.escapy.domain.usecase.premium.WatchPremiumUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
 import fr.skyle.escapy.domain.validation.GameRules
@@ -37,12 +38,12 @@ class HomeViewModel(
     private val joinGameUseCase: JoinGameUseCase,
     private val watchSessionUseCase: WatchSessionUseCase,
     private val watchProfileUseCase: WatchProfileUseCase,
+    private val watchPremiumUseCase: WatchPremiumUseCase,
     private val openedGameLinks: OpenedGameLinks,
 ) : ViewModel() {
 
     // The code of a link of a game that opened the app, joined once the screen shows
     val openedJoinCode: StateFlow<String?> = openedGameLinks.joinCode
-
 
     // What the user does here; the games come from their own observation
     private val _uiState = MutableStateFlow(HomeUIState())
@@ -68,23 +69,28 @@ class HomeViewModel(
         }
         .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = HomeGames.Loading)
 
-    // The name the screen welcomes the user by
-    private val username: StateFlow<String?> = watchSessionUseCase()
+    // The name the screen welcomes the user by, and whether they are premium
+    private val welcome: StateFlow<HomeWelcome> = watchSessionUseCase()
         .flatMapLatest { session ->
             if (session is Session.SignedIn) {
-                watchProfileUseCase(userId = session.userId).map { profile -> profile?.username }
+                combine(
+                    watchProfileUseCase(userId = session.userId),
+                    watchPremiumUseCase(userId = session.userId),
+                ) { profile, premiumUntil ->
+                    HomeWelcome(username = profile?.username, isPremium = premiumUntil != null)
+                }
             } else {
-                flowOf(null)
+                flowOf(HomeWelcome())
             }
         }
         .catch { exception ->
             Logger.e(throwable = exception) { "Failed to read the profile" }
-            emit(null)
+            emit(HomeWelcome())
         }
-        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = null)
+        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = HomeWelcome())
 
-    val uiState: StateFlow<HomeUIState> = combine(_uiState, games, username) { uiState, games, username ->
-        uiState.copy(games = games, username = username)
+    val uiState: StateFlow<HomeUIState> = combine(_uiState, games, welcome) { uiState, games, welcome ->
+        uiState.copy(games = games, username = welcome.username, isPremium = welcome.isPremium)
     }.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = HomeUIState())
 
     private val _event = Channel<HomeEvent>(Channel.BUFFERED)
@@ -143,8 +149,14 @@ class HomeViewModel(
         val games: HomeGames = HomeGames.Loading,
         // Null until the profile is read
         val username: String? = null,
+        val isPremium: Boolean = false,
         val joinCodeError: GameError? = null,
         val isJoining: Boolean = false,
+    )
+
+    private data class HomeWelcome(
+        val username: String? = null,
+        val isPremium: Boolean = false,
     )
 
     sealed interface HomeGames {

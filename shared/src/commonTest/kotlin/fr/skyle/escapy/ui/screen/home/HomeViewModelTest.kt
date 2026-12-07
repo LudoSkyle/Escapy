@@ -6,6 +6,7 @@ import fr.skyle.escapy.domain.model.Profile
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.fake.FakeJoinGameUseCase
 import fr.skyle.escapy.fake.FakeWatchMyGamesUseCase
+import fr.skyle.escapy.fake.FakeWatchPremiumUseCase
 import fr.skyle.escapy.fake.FakeWatchProfileUseCase
 import fr.skyle.escapy.fake.FakeWatchSessionUseCase
 import fr.skyle.escapy.fake.gameSummary
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest : MainDispatcherTest() {
@@ -32,6 +34,7 @@ class HomeViewModelTest : MainDispatcherTest() {
     private val joinGameUseCase = FakeJoinGameUseCase()
     private val watchSessionUseCase = FakeWatchSessionUseCase()
     private val watchProfileUseCase = FakeWatchProfileUseCase()
+    private val watchPremiumUseCase = FakeWatchPremiumUseCase()
 
     private val openedGameLinks = OpenedGameLinks()
     private val viewModel = HomeViewModel(
@@ -39,6 +42,7 @@ class HomeViewModelTest : MainDispatcherTest() {
         joinGameUseCase = joinGameUseCase,
         watchSessionUseCase = watchSessionUseCase,
         watchProfileUseCase = watchProfileUseCase,
+        watchPremiumUseCase = watchPremiumUseCase,
         openedGameLinks = openedGameLinks,
     )
 
@@ -55,6 +59,23 @@ class HomeViewModelTest : MainDispatcherTest() {
         // Then
         assertNull(beforeProfile)
         assertEquals(expected = "Player_ABC234", actual = viewModel.uiState.value.username)
+    }
+
+    @Test
+    fun `a premium member is shown as premium and no longer once it is over`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "member", isGuest = false, email = "member@escapy.app", hasPassword = true))
+        watchProfileUseCase.profiles.emit(Profile(username = "Player_ABC234", avatarId = 7))
+        val before = viewModel.uiState.value.isPremium
+
+        // When
+        watchPremiumUseCase.premiumUntil.value = Instant.parse("2027-01-07T10:00:00Z")
+        val during = viewModel.uiState.value.isPremium
+        watchPremiumUseCase.premiumUntil.value = null
+
+        // Then
+        assertEquals(expected = listOf(false, true, false), actual = listOf(before, during, viewModel.uiState.value.isPremium))
     }
 
     @Test
