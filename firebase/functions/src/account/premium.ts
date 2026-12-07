@@ -1,17 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import { db, USERS } from "../core/firestore";
 import { PREMIUM } from "../core/premium";
 import { KEPT_WHILE_PREMIUM, SCENARIO_LIFETIME_MS, SCENARIOS } from "../scenario/scenario";
-
-/** The premiums ended by one sweep at most: the next sweep takes the rest. */
-const BATCH_SIZE = 100;
-
-/**
- * How long past its time a premium waits before the sweep ends it: a renewal reaches the server a
- * little after the store took it, RevenueCat retrying its notification for more than an hour.
- */
-export const PREMIUM_SWEEP_MARGIN_MS = 6 * 60 * 60 * 1000;
 
 /**
  * Gives [uid] a premium until [untilMs], or ends theirs ([untilMs] null or past) (ADR-0007). A premium
@@ -42,19 +32,3 @@ export async function setPremium(uid: string, untilMs: number | null): Promise<v
     }
   });
 }
-
-/**
- * Ends the premiums whose time is past at [before]: a renewal, or its end, that never reached the
- * server. Returns how many were ended.
- */
-export async function endPremiumsBefore(before: Timestamp): Promise<number> {
-  const ended = await db().collection(USERS).where(`${PREMIUM}.until`, "<=", before).limit(BATCH_SIZE).get();
-  for (const profile of ended.docs) {
-    await setPremium(profile.id, null);
-  }
-  return ended.size;
-}
-
-export const endPremiums = onSchedule("every 60 minutes", async () => {
-  await endPremiumsBefore(Timestamp.fromMillis(Date.now() - PREMIUM_SWEEP_MARGIN_MS));
-});
