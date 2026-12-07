@@ -79,7 +79,7 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   | Surfaces | `background` → `surface` → `surfaceHigh` → `surfaceHighest` | l'écran, une carte sur l'écran, un contrôle sur une carte, un contrôle pressé ou choisi |
   | Contours | `outline`, `outlineVariant` | le bord d'un contrôle (champ, bouton secondaire) ; une ligne décorative (séparateur, bord d'une carte) |
   | Textes | `textPrimary`, `textSecondary`, `textTertiary` | partout ; ce qui explique ; une aide ou un exemple, jamais sur `surfaceHighest` |
-  | Accents | `primary` / `onPrimary`, `error` / `onError`, `success` | l'action principale et le focus ; une erreur, une action destructive ; une réussite |
+  | Accents | `primary` / `onPrimary`, `primaryContainer`, `error` / `onError`, `success` | l'action principale et le focus ; un bloc clair sur l'ambre (une case d'un code), où l'on écrit en `onPrimary` ; une erreur, une action destructive ; une réussite |
   | États | `disabledContainer`, `disabledContent`, `scrim` | un contrôle inutilisable ; le voile sous un dialogue |
 
 - **Contrastes WCAG AA**, vérifiés par `ESColorsContrastTest` : 4,5:1 pour tout texte sur toute
@@ -168,8 +168,8 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   clavier ; son `label` est ce qu'en dit le lecteur d'écran. Comme `ESTextField`, la valeur saisie
   ne se réécrit pas : les cases la montrent en capitales et sans espaces, et l'appelant la nettoie à
   l'envoi. Une case montre le curseur où ira le prochain caractère. `STANDARD` ou `ON_PRIMARY`
-  (cases sombres, caractères en ambre) ; sur l'ambre, l'erreur s'écrit sur une bande sombre, où sa
-  couleur se lit.
+  (cases claires cernées de sombre, caractères sombres : la case seule se distingue trop peu de
+  l'ambre) ; sur l'ambre, l'erreur s'écrit sur une bande sombre, où sa couleur se lit.
 - **`ESTile`** : un endroit où aller, à côté d'un autre de même rang (créer une partie, les
   scénarios) : une icône au-dessus de son nom, dans un bloc aussi large que sa colonne. Désactivée,
   elle garde sa place et se lit comme telle.

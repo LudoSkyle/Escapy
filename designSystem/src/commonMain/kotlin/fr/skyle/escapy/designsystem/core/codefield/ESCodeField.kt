@@ -186,14 +186,14 @@ object ESCodeFieldDefaults {
     enum class Style {
         // On the background or a card
         STANDARD,
-        // On a block drawn in the accent (an ESCard PRIMARY): dark boxes, amber characters
+        // On a block drawn in the accent (an ESCard PRIMARY): light boxes, dark characters
         ON_PRIMARY;
 
         val boxColor: Color
             @Composable
             get() = when (this) {
                 STANDARD -> ESTheme.colors.surfaceHigh
-                ON_PRIMARY -> ESTheme.colors.onPrimary
+                ON_PRIMARY -> ESTheme.colors.primaryContainer
             }
 
         // The boundary of a box, where its color alone is too close to what surrounds it
@@ -201,14 +201,15 @@ object ESCodeFieldDefaults {
             @Composable
             get() = when (this) {
                 STANDARD -> ESTheme.colors.outline
-                ON_PRIMARY -> Color.Transparent
+                // The light box alone is too close to the amber
+                ON_PRIMARY -> ESTheme.colors.onPrimary
             }
 
         val characterColor: Color
             @Composable
             get() = when (this) {
                 STANDARD -> ESTheme.colors.textPrimary
-                ON_PRIMARY -> ESTheme.colors.primary
+                ON_PRIMARY -> ESTheme.colors.onPrimary
             }
 
         // The error is drawn in its color on a dark strip: on the amber, it could not be read
