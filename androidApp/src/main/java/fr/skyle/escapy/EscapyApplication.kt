@@ -22,6 +22,7 @@ class EscapyApplication : Application() {
         startEscapyKoin(
             useFirebaseEmulator = BuildConfig.USE_FIREBASE_EMULATOR,
             appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            purchasesKey = BuildConfig.REVENUECAT_KEY,
         ) {
             androidContext(this@EscapyApplication)
         }

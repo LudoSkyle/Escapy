@@ -33,6 +33,10 @@ kotlin {
         androidMain.dependencies {
             // Koin
             implementation(libs.koin.android)
+
+            // RevenueCat, the purchases of the premium: on Android only until the products of the
+            // App Store exist (ADR-0007); its Kotlin API is the multiplatform one
+            implementation(libs.revenuecat.purchases)
         }
 
         commonTest.dependencies {

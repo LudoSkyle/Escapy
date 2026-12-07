@@ -58,3 +58,23 @@ class InvalidArchiveException(
 class ArchiveTooNewException(
     val version: Int,
 ) : Exception("The archive is of version $version")
+
+/** Why a purchase did not happen, whatever the store. */
+enum class PurchaseFailure {
+    // The user closed the sheet of the store: nothing to say
+    CANCELLED,
+    // This build or this phone cannot buy: no store, no key, the store refusing this account
+    UNAVAILABLE,
+    // The store waits for the payment (a bank to confirm, cash to pay): the premium comes once paid
+    PENDING,
+    // The store says this account of the store already has it
+    ALREADY_OWNED,
+    NETWORK,
+    UNKNOWN,
+}
+
+/** A purchase, an offer or a restoration failed, for [failure]. */
+class PurchaseFailureException(
+    val failure: PurchaseFailure,
+    cause: Throwable? = null,
+) : Exception("The purchase failed: $failure", cause)

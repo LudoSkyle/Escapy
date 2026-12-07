@@ -46,5 +46,11 @@ val dataModule = module {
 // What each platform answers differently, such as which Firebase app to call
 internal expect val platformDataModule: Module
 
+/**
+ * The Koin property a host sets to the public key of RevenueCat for its store, to sell the premium:
+ * the Android release build alone. Without it, nothing is sold and RevenueCat is never reached.
+ */
+const val PURCHASES_KEY_PROPERTY = "escapy.purchasesKey"
+
 /** The Koin property a debug host sets to "true" to use the Firebase emulators. */
 const val FIREBASE_EMULATOR_PROPERTY = "escapy.firebaseEmulator"
