@@ -18,6 +18,7 @@
     <string name="action_cancel_game">Annulla la partita</string>
     <string name="action_cancel_hint_trigger">Annulla l’invio automatico</string>
     <string name="action_choose">Scegli</string>
+    <string name="action_close">Chiudi</string>
     <string name="action_create">Crea la partita</string>
     <string name="action_create_game">Crea una partita</string>
     <string name="action_create_game_from_scenario">Crea una partita da qui</string>

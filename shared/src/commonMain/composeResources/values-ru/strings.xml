@@ -18,6 +18,7 @@
     <string name="action_cancel_game">Отменить игру</string>
     <string name="action_cancel_hint_trigger">Отменить автоотправку</string>
     <string name="action_choose">Выбрать</string>
+    <string name="action_close">Закрыть</string>
     <string name="action_create">Создать игру</string>
     <string name="action_create_game">Создать игру</string>
     <string name="action_create_game_from_scenario">Создать игру по сценарию</string>

@@ -18,6 +18,7 @@
     <string name="action_cancel_game">Spel annuleren</string>
     <string name="action_cancel_hint_trigger">Automatisch versturen annuleren</string>
     <string name="action_choose">Kiezen</string>
+    <string name="action_close">Sluiten</string>
     <string name="action_create">Spel aanmaken</string>
     <string name="action_create_game">Spel aanmaken</string>
     <string name="action_create_game_from_scenario">Spel aanmaken met dit scenario</string>

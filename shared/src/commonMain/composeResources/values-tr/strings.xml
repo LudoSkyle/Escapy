@@ -18,6 +18,7 @@
     <string name="action_cancel_game">Oyunu iptal et</string>
     <string name="action_cancel_hint_trigger">Otomatik gönderimi iptal et</string>
     <string name="action_choose">Seç</string>
+    <string name="action_close">Kapat</string>
     <string name="action_create">Oyunu oluştur</string>
     <string name="action_create_game">Oyun oluştur</string>
     <string name="action_create_game_from_scenario">Bu senaryodan oyun oluştur</string>
