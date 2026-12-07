@@ -35,6 +35,14 @@ class ESColorsContrastTest {
     }
 
     @Test
+    fun `what is drawn on a block in the accent is readable`() {
+        // The code field on the amber: its dark boxes, their characters, an error on its dark strip
+        assertContrast(foreground = colors.onPrimary, background = colors.primary, minimum = CONTROL)
+        assertContrast(foreground = colors.primary, background = colors.onPrimary, minimum = TEXT)
+        assertContrast(foreground = colors.error, background = colors.onPrimary, minimum = TEXT)
+    }
+
+    @Test
     fun `the boundary of a field is visible on the surfaces it is drawn on`() {
         // A field and its surroundings: the background, a card, the field itself
         listOf(colors.background, colors.surface, colors.surfaceHigh).forEach { surface ->
