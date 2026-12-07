@@ -24,6 +24,7 @@ import fr.skyle.escapy.ui.screen.home.entry.homeRouteEntry
 import fr.skyle.escapy.ui.screen.journal.entry.journalRouteEntry
 import fr.skyle.escapy.ui.screen.linkaccount.entry.linkAccountRouteEntry
 import fr.skyle.escapy.ui.screen.play.entry.playRouteEntry
+import fr.skyle.escapy.ui.screen.premium.entry.premiumRouteEntry
 import fr.skyle.escapy.ui.screen.profile.entry.profileRouteEntry
 import fr.skyle.escapy.ui.screen.scancode.entry.scanCodeRouteEntry
 import fr.skyle.escapy.ui.screen.scanmission.entry.scanMissionRouteEntry
@@ -129,6 +130,8 @@ fun RootNavDisplay(
             deleteAccountRouteEntry(backStack = backStack)
 
             aboutRouteEntry(backStack = backStack)
+
+            premiumRouteEntry(backStack = backStack)
         },
     )
 }

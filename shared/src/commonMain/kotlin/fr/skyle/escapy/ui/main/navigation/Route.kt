@@ -91,4 +91,8 @@ sealed interface Route : NavKey {
 
     @Serializable
     data object About : Route
+
+    /** The premium: what it gives, its offers, and until when the user has it. */
+    @Serializable
+    data object Premium : Route
 }
