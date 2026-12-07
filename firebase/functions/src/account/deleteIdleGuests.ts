@@ -1,4 +1,5 @@
 import { getAuth, UserRecord } from "firebase-admin/auth";
+import { logger } from "firebase-functions/v2";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { deleteAccountOf } from "./deleteAccount";
 import { REVENUECAT_SECRET_KEY } from "./revenueCat";
@@ -29,7 +30,8 @@ export function isIdleGuest(user: UserRecord, beforeMs: number): boolean {
 
 /**
  * Deletes the guests idle since before [beforeMs], with their data, as if they had signed out (their
- * games run deleted, the others left). Returns how many were deleted.
+ * games run deleted, the others left). A guest whose deletion fails is left for the next run, without
+ * stopping the others. Returns how many were deleted.
  */
 export async function deleteGuestsIdleSince(beforeMs: number): Promise<number> {
   let deleted = 0;
@@ -39,8 +41,12 @@ export async function deleteGuestsIdleSince(beforeMs: number): Promise<number> {
     for (const user of page.users) {
       if (deleted >= BATCH_SIZE) return deleted;
       if (!isIdleGuest(user, beforeMs)) continue;
-      await deleteAccountOf(user.uid);
-      deleted++;
+      try {
+        await deleteAccountOf(user.uid);
+        deleted++;
+      } catch (error) {
+        logger.error("An idle guest could not be deleted", { uid: user.uid, error });
+      }
     }
     pageToken = page.pageToken;
   } while (pageToken);
