@@ -99,13 +99,13 @@ fun HistoryScreen(
                         .fillMaxSize()
                         .padding(padding)
                         .padding(ESTheme.spacing.l),
-                    contentAlignment = Alignment.Center,
+                    // Where the list will be, read from the top as it will be
+                    contentAlignment = Alignment.TopStart,
                 ) {
                     ESText(
                         text = stringResource(Res.string.history_empty),
                         style = ESTheme.typography.body,
                         color = ESTheme.colors.textSecondary,
-                        textAlign = TextAlign.Center,
                     )
                 }
             } else {
