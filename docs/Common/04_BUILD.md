@@ -182,7 +182,14 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
   le Play Store refuse un `versionCode` déjà envoyé. Les produits du premium ne se créent dans la Play
   Console (Monétiser avec Play) qu'une fois envoyé un bundle qui déclare la permission
   `com.android.vending.BILLING` ; la console demande aussi une bibliothèque Play Billing récente (8 ou
-  plus), sans quoi elle lit une facturation AIDL ancienne. `androidApp` porte les deux.
+  plus), sans quoi elle lit une facturation AIDL ancienne. RevenueCat, dans `data/androidMain`, apporte
+  les deux.
+- **La clé publique de RevenueCat** (`REVENUECAT_KEY`, faite pour être dans l'app) n'est donnée qu'au
+  build release, par `buildConfigField`, puis à `startEscapyKoin(purchasesKey = …)`. Un build debug
+  (`fr.skyle.escapy.debug`, sans produit dans le store) n'en a pas : il ne vend rien et n'atteint
+  jamais RevenueCat, émulateurs compris, où il ferait des clients RevenueCat de comptes de test.
+  L'achat ne s'essaie donc qu'avec un build release de `fr.skyle.escapy`, sur un téléphone dont le
+  compte Google est testeur de licence dans la Play Console.
 - **Les produits du premium** (ADR-0007) se créent par `scripts/play_products.py`, avec la clé du
   compte de service des workflows : `premium` (offres de base `monthly` et `yearly`) et `event_pass`
   (offre prépayée `week`), leurs textes et leurs prix y sont écrits. `convert` montre les prix sans
