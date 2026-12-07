@@ -13,21 +13,21 @@ import androidx.compose.ui.unit.dp
 data class ESShapes(
     // A snackbar
     val small: Shape,
-    // A button, a field
+    // A field
     val medium: Shape,
     // A card, a dialog
     val large: Shape,
     // A sheet from the bottom of the screen: the radius of large, at the top only
     val largeTop: Shape,
-    // An icon button
+    // A button, an icon button, a chip: a pill or a circle
     val full: Shape,
 )
 
 internal val escapyShapes = ESShapes(
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    largeTop = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    largeTop = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     full = CircleShape,
 )
 
