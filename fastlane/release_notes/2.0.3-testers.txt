@@ -1,0 +1,8 @@
+Escapy 2.0.3 : un look plus chaleureux et de quoi revoir ses parties.
+
+À essayer :
+• L'accueil : rejoindre par le code ou le QR code dans l'encart ambre, créer une partie, les scénarios et l'historique en icônes.
+• Une partie gagnée : l'écran de fin et son trou de serrure qui s'ouvre ; une partie perdue, plus calme.
+• L'historique : une partie terminée y reste, avec son récapitulatif et son chat ; la retirer de son historique.
+• Les indices photo : en envoyer un, puis toucher l'image pour zoomer (pincer, double toucher, glisser).
+• Une mission facultative avec un nombre d'essais limité : se tromper jusqu'au dernier essai.
