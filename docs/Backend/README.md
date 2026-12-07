@@ -256,8 +256,10 @@ réponse : la réponse est la même, quoi qu'il arrive aux indices. Une victoire
 Une fonction planifiée, `deleteStaleGames`, supprime toutes les heures les parties encore en attente
 24 h après leur création, et les parties lancées sans changement depuis 24 h (une partie terminée,
 24 h après sa fin), avec leurs codes. Une partie terminée ne compte plus dans les parties menées à
-la fois. Une autre, `endPremiums`, finit toutes les heures les premiums dont l'heure est passée
-depuis plus de 6 h : une notification de renouvellement en retard a le temps d'arriver.
+la fois. Une autre, `endPremiums`, relit toutes les heures chez RevenueCat les premiums dont l'heure
+est passée depuis plus de 6 h, qui les renouvelle ou les finit : le store renouvelle un abonnement
+sans que RevenueCat le notifie toujours. Un premium que RevenueCat ne sait pas relire attend le
+passage suivant, puis se finit 3 jours après son heure.
 
 Une fonction HTTP, `revenueCatWebhook`, reçoit les notifications de RevenueCat (achat,
 renouvellement, remboursement, fin, transfert). Elle refuse une requête dont l'en-tête
