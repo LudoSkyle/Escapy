@@ -26,6 +26,7 @@
     <string name="action_delete_hint">Kaldır</string>
     <string name="action_delete_mission">Görevi sil</string>
     <string name="action_delete_scenario">Senaryoyu sil</string>
+    <string name="action_discover_premium">Premium'u keşfet</string>
     <string name="action_edit_hint_settings">İpucu ayarlarını değiştir</string>
     <string name="action_end_game">Oyunu bitir</string>
     <string name="action_export_scenario">Senaryoyu dışa aktar</string>
@@ -309,6 +310,8 @@
     <string name="hints_empty_player">Henüz ipucu yok: oyun ustası ipuçlarını oyun sırasında gönderir.</string>
     <string name="hints_title">İpuçları</string>
     <string name="home_games_failed">Oyunlarınız yüklenemedi.</string>
+    <string name="home_games_full_free">Zaten bir oyun yönetiyorsunuz: yenisini oluşturmak için bitirin ya da aynı anda %1$s oyuna kadar yönetmek için premium'a geçin.</string>
+    <string name="home_games_full_premium">Aynı anda %1$s oyun yönetiyorsunuz: yenisini oluşturmak için birini bitirin.</string>
     <string name="home_join_code_help">6 karakter, oyun ustası verir</string>
     <string name="home_join_title">Bir oyuna katıl</string>
     <string name="home_my_games">Oyunlarım</string>

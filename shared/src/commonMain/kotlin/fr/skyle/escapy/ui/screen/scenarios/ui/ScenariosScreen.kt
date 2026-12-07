@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import fr.skyle.escapy.designsystem.core.button.ESButton
@@ -28,6 +29,7 @@ import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.action_discover_premium
 import fr.skyle.escapy.resources.action_import_scenario
 import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.resources.action_new_scenario
@@ -50,6 +52,7 @@ fun ScenariosScreen(
     onBackClicked: () -> Unit,
     onScenarioClicked: (scenarioId: String) -> Unit,
     onNewScenarioClicked: () -> Unit,
+    onPremiumClicked: () -> Unit,
 ) {
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
@@ -124,6 +127,17 @@ fun ScenariosScreen(
                     color = ESTheme.colors.textSecondary,
                 )
 
+                // A free user may go premium to keep more
+                if (!uiState.isPremium) {
+                    ESButton(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        text = stringResource(Res.string.action_discover_premium),
+                        onClick = onPremiumClicked,
+                        style = ESButtonDefaults.Style.TEXT,
+                        size = ESButtonDefaults.Size.MEDIUM,
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(ESTheme.spacing.m))
             }
 
@@ -184,6 +198,7 @@ private fun PreviewScenariosScreen() {
             onBackClicked = {},
             onScenarioClicked = {},
             onNewScenarioClicked = {},
+            onPremiumClicked = {},
         )
     }
 }

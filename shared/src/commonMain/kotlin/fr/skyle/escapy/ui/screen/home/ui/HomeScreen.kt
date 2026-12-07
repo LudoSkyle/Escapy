@@ -44,11 +44,13 @@ import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.core.textfield.ESTextField
 import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
 import fr.skyle.escapy.designsystem.theme.ESTheme
+import fr.skyle.escapy.domain.model.GameLimits
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_create_game
+import fr.skyle.escapy.resources.action_discover_premium
 import fr.skyle.escapy.resources.action_join
 import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.resources.action_retry
@@ -59,6 +61,8 @@ import fr.skyle.escapy.resources.game_summary_master
 import fr.skyle.escapy.resources.game_summary_player
 import fr.skyle.escapy.resources.home_background
 import fr.skyle.escapy.resources.home_games_failed
+import fr.skyle.escapy.resources.home_games_full_free
+import fr.skyle.escapy.resources.home_games_full_premium
 import fr.skyle.escapy.resources.home_join_code_help
 import fr.skyle.escapy.resources.home_join_title
 import fr.skyle.escapy.resources.home_my_games
@@ -89,6 +93,7 @@ fun HomeScreen(
     onJoinClicked: () -> Unit,
     onScanClicked: () -> Unit,
     onCreateGameClicked: () -> Unit,
+    onPremiumClicked: () -> Unit,
     onScenariosClicked: () -> Unit,
     onGameClicked: (gameId: String) -> Unit,
     onGamesRetryClicked: () -> Unit,
@@ -198,12 +203,19 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
+            if (uiState.isGameLimitReached) {
+                GameLimitReached(isPremium = uiState.isPremium, onPremiumClicked = onPremiumClicked)
+
+                Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+            }
+
             ESButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.action_create_game),
                 onClick = onCreateGameClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
+                isEnabled = !uiState.isGameLimitReached,
             )
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.s))
@@ -229,6 +241,35 @@ fun HomeScreen(
                 games = uiState.games,
                 onGameClicked = onGameClicked,
                 onRetryClicked = onGamesRetryClicked,
+            )
+        }
+    }
+}
+
+/**
+ * The unfinished games the user runs fill their limit, told before the form: a free user may go
+ * premium to run more.
+ */
+@Composable
+private fun GameLimitReached(isPremium: Boolean, onPremiumClicked: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        ESText(
+            text = if (isPremium) {
+                stringResource(Res.string.home_games_full_premium, GameLimits.PREMIUM.toString())
+            } else {
+                stringResource(Res.string.home_games_full_free, GameLimits.PREMIUM.toString())
+            },
+            style = ESTheme.typography.body,
+            color = ESTheme.colors.textSecondary,
+        )
+
+        if (!isPremium) {
+            ESButton(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                text = stringResource(Res.string.action_discover_premium),
+                onClick = onPremiumClicked,
+                style = ESButtonDefaults.Style.TEXT,
+                size = ESButtonDefaults.Size.MEDIUM,
             )
         }
     }
@@ -429,6 +470,7 @@ private fun PreviewHomeScreen() {
             onJoinClicked = {},
             onScanClicked = {},
             onCreateGameClicked = {},
+            onPremiumClicked = {},
             onScenariosClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},
@@ -449,6 +491,7 @@ private fun PreviewHomeScreenWithoutGames() {
             onJoinClicked = {},
             onScanClicked = {},
             onCreateGameClicked = {},
+            onPremiumClicked = {},
             onScenariosClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},
@@ -469,6 +512,7 @@ private fun PreviewHomeScreenWhenTheGamesFailed() {
             onJoinClicked = {},
             onScanClicked = {},
             onCreateGameClicked = {},
+            onPremiumClicked = {},
             onScenariosClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},

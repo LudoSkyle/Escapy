@@ -26,6 +26,7 @@
     <string name="action_delete_hint">削除</string>
     <string name="action_delete_mission">ミッションを削除</string>
     <string name="action_delete_scenario">シナリオを削除</string>
+    <string name="action_discover_premium">プレミアムを見る</string>
     <string name="action_edit_hint_settings">ヒントの設定を変更</string>
     <string name="action_end_game">ゲームを終了</string>
     <string name="action_export_scenario">シナリオを書き出す</string>
@@ -303,6 +304,8 @@
     <string name="hints_empty_player">まだヒントはありません。ゲーム中にゲームマスターが送ってくれます。</string>
     <string name="hints_title">ヒント</string>
     <string name="home_games_failed">ゲームを読み込めませんでした。</string>
+    <string name="home_games_full_free">すでにゲームを進行中です。新しく作るには終了するか、プレミアムで最大%1$s件を同時に進行できます。</string>
+    <string name="home_games_full_premium">%1$s件のゲームを同時に進行中です。新しく作るには1件を終了してください。</string>
     <string name="home_join_code_help">ゲームマスターから伝えられる6文字</string>
     <string name="home_join_title">ゲームに参加</string>
     <string name="home_my_games">マイゲーム</string>
