@@ -84,7 +84,12 @@ Les principes et le contrat des fonctions sont dans [../docs/Backend/README.md](
   réservation borne ce qui s'y envoie. Le chemin d'un fichier vient des identifiants, jamais d'une
   donnée du client. Tout fichier part avec ce qui le porte (l'indice, la partie, le scénario) : une
   suppression Firestore ne touche pas Storage. Une lecture se donne par `get`, jamais par `list`. Sur les émulateurs, le bucket est `demo-escapy.appspot.com`
-  (`adminBucket()` dans les tests).
+  (`adminBucket()` dans les tests). Les règles lisent Firestore (`firestore.get`) : sur le vrai projet, l'agent de service de Storage
+  (`service-<numéro du projet>@gcp-sa-firebasestorage.iam.gserviceaccount.com`) doit avoir le rôle
+  `roles/firebaserules.firestoreServiceAgent`. Le CLI ne le propose qu'en déploiement interactif, et
+  seulement quand les règles de Storage changent : `--non-interactive` saute cette étape. Sans ce
+  rôle, tout envoi et toute lecture d'une image sont refusés (403), alors que l'émulateur les
+  accepte.
 - **Hosting** (`hosting/`) : le site du projet, à son adresse par défaut (`escapy-6bbda.web.app`),
   sert les liens d'une partie (`/join/<code>`, réécrits vers `join.html`) et le fichier qui permet à
   Android de les ouvrir dans l'app (`/.well-known/assetlinks.json`). Ce fichier porte les empreintes
