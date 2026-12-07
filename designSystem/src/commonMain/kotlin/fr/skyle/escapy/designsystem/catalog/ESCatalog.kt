@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -18,16 +19,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheet
+import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheetDefaults
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
 import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
-import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheet
-import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheetDefaults
+import fr.skyle.escapy.designsystem.core.codefield.ESCodeField
+import fr.skyle.escapy.designsystem.core.codefield.ESCodeFieldDefaults
 import fr.skyle.escapy.designsystem.core.dialog.ESDialog
 import fr.skyle.escapy.designsystem.core.dialog.ESDialogDefaults
 import fr.skyle.escapy.designsystem.core.divider.ESDivider
@@ -45,8 +49,11 @@ import fr.skyle.escapy.designsystem.core.stepper.ESStepperDefaults
 import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.core.textfield.ESTextField
 import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
+import fr.skyle.escapy.designsystem.core.tile.ESTile
+import fr.skyle.escapy.designsystem.core.tile.ESTileDefaults
 import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.resources.Res
+import fr.skyle.escapy.designsystem.resources.ic_add
 import fr.skyle.escapy.designsystem.resources.ic_visibility
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import kotlinx.coroutines.launch
@@ -97,7 +104,8 @@ fun ESCatalog() {
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
-            ESButtonDefaults.Style.entries.forEach { style ->
+            // ON_PRIMARY is shown on its block, below
+            ESButtonDefaults.Style.entries.filter { style -> style != ESButtonDefaults.Style.ON_PRIMARY }.forEach { style ->
                 ESButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = style.name.lowercase().replaceFirstChar(Char::uppercase),
@@ -249,7 +257,7 @@ fun ESCatalog() {
                     ESDivider()
 
                     Row(horizontalArrangement = Arrangement.spacedBy(ESTheme.spacing.xs)) {
-                        ESIconButtonDefaults.Style.entries.forEach { style ->
+                        ESIconButtonDefaults.Style.entries.filter { style -> style != ESIconButtonDefaults.Style.ON_PRIMARY }.forEach { style ->
                             ESIconButton(
                                 icon = painterResource(Res.drawable.ic_visibility),
                                 contentDescription = style.name,
@@ -266,6 +274,85 @@ fun ESCatalog() {
                         )
                     }
                 }
+            }
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+            ESCard(
+                modifier = Modifier.fillMaxWidth(),
+                style = ESCardDefaults.Style.PRIMARY,
+            ) {
+                Column(modifier = Modifier.padding(ESTheme.spacing.m)) {
+                    ESText(text = "Join a game", style = ESTheme.typography.title)
+
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+                    ESCodeField(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = code,
+                        onValueChange = { code = it },
+                        length = 6,
+                        label = "Code of the game",
+                        style = ESCodeFieldDefaults.Style.ON_PRIMARY,
+                        errorMessage = if (code.length > 6) "Six characters at most" else null,
+                    )
+
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ESButton(
+                            modifier = Modifier.weight(1f),
+                            text = "Join",
+                            onClick = {},
+                            style = ESButtonDefaults.Style.ON_PRIMARY,
+                            size = ESButtonDefaults.Size.MEDIUM,
+                        )
+
+                        Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+                        ESIconButton(
+                            icon = painterResource(Res.drawable.ic_visibility),
+                            contentDescription = "Scan",
+                            onClick = {},
+                            style = ESIconButtonDefaults.Style.ON_PRIMARY,
+                            size = ESIconButtonDefaults.Size.MEDIUM,
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+            ESCodeField(
+                modifier = Modifier.fillMaxWidth(),
+                value = code,
+                onValueChange = { code = it },
+                length = 6,
+                label = "Code of the game",
+                style = ESCodeFieldDefaults.Style.STANDARD,
+            )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+            Row {
+                ESTile(
+                    modifier = Modifier.weight(1f),
+                    text = "Create a game",
+                    icon = painterResource(Res.drawable.ic_add),
+                    onClick = {},
+                    style = ESTileDefaults.Style.STANDARD,
+                )
+
+                Spacer(modifier = Modifier.width(ESTheme.spacing.s))
+
+                ESTile(
+                    modifier = Modifier.weight(1f),
+                    text = "Disabled",
+                    icon = painterResource(Res.drawable.ic_add),
+                    onClick = {},
+                    style = ESTileDefaults.Style.STANDARD,
+                    isEnabled = false,
+                )
             }
         }
     }
