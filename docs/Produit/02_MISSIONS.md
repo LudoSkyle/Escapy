@@ -123,7 +123,8 @@ par défaut. Une partie créée depuis un scénario reprend la limite de chaque 
 
 ### Anti-force brute
 
-10 réponses par minute et par mission au plus, tous joueurs confondus, côté serveur : une réponse
+10 réponses par mission au plus sur la minute écoulée, tous joueurs confondus, côté serveur : une
+minute qui glisse, la 11e passe dès que la plus ancienne des dix a plus d'une minute. Une réponse
 fausse compte. Une partie en pause refuse les réponses et les scans. Un QR code porte 80 bits tirés
 au hasard : il ne se devine pas, un scan ne compte pas les essais.
 

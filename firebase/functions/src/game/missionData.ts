@@ -1,7 +1,7 @@
 import { DocumentData, DocumentReference, Timestamp, Transaction } from "firebase-admin/firestore";
 import { Journal, UnlockCause } from "./journal";
-import { MissionDefinition, MissionState } from "./mission";
-import { finish, playedMsAt } from "./timer";
+import { ANSWERS_PER_MINUTE, MissionDefinition, MissionState } from "./mission";
+import { finish, MINUTE_MS, playedMsAt } from "./timer";
 
 /** The missions as the game master wrote them, answers included: read by the game master only. */
 export const MASTER_MISSIONS = "masterMissions";
@@ -211,18 +211,23 @@ export function afterClosing(
   unlockFollowers(transaction, game, missions, mission, journal, playedMs);
 }
 
-/** The changes that start the count of answers again, or add one to it, in the window of a minute. */
-export function countedAnswer(mission: DocumentData, nowMs: number): DocumentData {
-  const window = mission.answerWindow as { startedAt: Timestamp; count: number } | undefined;
-  if (window && window.startedAt.toMillis() > nowMs - 60 * 1000) {
-    return { answerWindow: { startedAt: window.startedAt, count: window.count + 1 } };
-  }
-  return { answerWindow: { startedAt: Timestamp.fromMillis(nowMs), count: 1 } };
+/** The times of the answers sent to a mission in the minute before [nowMs], the oldest first. */
+function answerTimesInLastMinute(mission: DocumentData, nowMs: number): Timestamp[] {
+  const times = (mission.recentAnswerTimes as Timestamp[] | undefined) ?? [];
+  return times.filter((time) => time.toMillis() > nowMs - MINUTE_MS);
 }
 
-/** The answers sent to a mission in the current minute. */
-export function answersThisMinute(mission: DocumentData, nowMs: number): number {
-  const window = mission.answerWindow as { startedAt: Timestamp; count: number } | undefined;
-  return window && window.startedAt.toMillis() > nowMs - 60 * 1000 ? window.count : 0;
+/**
+ * The change that records an answer sent at [nowMs]: the times of the last answers, as many as the
+ * limit counts, over a minute that slides with each answer.
+ */
+export function countedAnswer(mission: DocumentData, nowMs: number): DocumentData {
+  const times = [...answerTimesInLastMinute(mission, nowMs), Timestamp.fromMillis(nowMs)];
+  return { recentAnswerTimes: times.slice(-ANSWERS_PER_MINUTE) };
+}
+
+/** The answers sent to a mission in the minute before [nowMs]. */
+export function answersInLastMinute(mission: DocumentData, nowMs: number): number {
+  return answerTimesInLastMinute(mission, nowMs).length;
 }
 
