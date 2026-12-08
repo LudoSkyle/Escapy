@@ -49,7 +49,6 @@ import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
 import fr.skyle.escapy.domain.model.StoryCharacter
-import fr.skyle.escapy.domain.validation.ChatRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_back_to_home
 import fr.skyle.escapy.resources.action_see_mission
@@ -360,7 +359,6 @@ private fun MessageField(
             onClick = onSendClicked,
             style = ESIconButtonDefaults.Style.PRIMARY,
             size = ESIconButtonDefaults.Size.MEDIUM,
-            isEnabled = ChatRules.isValidMessage(draft),
         )
     }
 }

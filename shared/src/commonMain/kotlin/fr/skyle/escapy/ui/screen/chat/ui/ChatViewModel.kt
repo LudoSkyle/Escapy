@@ -100,9 +100,17 @@ class ChatViewModel(
         }
     }
 
-    /** Sends [text], unless it is not a message; the screen empties its field at once. */
+    /**
+     * Sends [text]; the screen empties its field at once. A text that is no message (empty, too long)
+     * comes back to the field with the rule, never sent.
+     */
     fun onSendClicked(text: String) {
-        if (!ChatRules.isValidMessage(text)) return
+        if (!ChatRules.isValidMessage(text)) {
+            viewModelScope.launch {
+                _event.send(ChatEvent.SendFailed(text = text, error = GameError.INVALID_MESSAGE))
+            }
+            return
+        }
         viewModelScope.launch {
             try {
                 sendMessageUseCase(gameId = gameId, text = text)
