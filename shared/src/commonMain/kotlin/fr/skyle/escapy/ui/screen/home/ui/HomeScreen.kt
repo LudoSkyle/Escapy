@@ -72,7 +72,6 @@ import fr.skyle.escapy.resources.home_playing_help
 import fr.skyle.escapy.resources.home_playing_title
 import fr.skyle.escapy.resources.ic_arrow_forward
 import fr.skyle.escapy.resources.ic_history
-import fr.skyle.escapy.resources.ic_key
 import fr.skyle.escapy.resources.ic_menu_book
 import fr.skyle.escapy.resources.ic_person
 import fr.skyle.escapy.resources.ic_qr_code_scanner
@@ -489,7 +488,7 @@ private fun CreateGameButton(onClick: () -> Unit) {
         onClick = onClick,
         style = ESButtonDefaults.Style.SECONDARY,
         size = ESButtonDefaults.Size.MEDIUM,
-        icon = painterResource(Res.drawable.ic_key),
+        icon = painterResource(Res.drawable.ic_arrow_forward),
     )
 }
 
