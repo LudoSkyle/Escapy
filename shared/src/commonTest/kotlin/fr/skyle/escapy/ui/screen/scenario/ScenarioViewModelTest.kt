@@ -126,9 +126,13 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         viewModel.onHintAddClicked(text = " ")
         val told = viewModel.uiState.value.hintTextError
         viewModel.onHintDraftEdited()
+        val edited = viewModel.uiState.value.hintTextError
+        viewModel.onHintAddClicked(text = " ")
+        viewModel.onHintImagePicked(jpeg = ByteArray(10))
 
         // Then
         assertEquals(expected = GameError.INVALID_HINT, actual = told)
+        assertEquals(expected = null, actual = edited)
         assertEquals(expected = null, actual = viewModel.uiState.value.hintTextError)
         assertTrue(addScenarioHintUseCase.calls.isEmpty())
     }
