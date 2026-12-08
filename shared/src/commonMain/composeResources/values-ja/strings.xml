@@ -231,6 +231,8 @@
     <string name="error_too_many_answers">このミッションへの回答が多すぎます。1分ほどお待ちください。</string>
     <string name="error_too_many_attempts">試行回数が多すぎます。数分後にもう一度お試しください。</string>
     <string name="error_too_many_games">同時に進行できるゲーム数の上限に達しています。新しく作成するには、1つを終了するか中止してください。</string>
+    <string name="error_already_playing">すでに別のゲームに参加しています。ほかのゲームに参加したり作成したりするには、退出するか終了を待ってください。</string>
+    <string name="error_already_mastering">ゲームを進行中のため、ほかのゲームには参加できません。中止するか終了を待ってください。</string>
     <string name="error_too_many_hints">ヒントは1ゲームにつき100個までです。</string>
     <string name="error_too_many_missions">ミッションは1ゲームにつき30個までです。</string>
     <string name="error_too_many_scenarios">保存できるシナリオ数の上限に達しています。空きを作るには、1つを削除するかエクスポートしてください。</string>

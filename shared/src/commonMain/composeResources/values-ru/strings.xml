@@ -243,6 +243,8 @@
     <string name="error_too_many_answers">Слишком много ответов на это задание: подождите минуту.</string>
     <string name="error_too_many_attempts">Слишком много попыток. Повторите через несколько минут.</string>
     <string name="error_too_many_games">Вы уже ведёте максимум игр одновременно. Завершите или отмените одну, чтобы создать новую.</string>
+    <string name="error_already_playing">Вы уже играете в игру. Выйдите из неё или дождитесь конца, чтобы присоединиться к другой или создать свою.</string>
+    <string name="error_already_mastering">Вы ведёте игру, поэтому не можете присоединиться к другой. Отмените свою или дождитесь её конца.</string>
     <string name="error_too_many_hints">В игре может быть не больше 100 подсказок.</string>
     <string name="error_too_many_missions">В игре может быть не больше 30 заданий.</string>
     <string name="error_too_many_scenarios">Вы уже храните максимум сценариев. Удалите или экспортируйте один, чтобы освободить место.</string>

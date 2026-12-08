@@ -235,6 +235,8 @@
     <string name="error_too_many_answers">Troppe risposte a questa missione: attendi un minuto.</string>
     <string name="error_too_many_attempts">Troppi tentativi. Riprova tra qualche minuto.</string>
     <string name="error_too_many_games">Conduci già tutte le partite possibili contemporaneamente. Terminane o annullane una per crearne un’altra.</string>
+    <string name="error_already_playing">Stai già giocando una partita. Abbandonala o aspetta che finisca per unirti a un’altra o crearne una.</string>
+    <string name="error_already_mastering">Conduci una partita, quindi non puoi unirti a un’altra. Annulla la tua o aspetta che finisca.</string>
     <string name="error_too_many_hints">Una partita ha al massimo 100 indizi.</string>
     <string name="error_too_many_missions">Una partita ha al massimo 30 missioni.</string>
     <string name="error_too_many_scenarios">Tieni già tutti gli scenari possibili. Eliminane o esportane uno per fare spazio.</string>

@@ -235,6 +235,8 @@
     <string name="error_too_many_answers">Respostas demais para esta missão: espere um minuto.</string>
     <string name="error_too_many_attempts">Tentativas demais. Tente de novo em alguns minutos.</string>
     <string name="error_too_many_games">Você já conduz o máximo de partidas ao mesmo tempo. Termine ou cancele uma para criar outra.</string>
+    <string name="error_already_playing">Você já está jogando uma partida. Saia dela ou espere o fim para entrar em outra ou criar uma.</string>
+    <string name="error_already_mastering">Você conduz uma partida, então não pode entrar em outra. Cancele a sua ou espere o fim dela.</string>
     <string name="error_too_many_hints">Uma partida tem no máximo 100 dicas.</string>
     <string name="error_too_many_missions">Uma partida tem no máximo 30 missões.</string>
     <string name="error_too_many_scenarios">Você já mantém o máximo de cenários. Exclua ou exporte um para abrir espaço.</string>

@@ -10,6 +10,8 @@ import fr.skyle.escapy.data.exception.PurchaseFailureException
 import fr.skyle.escapy.data.exception.StorageFailureException
 import fr.skyle.escapy.domain.exception.AccountExistsWithPasswordException
 import fr.skyle.escapy.domain.exception.AccountUnavailableException
+import fr.skyle.escapy.domain.exception.AlreadyMasteringException
+import fr.skyle.escapy.domain.exception.AlreadyPlayingException
 import fr.skyle.escapy.domain.exception.AlreadyPurchasedException
 import fr.skyle.escapy.domain.exception.EmailAlreadyInUseException
 import fr.skyle.escapy.domain.exception.ExcludedFromGameException
@@ -87,6 +89,8 @@ internal fun Throwable.toDomainException(): Throwable =
             "RECENT_SIGN_IN_REQUIRED" -> RecentSignInRequiredException(cause = this)
             "GAME_TITLE_INVALID" -> InvalidGameTitleException(cause = this)
             "TOO_MANY_GAMES" -> TooManyGamesException(cause = this)
+            "ALREADY_PLAYING" -> AlreadyPlayingException(cause = this)
+            "ALREADY_MASTERING" -> AlreadyMasteringException(cause = this)
             "JOIN_CODE_INVALID" -> InvalidJoinCodeException(cause = this)
             "TOO_MANY_ATTEMPTS" -> TooManyAttemptsException(cause = this)
             "GAME_NOT_FOUND" -> GameNotFoundException(cause = this)

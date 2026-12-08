@@ -235,6 +235,8 @@
     <string name="error_too_many_answers">Trop de réponses à cette mission : attendez une minute.</string>
     <string name="error_too_many_attempts">Trop de tentatives. Réessayez dans quelques minutes.</string>
     <string name="error_too_many_games">Vous menez déjà autant de parties que possible à la fois. Terminez-en ou annulez-en une pour en créer une autre.</string>
+    <string name="error_already_playing">Vous jouez déjà une partie. Quittez-la ou attendez sa fin pour en rejoindre ou en créer une autre.</string>
+    <string name="error_already_mastering">Vous menez une partie : vous ne pouvez pas en rejoindre une autre. Annulez la vôtre ou attendez sa fin.</string>
     <string name="error_too_many_hints">Une partie a 100 indices au plus.</string>
     <string name="error_too_many_missions">Une partie a 30 missions au plus.</string>
     <string name="error_too_many_scenarios">Vous gardez déjà autant de scénarios que possible. Supprimez-en ou exportez-en un pour faire de la place.</string>

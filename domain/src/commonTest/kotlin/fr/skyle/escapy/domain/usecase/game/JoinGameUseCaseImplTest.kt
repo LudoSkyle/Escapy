@@ -1,6 +1,8 @@
 package fr.skyle.escapy.domain.usecase.game
 
 import fr.skyle.escapy.data.exception.FunctionFailureException
+import fr.skyle.escapy.domain.exception.AlreadyMasteringException
+import fr.skyle.escapy.domain.exception.AlreadyPlayingException
 import fr.skyle.escapy.domain.exception.ExcludedFromGameException
 import fr.skyle.escapy.domain.exception.GameFullException
 import fr.skyle.escapy.domain.exception.GameNotFoundException
@@ -40,5 +42,11 @@ class JoinGameUseCaseImplTest {
 
         gameRepository.failure = FunctionFailureException(reason = "TOO_MANY_ATTEMPTS")
         assertFailsWith<TooManyAttemptsException> { joinGameUseCase(code = "ABC234") }
+
+        gameRepository.failure = FunctionFailureException(reason = "ALREADY_PLAYING")
+        assertFailsWith<AlreadyPlayingException> { joinGameUseCase(code = "ABC234") }
+
+        gameRepository.failure = FunctionFailureException(reason = "ALREADY_MASTERING")
+        assertFailsWith<AlreadyMasteringException> { joinGameUseCase(code = "ABC234") }
     }
 }
