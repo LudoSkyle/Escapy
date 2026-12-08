@@ -28,7 +28,6 @@ import fr.skyle.escapy.designsystem.core.textfield.ESTextField
 import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
 import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
-import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_create
 import fr.skyle.escapy.resources.action_create_game
@@ -162,7 +161,6 @@ fun CreateGameScreen(
                 onClick = onCreateClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = (title.trim().length >= GameRules.TITLE_MIN_LENGTH && !uiState.isScenarioMissing) || uiState.isCreating,
                 isLoading = uiState.isCreating,
             )
         }

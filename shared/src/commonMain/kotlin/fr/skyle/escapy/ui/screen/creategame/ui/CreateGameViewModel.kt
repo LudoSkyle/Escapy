@@ -116,9 +116,22 @@ class CreateGameViewModel(
 
     fun onHintLimitIncreased() = _uiState.update { uiState -> uiState.copy(hintLimit = raiseHintLimit(uiState.hintLimit)) }
 
-    // The title being written stays in the screen, where each key is shown at once: given on creating
+    // The title being written stays in the screen, where each key is shown at once: given on creating.
+    // A title too short is told under it, a scenario deleted meanwhile by a message, rather than sent
     fun onCreateClicked(title: String) {
-        if (title.isBlank() || _uiState.value.isCreating) return
+        if (_uiState.value.isCreating) return
+        if (title.trim().length < GameRules.TITLE_MIN_LENGTH) {
+            _uiState.update { uiState ->
+                uiState.copy(titleError = GameError.INVALID_GAME_TITLE)
+            }
+            return
+        }
+        if (_uiState.value.isScenarioMissing) {
+            viewModelScope.launch {
+                _event.send(CreateGameEvent.ShowError(error = GameError.SCENARIO_NOT_FOUND))
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(isCreating = true)
