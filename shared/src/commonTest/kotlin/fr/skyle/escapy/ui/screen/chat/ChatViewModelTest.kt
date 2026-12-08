@@ -79,12 +79,16 @@ class ChatViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `a message of spaces only is not sent`() = runTest {
+    fun `a message of spaces only is not sent and its rule is told`() = runTest {
         // When
         viewModel.onSendClicked(text = "   ")
 
         // Then
         assertTrue(sendMessageUseCase.calls.isEmpty())
+        assertEquals(
+            expected = ChatEvent.SendFailed(text = "   ", error = GameError.INVALID_MESSAGE),
+            actual = viewModel.event.first(),
+        )
     }
 
     @Test
