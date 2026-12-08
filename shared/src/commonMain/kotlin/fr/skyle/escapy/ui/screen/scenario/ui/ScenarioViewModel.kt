@@ -134,9 +134,10 @@ class ScenarioViewModel(
     /** The text of the hint changed: its error no longer applies. */
     fun onHintDraftEdited() = _uiState.update { uiState -> uiState.copy(hintTextError = null) }
 
-    fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg) }
+    // With or without an image, the rule of the text changes: its error no longer applies
+    fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg, hintTextError = null) }
 
-    fun onHintImageRemoved() = _uiState.update { uiState -> uiState.copy(hintImage = null) }
+    fun onHintImageRemoved() = _uiState.update { uiState -> uiState.copy(hintImage = null, hintTextError = null) }
 
     /** Prepares a hint in the scenario: the picked image with [text] as its caption, or [text] alone. */
     fun onHintAddClicked(text: String) {

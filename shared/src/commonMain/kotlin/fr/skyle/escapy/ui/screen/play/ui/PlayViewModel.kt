@@ -461,9 +461,10 @@ class PlayViewModel(
     /** The text of the hint changed: its error no longer applies. */
     fun onHintDraftEdited() = _uiState.update { uiState -> uiState.copy(hintTextError = null) }
 
-    fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg) }
+    // With or without an image, the rule of the text changes: its error no longer applies
+    fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg, hintTextError = null) }
 
-    fun onHintImageRemoved() = _uiState.update { uiState -> uiState.copy(hintImage = null) }
+    fun onHintImageRemoved() = _uiState.update { uiState -> uiState.copy(hintImage = null, hintTextError = null) }
 
     /**
      * Sends a hint to the players, for the game master: the picked image with [text] as its caption,

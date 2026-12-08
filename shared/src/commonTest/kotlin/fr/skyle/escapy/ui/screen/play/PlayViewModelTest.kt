@@ -858,11 +858,16 @@ class PlayViewModelTest : MainDispatcherTest() {
         viewModel.onHintDraftEdited()
         val edited = viewModel.uiState.value.hintTextError
         viewModel.onHintSendClicked(text = "")
+        viewModel.onHintImagePicked(jpeg = ByteArray(10))
+        val captioned = viewModel.uiState.value.hintTextError
+        viewModel.onHintImageRemoved()
+        viewModel.onHintSendClicked(text = "")
         viewModel.onSendHintClicked()
 
         // Then
         assertEquals(expected = GameError.INVALID_HINT, actual = told)
         assertEquals(expected = null, actual = edited)
+        assertEquals(expected = null, actual = captioned)
         assertEquals(expected = PlayEvent.HintSheetOpened, actual = viewModel.event.first())
         assertEquals(expected = null, actual = viewModel.uiState.value.hintTextError)
         assertEquals(expected = emptyList(), actual = sendHintUseCase.calls)
