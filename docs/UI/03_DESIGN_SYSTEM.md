@@ -53,7 +53,7 @@ designSystem/
     │       ├── textfield/         (ESTextField, ESTextFieldDefaults)
     │       └── topappbar/         (ESTopAppBar : retour, titre, actions)
     └── composeResources/
-        ├── drawable/              (ic_*.xml, Material Symbols Rounded)
+        ├── drawable/              (ic_*.xml, Tabler)
         ├── font/                  (exo2_*.ttf)
         ├── values/                (textes des composants, en anglais)
         └── values-fr/
@@ -215,15 +215,17 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
 
 ### Icônes
 
-- Des **Material Symbols Rounded** (poids 400, non remplis, 24 dp), en vectoriel XML dans
+- Des icônes **Tabler**, au trait (24 dp, un trait de 2), en vectoriel XML dans
   `composeResources/drawable/`, nommées `ic_<nom>.xml`. Le module n'a que celles que ses composants
   dessinent ; les icônes d'un écran vivent dans `shared` et arrivent avec lui.
-- Une icône se prend dans le dépôt de Google
-  (`symbols/android/<nom>/materialsymbolsrounded/<nom>_24px.xml`), puis s'adapte à Compose
-  Resources, qui ne lit ni attribut de thème ni couleur du système : on retire `android:tint` (en
-  refermant la balise `vector` s'il en était le dernier attribut) et on remplace
-  `@android:color/white` par `#FFFFFFFF`. La couleur vient du composant. Une icône mal adaptée fait
-  planter l'app à son premier affichage. Origine et licence (Apache 2.0) : `designSystem/ICONS.md`.
+- Une icône se prend en SVG dans le jeu `tabler` d'Iconify (`<nom>`, au trait), puis devient un
+  vecteur que Compose Resources lit : chaque forme devient un `path` (un cercle ou un rectangle est
+  réécrit en tracé), le trait garde son épaisseur, ses bouts et ses angles (`android:strokeWidth`,
+  `android:strokeLineCap`, `android:strokeLineJoin`) en `android:strokeColor="#FFFFFFFF"`, un
+  remplissage devient `android:fillColor="#FFFFFFFF"` ; la couleur vient du composant. Une flèche
+  dans le sens de lecture garde `android:autoMirrored="true"`. Une icône mal adaptée fait planter
+  l'app à son premier affichage. Origine et licence (MIT, créditée dans l'écran « À propos ») :
+  `designSystem/ICONS.md`.
 
 ### Catalogue
 

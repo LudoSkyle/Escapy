@@ -1,5 +1,6 @@
 <resources>
     <string name="about_description">Evde kaçış oyunu: bir oyun ustası görevleri ve ipuçlarını hazırlar, oyuncular zamana karşı çözer.</string>
+    <string name="about_icons_credit">Simgeler: Paweł Kuna'nın Tabler Icons'ı, MIT lisansıyla.</string>
     <string name="about_privacy_policy">Gizlilik politikası</string>
     <string name="about_source_code">GitHub'da kaynak kodu</string>
     <string name="about_title">Hakkında</string>

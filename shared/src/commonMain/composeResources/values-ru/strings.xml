@@ -1,5 +1,6 @@
 <resources>
     <string name="about_description">Эскейп-квесты дома: ведущий готовит задания и подсказки, а игроки разгадывают их наперегонки со временем.</string>
+    <string name="about_icons_credit">Иконки: Tabler Icons от Paweł Kuna, по лицензии MIT.</string>
     <string name="about_privacy_policy">Политика конфиденциальности</string>
     <string name="about_source_code">Исходный код на GitHub</string>
     <string name="about_title">О приложении</string>
