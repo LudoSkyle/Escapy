@@ -86,13 +86,23 @@ class CreateGameViewModelTest : MainDispatcherTest() {
         createGameUseCase.failure = InvalidGameTitleException()
 
         // When
-        viewModel.onCreateClicked(title = "Ab")
+        viewModel.onCreateClicked(title = "Le manoir".repeat(n = 5))
         val error = viewModel.uiState.value.titleError
         viewModel.onTitleEdited()
 
         // Then
         assertEquals(expected = GameError.INVALID_GAME_TITLE, actual = error)
         assertNull(viewModel.uiState.value.titleError)
+    }
+
+    @Test
+    fun `a title too short is told under the field and sends nothing`() = runTest {
+        // When
+        viewModel.onCreateClicked(title = " Ab ")
+
+        // Then
+        assertEquals(expected = GameError.INVALID_GAME_TITLE, actual = viewModel.uiState.value.titleError)
+        assertEquals(expected = emptyList(), actual = createGameUseCase.calls)
     }
 
     @Test
@@ -150,5 +160,19 @@ class CreateGameViewModelTest : MainDispatcherTest() {
 
         // Then
         assertTrue(fromScenario.uiState.value.isScenarioMissing)
+    }
+
+    @Test
+    fun `creating from a scenario gone tells it again and sends nothing`() = runTest {
+        // Given
+        val fromScenario = CreateGameViewModel(scenarioId = "gone", createGameUseCase = createGameUseCase, watchScenarioUseCase = watchScenarioUseCase)
+        watchScenarioUseCase.scenario.emit(null)
+
+        // When
+        fromScenario.onCreateClicked(title = "Le manoir")
+
+        // Then
+        assertEquals(expected = CreateGameEvent.ShowError(error = GameError.SCENARIO_NOT_FOUND), actual = fromScenario.event.first())
+        assertEquals(expected = emptyList(), actual = createGameUseCase.calls)
     }
 }
