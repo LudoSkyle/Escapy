@@ -22,6 +22,7 @@
     <string name="action_close">閉じる</string>
     <string name="action_create">ゲームを作成</string>
     <string name="action_create_game">ゲームを作成</string>
+    <string name="action_enter_game">ゲームに入る</string>
     <string name="action_create_game_from_scenario">このシナリオでゲームを作成</string>
     <string name="action_create_scenario">シナリオを作成</string>
     <string name="action_delete_hint">削除</string>
@@ -318,10 +319,10 @@
     <string name="home_games_full_premium">%1$s件のゲームを同時に進行中です。新しく作るには1件を終了してください。</string>
     <string name="home_join_code_help">ゲームマスターから伝えられる6文字</string>
     <string name="home_join_title">ゲームに参加</string>
+    <string name="home_mastering_help">開いて準備や進行をしましょう。</string>
     <string name="home_my_games">マイゲーム</string>
-    <string name="home_no_games">まだゲームはありません。コードで参加するか、自分で作成しましょう。</string>
-    <string name="home_welcome">ようこそ、\n%1$sさん！</string>
-    <string name="home_welcome_anonymous">ようこそ！</string>
+    <string name="home_playing_help">参加できるゲームは一度に1つです。別のゲームに参加・作成するには、このゲームから退出してください。</string>
+    <string name="home_playing_title">参加中のゲーム</string>
     <string name="join_code_qr_description">ゲーム参加用のQRコード（コード：%1$s）</string>
     <string name="journal_answer">%1$sが%3$sに「%2$s」と回答</string>
     <string name="journal_answer_right">正解</string>

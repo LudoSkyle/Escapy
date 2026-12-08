@@ -49,7 +49,7 @@ class HomeViewModelTest : MainDispatcherTest() {
     )
 
     @Test
-    fun `the user is welcomed by their name once their profile is read`() = runTest {
+    fun `the name and the avatar of the user are shown once their profile is read`() = runTest {
         // Given
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         val beforeProfile = viewModel.uiState.value.username
@@ -61,6 +61,7 @@ class HomeViewModelTest : MainDispatcherTest() {
         // Then
         assertNull(beforeProfile)
         assertEquals(expected = "Player_ABC234", actual = viewModel.uiState.value.username)
+        assertEquals(expected = 7, actual = viewModel.uiState.value.avatarId)
     }
 
     @Test
@@ -227,12 +228,113 @@ class HomeViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `an incomplete code is not sent`() = runTest {
+    fun `an incomplete code is told under the field and not sent`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
         // When
         viewModel.onJoinClicked(code = "ABC23")
 
         // Then
         assertTrue(joinGameUseCase.calls.isEmpty())
+        assertEquals(expected = GameError.INVALID_JOIN_CODE, actual = viewModel.uiState.value.joinCodeError)
+    }
+
+    @Test
+    fun `a user in no game may join a game or create one`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val whileLoading = viewModel.uiState.value.canJoin to viewModel.uiState.value.canCreate
+
+        // When
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = false, status = GameStatus.FINISHED)))
+
+        // Then
+        assertEquals(expected = false to false, actual = whileLoading)
+        assertEquals(expected = true to true, actual = viewModel.uiState.value.canJoin to viewModel.uiState.value.canCreate)
+    }
+
+    @Test
+    fun `a player is shown their game and may neither join nor create another`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        // When
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = false, status = GameStatus.RUNNING, gameId = "played")))
+
+        // Then
+        val uiState = viewModel.uiState.value
+        assertEquals(expected = listOf("played"), actual = uiState.playedGames.map { game -> game.gameId })
+        assertEquals(expected = false to false, actual = uiState.canJoin to uiState.canCreate)
+    }
+
+    @Test
+    fun `a game master is shown the games they run and may create but not join`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        // When
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = true, gameId = "run")))
+
+        // Then
+        val uiState = viewModel.uiState.value
+        assertEquals(expected = listOf("run"), actual = uiState.masteredGames.map { game -> game.gameId })
+        assertEquals(expected = false to true, actual = uiState.canJoin to uiState.canCreate)
+    }
+
+    @Test
+    fun `a game master under their limit opens the creation of a game`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchMyGamesUseCase.games.emit(emptyList())
+
+        // When
+        viewModel.onCreateGameClicked()
+
+        // Then
+        assertEquals(expected = HomeEvent.OpenCreateGame, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a free game master at the limit is shown the premium`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchMyGamesUseCase.games.emit(List(GameLimits.FREE) { gameSummary(isMaster = true) })
+
+        // When
+        viewModel.onCreateGameClicked()
+
+        // Then
+        assertEquals(expected = HomeEvent.OpenPremium, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a premium game master at the limit is told so`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "member", isGuest = false, email = "member@escapy.app", hasPassword = true))
+        watchProfileUseCase.profiles.emit(Profile(username = "Player_ABC234", avatarId = 7))
+        watchPremiumUseCase.premiumUntil.value = Instant.parse("2027-01-07T10:00:00Z")
+        watchMyGamesUseCase.games.emit(List(GameLimits.PREMIUM) { gameSummary(isMaster = true) })
+
+        // When
+        viewModel.onCreateGameClicked()
+
+        // Then
+        assertEquals(expected = HomeEvent.ShowError(error = GameError.TOO_MANY_GAMES), actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a player who asks to create a game is told they already play one`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = false, status = GameStatus.RUNNING)))
+
+        // When
+        viewModel.onCreateGameClicked()
+
+        // Then
+        assertEquals(expected = HomeEvent.ShowError(error = GameError.ALREADY_PLAYING), actual = viewModel.event.first())
     }
 
     @Test

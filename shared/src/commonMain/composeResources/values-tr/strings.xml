@@ -22,6 +22,7 @@
     <string name="action_close">Kapat</string>
     <string name="action_create">Oyunu oluştur</string>
     <string name="action_create_game">Oyun oluştur</string>
+    <string name="action_enter_game">Oyuna gir</string>
     <string name="action_create_game_from_scenario">Bu senaryodan oyun oluştur</string>
     <string name="action_create_scenario">Senaryoyu oluştur</string>
     <string name="action_delete_hint">Kaldır</string>
@@ -324,10 +325,10 @@
     <string name="home_games_full_premium">Aynı anda %1$s oyun yönetiyorsunuz: yenisini oluşturmak için birini bitirin.</string>
     <string name="home_join_code_help">6 karakter, oyun ustası verir</string>
     <string name="home_join_title">Bir oyuna katıl</string>
+    <string name="home_mastering_help">Hazırlamak ya da yönetmek için birini açın.</string>
     <string name="home_my_games">Oyunlarım</string>
-    <string name="home_no_games">Henüz oyun yok. Koduyla bir oyuna katılın ya da kendi oyununuzu oluşturun.</string>
-    <string name="home_welcome">Hoş geldiniz,\n%1$s!</string>
-    <string name="home_welcome_anonymous">Hoş geldiniz!</string>
+    <string name="home_playing_help">Aynı anda tek bir oyun oynayabilirsiniz: başka birine katılmak ya da oyun oluşturmak için bundan ayrılın.</string>
+    <string name="home_playing_title">Oyununuz</string>
     <string name="join_code_qr_description">Oyuna katılmak için QR code, kod %1$s</string>
     <string name="journal_answer">%1$s, %3$s görevine “%2$s” cevabını verdi</string>
     <string name="journal_answer_right">Doğru</string>

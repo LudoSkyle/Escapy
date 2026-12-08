@@ -22,6 +22,7 @@
     <string name="action_close">Chiudi</string>
     <string name="action_create">Crea la partita</string>
     <string name="action_create_game">Crea una partita</string>
+    <string name="action_enter_game">Entra nella partita</string>
     <string name="action_create_game_from_scenario">Crea una partita da qui</string>
     <string name="action_create_scenario">Crea lo scenario</string>
     <string name="action_delete_hint">Rimuovi</string>
@@ -324,10 +325,10 @@
     <string name="home_games_full_premium">Stai conducendo %1$s partite insieme: terminane una per crearne un'altra.</string>
     <string name="home_join_code_help">6 caratteri, forniti dal game master</string>
     <string name="home_join_title">Entra in una partita</string>
+    <string name="home_mastering_help">Aprine una per prepararla o condurla.</string>
     <string name="home_my_games">Le mie partite</string>
-    <string name="home_no_games">Ancora nessuna partita. Entra in una con il suo codice o creane una tua.</string>
-    <string name="home_welcome">Ciao,\n%1$s!</string>
-    <string name="home_welcome_anonymous">Ciao!</string>
+    <string name="home_playing_help">Giochi una partita alla volta: lasciala per entrare in un'altra o crearne una.</string>
+    <string name="home_playing_title">La tua partita</string>
     <string name="join_code_qr_description">QR code per entrare nella partita, codice %1$s</string>
     <string name="journal_answer">%1$s ha risposto “%2$s” a %3$s</string>
     <string name="journal_answer_right">Giusta</string>

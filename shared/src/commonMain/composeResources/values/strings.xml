@@ -22,6 +22,7 @@
     <string name="action_close">Close</string>
     <string name="action_create">Create the game</string>
     <string name="action_create_game">Create a game</string>
+    <string name="action_enter_game">Enter the game</string>
     <string name="action_create_game_from_scenario">Create a game from it</string>
     <string name="action_create_scenario">Create the scenario</string>
     <string name="action_delete_hint">Remove</string>
@@ -325,10 +326,10 @@
     <string name="home_games_full_premium">You run %1$s games at once: finish one to create another.</string>
     <string name="home_join_code_help">6 characters, given by the game master</string>
     <string name="home_join_title">Join a game</string>
+    <string name="home_mastering_help">Open one to prepare it or run it.</string>
     <string name="home_my_games">My games</string>
-    <string name="home_no_games">No game yet. Join one with its code, or create your own.</string>
-    <string name="home_welcome">Welcome,\n%1$s!</string>
-    <string name="home_welcome_anonymous">Welcome!</string>
+    <string name="home_playing_help">You play one game at a time: leave it to join or create another.</string>
+    <string name="home_playing_title">Your game</string>
     <string name="join_code_qr_description">QR code to join the game, code %1$s</string>
     <string name="journal_answer">%1$s answered “%2$s” to %3$s</string>
     <string name="journal_answer_right">Right</string>

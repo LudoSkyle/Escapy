@@ -764,6 +764,18 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           dans l'éditeur (caché pour une mission finale, gardé quand elle ne l'est plus), les essais
           restants, la mission fermée au journal, le refus d'une réponse de plus et « Fermée » au
           récapitulatif. Sur iOS, compilé seulement
+    - [x] **Une partie à la fois, et l'accueil qui le suit** (2026-12-08), demandé par
+          l'utilisateur avec la maquette de l'accueil : un joueur ne joue qu'une partie non terminée
+          à la fois, et n'en rejoint ni n'en crée une quand il en mène une ; un maître du jeu en crée
+          d'autres dans la limite de son offre (`ALREADY_PLAYING`, `ALREADY_MASTERING`). L'accueil
+          change avec ce que l'utilisateur peut faire : sans partie, la carte « Rejoindre une
+          partie » (le trou de serrure à cheval sur son bord, Bungee et Fredoka) et la création ; en
+          joueur, sa partie mise en avant, à rouvrir ; en maître du jeu, les cartes de ses parties et
+          la création. L'avatar ouvre le profil en haut à gauche, l'historique et les scénarios
+          sont en haut à droite ; l'icône d'un bouton suit son texte.
+          Aucun bouton ne se désactive faute d'une condition : un code incomplet le dit sous le
+          champ, la création à la limite ouvre le premium ou le dit. Vérifié par les tests et sur
+          l'émulateur Android (les trois états, le code incomplet, la création à la limite)
 
 ## Décisions prises
 
@@ -792,6 +804,9 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   personne ne l'utilise encore. Tout le backend des lots 1 à 10 est déployé ce jour-là (35 fonctions,
   règles Firestore et Storage, index, TTL des scénarios), pour essayer l'app de prod sur deux
   téléphones.
+- **Un bouton ne se désactive jamais faute d'une condition** (décidé le 2026-12-08) : il reste
+  cliquable, et le toucher dit ce qui manque (une erreur sous le champ, un message, l'offre premium).
+  Seule une action en cours le rend inerte. L'accueil l'applique ; les autres écrans suivront.
 - **La retouche visuelle du lot 11b suit une direction validée** (le 2026-11-30) : le compagnon
   d'un escape game à la maison, joué debout, souvent dans la pénombre, téléphone à une main ;
   théâtral, complice, net. L'ambre ne sert qu'au temps qui reste, au cadenas qu'on tente d'ouvrir
