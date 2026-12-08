@@ -44,9 +44,10 @@ fun ESButton(
     modifier: Modifier = Modifier,
     isEnabled: Boolean = true,
     isLoading: Boolean = false,
-    leadingIcon: Painter? = null,
+    // Drawn after the text, never before
+    icon: Painter? = null,
     // False for a logo in its own colors (Google): the icon is drawn as it is
-    isLeadingIconTinted: Boolean = true,
+    isIconTinted: Boolean = true,
 ) {
     Button(
         modifier = modifier
@@ -78,22 +79,23 @@ fun ESButton(
                 modifier = Modifier.alpha(if (isLoading) 0f else 1f),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (leadingIcon != null) {
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        painter = leadingIcon,
-                        contentDescription = null,
-                        tint = if (isLeadingIconTinted) LocalContentColor.current else Color.Unspecified,
-                    )
-
-                    Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
-                }
-
                 ESText(
                     text = text,
                     style = ESTheme.typography.button,
                     textAlign = TextAlign.Center,
                 )
+
+                // Always after the text, at its right
+                if (icon != null) {
+                    Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        painter = icon,
+                        contentDescription = null,
+                        tint = if (isIconTinted) LocalContentColor.current else Color.Unspecified,
+                    )
+                }
             }
 
             if (isLoading) {

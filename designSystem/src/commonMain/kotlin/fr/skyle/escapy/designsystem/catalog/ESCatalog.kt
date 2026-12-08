@@ -146,7 +146,7 @@ fun ESCatalog() {
                 onClick = { isDialogShown = true },
                 style = ESButtonDefaults.Style.SECONDARY,
                 size = ESButtonDefaults.Size.MEDIUM,
-                leadingIcon = painterResource(Res.drawable.ic_visibility),
+                icon = painterResource(Res.drawable.ic_visibility),
             )
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.xs))

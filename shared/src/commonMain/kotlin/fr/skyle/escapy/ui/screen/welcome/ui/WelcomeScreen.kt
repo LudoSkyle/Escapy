@@ -110,8 +110,8 @@ fun WelcomeScreen(
                     size = ESButtonDefaults.Size.LARGE,
                     isEnabled = !isSigningInAsGuest,
                     isLoading = isSigningInWithGoogle,
-                    leadingIcon = painterResource(Res.drawable.ic_google),
-                    isLeadingIconTinted = false,
+                    icon = painterResource(Res.drawable.ic_google),
+                    isIconTinted = false,
                 )
             }
 
