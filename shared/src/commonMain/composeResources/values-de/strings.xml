@@ -22,6 +22,7 @@
     <string name="action_close">Schließen</string>
     <string name="action_create">Spiel erstellen</string>
     <string name="action_create_game">Spiel erstellen</string>
+    <string name="action_enter_game">Zum Spiel</string>
     <string name="action_create_game_from_scenario">Spiel daraus erstellen</string>
     <string name="action_create_scenario">Szenario erstellen</string>
     <string name="action_delete_hint">Entfernen</string>
@@ -324,10 +325,10 @@
     <string name="home_games_full_premium">Du leitest %1$s Spiele gleichzeitig: Beende eines, um ein neues zu erstellen.</string>
     <string name="home_join_code_help">6 Zeichen, von der Spielleitung</string>
     <string name="home_join_title">Spiel beitreten</string>
+    <string name="home_mastering_help">Öffne eins, um es vorzubereiten oder zu leiten.</string>
     <string name="home_my_games">Meine Spiele</string>
-    <string name="home_no_games">Noch keine Spiele. Tritt einem mit seinem Code bei oder erstelle dein eigenes.</string>
-    <string name="home_welcome">Willkommen,\n%1$s!</string>
-    <string name="home_welcome_anonymous">Willkommen!</string>
+    <string name="home_playing_help">Du spielst ein Spiel auf einmal: Verlass es, um einem anderen beizutreten oder eins zu erstellen.</string>
+    <string name="home_playing_title">Dein Spiel</string>
     <string name="join_code_qr_description">QR-Code zum Beitreten, Code %1$s</string>
     <string name="journal_answer">%1$s hat auf %3$s „%2$s“ geantwortet</string>
     <string name="journal_answer_right">Richtig</string>

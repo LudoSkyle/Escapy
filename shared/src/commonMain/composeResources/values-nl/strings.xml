@@ -22,6 +22,7 @@
     <string name="action_close">Sluiten</string>
     <string name="action_create">Spel aanmaken</string>
     <string name="action_create_game">Spel aanmaken</string>
+    <string name="action_enter_game">Naar het spel</string>
     <string name="action_create_game_from_scenario">Spel aanmaken met dit scenario</string>
     <string name="action_create_scenario">Scenario aanmaken</string>
     <string name="action_delete_hint">Verwijderen</string>
@@ -324,10 +325,10 @@
     <string name="home_games_full_premium">Je leidt %1$s spellen tegelijk: rond er een af om een nieuw te maken.</string>
     <string name="home_join_code_help">6 tekens, gekregen van de spelleider</string>
     <string name="home_join_title">Meedoen aan een spel</string>
+    <string name="home_mastering_help">Open er een om het voor te bereiden of te leiden.</string>
     <string name="home_my_games">Mijn spellen</string>
-    <string name="home_no_games">Nog geen spellen. Doe mee met een code, of maak je eigen spel.</string>
-    <string name="home_welcome">Welkom,\n%1$s!</string>
-    <string name="home_welcome_anonymous">Welkom!</string>
+    <string name="home_playing_help">Je speelt één spel tegelijk: verlaat het om aan een ander mee te doen of er een te maken.</string>
+    <string name="home_playing_title">Jouw spel</string>
     <string name="join_code_qr_description">QR code om mee te doen aan het spel, code %1$s</string>
     <string name="journal_answer">%1$s antwoordde ‘%2$s’ op %3$s</string>
     <string name="journal_answer_right">Goed</string>

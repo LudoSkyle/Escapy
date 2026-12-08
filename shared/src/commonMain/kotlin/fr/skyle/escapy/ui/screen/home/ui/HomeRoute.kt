@@ -46,6 +46,8 @@ fun HomeRoute(
                 navigateToGame(event.gameId)
             }
             is HomeEvent.ShowError -> snackbarState.show(message = errorMessages.getValue(event.error))
+            HomeEvent.OpenCreateGame -> navigateToCreateGame()
+            HomeEvent.OpenPremium -> navigateToPremium()
         }
     }
 
@@ -62,7 +64,7 @@ fun HomeRoute(
         },
         onJoinClicked = { viewModel.onJoinClicked(code = joinCode) },
         onScanClicked = navigateToScanCode,
-        onCreateGameClicked = navigateToCreateGame,
+        onCreateGameClicked = viewModel::onCreateGameClicked,
         onPremiumClicked = navigateToPremium,
         onScenariosClicked = navigateToScenarios,
         onHistoryClicked = navigateToHistory,

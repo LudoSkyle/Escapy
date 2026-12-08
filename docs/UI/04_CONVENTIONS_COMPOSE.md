@@ -108,6 +108,9 @@ Ces conventions s'appliquent à `shared` et `designSystem`, en complément de
     - Exemple à éviter : `.let { if (isSelected) it.border(...) else it }`
     - Exemple attendu : `.then(if (isSelected) Modifier.border(...) else Modifier)`
 - Une surface cliquable ne porte aucun autre élément cliquable.
+- Un bouton ne passe jamais `isEnabled = false` parce qu'une condition manque (un code incomplet,
+  une limite atteinte) : il reste cliquable, et le ViewModel dit ce qui manque (une erreur sous le
+  champ, un message, l'écran premium). Seule une action en cours le rend inerte (`isLoading`).
 - Les insets système sont gérés par `ESScreenStructure`, pas écran par écran.
 
 ### Previews

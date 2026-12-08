@@ -22,6 +22,7 @@
     <string name="action_close">Закрыть</string>
     <string name="action_create">Создать игру</string>
     <string name="action_create_game">Создать игру</string>
+    <string name="action_enter_game">Войти в игру</string>
     <string name="action_create_game_from_scenario">Создать игру по сценарию</string>
     <string name="action_create_scenario">Создать сценарий</string>
     <string name="action_delete_hint">Убрать</string>
@@ -336,10 +337,10 @@
     <string name="home_games_full_premium">Вы ведёте %1$s игр одновременно: завершите одну, чтобы создать новую.</string>
     <string name="home_join_code_help">6 символов, их даёт ведущий</string>
     <string name="home_join_title">Войти в игру</string>
+    <string name="home_mastering_help">Откройте игру, чтобы подготовить или вести её.</string>
     <string name="home_my_games">Мои игры</string>
-    <string name="home_no_games">Игр пока нет. Войдите в игру по коду или создайте свою.</string>
-    <string name="home_welcome">Добро пожаловать,\n%1$s!</string>
-    <string name="home_welcome_anonymous">Добро пожаловать!</string>
+    <string name="home_playing_help">Можно играть только в одну игру: выйдите из неё, чтобы войти в другую или создать свою.</string>
+    <string name="home_playing_title">Ваша игра</string>
     <string name="join_code_qr_description">QR-код для входа в игру, код %1$s</string>
     <string name="journal_answer">Игрок %1$s ответил «%2$s» на задание %3$s</string>
     <string name="journal_answer_right">Верно</string>
