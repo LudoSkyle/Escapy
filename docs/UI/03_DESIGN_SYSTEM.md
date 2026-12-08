@@ -7,9 +7,10 @@ d'une forme, ni d'une taille de texte.
 
 **L'identité** : sombre seulement et chaude, un seul accent vif, l'ambre (`#F5B856`), sur des
 surfaces d'un brun presque noir, avec des textes crème ; la police Exo 2, à ses cinq poids (Light,
-Regular, Medium, SemiBold, Bold) ; des rayons généreux, des boutons en pilule ; le trou de serrure
-de l'icône. Un écran a au plus un bloc en ambre (`ESCard` `PRIMARY`) : ce qu'on vient y faire
-d'abord (rejoindre une partie, à l'accueil).
+Regular, Medium, SemiBold, Bold), et pour les mots ludiques d'un écran qui accueille (l'accueil)
+Bungee, en capitales, et Fredoka ; des rayons généreux, des boutons en pilule ; le trou de serrure
+de l'icône. Un écran a au plus un bloc en ambre (`ESCard` `PRIMARY`) ou une carte mise en avant :
+ce qu'on vient y faire d'abord (rejoindre une partie, à l'accueil).
 
 On y trouve :
 
@@ -19,7 +20,7 @@ On y trouve :
   `ESDialog`, `ESBottomSheet`, `ESCard`, `ESDivider`, `ESProgressIndicator`, `ESStepper`,
   `ESSnackbarState` ;
 - le catalogue `ESCatalog`, tous les composants sur un écran ;
-- les polices (Exo 2), les icônes des composants et leurs textes, dans Compose Resources.
+- les polices (Exo 2, Bungee, Fredoka : licences dans `designSystem/FONTS.md`), les icônes des composants et leurs textes, dans Compose Resources.
 
 On n'y trouve pas les composants « produit », propres à Escapy même s'ils servent dans plusieurs
 écrans (la grille des avatars, la carte d'un indice, le minuteur) : ils vivent dans `shared`, sous
@@ -35,7 +36,7 @@ designSystem/
     │   │   ├── ESShapes.kt
     │   │   ├── ESSpacing.kt
     │   │   ├── ESTheme.kt         (composable ESTheme et objet ESTheme)
-    │   │   └── ESTypography.kt    (ESTypography, LocalTypography, famille Exo 2)
+    │   │   └── ESTypography.kt    (ESTypography, LocalTypography, Exo 2, Bungee, Fredoka)
     │   ├── catalog/               (ESCatalog : tous les composants, pour un build debug)
     │   └── core/
     │       ├── bottomsheet/       (ESBottomSheet : une tâche courte avec une saisie, du bas de l'écran)
@@ -54,7 +55,7 @@ designSystem/
     │       └── topappbar/         (ESTopAppBar : retour, titre, actions)
     └── composeResources/
         ├── drawable/              (ic_*.xml, Tabler)
-        ├── font/                  (exo2_*.ttf)
+        ├── font/                  (exo2_*.ttf, bungee_regular.ttf, fredoka_*.ttf)
         ├── values/                (textes des composants, en anglais)
         └── values-fr/
 ```
@@ -88,7 +89,10 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
 - **Typographie** (`ESTypography`, Exo 2) : `display` (64, Bold, chiffres de même largeur, le
   minuteur d'une partie), `headline` (32, Bold), `title` (24, SemiBold),
   `subtitle` (18, SemiBold), `body` (16), `bodySmall` (14), `button` (18, SemiBold, le texte d'un
-  bouton), `label` (16, SemiBold, un texte court qui ressort), `caption` (13, Medium). Chaque interligne dépasse sa taille. Les polices se lisent dans
+  bouton), `label` (16, SemiBold, un texte court qui ressort), `caption` (13, Medium), en Exo 2 ; `banner`
+  (Bungee 22, l'appel d'un écran qui accueille : « Rejoindre une partie ») et `tagline` (Fredoka 15,
+  Medium, les mots sous cet appel). Bungee et Fredoka ne dessinent ni le cyrillique ni le CJK : le
+  système les dessine dans sa police. Chaque interligne dépasse sa taille. Les polices se lisent dans
   Compose Resources, ce qui ne se fait que dans un composable : `escapyTypography()` est
   `@Composable`.
 - **Formes** (`ESShapes`) : `small` (12 dp, un message, une case d'un code), `medium` (16 dp, un
@@ -146,6 +150,9 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   actions de même rang (envoyer chacun des indices préparés) sont `SECONDARY`. **Pendant `isLoading`, il garde sa taille et ses couleurs, montre sa
   progression à la place du texte, ignore le toucher et se lit comme désactivé** : une action n'est
   jamais envoyée deux fois. Un écran désactive aussi la touche du clavier qui enverrait le formulaire.
+  **Un bouton ne se désactive jamais parce que ses conditions ne sont pas remplies** (un formulaire
+  incomplet, une limite atteinte) : il reste cliquable, et le toucher dit ce qui manque (une erreur
+  sous le champ, un message, l'offre premium). Seul `isLoading` le rend inerte.
 - **`ESTextField`** : son `kind` (`TEXT`, `USERNAME`, `EMAIL`, `PASSWORD`, `NEW_PASSWORD`, `CODE`,
   `DIGITS`, `MESSAGE`) ouvre le bon clavier et dit au gestionnaire de mots de passe quoi remplir ; `CODE` (le
   code d'une partie) tape et s'affiche en capitales, sans correction, `TEXT` commence ses phrases par
@@ -167,9 +174,10 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   au clavier en capitales. Un champ de texte invisible, posé sur les cases, prend le toucher et le
   clavier ; son `label` est ce qu'en dit le lecteur d'écran. Comme `ESTextField`, la valeur saisie
   ne se réécrit pas : les cases la montrent en capitales et sans espaces, et l'appelant la nettoie à
-  l'envoi. Une case montre le curseur où ira le prochain caractère. `STANDARD` ou `ON_PRIMARY`
+  l'envoi. Une case montre le curseur où ira le prochain caractère. `STANDARD`, `ON_PRIMARY`
   (cases claires cernées de sombre, caractères sombres : la case seule se distingue trop peu de
-  l'ambre) ; sur l'ambre, l'erreur s'écrit sur une bande sombre, où sa couleur se lit.
+  l'ambre ; l'erreur s'écrit sur une bande sombre, où sa couleur se lit) ou `LIGHT` (les mêmes cases
+  claires, mises en avant sur le fond ou une carte : le code d'une partie, à l'accueil).
 - **`ESDialog`** : `STANDARD` ou `DESTRUCTIVE` (l'action en couleur d'erreur). Pendant
   `isConfirmLoading`, l'action montre sa progression et le dialogue ne se ferme pas. Un `content`
   facultatif, sous le message, porte ce que l'utilisateur règle avant de confirmer (les minutes à
@@ -188,7 +196,7 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   boutons qu'il cache. Une `bottomBar` facultative (le lancement d'une partie, en salle d'attente) reste fixée en bas,
   au-dessus des barres système, sur le fond de l'écran : le contenu défile au-dessus d'elle, et
   l'écran ne gère pas ses insets. Un `background` facultatif dessine sur le fond de l'écran, sous les barres
-  et le contenu (les anneaux de l'accueil) : la barre du haut (`ESTopAppBar`) est transparente, et
+  et le contenu : la barre du haut (`ESTopAppBar`) est transparente, et
   le fond se voit au travers. Un écran affiche
   un message court par un `ESSnackbarState` (`rememberESSnackbarState()`) donné à
   `ESScreenStructure` ; `show` dit si son action a été touchée. Il ne voit jamais `Scaffold` ni
