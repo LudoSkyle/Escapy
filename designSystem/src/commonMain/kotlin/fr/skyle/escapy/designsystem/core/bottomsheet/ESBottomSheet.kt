@@ -46,9 +46,8 @@ fun ESBottomSheet(
     style: ESBottomSheetDefaults.Style,
     modifier: Modifier = Modifier,
     message: String? = null,
+    // Inert only while the action runs: what the content lacks is told by the screen once confirmed
     isConfirmLoading: Boolean = false,
-    // False while what the content holds cannot be confirmed (an empty text)
-    isConfirmEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     // Fully open at once: a half-open sheet would leave the field under the keyboard
@@ -126,7 +125,6 @@ fun ESBottomSheet(
                     onClick = onConfirm,
                     style = ESButtonDefaults.Style.PRIMARY,
                     size = ESButtonDefaults.Size.MEDIUM,
-                    isEnabled = isConfirmEnabled || isConfirmLoading,
                     isLoading = isConfirmLoading,
                 )
             }

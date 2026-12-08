@@ -2,7 +2,6 @@ package fr.skyle.escapy.designsystem.core
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
@@ -20,10 +19,10 @@ import kotlin.test.assertEquals
 internal class ESDialogTest : ComposeTest() {
 
     @Test
-    fun `a dialog whose content cannot be confirmed ignores its confirm button until it can`() = runComposeUiTest {
+    fun `the confirm button answers every touch and ignores them while its action runs`() = runComposeUiTest {
         // Given
         var confirms = 0
-        var isConfirmEnabled by mutableStateOf(false)
+        var isConfirmLoading by mutableStateOf(false)
         setContent {
             ESTheme {
                 ESDialog(
@@ -34,16 +33,15 @@ internal class ESDialogTest : ComposeTest() {
                     dismissText = "Cancel",
                     onDismiss = {},
                     style = ESDialogDefaults.Style.STANDARD,
-                    isConfirmEnabled = isConfirmEnabled,
+                    isConfirmLoading = isConfirmLoading,
                 )
             }
         }
 
         // When
-        onNodeWithText("Send").performClick()
-        onNodeWithText("Send").assertIsNotEnabled()
-        isConfirmEnabled = true
         onNodeWithText("Send").assertIsEnabled().performClick()
+        isConfirmLoading = true
+        onNodeWithText("Send").performClick()
 
         // Then
         assertEquals(expected = 1, actual = confirms)
