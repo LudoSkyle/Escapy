@@ -8,14 +8,21 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import fr.skyle.escapy.designsystem.resources.Res
+import fr.skyle.escapy.designsystem.resources.bungee_regular
 import fr.skyle.escapy.designsystem.resources.exo2_bold
 import fr.skyle.escapy.designsystem.resources.exo2_light
 import fr.skyle.escapy.designsystem.resources.exo2_medium
 import fr.skyle.escapy.designsystem.resources.exo2_regular
 import fr.skyle.escapy.designsystem.resources.exo2_semibold
+import fr.skyle.escapy.designsystem.resources.fredoka_medium
+import fr.skyle.escapy.designsystem.resources.fredoka_regular
+import fr.skyle.escapy.designsystem.resources.fredoka_semibold
 import org.jetbrains.compose.resources.Font
 
-/** The text styles of Escapy, all in Exo 2, each line taller than its text. */
+/**
+ * The text styles of Escapy, each line taller than its text: Exo 2 for most, Bungee and Fredoka for
+ * the playful words of a screen that welcomes (the home).
+ */
 @Immutable
 data class ESTypography(
     // A figure read from across the room: the timer of a game, with figures of one width
@@ -34,6 +41,10 @@ data class ESTypography(
     val label: TextStyle,
     // Under a field, beside a value
     val caption: TextStyle,
+    // The call of a screen that welcomes, in capitals (join a game), in Bungee
+    val banner: TextStyle,
+    // The words under a banner, in Fredoka
+    val tagline: TextStyle,
 )
 
 @Composable
@@ -46,10 +57,19 @@ private fun exo2(): FontFamily =
         Font(resource = Res.font.exo2_bold, weight = FontWeight.Bold),
     )
 
+@Composable
+private fun fredoka(): FontFamily =
+    FontFamily(
+        Font(resource = Res.font.fredoka_regular, weight = FontWeight.Normal),
+        Font(resource = Res.font.fredoka_medium, weight = FontWeight.Medium),
+        Font(resource = Res.font.fredoka_semibold, weight = FontWeight.SemiBold),
+    )
+
 // Read from Compose Resources, which only a composable can do
 @Composable
 internal fun escapyTypography(): ESTypography {
     val exo2 = exo2()
+    val fredoka = fredoka()
     return ESTypography(
         display = TextStyle(
             fontFamily = exo2,
@@ -67,6 +87,12 @@ internal fun escapyTypography(): ESTypography {
         button = TextStyle(fontFamily = exo2, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
         label = TextStyle(fontFamily = exo2, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp),
         caption = TextStyle(fontFamily = exo2, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp),
+        banner = TextStyle(
+            fontFamily = FontFamily(Font(resource = Res.font.bungee_regular)),
+            fontSize = 22.sp,
+            lineHeight = 28.sp,
+        ),
+        tagline = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp),
     )
 }
 
@@ -81,5 +107,7 @@ internal val LocalTypography = staticCompositionLocalOf {
         button = TextStyle.Default,
         label = TextStyle.Default,
         caption = TextStyle.Default,
+        banner = TextStyle.Default,
+        tagline = TextStyle.Default,
     )
 }
