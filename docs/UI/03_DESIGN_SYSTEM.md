@@ -175,7 +175,8 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   au clavier en capitales. Un champ de texte invisible, posé sur les cases, prend le toucher et le
   clavier ; son `label` est ce qu'en dit le lecteur d'écran. Comme `ESTextField`, la valeur saisie
   ne se réécrit pas : les cases la montrent en capitales et sans espaces, et l'appelant la nettoie à
-  l'envoi. Une case montre le curseur où ira le prochain caractère. `STANDARD`, `ON_PRIMARY`
+  l'envoi. Une case montre le curseur où ira le prochain caractère, les autres cases vides un tiret
+  estompé, pour que le code se lise comme des cases à remplir. `STANDARD`, `ON_PRIMARY`
   (cases claires cernées de sombre, caractères sombres : la case seule se distingue trop peu de
   l'ambre ; l'erreur s'écrit sur une bande sombre, où sa couleur se lit) ou `LIGHT` (les mêmes cases
   claires, mises en avant sur le fond ou une carte : le code d'une partie, à l'accueil).
