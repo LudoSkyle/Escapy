@@ -193,6 +193,7 @@
     <string name="end_game_defeat_supporting">Oyuncular başaramadı</string>
     <string name="end_game_dialog_message">Sayaç herkes için durur ve oyun kesin olarak sona erer. Oyun nasıl bitiyor?</string>
     <string name="end_game_dialog_title">Oyun bitirilsin mi?</string>
+    <string name="end_game_result_missing">Önce bunun bir zafer mi yoksa yenilgi mi olduğunu seçin.</string>
     <string name="end_game_victory">Zafer</string>
     <string name="end_game_victory_supporting">Oyuncular başardı</string>
     <string name="error_account_exists_with_password">Bu e-postanın şifreli bir hesabı zaten var: o şifreyle giriş yapın.</string>
@@ -215,6 +216,7 @@
     <string name="error_hint_invalid">Bir ipucu 1 ile 1.000 karakter arasında olmalı.</string>
     <string name="error_hint_limit_reached">Oyun ipucu sınırına ulaştı.</string>
     <string name="error_hint_not_found">Bu ipucu artık yok.</string>
+    <string name="error_hint_settings_invalid">Burada seçilen bir görev artık yok: yeniden seçin.</string>
     <string name="error_image_unreadable">Bu görsel okunamadı.</string>
     <string name="error_invalid_credentials">E-posta veya şifre hatalı.</string>
     <string name="error_invalid_email">Bu e-posta adresi geçerli değil.</string>
@@ -222,10 +224,12 @@
     <string name="error_join_code_invalid">Kod 6 harf ve rakamdan oluşur.</string>
     <string name="error_message_invalid">Bir mesaj 1 ile 500 karakter arasında olmalı.</string>
     <string name="error_message_refused">Bu mesaj gönderilemedi: oyun bitmiş olabilir.</string>
+    <string name="error_mission_answer_missing">Önce cevabınızı yazın.</string>
     <string name="error_mission_closed">Bu görev kapandı: hiç deneme hakkı kalmadı.</string>
     <string name="error_mission_invalid">Bu görev bir kurala uymuyor: başlığını ve cevaplarını kontrol edin.</string>
     <string name="error_mission_not_found">Bu görev artık yok.</string>
     <string name="error_mission_qr_code_at_home">Bu QR code bir göreve ait: görevin oyun ekranından tarayın.</string>
+    <string name="error_mission_title_invalid">Bir görevin başlığı 1 ile 60 karakter arasındadır.</string>
     <string name="error_network">Bağlantı yok. Ağınızı kontrol edip tekrar deneyin.</string>
     <string name="error_not_a_game_qr_code">Bu QR code bir Escapy oyununa ait değil.</string>
     <string name="error_not_a_mission_qr_code">Bu QR code bir Escapy kodu değil.</string>

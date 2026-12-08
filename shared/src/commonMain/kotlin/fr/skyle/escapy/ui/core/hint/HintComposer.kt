@@ -53,6 +53,8 @@ fun HintComposer(
     canTakePhoto: Boolean,
     // Why the last image did not come, if it did not
     error: String?,
+    // What is wrong with the text, told under it once the hint is sent
+    textError: String?,
     onDraftChanged: (String) -> Unit,
     onPickImageClicked: () -> Unit,
     onTakePhotoClicked: () -> Unit,
@@ -129,6 +131,7 @@ fun HintComposer(
             kind = ESTextFieldDefaults.Kind.MESSAGE,
             style = ESTextFieldDefaults.Style.STANDARD,
             isEnabled = !isSending,
+            errorMessage = textError,
         )
 
         if (uploadProgress != null) {

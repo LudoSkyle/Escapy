@@ -131,6 +131,7 @@ class EditMissionViewModelTest : MainDispatcherTest() {
         assertTrue(viewModel.uiState.value.isUnknown)
         assertFalse(viewModel.uiState.value.canSave)
         assertTrue(saveMissionUseCase.calls.isEmpty())
+        assertEquals(expected = EditMissionEvent.ShowError(error = GameError.MISSION_TOO_NEW), actual = viewModel.event.first())
     }
 
     @Test
@@ -188,6 +189,38 @@ class EditMissionViewModelTest : MainDispatcherTest() {
         assertEquals(expected = listOf("Lumière", "Lampe"), actual = draft.answers)
         assertTrue(draft.isFinal)
         assertEquals(expected = EditMissionEvent.Closed, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a mission without title is told under it until it changes and nothing is saved`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+
+        // When
+        viewModel.onSaveClicked()
+        val told = viewModel.uiState.value.titleError
+        viewModel.onTitleChanged("Le coffre")
+
+        // Then
+        assertEquals(expected = GameError.INVALID_MISSION_TITLE, actual = told)
+        assertEquals(expected = null, actual = viewModel.uiState.value.titleError)
+        assertTrue(saveMissionUseCase.calls.isEmpty())
+    }
+
+    @Test
+    fun `a mission without answer is told by a message and nothing is saved`() = runTest {
+        // Given
+        val viewModel = viewModel(missionId = null)
+        watchMissionsUseCase.missions.emit(emptyList())
+        viewModel.onTitleChanged("Le coffre")
+
+        // When
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = EditMissionEvent.ShowError(error = GameError.INVALID_MISSION), actual = viewModel.event.first())
+        assertTrue(saveMissionUseCase.calls.isEmpty())
     }
 
     @Test

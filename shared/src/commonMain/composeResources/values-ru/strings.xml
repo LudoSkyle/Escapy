@@ -201,6 +201,7 @@
     <string name="end_game_defeat_supporting">Игроки не справились</string>
     <string name="end_game_dialog_message">Таймер остановится для всех, и игра завершится окончательно. Чем она закончится?</string>
     <string name="end_game_dialog_title">Завершить игру?</string>
+    <string name="end_game_result_missing">Сначала выберите: победа или поражение.</string>
     <string name="end_game_victory">Победа</string>
     <string name="end_game_victory_supporting">Игроки справились</string>
     <string name="error_account_exists_with_password">На эту почту уже есть аккаунт с паролем: войдите с ним.</string>
@@ -223,6 +224,7 @@
     <string name="error_hint_invalid">Подсказка должна содержать от 1 до 1000 символов.</string>
     <string name="error_hint_limit_reached">Игра достигла предела подсказок.</string>
     <string name="error_hint_not_found">Этой подсказки больше нет.</string>
+    <string name="error_hint_settings_invalid">Выбранной здесь миссии больше нет: выберите заново.</string>
     <string name="error_image_unreadable">Не удалось прочитать это изображение.</string>
     <string name="error_invalid_credentials">Неверная почта или пароль.</string>
     <string name="error_invalid_email">Этот адрес почты недействителен.</string>
@@ -230,10 +232,12 @@
     <string name="error_join_code_invalid">Код состоит из 6 букв и цифр.</string>
     <string name="error_message_invalid">Сообщение должно содержать от 1 до 500 символов.</string>
     <string name="error_message_refused">Не удалось отправить сообщение: возможно, игра окончена.</string>
+    <string name="error_mission_answer_missing">Сначала напишите ответ.</string>
     <string name="error_mission_closed">Это задание закрыто: попыток не осталось.</string>
     <string name="error_mission_invalid">Задание нарушает правила: проверьте его название и ответы.</string>
     <string name="error_mission_not_found">Этого задания больше нет.</string>
     <string name="error_mission_qr_code_at_home">Это QR-код задания: отсканируйте его на экране игры.</string>
+    <string name="error_mission_title_invalid">Название миссии — от 1 до 60 символов.</string>
     <string name="error_network">Нет соединения. Проверьте сеть и попробуйте ещё раз.</string>
     <string name="error_not_a_game_qr_code">Это не QR-код игры Escapy.</string>
     <string name="error_not_a_mission_qr_code">Это не QR-код Escapy.</string>

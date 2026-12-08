@@ -93,7 +93,6 @@ import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.model.MissionRecap
 import fr.skyle.escapy.domain.model.PreparedHint
 import fr.skyle.escapy.domain.model.StoryCharacter
-import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.platform.motion.isReduceMotionRequested
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add
@@ -137,6 +136,7 @@ import fr.skyle.escapy.resources.end_game_defeat
 import fr.skyle.escapy.resources.end_game_defeat_supporting
 import fr.skyle.escapy.resources.end_game_dialog_message
 import fr.skyle.escapy.resources.end_game_dialog_title
+import fr.skyle.escapy.resources.end_game_result_missing
 import fr.skyle.escapy.resources.end_game_victory
 import fr.skyle.escapy.resources.end_game_victory_supporting
 import fr.skyle.escapy.resources.game_status_paused
@@ -176,6 +176,7 @@ import fr.skyle.escapy.resources.validate_mission_dialog_message
 import fr.skyle.escapy.resources.validate_mission_dialog_title
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
+import fr.skyle.escapy.ui.core.error.message
 import fr.skyle.escapy.ui.core.game.CharacterSignature
 import fr.skyle.escapy.ui.core.game.CountdownDialog
 import fr.skyle.escapy.ui.core.game.GameMembers
@@ -466,7 +467,6 @@ fun PlayScreen(
 
     if (hintDraft != null) {
         val isSending = uiState.action == PlayAction.SEND_HINT
-        val hasImage = uiState.hintImage != null
         // From the bottom, over the keyboard: a short task with a text to type
         ESBottomSheet(
             title = stringResource(Res.string.action_send_hint),
@@ -477,7 +477,6 @@ fun PlayScreen(
             onDismiss = onSendHintDismissed,
             style = ESBottomSheetDefaults.Style.STANDARD,
             isConfirmLoading = isSending,
-            isConfirmEnabled = if (hasImage) HintRules.isValidCaption(hintDraft) else HintRules.isValidText(hintDraft),
         ) {
             HintComposer(
                 draft = hintDraft,
@@ -486,6 +485,7 @@ fun PlayScreen(
                 isSending = isSending,
                 canTakePhoto = canTakePhoto,
                 error = hintImageError,
+                textError = uiState.hintTextError?.message(),
                 onDraftChanged = onHintDraftChanged,
                 onPickImageClicked = onPickImageClicked,
                 onTakePhotoClicked = onTakePhotoClicked,
@@ -662,7 +662,6 @@ private fun PlayContent(
                 onImageRetried = onHintImageRetried,
                 missionTitles = uiState.missions.orEmpty().associate { mission -> mission.id to mission.title },
                 solvedMissionIds = uiState.solvedMissionIds,
-                isSendEnabled = !game.isHintLimitReached,
                 onSendClicked = onPreparedHintSendClicked,
                 onCancelTriggerClicked = onCancelHintTriggerClicked,
             )
@@ -1472,8 +1471,6 @@ private fun PlayDialogs(
             onDismiss = onEndDismissed,
             style = ESDialogDefaults.Style.DESTRUCTIVE,
             isConfirmLoading = uiState.action == PlayAction.END,
-            // The game master says how it ends: nothing is chosen for them
-            isConfirmEnabled = isEndWon != null,
         ) {
             Column(modifier = Modifier.selectableGroup()) {
                 ESChoiceRow(
@@ -1491,6 +1488,20 @@ private fun PlayDialogs(
                     onClick = { onEndResultChosen(false) },
                     kind = ESChoiceRowDefaults.Kind.SINGLE,
                     isEnabled = uiState.action != PlayAction.END,
+                )
+            }
+
+            // The game master says how it ends, nothing is chosen for them: confirmed without a
+            // choice, they are reminded here, in the dialog
+            if (uiState.isEndResultMissing) {
+                ESText(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = ESTheme.spacing.xs)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                    text = stringResource(Res.string.end_game_result_missing),
+                    style = ESTheme.typography.bodySmall,
+                    color = ESTheme.colors.error,
                 )
             }
         }

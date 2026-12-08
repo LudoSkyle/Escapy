@@ -340,6 +340,23 @@ class PlayViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `ending without saying how is reminded in the dialog and sends nothing`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes))
+
+        // When
+        viewModel.onEndConfirmed(isWon = null)
+        val reminded = viewModel.uiState.value.isEndResultMissing
+        viewModel.onEndResultEdited()
+
+        // Then
+        assertTrue(reminded)
+        assertFalse(viewModel.uiState.value.isEndResultMissing)
+        assertEquals(expected = emptyList(), actual = endGameUseCase.calls)
+    }
+
+    @Test
     fun `back from the scan what its code did is told once`() = playTest {
         // Given
         val viewModel = viewModel()
@@ -476,6 +493,20 @@ class PlayViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = listOf("safe:0427"), actual = submitAnswerUseCase.calls)
         assertEquals(expected = "safe", actual = viewModel.uiState.value.answeringMissionId)
+    }
+
+    @Test
+    fun `an empty answer is told rather than sent`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = false))
+
+        // When
+        viewModel.onAnswerSubmitted(missionId = "safe", answer = " ")
+
+        // Then
+        assertEquals(expected = PlayEvent.ShowError(error = GameError.MISSING_ANSWER), actual = viewModel.event.first())
+        assertEquals(expected = emptyList(), actual = submitAnswerUseCase.calls)
     }
 
     @Test
@@ -813,6 +844,48 @@ class PlayViewModelTest : MainDispatcherTest() {
         assertEquals(expected = listOf(PlayEvent.HintSent, PlayEvent.ActionFinished), actual = afterSend)
         assertEquals(expected = listOf("carpet"), actual = deleteHintUseCase.calls)
         assertEquals(expected = PlayEvent.ActionFinished, actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a hint without text is told under it until the text changes or the sheet opens again`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        watchGameUseCase.states.emit(running(endsIn = 10.minutes, isMaster = true))
+
+        // When
+        viewModel.onHintSendClicked(text = "   ")
+        val told = viewModel.uiState.value.hintTextError
+        viewModel.onHintDraftEdited()
+        val edited = viewModel.uiState.value.hintTextError
+        viewModel.onHintSendClicked(text = "")
+        viewModel.onSendHintClicked()
+
+        // Then
+        assertEquals(expected = GameError.INVALID_HINT, actual = told)
+        assertEquals(expected = null, actual = edited)
+        assertEquals(expected = PlayEvent.HintSheetOpened, actual = viewModel.event.first())
+        assertEquals(expected = null, actual = viewModel.uiState.value.hintTextError)
+        assertEquals(expected = emptyList(), actual = sendHintUseCase.calls)
+    }
+
+    @Test
+    fun `at the limit of hints the game master is told it rather than shown the sheet`() = playTest {
+        // Given
+        val viewModel = viewModel()
+        val running = running(endsIn = 10.minutes, isMaster = true)
+        watchGameUseCase.states.emit(running.copy(game = running.game.copy(hintLimit = 2, sentHintCount = 2)))
+        watchPreparedHintsUseCase.preparedHints.emit(listOf(preparedHint(id = "carpet")))
+
+        // When
+        viewModel.onSendHintClicked()
+        val written = viewModel.event.first()
+        viewModel.onPreparedHintSendClicked(hintId = "carpet")
+        val prepared = viewModel.event.first()
+
+        // Then
+        assertEquals(expected = PlayEvent.ShowError(error = GameError.HINT_LIMIT_REACHED), actual = written)
+        assertEquals(expected = PlayEvent.ShowError(error = GameError.HINT_LIMIT_REACHED), actual = prepared)
+        assertEquals(expected = emptyList(), actual = sendPreparedHintUseCase.calls)
     }
 
     @Test

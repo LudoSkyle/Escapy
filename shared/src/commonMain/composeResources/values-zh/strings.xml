@@ -189,6 +189,7 @@
     <string name="end_game_defeat_supporting">玩家失败了</string>
     <string name="end_game_dialog_message">计时器将对所有人停止，游戏彻底结束。结果如何？</string>
     <string name="end_game_dialog_title">结束游戏？</string>
+    <string name="end_game_result_missing">请先选择是胜利还是失败。</string>
     <string name="end_game_victory">胜利</string>
     <string name="end_game_victory_supporting">玩家成功了</string>
     <string name="error_account_exists_with_password">此邮箱已有设置密码的账号：请用密码登录。</string>
@@ -211,6 +212,7 @@
     <string name="error_hint_invalid">提示需为 1 到 1000 个字符。</string>
     <string name="error_hint_limit_reached">本局已达到提示上限。</string>
     <string name="error_hint_not_found">此提示已不存在。</string>
+    <string name="error_hint_settings_invalid">此处选择的任务已不存在，请重新选择。</string>
     <string name="error_image_unreadable">无法读取此图片。</string>
     <string name="error_invalid_credentials">邮箱或密码错误。</string>
     <string name="error_invalid_email">邮箱地址无效。</string>
@@ -218,10 +220,12 @@
     <string name="error_join_code_invalid">游戏码由 6 位字母和数字组成。</string>
     <string name="error_message_invalid">消息需为 1 到 500 个字符。</string>
     <string name="error_message_refused">消息无法发送：游戏可能已结束。</string>
+    <string name="error_mission_answer_missing">请先写下你的答案。</string>
     <string name="error_mission_closed">该任务已关闭：没有剩余尝试次数了。</string>
     <string name="error_mission_invalid">此任务不符合规则：请检查标题和答案。</string>
     <string name="error_mission_not_found">此任务已不存在。</string>
     <string name="error_mission_qr_code_at_home">这是任务的 QR code：请在所属游戏的界面中扫描。</string>
+    <string name="error_mission_title_invalid">任务标题为 1 到 60 个字符。</string>
     <string name="error_network">无网络连接。请检查网络后重试。</string>
     <string name="error_not_a_game_qr_code">这不是 Escapy 游戏的 QR code。</string>
     <string name="error_not_a_mission_qr_code">这不是 Escapy 的 QR code。</string>

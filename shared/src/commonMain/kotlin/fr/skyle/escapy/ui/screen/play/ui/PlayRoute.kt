@@ -146,6 +146,12 @@ fun PlayRoute(
                 navigateHome()
             }
             PlayEvent.ActionFinished -> closeDialogs()
+            // The sheet of a hint opens empty, whatever the last one held: its text, its image, its error
+            PlayEvent.HintSheetOpened -> {
+                hintDraft = ""
+                hintImageFailure = null
+                isHintDialogShown = true
+            }
             is PlayEvent.ShowError -> scope.launch { snackbarState.show(message = errorMessages.getValue(event.error)) }
             is PlayEvent.AnswerChecked -> if (event.isCorrect) {
                 // A right answer is done with: its mission shows solved
@@ -241,12 +247,7 @@ fun PlayRoute(
         onValidateClicked = { missionId -> missionIdToValidate = missionId },
         onValidateDismissed = { if (!isActing) missionIdToValidate = null },
         onValidateConfirmed = { missionToValidate?.let { mission -> viewModel.onValidateConfirmed(missionId = mission.id) } },
-        onSendHintClicked = {
-            hintDraft = ""
-            hintImageFailure = null
-            viewModel.onHintSheetOpened()
-            isHintDialogShown = true
-        },
+        onSendHintClicked = viewModel::onSendHintClicked,
         onPickImageClicked = imagePicker::pickFromGallery,
         onTakePhotoClicked = imagePicker::takePhoto,
         onHintImageRemoved = viewModel::onHintImageRemoved,
@@ -258,7 +259,10 @@ fun PlayRoute(
         onCancelHintTriggerDismissed = { if (!isActing) hintIdToCancelTrigger = null },
         onCancelHintTriggerConfirmed = { hintToCancelTrigger?.let { hint -> viewModel.onHintTriggerCancelConfirmed(hintId = hint.id) } },
         onHintImageDismissed = { hintIdToView = null },
-        onHintDraftChanged = { text -> hintDraft = text },
+        onHintDraftChanged = { text ->
+            hintDraft = text
+            viewModel.onHintDraftEdited()
+        },
         onSendHintDismissed = { if (!isActing) isHintDialogShown = false },
         onSendHintConfirmed = { viewModel.onHintSendClicked(text = hintDraft) },
         onDeleteHintClicked = { hintId -> hintIdToDelete = hintId },
@@ -272,11 +276,15 @@ fun PlayRoute(
         onAddTimeConfirmed = { minutesToAdd?.let(viewModel::onAddTimeConfirmed) },
         onEndClicked = {
             isEndWon = null
+            viewModel.onEndResultEdited()
             isEndDialogShown = true
         },
-        onEndResultChosen = { isWon -> isEndWon = isWon },
+        onEndResultChosen = { isWon ->
+            isEndWon = isWon
+            viewModel.onEndResultEdited()
+        },
         onEndDismissed = { if (!isActing) isEndDialogShown = false },
-        onEndConfirmed = { isEndWon?.let { isWon -> viewModel.onEndConfirmed(isWon = isWon) } },
+        onEndConfirmed = { viewModel.onEndConfirmed(isWon = isEndWon) },
         onKickClicked = { player -> playerIdToKick = player.userId },
         onKickDismissed = { if (!isActing) playerIdToKick = null },
         onKickConfirmed = { playerToKick?.let { player -> viewModel.onKickConfirmed(playerId = player.userId) } },

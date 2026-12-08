@@ -64,8 +64,6 @@ fun PreparedHintsSection(
     missionTitles: Map<String, String> = emptyMap(),
     // In a game: the missions solved, which hold back the hints of their condition
     solvedMissionIds: Set<String> = emptySet(),
-    // In a game: false once it sent all the hints its game master allowed
-    isSendEnabled: Boolean = true,
     onAddClicked: (() -> Unit)? = null,
     onCancelTriggerClicked: ((hintId: String) -> Unit)? = null,
     onTriggerClicked: ((hintId: String) -> Unit)? = null,
@@ -112,7 +110,6 @@ fun PreparedHintsSection(
                         tier = (index + 1).takeIf { group.missionId != null },
                         // In a game only: the tier to send next
                         isNextTier = onSendClicked != null && group.missionId != null && group.nextHintId == hint.id,
-                        isSendEnabled = isSendEnabled,
                         image = hintImages[hint.id],
                         isImageFailed = hint.id in failedHintImageIds,
                         isActing = actingHintId == hint.id,
@@ -150,7 +147,6 @@ private fun PreparedHintCard(
     // Its tier in the hints of its mission, if it has one; and whether it is the one to send next
     tier: Int?,
     isNextTier: Boolean,
-    isSendEnabled: Boolean,
     image: ByteArray?,
     isImageFailed: Boolean,
     isActing: Boolean,
@@ -242,7 +238,6 @@ private fun PreparedHintCard(
                         // Outlined, one per hint: the accent stays for the main action of the screen
                         style = ESButtonDefaults.Style.SECONDARY,
                         size = ESButtonDefaults.Size.MEDIUM,
-                        isEnabled = isSendEnabled,
                         isLoading = isActing,
                     )
                 }

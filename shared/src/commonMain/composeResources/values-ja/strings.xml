@@ -189,6 +189,7 @@
     <string name="end_game_defeat_supporting">プレイヤーの失敗です</string>
     <string name="end_game_dialog_message">全員のタイマーが止まり、ゲームは完全に終了します。結果はどうしますか？</string>
     <string name="end_game_dialog_title">ゲームを終了しますか？</string>
+    <string name="end_game_result_missing">先に勝利か敗北かを選んでください。</string>
     <string name="end_game_victory">勝利</string>
     <string name="end_game_victory_supporting">プレイヤーの成功です</string>
     <string name="error_account_exists_with_password">このメールアドレスにはパスワード付きのアカウントがあります。そのパスワードでログインしてください。</string>
@@ -211,6 +212,7 @@
     <string name="error_hint_invalid">ヒントは1〜1,000文字です。</string>
     <string name="error_hint_limit_reached">このゲームはヒントの上限に達しました。</string>
     <string name="error_hint_not_found">このヒントはもう存在しません。</string>
+    <string name="error_hint_settings_invalid">ここで選んだミッションはもうありません。選び直してください。</string>
     <string name="error_image_unreadable">この画像を読み込めませんでした。</string>
     <string name="error_invalid_credentials">メールアドレスまたはパスワードが違います。</string>
     <string name="error_invalid_email">このメールアドレスは正しくありません。</string>
@@ -218,10 +220,12 @@
     <string name="error_join_code_invalid">コードは英数字6文字です。</string>
     <string name="error_message_invalid">メッセージは1〜500文字です。</string>
     <string name="error_message_refused">メッセージを送信できませんでした。ゲームが終了している可能性があります。</string>
+    <string name="error_mission_answer_missing">先に答えを入力してください。</string>
     <string name="error_mission_closed">このミッションは終了しました：挑戦回数が残っていません。</string>
     <string name="error_mission_invalid">このミッションはルールに反しています。タイトルと答えを確認してください。</string>
     <string name="error_mission_not_found">このミッションはもう存在しません。</string>
     <string name="error_mission_qr_code_at_home">このQRコードはミッションのものです。そのゲームの画面からスキャンしてください。</string>
+    <string name="error_mission_title_invalid">ミッションのタイトルは1〜60文字です。</string>
     <string name="error_network">接続できません。ネットワークを確認して、もう一度お試しください。</string>
     <string name="error_not_a_game_qr_code">このQRコードは Escapy のゲームのものではありません。</string>
     <string name="error_not_a_mission_qr_code">このQRコードは Escapy のものではありません。</string>

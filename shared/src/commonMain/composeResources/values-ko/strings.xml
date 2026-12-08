@@ -189,6 +189,7 @@
     <string name="end_game_defeat_supporting">플레이어가 실패했어요</string>
     <string name="end_game_dialog_message">모두의 타이머가 멈추고, 게임이 완전히 끝나요. 결과는 어떻게 할까요?</string>
     <string name="end_game_dialog_title">게임을 끝낼까요?</string>
+    <string name="end_game_result_missing">먼저 승리인지 패배인지 골라 주세요.</string>
     <string name="end_game_victory">승리</string>
     <string name="end_game_victory_supporting">플레이어가 해냈어요</string>
     <string name="error_account_exists_with_password">이 이메일은 이미 비밀번호로 가입된 계정이 있어요. 비밀번호로 로그인해 주세요.</string>
@@ -211,6 +212,7 @@
     <string name="error_hint_invalid">힌트는 1~1,000자여야 해요.</string>
     <string name="error_hint_limit_reached">게임이 힌트 한도에 도달했어요.</string>
     <string name="error_hint_not_found">이 힌트는 더 이상 없어요.</string>
+    <string name="error_hint_settings_invalid">여기서 고른 미션이 더 이상 없어요. 다시 골라 주세요.</string>
     <string name="error_image_unreadable">이 이미지를 읽을 수 없어요.</string>
     <string name="error_invalid_credentials">이메일 또는 비밀번호가 틀렸어요.</string>
     <string name="error_invalid_email">올바른 이메일 주소가 아니에요.</string>
@@ -218,10 +220,12 @@
     <string name="error_join_code_invalid">코드는 영문자와 숫자 6자예요.</string>
     <string name="error_message_invalid">메시지는 1~500자여야 해요.</string>
     <string name="error_message_refused">메시지를 보내지 못했어요. 게임이 끝났을 수 있어요.</string>
+    <string name="error_mission_answer_missing">먼저 답을 입력해 주세요.</string>
     <string name="error_mission_closed">이 미션은 종료됐어요. 남은 시도가 없어요.</string>
     <string name="error_mission_invalid">이 미션이 규칙에 맞지 않아요. 제목과 정답을 확인해 주세요.</string>
     <string name="error_mission_not_found">이 미션은 더 이상 없어요.</string>
     <string name="error_mission_qr_code_at_home">미션의 QR 코드예요. 해당 게임 화면에서 스캔해 주세요.</string>
+    <string name="error_mission_title_invalid">미션 제목은 1~60자예요.</string>
     <string name="error_network">인터넷에 연결되어 있지 않아요. 네트워크를 확인하고 다시 시도해 주세요.</string>
     <string name="error_not_a_game_qr_code">Escapy 게임의 QR 코드가 아니에요.</string>
     <string name="error_not_a_mission_qr_code">Escapy의 QR 코드가 아니에요.</string>

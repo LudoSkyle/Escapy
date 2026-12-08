@@ -403,7 +403,6 @@ private fun PlayerMissionCard(
                 onClick = { onAnswerSubmitted(shownAnswer) },
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = mission.type == MissionType.CODE || answer.isNotBlank(),
                 isLoading = isAnswering,
             )
 
