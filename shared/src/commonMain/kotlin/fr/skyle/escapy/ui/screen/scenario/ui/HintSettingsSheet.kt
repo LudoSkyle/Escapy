@@ -89,18 +89,6 @@ fun HintSettingsSheet(
         style = ESBottomSheetDefaults.Style.STANDARD,
         isConfirmLoading = isSaving,
     ) {
-        if (error != null) {
-            ESText(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-                text = error,
-                style = ESTheme.typography.bodySmall,
-                color = ESTheme.colors.error,
-            )
-
-            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
-        }
 
         if (missions.isNotEmpty()) {
             HintMissionChoices(missionId = missionId, missions = missions, onMissionChosen = onMissionChosen)
@@ -154,6 +142,20 @@ fun HintSettingsSheet(
 
                 HintConditionChoices(unlessMissionId = trigger.unlessMissionId, missions = missions, onConditionChosen = onConditionChosen)
             }
+        }
+
+        // Last, by the action it answers: the choices above may run longer than the screen
+        if (error != null) {
+            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+            ESText(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                text = error,
+                style = ESTheme.typography.bodySmall,
+                color = ESTheme.colors.error,
+            )
         }
     }
 }
