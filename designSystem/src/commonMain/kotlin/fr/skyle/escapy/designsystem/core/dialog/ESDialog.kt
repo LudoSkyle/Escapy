@@ -25,9 +25,8 @@ fun ESDialog(
     onDismiss: () -> Unit,
     style: ESDialogDefaults.Style,
     modifier: Modifier = Modifier,
+    // Inert only while the action runs: what the content lacks is told by the screen once confirmed
     isConfirmLoading: Boolean = false,
-    // False while what the content holds cannot be confirmed (an empty text)
-    isConfirmEnabled: Boolean = true,
     // What the user sets before confirming, under the message
     content: (@Composable () -> Unit)? = null,
 ) {
@@ -59,7 +58,6 @@ fun ESDialog(
                 onClick = onConfirm,
                 style = style.confirmButtonStyle,
                 size = ESButtonDefaults.Size.MEDIUM,
-                isEnabled = isConfirmEnabled || isConfirmLoading,
                 isLoading = isConfirmLoading,
             )
         },

@@ -68,6 +68,8 @@ fun ESCatalog() {
     var password by remember { mutableStateOf("Escapy-2026") }
     var isDialogShown by remember { mutableStateOf(false) }
     var sheetText by remember { mutableStateOf<String?>(null) }
+    // The sheet confirmed empty: told under its field, never by a disabled button
+    var isSheetTextMissing by remember { mutableStateOf(false) }
     var minutes by remember { mutableStateOf(60) }
     var code by remember { mutableStateOf("") }
 
@@ -154,7 +156,10 @@ fun ESCatalog() {
             ESButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = "Open the sheet",
-                onClick = { sheetText = "" },
+                onClick = {
+                    sheetText = ""
+                    isSheetTextMissing = false
+                },
                 style = ESButtonDefaults.Style.SECONDARY,
                 size = ESButtonDefaults.Size.MEDIUM,
             )
@@ -348,17 +353,22 @@ fun ESCatalog() {
             title = "Send a hint",
             message = "The players receive it at once.",
             confirmText = "Send",
-            onConfirm = { sheetText = null },
+            onConfirm = {
+                if (text.isBlank()) isSheetTextMissing = true else sheetText = null
+            },
             dismissText = "Cancel",
             onDismiss = { sheetText = null },
             style = ESBottomSheetDefaults.Style.STANDARD,
-            isConfirmEnabled = text.isNotBlank(),
         ) {
             ESTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = text,
-                onValueChange = { typed -> sheetText = typed },
+                onValueChange = { typed ->
+                    sheetText = typed
+                    isSheetTextMissing = false
+                },
                 label = "Hint",
+                errorMessage = if (isSheetTextMissing) "Write the hint first" else null,
                 kind = ESTextFieldDefaults.Kind.MESSAGE,
                 style = ESTextFieldDefaults.Style.STANDARD,
             )

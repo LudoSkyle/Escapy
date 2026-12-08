@@ -183,8 +183,9 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
 - **`ESDialog`** : `STANDARD` ou `DESTRUCTIVE` (l'action en couleur d'erreur). Pendant
   `isConfirmLoading`, l'action montre sa progression et le dialogue ne se ferme pas. Un `content`
   facultatif, sous le message, porte ce que l'utilisateur règle avant de confirmer (les minutes à
-  ajouter à une partie, le texte d'un indice) ; `isConfirmEnabled` faux désactive l'action tant que
-  ce contenu ne peut pas être confirmé (un texte vide).
+  ajouter à une partie, le texte d'un indice). L'action ne se désactive jamais parce que ce contenu
+  est incomplet : confirmée, l'écran dit ce qui manque dans le dialogue ou la feuille (une erreur
+  sous le champ, un rappel sous les choix), qui restent ouverts.
 - **`ESBottomSheet`** : une tâche courte avec une saisie (écrire un indice), qui monte du bas de
   l'écran, au-dessus du clavier, ouverte en entier d'un coup : un titre, un message facultatif, le
   contenu à saisir, l'action et une sortie, comme `ESDialog`. On la ferme en la glissant vers le bas
@@ -214,7 +215,8 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   tabulaires, saisie de code façon cadenas, carte d'un indice, victoire et défaite) arrivent avec
   leur lot.
 - **`ESStepper`** : un libellé, la valeur écrite par l'écran, et un bouton de chaque côté, désactivé
-  au bout de la plage. La valeur est relue par le lecteur d'écran à chaque changement. À partir d'une
+  au bout de la plage : une borne n'est pas une condition qui manque, le bouton n'a rien à faire et
+  l'écran le montre (la valeur ne bouge plus). La valeur est relue par le lecteur d'écran à chaque changement. À partir d'une
   police agrandie à 150 %, la valeur et ses boutons passent sous le libellé, qui sinon se couperait
   au milieu des mots. Il sert la
   durée et le maximum de joueurs d'une partie.
