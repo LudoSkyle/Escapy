@@ -454,7 +454,7 @@ private fun PlayedGame(game: GameSummary, onGameClicked: (gameId: String) -> Uni
             onClick = { onGameClicked(game.gameId) },
             style = ESButtonDefaults.Style.PRIMARY,
             size = ESButtonDefaults.Size.MEDIUM,
-            leadingIcon = painterResource(Res.drawable.ic_arrow_forward),
+            icon = painterResource(Res.drawable.ic_arrow_forward),
         )
     }
 }
@@ -489,7 +489,7 @@ private fun CreateGameButton(onClick: () -> Unit) {
         onClick = onClick,
         style = ESButtonDefaults.Style.SECONDARY,
         size = ESButtonDefaults.Size.MEDIUM,
-        leadingIcon = painterResource(Res.drawable.ic_key),
+        icon = painterResource(Res.drawable.ic_key),
     )
 }
 

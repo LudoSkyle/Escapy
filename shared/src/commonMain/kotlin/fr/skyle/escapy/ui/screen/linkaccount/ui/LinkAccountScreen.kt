@@ -76,8 +76,8 @@ fun LinkAccountScreen(
                 size = ESButtonDefaults.Size.LARGE,
                 isEnabled = !uiState.isLinking,
                 isLoading = uiState.isLinkingWithGoogle,
-                leadingIcon = painterResource(Res.drawable.ic_google),
-                isLeadingIconTinted = false,
+                icon = painterResource(Res.drawable.ic_google),
+                isIconTinted = false,
             )
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.l))
