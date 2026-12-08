@@ -772,7 +772,12 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           partie » (le trou de serrure à cheval sur son bord, Bungee et Fredoka) et la création ; en
           joueur, sa partie mise en avant, à rouvrir ; en maître du jeu, les cartes de ses parties et
           la création. L'avatar ouvre le profil en haut à gauche, l'historique et les scénarios
-          sont en haut à droite ; l'icône d'un bouton suit son texte.
+          sont en haut à droite ; l'icône d'un bouton suit son texte. Derrière, un labyrinthe
+          aux murs droits, posé en diagonale et très estompé, a son cœur sur le trou de serrure ;
+          des lanternes, dessinées par-dessus sans toucher aux murs, errent dans ses couloirs et
+          éclairent les murs qu'elles longent ; elles restent immobiles quand l'utilisateur
+          demande moins d'animations. Le bouton de création, plein, cache le labyrinthe derrière
+          lui.
           Aucun bouton ne se désactive faute d'une condition : un code incomplet le dit sous le
           champ, la création à la limite ouvre le premium ou le dit. Vérifié par les tests et sur
           l'émulateur Android (les trois états, le code incomplet, la création à la limite)

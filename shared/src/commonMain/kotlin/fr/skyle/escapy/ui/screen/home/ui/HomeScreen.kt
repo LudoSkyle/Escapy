@@ -22,6 +22,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -108,8 +114,13 @@ fun HomeScreen(
     onGameClicked: (gameId: String) -> Unit,
     onGamesRetryClicked: () -> Unit,
 ) {
+    // The card put forward, in window coordinates, for the maze behind to center on it: read while
+    // drawing only
+    val featuredBounds = remember { mutableStateOf<Rect?>(null) }
+
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
+        background = { MazeBackground(featuredBounds = { featuredBounds.value }) },
         // No bar: the profile and the scenarios sit at the top corners
         snackbarState = snackbarState,
     ) { padding ->
@@ -141,6 +152,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     HomeContent(
+                        onFeaturedBoundsChanged = { bounds -> featuredBounds.value = bounds },
                         joinCode = joinCode,
                         uiState = uiState,
                         onJoinCodeChanged = onJoinCodeChanged,
@@ -159,6 +171,7 @@ fun HomeScreen(
 
 @Composable
 private fun ColumnScope.HomeContent(
+    onFeaturedBoundsChanged: (Rect?) -> Unit,
     joinCode: String,
     uiState: HomeUIState,
     onJoinCodeChanged: (String) -> Unit,
@@ -187,7 +200,7 @@ private fun ColumnScope.HomeContent(
                             Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
                         }
 
-                        PlayedGame(game = game, onGameClicked = onGameClicked)
+                        PlayedGame(game = game, onGameClicked = onGameClicked, onBoundsChanged = onFeaturedBoundsChanged)
                     }
 
                     // A game run besides one played, from before the rule: still reached from here
@@ -219,9 +232,10 @@ private fun ColumnScope.HomeContent(
                         onJoinCodeChanged = onJoinCodeChanged,
                         onJoinClicked = onJoinClicked,
                         onScanClicked = onScanClicked,
+                        onBoundsChanged = onFeaturedBoundsChanged,
                     )
 
-                    Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
                     CreateGameButton(onClick = onCreateGameClicked)
                 }
@@ -314,9 +328,19 @@ private val TOP_BUTTON_SIZE = 48.dp
 private fun FeaturedCard(
     title: String,
     tagline: String,
+    onBoundsChanged: (Rect?) -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxWidth()) {
+    // Gone with the card: the maze behind no longer centers on it
+    DisposableEffect(Unit) {
+        onDispose { onBoundsChanged(null) }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { coordinates -> onBoundsChanged(coordinates.boundsInWindow()) },
+    ) {
         ESCard(
             modifier = Modifier
                 .fillMaxWidth()
@@ -392,10 +416,12 @@ private fun JoinGame(
     onJoinCodeChanged: (String) -> Unit,
     onJoinClicked: () -> Unit,
     onScanClicked: () -> Unit,
+    onBoundsChanged: (Rect?) -> Unit,
 ) {
     FeaturedCard(
         title = stringResource(Res.string.home_join_title),
         tagline = stringResource(Res.string.home_join_code_help),
+        onBoundsChanged = onBoundsChanged,
     ) {
         ESCodeField(
             modifier = Modifier.fillMaxWidth(),
@@ -438,10 +464,11 @@ private fun JoinGame(
 
 /** The game the user plays, put forward to go back into it. */
 @Composable
-private fun PlayedGame(game: GameSummary, onGameClicked: (gameId: String) -> Unit) {
+private fun PlayedGame(game: GameSummary, onGameClicked: (gameId: String) -> Unit, onBoundsChanged: (Rect?) -> Unit) {
     FeaturedCard(
         title = stringResource(Res.string.home_playing_title),
         tagline = stringResource(Res.string.home_playing_help),
+        onBoundsChanged = onBoundsChanged,
     ) {
         GameCell(game = game, onClick = { onGameClicked(game.gameId) })
 
@@ -483,7 +510,10 @@ private fun MasteredGames(games: List<GameSummary>, onGameClicked: (gameId: Stri
 @Composable
 private fun CreateGameButton(onClick: () -> Unit) {
     ESButton(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            // Filled with the background, for the maze not to show through its outline
+            .background(color = ESTheme.colors.background, shape = ESTheme.shapes.full),
         text = stringResource(Res.string.action_create_game),
         onClick = onClick,
         style = ESButtonDefaults.Style.SECONDARY,
