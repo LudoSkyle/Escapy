@@ -200,6 +200,7 @@
     <string name="error_archive_unreadable">No se puede leer este archivo.</string>
     <string name="error_camera_denied">La cámara no está permitida: permítela en la configuración del dispositivo.</string>
     <string name="error_email_already_in_use">Ya hay una cuenta con este correo.</string>
+    <string name="error_email_missing">Introduce tu correo electrónico.</string>
     <string name="error_excluded_from_game">El director del juego ya no te deja entrar en esta partida.</string>
     <string name="error_game_finished">Esta partida ya terminó.</string>
     <string name="error_game_full">Esta partida está completa.</string>
@@ -228,6 +229,7 @@
     <string name="error_network">Sin conexión. Revisa tu red e inténtalo de nuevo.</string>
     <string name="error_not_a_game_qr_code">Este código QR no es el de una partida de Escapy.</string>
     <string name="error_not_a_mission_qr_code">Este código QR no es un código de Escapy.</string>
+    <string name="error_password_missing">Introduce tu contraseña.</string>
     <string name="error_qr_code_unknown">Este código QR no abre nada en esta partida, por ahora.</string>
     <string name="error_recent_sign_in_required">Por seguridad, cierra sesión y vuelve a iniciarla; luego inténtalo de nuevo.</string>
     <string name="error_scenario_archive_invalid">Este archivo no es un escenario de Escapy, o una parte es incorrecta.</string>
@@ -243,6 +245,7 @@
     <string name="error_too_many_missions">Una partida tiene 30 misiones como máximo.</string>
     <string name="error_too_many_scenarios">Ya guardas tantos escenarios como puedes. Elimina o exporta uno para hacer sitio.</string>
     <string name="error_unknown">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="error_username_missing">Introduce un nombre de usuario.</string>
     <string name="error_weak_password">Esta contraseña es demasiado débil.</string>
     <string name="error_wrong_google_account">Elige la cuenta de Google de este perfil.</string>
     <string name="error_wrong_password">Contraseña incorrecta.</string>

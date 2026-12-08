@@ -201,6 +201,7 @@
     <string name="error_archive_unreadable">This file cannot be read.</string>
     <string name="error_camera_denied">The camera is not allowed: allow it in the settings of the device.</string>
     <string name="error_email_already_in_use">An account already uses this email.</string>
+    <string name="error_email_missing">Enter your email.</string>
     <string name="error_excluded_from_game">The game master no longer lets you into this game.</string>
     <string name="error_game_finished">This game is over.</string>
     <string name="error_game_full">This game is full.</string>
@@ -229,6 +230,7 @@
     <string name="error_network">No connection. Check your network and try again.</string>
     <string name="error_not_a_game_qr_code">This QR code is not the one of an Escapy game.</string>
     <string name="error_not_a_mission_qr_code">This QR code is not a code of Escapy.</string>
+    <string name="error_password_missing">Enter your password.</string>
     <string name="error_qr_code_unknown">This QR code opens nothing in this game, for now.</string>
     <string name="error_recent_sign_in_required">For your safety, sign out and sign in again, then try again.</string>
     <string name="error_scenario_archive_invalid">This file is no scenario of Escapy, or part of it is wrong.</string>
@@ -244,6 +246,7 @@
     <string name="error_too_many_missions">A game has 30 missions at most.</string>
     <string name="error_too_many_scenarios">You already keep as many scenarios as you can. Delete or export one to make room.</string>
     <string name="error_unknown">Something went wrong. Try again.</string>
+    <string name="error_username_missing">Enter a username.</string>
     <string name="error_weak_password">This password is too weak.</string>
     <string name="error_wrong_google_account">Choose the Google account of this profile.</string>
     <string name="error_wrong_password">Wrong password.</string>

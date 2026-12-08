@@ -22,6 +22,22 @@ class ForgotPasswordViewModelTest : MainDispatcherTest() {
     )
 
     @Test
+    fun `an empty email is told under it and sends nothing`() = runTest {
+        // When
+        viewModel.onSendClicked(email = " ")
+
+        // Then
+        assertEquals(
+            expected = AccountError.MISSING_EMAIL,
+            actual = viewModel.uiState.value.emailError,
+        )
+        assertEquals(
+            expected = emptyList(),
+            actual = sendPasswordResetUseCase.calls,
+        )
+    }
+
+    @Test
     fun `once sent the screen says to which address`() = runTest {
         // When
         viewModel.onSendClicked(email = "  player@escapy.app ")

@@ -200,6 +200,7 @@
     <string name="error_archive_unreadable">Bu dosya okunamıyor.</string>
     <string name="error_camera_denied">Kameraya izin verilmedi: cihaz ayarlarından izin verin.</string>
     <string name="error_email_already_in_use">Bu e-postayı zaten bir hesap kullanıyor.</string>
+    <string name="error_email_missing">E-posta adresinizi girin.</string>
     <string name="error_excluded_from_game">Oyun ustası sizi artık bu oyuna almıyor.</string>
     <string name="error_game_finished">Bu oyun bitti.</string>
     <string name="error_game_full">Bu oyun dolu.</string>
@@ -228,6 +229,7 @@
     <string name="error_network">Bağlantı yok. Ağınızı kontrol edip tekrar deneyin.</string>
     <string name="error_not_a_game_qr_code">Bu QR code bir Escapy oyununa ait değil.</string>
     <string name="error_not_a_mission_qr_code">Bu QR code bir Escapy kodu değil.</string>
+    <string name="error_password_missing">Şifrenizi girin.</string>
     <string name="error_qr_code_unknown">Bu QR code şimdilik bu oyunda hiçbir şey açmıyor.</string>
     <string name="error_recent_sign_in_required">Güvenliğiniz için çıkış yapıp yeniden giriş yapın, sonra tekrar deneyin.</string>
     <string name="error_scenario_archive_invalid">Bu dosya bir Escapy senaryosu değil ya da bir kısmı hatalı.</string>
@@ -243,6 +245,7 @@
     <string name="error_too_many_missions">Bir oyunda en fazla 30 görev olabilir.</string>
     <string name="error_too_many_scenarios">Saklayabileceğiniz en fazla senaryoyu zaten saklıyorsunuz. Yer açmak için birini silin ya da dışa aktarın.</string>
     <string name="error_unknown">Bir sorun oluştu. Tekrar deneyin.</string>
+    <string name="error_username_missing">Bir kullanıcı adı girin.</string>
     <string name="error_weak_password">Bu şifre çok zayıf.</string>
     <string name="error_wrong_google_account">Bu profilin Google hesabını seçin.</string>
     <string name="error_wrong_password">Şifre hatalı.</string>

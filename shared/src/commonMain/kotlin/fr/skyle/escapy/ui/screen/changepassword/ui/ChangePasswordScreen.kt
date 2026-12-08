@@ -21,6 +21,7 @@ import fr.skyle.escapy.resources.change_password_title
 import fr.skyle.escapy.resources.field_current_password
 import fr.skyle.escapy.resources.field_new_password
 import fr.skyle.escapy.ui.core.error.currentPasswordMessage
+import fr.skyle.escapy.ui.core.error.message
 import fr.skyle.escapy.ui.core.form.AccountFormLayout
 import fr.skyle.escapy.ui.core.password.PasswordRules
 import fr.skyle.escapy.ui.screen.changepassword.ui.ChangePasswordViewModel.ChangePasswordUIState
@@ -66,6 +67,7 @@ fun ChangePasswordScreen(
             kind = ESTextFieldDefaults.Kind.NEW_PASSWORD,
             style = ESTextFieldDefaults.Style.STANDARD,
             isEnabled = !uiState.isChanging,
+            errorMessage = uiState.newPasswordError?.message(),
             imeAction = ImeAction.Done,
             onImeAction = onChangeClicked,
         )
@@ -85,7 +87,6 @@ fun ChangePasswordScreen(
             onClick = onChangeClicked,
             style = ESButtonDefaults.Style.PRIMARY,
             size = ESButtonDefaults.Size.LARGE,
-            isEnabled = ChangePasswordViewModel.canChange(currentPassword = currentPassword, newPassword = newPassword) || uiState.isChanging,
             isLoading = uiState.isChanging,
         )
     }

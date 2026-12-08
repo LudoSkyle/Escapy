@@ -79,7 +79,6 @@ fun EditUsernameScreen(
                 onClick = onSaveClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = username.isNotBlank() || uiState.isSaving,
                 isLoading = uiState.isSaving,
             )
         }

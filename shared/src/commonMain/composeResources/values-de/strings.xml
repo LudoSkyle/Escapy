@@ -200,6 +200,7 @@
     <string name="error_archive_unreadable">Diese Datei kann nicht gelesen werden.</string>
     <string name="error_camera_denied">Die Kamera ist nicht erlaubt: Erlaube sie in den Einstellungen des Geräts.</string>
     <string name="error_email_already_in_use">Diese E-Mail wird schon von einem Konto verwendet.</string>
+    <string name="error_email_missing">Gib deine E-Mail-Adresse ein.</string>
     <string name="error_excluded_from_game">Die Spielleitung lässt dich nicht mehr in dieses Spiel.</string>
     <string name="error_game_finished">Dieses Spiel ist vorbei.</string>
     <string name="error_game_full">Dieses Spiel ist voll.</string>
@@ -228,6 +229,7 @@
     <string name="error_network">Keine Verbindung. Prüfe dein Netzwerk und versuche es noch einmal.</string>
     <string name="error_not_a_game_qr_code">Dieser QR-Code gehört zu keinem Escapy-Spiel.</string>
     <string name="error_not_a_mission_qr_code">Dieser QR-Code ist kein Code von Escapy.</string>
+    <string name="error_password_missing">Gib dein Passwort ein.</string>
     <string name="error_qr_code_unknown">Dieser QR-Code öffnet in diesem Spiel noch nichts.</string>
     <string name="error_recent_sign_in_required">Zu deiner Sicherheit: Melde dich ab und wieder an, und versuche es dann noch einmal.</string>
     <string name="error_scenario_archive_invalid">Diese Datei ist kein Escapy-Szenario, oder ein Teil davon ist fehlerhaft.</string>
@@ -243,6 +245,7 @@
     <string name="error_too_many_missions">Ein Spiel hat höchstens 30 Missionen.</string>
     <string name="error_too_many_scenarios">Du behältst schon so viele Szenarien wie möglich. Lösche oder exportiere eins, um Platz zu schaffen.</string>
     <string name="error_unknown">Etwas ist schiefgelaufen. Versuche es noch einmal.</string>
+    <string name="error_username_missing">Gib einen Benutzernamen ein.</string>
     <string name="error_weak_password">Dieses Passwort ist zu schwach.</string>
     <string name="error_wrong_google_account">Wähle das Google-Konto dieses Profils.</string>
     <string name="error_wrong_password">Falsches Passwort.</string>

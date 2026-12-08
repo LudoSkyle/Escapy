@@ -34,9 +34,16 @@ class ForgotPasswordViewModel(
         }
     }
 
-    // The text being written stays in the screen, where each key is shown at once: given on sending
+    // The text being written stays in the screen, where each key is shown at once: given on sending.
+    // An empty email is told under it rather than sent
     fun onSendClicked(email: String) {
-        if (email.isBlank() || _uiState.value.isSending) return
+        if (_uiState.value.isSending) return
+        if (email.isBlank()) {
+            _uiState.update { uiState ->
+                uiState.copy(emailError = AccountError.MISSING_EMAIL)
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(isSending = true)

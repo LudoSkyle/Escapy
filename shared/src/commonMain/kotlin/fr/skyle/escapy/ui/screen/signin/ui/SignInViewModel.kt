@@ -25,10 +25,32 @@ class SignInViewModel(
     private val _event = Channel<SignInEvent>(Channel.BUFFERED)
     val event = _event.receiveAsFlow()
 
-    // The text being written stays in the screen, where each key is shown at once: given on sending
+    /** The email changed: its error no longer applies. */
+    fun onEmailEdited() {
+        _uiState.update { uiState ->
+            uiState.copy(emailError = null)
+        }
+    }
+
+    /** The password changed: its error no longer applies. */
+    fun onPasswordEdited() {
+        _uiState.update { uiState ->
+            uiState.copy(passwordError = null)
+        }
+    }
+
+    // The text being written stays in the screen, where each key is shown at once: given on sending.
+    // A missing field is told under it rather than sent
     fun onSignInClicked(email: String, password: String) {
-        // The key of the keyboard too, which the disabled button does not stop
-        if (!canSignIn(email = email, password = password) || _uiState.value.isSigningIn) return
+        if (_uiState.value.isSigningIn) return
+        val emailError = AccountError.MISSING_EMAIL.takeIf { email.isBlank() }
+        val passwordError = AccountError.MISSING_PASSWORD.takeIf { password.isEmpty() }
+        if (emailError != null || passwordError != null) {
+            _uiState.update { uiState ->
+                uiState.copy(emailError = emailError, passwordError = passwordError)
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(isSigningIn = true)
@@ -57,15 +79,13 @@ class SignInViewModel(
     }
 
     data class SignInUIState(
+        // Shown under their field: a field left empty
+        val emailError: AccountError? = null,
+        val passwordError: AccountError? = null,
         val isSigningIn: Boolean = false,
     )
 
     sealed interface SignInEvent {
         data class ShowError(val error: AccountError) : SignInEvent
-    }
-
-    companion object {
-        fun canSignIn(email: String, password: String): Boolean =
-            email.isNotBlank() && password.isNotEmpty()
     }
 }

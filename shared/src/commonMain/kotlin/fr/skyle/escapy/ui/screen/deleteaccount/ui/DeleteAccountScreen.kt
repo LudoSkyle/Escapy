@@ -104,7 +104,6 @@ fun DeleteAccountScreen(
             onClick = onDeleteClicked,
             style = ESButtonDefaults.Style.DESTRUCTIVE,
             size = ESButtonDefaults.Size.LARGE,
-            isEnabled = DeleteAccountViewModel.canDelete(method = uiState.method, currentPassword = currentPassword),
         )
     }
 

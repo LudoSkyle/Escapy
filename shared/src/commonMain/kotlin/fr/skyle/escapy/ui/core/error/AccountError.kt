@@ -12,17 +12,21 @@ import fr.skyle.escapy.domain.exception.RecentSignInRequiredException
 import fr.skyle.escapy.domain.exception.TooManyAttemptsException
 import fr.skyle.escapy.domain.exception.WeakPasswordException
 import fr.skyle.escapy.domain.exception.WrongGoogleAccountException
+import fr.skyle.escapy.domain.validation.PasswordPolicy
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.error_account_exists_with_password
 import fr.skyle.escapy.resources.error_email_already_in_use
+import fr.skyle.escapy.resources.error_email_missing
 import fr.skyle.escapy.resources.error_google_account_already_in_use
 import fr.skyle.escapy.resources.error_invalid_credentials
 import fr.skyle.escapy.resources.error_invalid_email
 import fr.skyle.escapy.resources.error_invalid_username
 import fr.skyle.escapy.resources.error_network
+import fr.skyle.escapy.resources.error_password_missing
 import fr.skyle.escapy.resources.error_recent_sign_in_required
 import fr.skyle.escapy.resources.error_too_many_attempts
 import fr.skyle.escapy.resources.error_unknown
+import fr.skyle.escapy.resources.error_username_missing
 import fr.skyle.escapy.resources.error_weak_password
 import fr.skyle.escapy.resources.error_wrong_google_account
 import fr.skyle.escapy.resources.error_wrong_password
@@ -40,6 +44,10 @@ enum class AccountError {
     GOOGLE_ACCOUNT_ALREADY_IN_USE,
     ACCOUNT_EXISTS_WITH_PASSWORD,
     WRONG_GOOGLE_ACCOUNT,
+    // A field left empty, told under it when the form is sent: never sent to the server
+    MISSING_EMAIL,
+    MISSING_PASSWORD,
+    MISSING_USERNAME,
     NETWORK,
     UNKNOWN,
 }
@@ -74,6 +82,9 @@ internal fun AccountError.message(): String =
             AccountError.GOOGLE_ACCOUNT_ALREADY_IN_USE -> Res.string.error_google_account_already_in_use
             AccountError.ACCOUNT_EXISTS_WITH_PASSWORD -> Res.string.error_account_exists_with_password
             AccountError.WRONG_GOOGLE_ACCOUNT -> Res.string.error_wrong_google_account
+            AccountError.MISSING_EMAIL -> Res.string.error_email_missing
+            AccountError.MISSING_PASSWORD -> Res.string.error_password_missing
+            AccountError.MISSING_USERNAME -> Res.string.error_username_missing
             AccountError.NETWORK -> Res.string.error_network
             AccountError.UNKNOWN -> Res.string.error_unknown
         },
@@ -88,6 +99,17 @@ internal fun AccountError.currentPasswordMessage(): String =
     when (this) {
         AccountError.INVALID_CREDENTIALS -> stringResource(Res.string.error_wrong_password)
         else -> message()
+    }
+
+/**
+ * What is wrong with a new password, told under it when the form is sent: empty, or breaking a rule
+ * of the policy, which the screen lists under the field. Null for a password that may be sent.
+ */
+internal fun newPasswordErrorOf(password: String): AccountError? =
+    when {
+        password.isEmpty() -> AccountError.MISSING_PASSWORD
+        PasswordPolicy.missingRules(password).isNotEmpty() -> AccountError.WEAK_PASSWORD
+        else -> null
     }
 
 /** The message of each error, read in the composition, for a snackbar shown from a coroutine. */

@@ -40,7 +40,10 @@ fun ChangePasswordRoute(
             currentPassword = writtenPassword
             viewModel.onCurrentPasswordEdited()
         },
-        onNewPasswordChanged = { writtenPassword -> newPassword = writtenPassword },
+        onNewPasswordChanged = { writtenPassword ->
+            newPassword = writtenPassword
+            viewModel.onNewPasswordEdited()
+        },
         onChangeClicked = { viewModel.onChangeClicked(currentPassword = currentPassword, newPassword = newPassword) },
     )
 }

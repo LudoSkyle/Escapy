@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import fr.skyle.escapy.domain.exception.InvalidCredentialsException
 import fr.skyle.escapy.domain.usecase.account.ChangePasswordUseCase
-import fr.skyle.escapy.domain.validation.PasswordPolicy
 import fr.skyle.escapy.ui.core.error.AccountError
+import fr.skyle.escapy.ui.core.error.newPasswordErrorOf
 import fr.skyle.escapy.ui.core.error.toAccountError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -35,8 +35,24 @@ class ChangePasswordViewModel(
     }
 
     // The text being written stays in the screen, where each key is shown at once: given on sending
+    /** The new password changed: its error no longer applies. */
+    fun onNewPasswordEdited() {
+        _uiState.update { uiState ->
+            uiState.copy(newPasswordError = null)
+        }
+    }
+
+    // A field left empty, or a new password that breaks a rule, is told under it rather than sent
     fun onChangeClicked(currentPassword: String, newPassword: String) {
-        if (!canChange(currentPassword = currentPassword, newPassword = newPassword) || _uiState.value.isChanging) return
+        if (_uiState.value.isChanging) return
+        val currentPasswordError = AccountError.MISSING_PASSWORD.takeIf { currentPassword.isEmpty() }
+        val newPasswordError = newPasswordErrorOf(newPassword)
+        if (currentPasswordError != null || newPasswordError != null) {
+            _uiState.update { uiState ->
+                uiState.copy(currentPasswordError = currentPasswordError, newPasswordError = newPasswordError)
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(isChanging = true)
@@ -68,16 +84,13 @@ class ChangePasswordViewModel(
 
     data class ChangePasswordUIState(
         val currentPasswordError: AccountError? = null,
+        // Shown under the new password: empty, or breaking a rule of the policy
+        val newPasswordError: AccountError? = null,
         val isChanging: Boolean = false,
         val isChanged: Boolean = false,
     )
 
     sealed interface ChangePasswordEvent {
         data class ShowError(val error: AccountError) : ChangePasswordEvent
-    }
-
-    companion object {
-        fun canChange(currentPassword: String, newPassword: String): Boolean =
-            currentPassword.isNotEmpty() && PasswordPolicy.missingRules(newPassword).isEmpty()
     }
 }

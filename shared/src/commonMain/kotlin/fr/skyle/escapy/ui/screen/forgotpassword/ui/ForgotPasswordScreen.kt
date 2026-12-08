@@ -109,7 +109,6 @@ fun ForgotPasswordScreen(
                     onClick = onSendClicked,
                     style = ESButtonDefaults.Style.PRIMARY,
                     size = ESButtonDefaults.Size.LARGE,
-                    isEnabled = email.isNotBlank() || uiState.isSending,
                     isLoading = uiState.isSending,
                 )
             }

@@ -196,6 +196,7 @@
     <string name="error_archive_unreadable">このファイルは読み込めません。</string>
     <string name="error_camera_denied">カメラが許可されていません。端末の設定で許可してください。</string>
     <string name="error_email_already_in_use">このメールアドレスはすでに使われています。</string>
+    <string name="error_email_missing">メールアドレスを入力してください。</string>
     <string name="error_excluded_from_game">ゲームマスターにより、このゲームには参加できなくなりました。</string>
     <string name="error_game_finished">このゲームは終了しました。</string>
     <string name="error_game_full">このゲームは満員です。</string>
@@ -224,6 +225,7 @@
     <string name="error_network">接続できません。ネットワークを確認して、もう一度お試しください。</string>
     <string name="error_not_a_game_qr_code">このQRコードは Escapy のゲームのものではありません。</string>
     <string name="error_not_a_mission_qr_code">このQRコードは Escapy のものではありません。</string>
+    <string name="error_password_missing">パスワードを入力してください。</string>
     <string name="error_qr_code_unknown">このQRコードは、今のところこのゲームでは何も起こしません。</string>
     <string name="error_recent_sign_in_required">安全のため、一度ログアウトしてログインし直してから、もう一度お試しください。</string>
     <string name="error_scenario_archive_invalid">このファイルは Escapy のシナリオではないか、一部に誤りがあります。</string>
@@ -239,6 +241,7 @@
     <string name="error_too_many_missions">ミッションは1ゲームにつき30個までです。</string>
     <string name="error_too_many_scenarios">保存できるシナリオ数の上限に達しています。空きを作るには、1つを削除するかエクスポートしてください。</string>
     <string name="error_unknown">問題が発生しました。もう一度お試しください。</string>
+    <string name="error_username_missing">ユーザー名を入力してください。</string>
     <string name="error_weak_password">このパスワードは弱すぎます。</string>
     <string name="error_wrong_google_account">このプロフィールの Google アカウントを選んでください。</string>
     <string name="error_wrong_password">パスワードが違います。</string>

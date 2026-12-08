@@ -39,7 +39,10 @@ fun SignUpRoute(
             email = writtenEmail
             viewModel.onEmailEdited()
         },
-        onPasswordChanged = { writtenPassword -> password = writtenPassword },
+        onPasswordChanged = { writtenPassword ->
+            password = writtenPassword
+            viewModel.onPasswordEdited()
+        },
         onSignUpClicked = { viewModel.onSignUpClicked(email = email, password = password) },
     )
 }

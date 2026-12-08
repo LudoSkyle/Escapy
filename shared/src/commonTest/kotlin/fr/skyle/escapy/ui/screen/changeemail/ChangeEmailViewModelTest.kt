@@ -19,6 +19,25 @@ class ChangeEmailViewModelTest : MainDispatcherTest() {
     )
 
     @Test
+    fun `an empty form tells both fields and sends nothing`() = runTest {
+        // When
+        viewModel.onChangeClicked(currentPassword = "", newEmail = " ")
+
+        // Then
+        assertEquals(
+            expected = ChangeEmailViewModel.ChangeEmailUIState(
+                passwordError = AccountError.MISSING_PASSWORD,
+                emailError = AccountError.MISSING_EMAIL,
+            ),
+            actual = viewModel.uiState.value,
+        )
+        assertEquals(
+            expected = emptyList(),
+            actual = changeEmailUseCase.calls,
+        )
+    }
+
+    @Test
     fun `once sent the screen says to which email`() = runTest {
         // When
         viewModel.onChangeClicked(currentPassword = "Escapy-2026", newEmail = "new@escapy.app")

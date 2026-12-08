@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class SignUpViewModelTest : MainDispatcherTest() {
@@ -23,12 +22,44 @@ class SignUpViewModelTest : MainDispatcherTest() {
     )
 
     @Test
-    fun `a password that breaks the policy sends nothing`() = runTest {
+    fun `a password that breaks the policy is told under it and sends nothing`() = runTest {
         // When
         viewModel.onSignUpClicked(email = "player@escapy.app", password = "Escapy")
 
         // Then
-        assertFalse(SignUpViewModel.canSignUp(email = "player@escapy.app", password = "Escapy"))
+        assertEquals(
+            expected = SignUpViewModel.SignUpUIState(passwordError = AccountError.WEAK_PASSWORD),
+            actual = viewModel.uiState.value,
+        )
+        assertEquals(
+            expected = emptyList(),
+            actual = signUpWithEmailUseCase.calls,
+        )
+    }
+
+    @Test
+    fun `an empty form tells both fields until they change`() = runTest {
+        // When
+        viewModel.onSignUpClicked(email = "", password = "")
+
+        // Then
+        assertEquals(
+            expected = SignUpViewModel.SignUpUIState(
+                emailError = AccountError.MISSING_EMAIL,
+                passwordError = AccountError.MISSING_PASSWORD,
+            ),
+            actual = viewModel.uiState.value,
+        )
+
+        // When
+        viewModel.onEmailEdited()
+        viewModel.onPasswordEdited()
+
+        // Then
+        assertEquals(
+            expected = SignUpViewModel.SignUpUIState(),
+            actual = viewModel.uiState.value,
+        )
         assertEquals(
             expected = emptyList(),
             actual = signUpWithEmailUseCase.calls,
