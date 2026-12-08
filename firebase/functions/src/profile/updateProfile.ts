@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db, isNotFound, USERS } from "../core/firestore";
@@ -7,7 +7,7 @@ import { copyMemberToGames } from "../game/gameData";
 import { ProfileResponse, toProfileResponse, validateAvatarId, validateUsername } from "./profile";
 
 /** Changes the username, the avatar, or both, of the user who calls, and returns the profile. */
-export const updateProfile = onCall(async (request): Promise<ProfileResponse> => {
+export const updateProfile: Action = async (request): Promise<ProfileResponse> => {
   const uid = requireUid(request);
   const data = requestData(request);
 
@@ -38,4 +38,4 @@ export const updateProfile = onCall(async (request): Promise<ProfileResponse> =>
   // The other members of a game see the name and avatar copied into it
   await copyMemberToGames(uid, response);
   return response;
-});
+};

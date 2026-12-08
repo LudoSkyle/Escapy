@@ -5,16 +5,19 @@ module ne dépend que de Compose et de Material 3 : un composant ne connaît ni 
 métier. Un écran choisit un composant et l'une de ses variantes ; il ne décide ni d'une couleur, ni
 d'une forme, ni d'une taille de texte.
 
-**L'identité** : sombre seulement, un seul accent vif, l'ambre (`#F5B856`), sur des surfaces
-charbon ; la police Exo 2, à ses cinq poids (Light, Regular, Medium, SemiBold, Bold) ; des rayons
-généreux ; le trou de serrure de l'icône.
+**L'identité** : sombre seulement et chaude, un seul accent vif, l'ambre (`#F5B856`), sur des
+surfaces d'un brun presque noir, avec des textes crème ; la police Exo 2, à ses cinq poids (Light,
+Regular, Medium, SemiBold, Bold) ; des rayons généreux, des boutons en pilule ; le trou de serrure
+de l'icône. Un écran a au plus un bloc en ambre (`ESCard` `PRIMARY`) : ce qu'on vient y faire
+d'abord (rejoindre une partie, à l'accueil).
 
 On y trouve :
 
 - le thème : `ESColors`, `ESTypography`, `ESShapes`, `ESSpacing`, `ESTheme` ;
 - les composants génériques : `ESScreenStructure` (fond, insets, barre du haut, barre fixée en bas,
-  messages), `ESTopAppBar`, `ESIconButton`, `ESButton`, `ESText`, `ESTextField`, `ESDialog`,
-  `ESBottomSheet`, `ESCard`, `ESDivider`, `ESProgressIndicator`, `ESStepper`, `ESSnackbarState` ;
+  messages), `ESTopAppBar`, `ESIconButton`, `ESButton`, `ESText`, `ESTextField`, `ESCodeField`,
+  `ESDialog`, `ESBottomSheet`, `ESCard`, `ESDivider`, `ESProgressIndicator`, `ESStepper`,
+  `ESSnackbarState` ;
 - le catalogue `ESCatalog`, tous les composants sur un écran ;
 - les polices (Exo 2), les icônes des composants et leurs textes, dans Compose Resources.
 
@@ -36,8 +39,9 @@ designSystem/
     │   ├── catalog/               (ESCatalog : tous les composants, pour un build debug)
     │   └── core/
     │       ├── bottomsheet/       (ESBottomSheet : une tâche courte avec une saisie, du bas de l'écran)
-│       ├── button/            (ESButton, ESButtonDefaults)
+    │       ├── button/            (ESButton, ESButtonDefaults)
     │       ├── card/              (ESCard : un bloc détaché du fond, par sa couleur et son bord)
+    │       ├── codefield/         (ESCodeField : un code de quelques caractères, une case chacun)
     │       ├── dialog/            (ESDialog : une question avant une action)
     │       ├── divider/           (ESDivider : une ligne décorative entre deux rangées)
     │       ├── iconbutton/        (ESIconButton : une action montrée par une icône seule)
@@ -74,7 +78,7 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   | Surfaces | `background` → `surface` → `surfaceHigh` → `surfaceHighest` | l'écran, une carte sur l'écran, un contrôle sur une carte, un contrôle pressé ou choisi |
   | Contours | `outline`, `outlineVariant` | le bord d'un contrôle (champ, bouton secondaire) ; une ligne décorative (séparateur, bord d'une carte) |
   | Textes | `textPrimary`, `textSecondary`, `textTertiary` | partout ; ce qui explique ; une aide ou un exemple, jamais sur `surfaceHighest` |
-  | Accents | `primary` / `onPrimary`, `error` / `onError`, `success` | l'action principale et le focus ; une erreur, une action destructive ; une réussite |
+  | Accents | `primary` / `onPrimary`, `primaryContainer`, `error` / `onError`, `success` | l'action principale et le focus ; un bloc clair sur l'ambre (une case d'un code), où l'on écrit en `onPrimary` ; une erreur, une action destructive ; une réussite |
   | États | `disabledContainer`, `disabledContent`, `scrim` | un contrôle inutilisable ; le voile sous un dialogue |
 
 - **Contrastes WCAG AA**, vérifiés par `ESColorsContrastTest` : 4,5:1 pour tout texte sur toute
@@ -83,13 +87,13 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   (`outlineVariant`) autant que par sa couleur : la différence de couleur seule est trop faible.
 - **Typographie** (`ESTypography`, Exo 2) : `display` (64, Bold, chiffres de même largeur, le
   minuteur d'une partie), `headline` (32, Bold), `title` (24, SemiBold),
-  `subtitle` (18, SemiBold), `body` (16), `bodySmall` (14), `label` (16, SemiBold, le texte d'un
-  bouton), `caption` (13, Medium). Chaque interligne dépasse sa taille. Les polices se lisent dans
+  `subtitle` (18, SemiBold), `body` (16), `bodySmall` (14), `button` (18, SemiBold, le texte d'un
+  bouton), `label` (16, SemiBold, un texte court qui ressort), `caption` (13, Medium). Chaque interligne dépasse sa taille. Les polices se lisent dans
   Compose Resources, ce qui ne se fait que dans un composable : `escapyTypography()` est
   `@Composable`.
-- **Formes** (`ESShapes`) : `small` (12 dp, un message), `medium` (20 dp, un bouton, un champ),
-  `large` (28 dp, une carte, un dialogue), `largeTop` (28 dp en haut seulement, une feuille du bas),
-  `full` (un bouton icône).
+- **Formes** (`ESShapes`) : `small` (12 dp, un message, une case d'un code), `medium` (16 dp, un
+  champ), `large` (24 dp, une carte, une tuile, un dialogue), `largeTop` (24 dp en haut seulement,
+  une feuille du bas), `full` (une pilule ou un cercle : un bouton, un bouton icône).
 - **Espacements** (`ESSpacing`) : `xxs` 4, `xs` 8, `s` 12, `m` 16, `l` 24, `xl` 32, `xxl` 48 dp.
   Un écran n'écrit pas de `dp` pour un espace : il prend celui du thème.
 - Le fond de démarrage des deux hôtes suit `background` (`escapy_background` sur Android,
@@ -131,12 +135,14 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   messages non lus) se montre avant le chevron, en ambre, et se lit par sa description.
 - **`ESIconButton`** : `STANDARD` (sur le fond, dans une barre), `FILLED` (détaché de sa surface),
   `PRIMARY` (l'action principale de sa place, en ambre : envoyer un message, grisé tant que le
-  message est vide).
+  message est vide), `ON_PRIMARY` (sur un bloc en ambre : sombre, l'icône en ambre).
 - **`ESButton`** : `PRIMARY` (l'action principale, une par écran), `SECONDARY` (cerné), `TEXT`
   (léger, dans un dialogue ou sous un formulaire), `DESTRUCTIVE` (ce qui supprime ou fait perdre),
   `DESTRUCTIVE_TEXT` (la même chose en texte seul, en bas d'un écran, loin des gestes fréquents : la
-  fin d'une partie, l'annulation d'une partie qui attend) ; `MEDIUM` et `LARGE`. L'ambre ne sert qu'à
-  ce qu'on regarde pendant une partie (le minuteur, le cadenas) et à l'action principale : plusieurs
+  fin d'une partie, l'annulation d'une partie qui attend), `ON_PRIMARY` (l'action d'un bloc en
+  ambre : sombre, le texte en ambre) ; `MEDIUM` (52 dp au moins) et `LARGE`. L'ambre ne sert qu'à
+  ce qu'on regarde pendant une partie (le minuteur, le cadenas), à la victoire (le trou de serrure
+  ouvert, en haut de la fin) et à l'action principale : plusieurs
   actions de même rang (envoyer chacun des indices préparés) sont `SECONDARY`. **Pendant `isLoading`, il garde sa taille et ses couleurs, montre sa
   progression à la place du texte, ignore le toucher et se lit comme désactivé** : une action n'est
   jamais envoyée deux fois. Un écran désactive aussi la touche du clavier qui enverrait le formulaire.
@@ -154,6 +160,16 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   (`supportingText`), colore le champ et se lit comme l'erreur du champ par le lecteur d'écran. Le
   focus se voit (bord ambre, plus épais). La touche du clavier fait `imeAction`, puis appelle
   `onImeAction`. Le libellé garde la taille que Material lui anime, dans la police Exo 2.
+- **`ESCard`** : `STANDARD` (une surface cernée de `outlineVariant`) ou `PRIMARY` (en ambre, sans
+  bord, son contenu en `onPrimary` : un bloc par écran au plus). Sur `PRIMARY`, les composants
+  prennent leur variante `ON_PRIMARY`.
+- **`ESCodeField`** : un code de quelques caractères (le code d'une partie), une case chacun, tapé
+  au clavier en capitales. Un champ de texte invisible, posé sur les cases, prend le toucher et le
+  clavier ; son `label` est ce qu'en dit le lecteur d'écran. Comme `ESTextField`, la valeur saisie
+  ne se réécrit pas : les cases la montrent en capitales et sans espaces, et l'appelant la nettoie à
+  l'envoi. Une case montre le curseur où ira le prochain caractère. `STANDARD` ou `ON_PRIMARY`
+  (cases claires cernées de sombre, caractères sombres : la case seule se distingue trop peu de
+  l'ambre) ; sur l'ambre, l'erreur s'écrit sur une bande sombre, où sa couleur se lit.
 - **`ESDialog`** : `STANDARD` ou `DESTRUCTIVE` (l'action en couleur d'erreur). Pendant
   `isConfirmLoading`, l'action montre sa progression et le dialogue ne se ferme pas. Un `content`
   facultatif, sous le message, porte ce que l'utilisateur règle avant de confirmer (les minutes à
@@ -163,7 +179,9 @@ valeurs ; l'objet `ESTheme` les lit (`ESTheme.colors`, `ESTheme.typography`, `ES
   l'écran, au-dessus du clavier, ouverte en entier d'un coup : un titre, un message facultatif, le
   contenu à saisir, l'action et une sortie, comme `ESDialog`. On la ferme en la glissant vers le bas
   ou en touchant à côté, sauf pendant `isConfirmLoading`. Une question avant une action reste un
-  `ESDialog`.
+  `ESDialog`. **Une feuille s'ouvre toujours vide** : ce que la précédente tenait (un texte, une image
+  choisie, une erreur), envoyé ou non, ne revient jamais ; l'écran le remet à zéro à chaque
+  ouverture, son ViewModel compris, qui vit plus longtemps que la feuille.
 - **`ESScreenStructure`** : le cadre de chaque écran, qui garde son contenu hors des barres
   système et du clavier (`safeDrawing`) et lui passe ces marges (`PaddingValues`). Un toucher hors
   d'un champ et d'un bouton retire le focus, ce qui ferme le clavier : iOS le garde sinon, sur les

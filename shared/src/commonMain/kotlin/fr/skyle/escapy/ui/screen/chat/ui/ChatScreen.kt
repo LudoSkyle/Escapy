@@ -19,11 +19,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
+import fr.skyle.escapy.designsystem.core.card.ESCard
+import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
 import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButton
 import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButtonDefaults
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
@@ -43,20 +48,27 @@ import fr.skyle.escapy.domain.model.GameMember
 import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
+import fr.skyle.escapy.domain.model.StoryCharacter
 import fr.skyle.escapy.domain.validation.ChatRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_back_to_home
+import fr.skyle.escapy.resources.action_see_mission
 import fr.skyle.escapy.resources.action_send
 import fr.skyle.escapy.resources.chat_author_master
 import fr.skyle.escapy.resources.chat_closed_over
 import fr.skyle.escapy.resources.chat_empty
 import fr.skyle.escapy.resources.chat_message_field
 import fr.skyle.escapy.resources.chat_pending
+import fr.skyle.escapy.resources.chat_sent_as_character
 import fr.skyle.escapy.resources.chat_title
 import fr.skyle.escapy.resources.ic_send
+import fr.skyle.escapy.resources.mission_unlocked_notice
 import fr.skyle.escapy.resources.waiting_room_deleted
 import fr.skyle.escapy.resources.waiting_room_excluded
 import fr.skyle.escapy.ui.core.avatar.AvatarImage
+import fr.skyle.escapy.ui.core.game.MessageAuthor
+import fr.skyle.escapy.ui.core.game.memberName
+import fr.skyle.escapy.ui.core.game.shownAuthor
 import fr.skyle.escapy.ui.screen.chat.ui.ChatViewModel.ChatUIState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -65,10 +77,14 @@ import org.jetbrains.compose.resources.stringResource
 fun ChatScreen(
     uiState: ChatUIState,
     draft: String,
+    // The title of a mission just unlocked, told over the messages for a while
+    newMissionTitle: String?,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
+    onSeeMissionClicked: () -> Unit,
     onDraftChanged: (String) -> Unit,
     onSendClicked: () -> Unit,
+    onPresetClicked: (text: String) -> Unit,
 ) {
     val state = uiState.state
 
@@ -109,19 +125,30 @@ fun ChatScreen(
                 }
 
                 else -> {
+                    newMissionTitle?.let { title ->
+                        NewMissionBanner(title = title, onSeeClicked = onSeeMissionClicked)
+                    }
+
                     Messages(
                         modifier = Modifier.weight(1f),
                         messages = uiState.messages,
                         masterId = (state as? GameState.Available)?.game?.master?.userId,
+                        character = (state as? GameState.Available)?.game?.character,
                     )
 
                     when {
                         state == null -> Unit
-                        uiState.isOpen -> MessageField(
-                            draft = draft,
-                            onDraftChanged = onDraftChanged,
-                            onSendClicked = onSendClicked,
-                        )
+                        uiState.isOpen -> Column {
+                            // For the game master: ready-made messages, in one tap
+                            if ((state as? GameState.Available)?.game?.isMaster == true) {
+                                PresetMessages(onPresetClicked = onPresetClicked)
+                            }
+                            MessageField(
+                                draft = draft,
+                                onDraftChanged = onDraftChanged,
+                                onSendClicked = onSendClicked,
+                            )
+                        }
                         (state as? GameState.Available)?.game?.status == GameStatus.FINISHED -> ESText(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -139,12 +166,50 @@ fun ChatScreen(
     }
 }
 
+/**
+ * A mission the players now see, at the top of the chat: a word written here may have unlocked it,
+ * and the missions are on the game screen.
+ */
+@Composable
+private fun NewMissionBanner(title: String, onSeeClicked: () -> Unit) {
+    ESCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = ESTheme.spacing.m, end = ESTheme.spacing.m, top = ESTheme.spacing.s)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        style = ESCardDefaults.Style.STANDARD,
+    ) {
+        Row(
+            modifier = Modifier.padding(start = ESTheme.spacing.m, end = ESTheme.spacing.xs, top = ESTheme.spacing.xs, bottom = ESTheme.spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ESText(
+                modifier = Modifier.weight(1f),
+                text = stringResource(Res.string.mission_unlocked_notice, title),
+                style = ESTheme.typography.subtitle,
+                color = ESTheme.colors.primary,
+            )
+
+            Spacer(modifier = Modifier.width(ESTheme.spacing.s))
+
+            ESButton(
+                text = stringResource(Res.string.action_see_mission),
+                onClick = onSeeClicked,
+                style = ESButtonDefaults.Style.TEXT,
+                size = ESButtonDefaults.Size.MEDIUM,
+            )
+        }
+    }
+}
+
 /** The messages, the latest at the bottom: the list starts there and follows each new one. */
 @Composable
 private fun Messages(
     messages: List<ChatMessage>?,
     // Who leads the game, whose messages are told apart
     masterId: String?,
+    // The character of the scenario, who signs the messages of the game master, if any
+    character: StoryCharacter?,
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -180,14 +245,18 @@ private fun Messages(
             verticalArrangement = Arrangement.spacedBy(ESTheme.spacing.s, Alignment.Bottom),
         ) {
             items(items = messages.asReversed(), key = { message -> message.id }) { message ->
-                MessageBubble(message = message, isFromMaster = message.authorId == masterId)
+                MessageBubble(
+                    message = message,
+                    author = message.shownAuthor(masterId = masterId, character = character),
+                    isFromMaster = message.authorId == masterId,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
+private fun MessageBubble(message: ChatMessage, author: MessageAuthor, isFromMaster: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (message.isMine) Arrangement.End else Arrangement.Start,
@@ -196,7 +265,7 @@ private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
         if (!message.isMine) {
             // The name above the text tells who wrote it
             AvatarImage(
-                avatarId = message.authorAvatarId,
+                avatarId = author.avatarId,
                 size = 32.dp,
                 contentDescription = null,
             )
@@ -211,10 +280,11 @@ private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
             if (!message.isMine) {
                 ESText(
                     // The game master is told apart from the players: what they write leads the game
-                    text = if (isFromMaster) {
-                        stringResource(Res.string.chat_author_master, message.authorUsername)
-                    } else {
-                        message.authorUsername
+                    // The character speaks as itself: the players see no game master behind it
+                    text = when {
+                        author.isCharacter -> author.username
+                        isFromMaster -> stringResource(Res.string.chat_author_master, memberName(username = author.username))
+                        else -> memberName(username = author.username)
                     },
                     style = ESTheme.typography.caption,
                     color = if (isFromMaster) ESTheme.colors.textPrimary else ESTheme.colors.textSecondary,
@@ -244,6 +314,15 @@ private fun MessageBubble(message: ChatMessage, isFromMaster: Boolean) {
 
                 ESText(
                     text = stringResource(Res.string.chat_pending),
+                    style = ESTheme.typography.caption,
+                    color = ESTheme.colors.textSecondary,
+                )
+            } else if (message.isMine && author.isCharacter) {
+                // The game master sees whose name the players read
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
+
+                ESText(
+                    text = stringResource(Res.string.chat_sent_as_character, author.username),
                     style = ESTheme.typography.caption,
                     color = ESTheme.colors.textSecondary,
                 )
@@ -330,10 +409,13 @@ private fun PreviewChatScreen() {
         ChatScreen(
             uiState = ChatUIState(state = GameState.Available(game = previewGame, players = emptyList()), messages = previewMessages),
             draft = "Merci",
+            newMissionTitle = "Le coffre",
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
+            onSeeMissionClicked = {},
             onDraftChanged = {},
             onSendClicked = {},
+            onPresetClicked = {},
         )
     }
 }
@@ -348,10 +430,13 @@ private fun PreviewChatScreenOver() {
                 messages = emptyList(),
             ),
             draft = "",
+            newMissionTitle = null,
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
+            onSeeMissionClicked = {},
             onDraftChanged = {},
             onSendClicked = {},
+            onPresetClicked = {},
         )
     }
 }

@@ -183,7 +183,7 @@ private class CameraDelegate(
  * keeps no metadata. Null when it cannot be encoded.
  */
 @OptIn(ExperimentalForeignApi::class)
-private fun UIImage.hintJpeg(): ByteArray? {
+internal fun UIImage.hintJpeg(): ByteArray? {
     val (width, height) = size.useContents { width * scale to height * scale }
     val longest = max(width, height)
     if (longest <= 0.0) return null

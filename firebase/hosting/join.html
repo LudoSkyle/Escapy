@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <title>Escapy</title>
+  <link rel="stylesheet" href="/join.css">
+</head>
+<body>
+  <main>
+    <svg class="logo" viewBox="0 0 40 60" aria-hidden="true">
+      <circle cx="20" cy="17" r="15"/>
+      <path d="M13 26 L27 26 L31 60 L9 60 Z"/>
+    </svg>
+    <h1 id="title">Join a game of Escapy</h1>
+
+    <section id="game" hidden>
+      <p class="label" id="code-label">Code of the game</p>
+      <p class="code" id="code"></p>
+      <a class="button primary" id="open" href="#">Open in Escapy</a>
+      <p class="help" id="install"></p>
+      <a class="button secondary" id="store" href="https://play.google.com/store/apps/details?id=fr.skyle.escapy" hidden>Get it on Google Play</a>
+    </section>
+
+    <p class="help" id="invalid" hidden>This link does not lead to a game. Ask the game master for its code.</p>
+  </main>
+  <script src="/join.js"></script>
+</body>
+</html>

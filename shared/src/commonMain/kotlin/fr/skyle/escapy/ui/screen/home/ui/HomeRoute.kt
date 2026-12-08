@@ -1,6 +1,7 @@
 package fr.skyle.escapy.ui.screen.home.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -17,7 +18,9 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeRoute(
     navigateToProfile: () -> Unit,
     navigateToCreateGame: () -> Unit,
+    navigateToPremium: () -> Unit,
     navigateToScenarios: () -> Unit,
+    navigateToHistory: () -> Unit,
     navigateToScanCode: () -> Unit,
     navigateToGame: (gameId: String) -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
@@ -26,6 +29,15 @@ fun HomeRoute(
     var joinCode by rememberSaveable { mutableStateOf("") }
     val snackbarState = rememberESSnackbarState()
     val errorMessages = gameErrorMessages()
+    val openedJoinCode by viewModel.openedJoinCode.collectAsStateWithLifecycle()
+
+    // A link of a game that opened the app: its code fills the field, and its game is joined
+    LaunchedEffect(openedJoinCode) {
+        openedJoinCode?.let { code ->
+            joinCode = code
+            viewModel.onOpenedLinkShown(code = code)
+        }
+    }
 
     ObserveEvents(viewModel.event) { event ->
         when (event) {
@@ -51,7 +63,9 @@ fun HomeRoute(
         onJoinClicked = { viewModel.onJoinClicked(code = joinCode) },
         onScanClicked = navigateToScanCode,
         onCreateGameClicked = navigateToCreateGame,
+        onPremiumClicked = navigateToPremium,
         onScenariosClicked = navigateToScenarios,
+        onHistoryClicked = navigateToHistory,
         onGameClicked = navigateToGame,
         onGamesRetryClicked = viewModel::onGamesRetryClicked,
     )

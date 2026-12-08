@@ -49,6 +49,10 @@ googleSignInIos = "10.1.0"
 # Logs
 kermit = "2.2.0"
 
+# RevenueCat, the purchases of the premium (ADR-0007): Android only for now, in androidMain of data.
+# It brings Google Play Billing 9.1.0, the current library the Play Console asks for
+purchasesKmp = "4.3.0"
+
 # Tests
 junit = "4.13.2"
 robolectric = "4.18.1"
@@ -83,10 +87,12 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "androidxExifinterface" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
 # AndroidX
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
+revenuecat-purchases = { module = "com.revenuecat.purchases:purchases-kmp-core", version.ref = "purchasesKmp" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 # Credential Manager below Android 14, through Google Play services
 androidx-credentials-playServicesAuth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }

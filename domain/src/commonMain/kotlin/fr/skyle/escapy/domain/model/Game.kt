@@ -21,7 +21,18 @@ data class Game(
     val end: GameEnd?,
     // The intro of the scenario the game was made from, once it started
     val intro: String?,
+    // The hints the game may send at most, null for none, and those it sent and kept: every member sees them
+    val hintLimit: Int? = null,
+    val sentHintCount: Int = 0,
+    // The sound of the intro of its scenario, which the phones of the players play; none for one of a newer version
+    val introSound: IntroSound? = null,
+    // The character of its scenario, who speaks to the players in place of the game master
+    val character: StoryCharacter? = null,
 ) {
+    /** Whether the game sent all the hints its game master allowed: it sends no more. */
+    val isHintLimitReached: Boolean
+        get() = hintLimit?.let { limit -> sentHintCount >= limit } ?: false
+
     val isMaster: Boolean
         get() = master.isCurrentUser
 
@@ -63,14 +74,14 @@ data class GameEnd(
 )
 
 enum class GameResult {
-    // Every final mission solved
+    // Every final mission solved, or the game master declared the victory
     WON,
 
     // The timer reached zero
     TIME_UP,
 
-    // The game master ended the game before
-    ENDED_BY_MASTER,
+    // The game master declared the defeat
+    LOST,
 }
 
 /** The game master or a player of a game, with the name and avatar copied from their profile. */
@@ -80,3 +91,10 @@ data class GameMember(
     val avatarId: Int,
     val isCurrentUser: Boolean,
 )
+
+/** A sound of the app, played with the intro on the phones of the players when a game starts. */
+enum class IntroSound {
+    GONG,
+    SUSPENSE,
+    BELLS,
+}

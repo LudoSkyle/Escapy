@@ -14,20 +14,23 @@ import fr.skyle.escapy.ui.screen.about.entry.aboutRouteEntry
 import fr.skyle.escapy.ui.screen.changeemail.entry.changeEmailRouteEntry
 import fr.skyle.escapy.ui.screen.changepassword.entry.changePasswordRouteEntry
 import fr.skyle.escapy.ui.screen.chat.entry.chatRouteEntry
-import fr.skyle.escapy.ui.screen.scenario.entry.scenarioRouteEntry
-import fr.skyle.escapy.ui.screen.scenarios.entry.scenariosRouteEntry
-import fr.skyle.escapy.ui.screen.journal.entry.journalRouteEntry
 import fr.skyle.escapy.ui.screen.creategame.entry.createGameRouteEntry
 import fr.skyle.escapy.ui.screen.deleteaccount.entry.deleteAccountRouteEntry
 import fr.skyle.escapy.ui.screen.editavatar.entry.editAvatarRouteEntry
 import fr.skyle.escapy.ui.screen.editmission.entry.editMissionRouteEntry
 import fr.skyle.escapy.ui.screen.editusername.entry.editUsernameRouteEntry
+import fr.skyle.escapy.ui.screen.forgotpassword.entry.forgotPasswordRouteEntry
+import fr.skyle.escapy.ui.screen.history.entry.historyRouteEntry
+import fr.skyle.escapy.ui.screen.home.entry.homeRouteEntry
+import fr.skyle.escapy.ui.screen.journal.entry.journalRouteEntry
 import fr.skyle.escapy.ui.screen.linkaccount.entry.linkAccountRouteEntry
 import fr.skyle.escapy.ui.screen.play.entry.playRouteEntry
+import fr.skyle.escapy.ui.screen.premium.entry.premiumRouteEntry
 import fr.skyle.escapy.ui.screen.profile.entry.profileRouteEntry
-import fr.skyle.escapy.ui.screen.forgotpassword.entry.forgotPasswordRouteEntry
-import fr.skyle.escapy.ui.screen.home.entry.homeRouteEntry
 import fr.skyle.escapy.ui.screen.scancode.entry.scanCodeRouteEntry
+import fr.skyle.escapy.ui.screen.scanmission.entry.scanMissionRouteEntry
+import fr.skyle.escapy.ui.screen.scenario.entry.scenarioRouteEntry
+import fr.skyle.escapy.ui.screen.scenarios.entry.scenariosRouteEntry
 import fr.skyle.escapy.ui.screen.signin.entry.signInRouteEntry
 import fr.skyle.escapy.ui.screen.signup.entry.signUpRouteEntry
 import fr.skyle.escapy.ui.screen.waitingroom.entry.waitingRoomRouteEntry
@@ -43,6 +46,8 @@ fun RootNavDisplay(
     // A session refused at the launch and ended, which the welcome screen tells once
     isSessionExpired: Boolean,
     onSessionExpiredShown: () -> Unit,
+    // The link of a game that opened the app, which the home screen joins
+    hasOpenedGameLink: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val root = rootRoute(isSignedIn = isSignedIn)
@@ -54,6 +59,15 @@ fun RootNavDisplay(
         if (backStack.firstOrNull() != root) {
             backStack.clear()
             backStack.add(root)
+        }
+    }
+
+    // A link of a game that opened the app leads home, whatever screen is shown, where it is joined;
+    // signed out, it waits for the sign-in, which leads home too
+    LaunchedEffect(hasOpenedGameLink, root) {
+        if (hasOpenedGameLink && root == Route.Home && backStack.size > 1) {
+            backStack.clear()
+            backStack.add(Route.Home)
         }
     }
 
@@ -99,6 +113,7 @@ fun RootNavDisplay(
             playRouteEntry(backStack = backStack)
             chatRouteEntry(backStack = backStack)
             journalRouteEntry(backStack = backStack)
+            scanMissionRouteEntry(backStack = backStack)
             editMissionRouteEntry(backStack = backStack)
 
             profileRouteEntry(backStack = backStack)
@@ -116,6 +131,9 @@ fun RootNavDisplay(
             deleteAccountRouteEntry(backStack = backStack)
 
             aboutRouteEntry(backStack = backStack)
+
+            premiumRouteEntry(backStack = backStack)
+            historyRouteEntry(backStack = backStack)
         },
     )
 }

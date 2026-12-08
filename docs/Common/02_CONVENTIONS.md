@@ -160,7 +160,8 @@ joueurs verraient deux temps différents, et des messages dans le désordre.
   réglages d'Android 13 et plus.
 - Une traduction garde les clés de l'anglais, dans le même ordre, et chacune de ses variables. Les
   pluriels donnent les catégories de la langue : `other` seul en japonais, coréen et chinois ; `one`,
-  `few`, `many` et `other` en russe ; `one` et `other` ailleurs.
+  `few`, `many` et `other` en russe ; `one` et `other` ailleurs. `scripts/check_translations.py`
+  le vérifie pour chaque langue (ou celles qu'on lui donne), avant chaque commit qui touche un texte.
 - Les fichiers `strings.xml` restent triés par ordre alphabétique des clés.
 - Les clés sont en anglais, même si la valeur est en français.
 - La clé décrit le contenu, pas l'usage à l'écran.

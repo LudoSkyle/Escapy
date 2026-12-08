@@ -17,6 +17,11 @@ une fois la partie lancée, `Route.Play(gameId, isLaunch)`, qui remplace la sall
 d'attente d'une partie déjà lancée laisse aussitôt place au jeu. `isLaunch` dit que la salle
 d'attente a vu la partie en attente puis lancée : l'intro s'affiche alors en plein écran, jamais à
 une réouverture depuis l'accueil. Les scénarios : `Route.Scenarios`, `Route.Scenario(scenarioId?)`.
+`Route.ScanMission(gameId)` scanne les QR codes des missions, depuis l'écran de jeu.
+`Route.Premium`, ouvert depuis le profil, montre le premium, ses offres et la restauration des achats ;
+un invité y est renvoyé vers `Route.LinkAccount` avant d'acheter. `Route.History`, ouvert depuis
+l'accueil, liste les parties terminées, gardées un an ([ADR-0008](../adr/0008-un-historique-des-parties-garde-un-an.md)),
+la dernière finie en premier ; une partie s'y ouvre comme depuis l'accueil, sur son récapitulatif.
 `Route.EditMission(target, missionId?)` écrit une mission d'une partie ou d'un scénario
 (`MissionTarget`, sérialisable comme toute route), par un `MissionStore` propre à chaque cible). La session, lue par `MainViewModel` depuis
 Firebase Auth, décide de la racine du back stack :
@@ -62,6 +67,13 @@ Firebase Auth, décide de la racine du back stack :
   back stack, et `NavDisplay` plante sur un back stack vide.
 - Un joueur exclu d'une partie, ou une partie terminée, se traite comme la session : l'écran le lit
   dans Firestore et la navigation suit l'état, plutôt qu'un écran qui en pousse un autre.
+- **Un écran ouvert par-dessus l'écran de jeu** (le chat, le journal, le scan, une mission de la
+  partie en cours d'écriture) se ferme quand la partie se termine sous ses yeux : son `entry` appelle
+  `LeaveWhenGameEnds(gameId, leave)` (`ui/core/game/`), et l'écran de jeu, resté dessous, révèle la
+  fin. Pas à l'ouverture d'une partie déjà terminée : son chat et son journal se relisent.
+- **Ce qu'un écran fermé a fait** et que l'écran dessous dit passe par un singleton de Koin, gardé
+  jusqu'à ce qu'il soit lu, comme `OpenedGameLinks` : `ScannedMissions` porte la mission qu'un QR
+  code vient de résoudre ou de débloquer, que l'écran de jeu dit une fois le scan refermé.
 - **Les transitions** sont celles de la première version de l'app, déclarées une fois sur
   `NavDisplay` (`ui/main/navigation/NavTransitions.kt`) : un écran ouvert glisse depuis la droite
   pendant que l'écran couvert part à gauche, et l'inverse au retour, geste de retour prédictif

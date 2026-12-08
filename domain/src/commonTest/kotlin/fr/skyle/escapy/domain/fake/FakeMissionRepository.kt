@@ -1,6 +1,7 @@
 package fr.skyle.escapy.domain.fake
 
 import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredQrScan
 import fr.skyle.escapy.data.repository.mission.api.MissionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -12,6 +13,9 @@ class FakeMissionRepository : MissionRepository {
 
     /** What submitAnswer answers. */
     var isCorrect = false
+
+    /** What scanQrCode answers. */
+    var qrScan = StoredQrScan(result = "SOLVED", missionId = "poster", missionTitle = "Mission poster")
 
     /** Thrown by the next calls when set. */
     var failure: Exception? = null
@@ -39,9 +43,11 @@ class FakeMissionRepository : MissionRepository {
         triggerMissionId: String?,
         triggerKeywords: List<String>,
         isFinal: Boolean,
+        maxAttempts: Int?,
     ) = record(
         "save:$missionId:$title:$type:${answers.joinToString("|")}:$triggerType:$triggerMissionId:$isFinal" +
-            if (triggerKeywords.isEmpty()) "" else ":${triggerKeywords.joinToString("|")}",
+            (if (triggerKeywords.isEmpty()) "" else ":${triggerKeywords.joinToString("|")}") +
+            (if (maxAttempts == null) "" else ":attempts=$maxAttempts"),
     )
 
     override suspend fun deleteMission(gameId: String, missionId: String) = record("delete:$missionId")
@@ -53,6 +59,11 @@ class FakeMissionRepository : MissionRepository {
     override suspend fun submitAnswer(gameId: String, missionId: String, answer: String): Boolean {
         record("submit:$missionId:$answer")
         return isCorrect
+    }
+
+    override suspend fun scanQrCode(gameId: String, code: String): StoredQrScan {
+        record("scan:$code")
+        return qrScan
     }
 
     private fun record(call: String) {
@@ -68,6 +79,8 @@ fun storedMission(
     triggerType: String? = null,
     triggerMissionId: String? = null,
     triggerKeywords: List<String> = emptyList(),
+    wrongAnswerCount: Int = 0,
+    maxAttempts: Int? = null,
 ): StoredMission =
     StoredMission(
         id = id,
@@ -83,4 +96,6 @@ fun storedMission(
         triggerType = triggerType,
         triggerMissionId = triggerMissionId,
         triggerKeywords = triggerKeywords,
+        wrongAnswerCount = wrongAnswerCount,
+        maxAttempts = maxAttempts,
     )

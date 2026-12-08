@@ -21,10 +21,11 @@ data/src/
 │   ├── function/                  (requêtes et réponses des callables, internal)
 │   ├── model/                     (modèles exposés : StoredSession, StoredProfile, StoredGame, StoredMember)
 │   └── repository/
-│       ├── account/               (AccountRepository : suppression du compte, puis déconnexion)
+│       ├── account/               (AccountRepository : suppression du compte, puis déconnexion ; relecture du premium)
 │       ├── auth/                  (AuthRepository : connexion par e-mail ou Google, inscription, invité, liaison, réauthentification, e-mail, mot de passe, déconnexion)
 │       ├── game/                  (GameRepository : parties observées, une partie et ses joueurs, créer, rejoindre, quitter, exclure, annuler)
 │       ├── profile/               (ProfileRepository : profil observé, ensureProfile, updateProfile)
+│       ├── purchase/              (PurchaseRepository : offres, achat et restauration du premium ; RevenueCat sur Android, rien ailleurs)
 │       └── session/               (SessionRepository : la session observée)
 ├── androidMain/kotlin/fr/skyle/escapy/data/
 │   └── di/DataModule.android.kt   (FirebaseProvider : émulateurs, app par défaut, ou rien)
@@ -74,8 +75,12 @@ data/src/
   invité lie un e-mail, alors que l'utilisateur reste le même.
 - **`isSessionRevoked()` rafraîchit le jeton** pour savoir si le serveur refuse la session gardée :
   compte supprimé ou désactivé, jeton refusé. Firebase ne la termine pas toujours de lui-même (un
-  émulateur relancé, que le SDK Android dit par une erreur interne `INVALID_REFRESH_TOKEN`) : l'app
-  montrerait son cache, et chaque action échouerait. Hors ligne, la session reste.
+  émulateur relancé) : l'app montrerait son cache, et chaque action échouerait. Hors ligne, la
+  session reste. Aucun des deux SDK ne connaît le motif `INVALID_REFRESH_TOKEN` : Android le dit dans
+  le message d'une erreur interne ; iOS le range dans les erreurs sous-jacentes d'une erreur interne
+  (17999), que l'exception de GitLive ne garde pas. Le rafraîchissement passe donc par
+  `refreshIdToken`, un `expect` : sur iOS, il appelle le `FIRUser` natif et lit la réponse du serveur
+  dans l'`NSError`. Une erreur interne sans ce motif ne termine pas la session.
 
 `repository/session/api/SessionRepository.kt`
 
@@ -156,8 +161,11 @@ internal expect val platformDataModule: Module
 
 ### Cloud Functions
 
-- Une callable s'appelle par `httpsCallable`, avec une requête et une réponse `@Serializable`
-  (`function/`), dans la région des fonctions (`europe-west1`).
+- Une action du backend s'appelle par `functions.action(ACTION)` (`function/BackendAction.kt`), qui
+  l'envoie à la callable de son thème (`account`, `game`, `scenario`) avec `{ action, data }`
+  ([ADR-0006](../adr/0006-une-fonction-par-theme.md)) ; une requête et une réponse `@Serializable`
+  (`function/`), dans la région des fonctions (`europe-west1`). Une action se déclare dans son
+  Repository, `BackendAction(<thème>, "<nom>")`, du thème que lui donne `src/themes.ts`.
 - **Un délai s'impose avec `withTimeoutOrNull`**, jamais `withTimeout` dans un `try`/`catch` : le
   délai dépassé disparaîtrait sans message (voir
   [Common/02_CONVENTIONS.md](../Common/02_CONVENTIONS.md)).

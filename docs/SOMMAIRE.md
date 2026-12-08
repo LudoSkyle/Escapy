@@ -17,14 +17,14 @@ Les documents sont répartis par périmètre :
 - `adr/` : les décisions d'architecture du projet. Elles priment sur le référentiel partagé en cas
   de conflit, dans la limite de leur périmètre.
 
-Ce dossier `docs/` sert aussi le site public (GitHub Pages) : `index.md` et `privacy-policy.html`
-en sont les pages. Tout le reste en est exclu par `_config.yml`.
+Le site public (accueil, politique de confidentialité) vit à part, sur la branche `gh-pages`.
 
 | Document | Contenu | À consulter quand... |
 |---|---|---|
 | [ROADMAP.md](./ROADMAP.md) | Lots de la réécriture, parité avec l'ancienne app, nouveautés, décisions | Savoir quoi faire ensuite, cocher ce qui est fait |
 | [Produit/01_VISION_ET_VOCABULAIRE.md](./Produit/01_VISION_ET_VOCABULAIRE.md) | Vision, glossaire, parcours du maître du jeu et du joueur, versions | Toute fonctionnalité, tout nommage métier |
 | [Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md) | Types de missions, déclencheurs, validation, mission finale, anti-force brute | Tout travail sur les missions |
+| [Produit/03_ARCHIVE_DE_SCENARIO.md](./Produit/03_ARCHIVE_DE_SCENARIO.md) | L'archive `.zip` d'un scénario : son contenu, le `scenario.json`, ses règles | Exporter, importer, écrire un scénario à la main |
 | [Common/01_MODULES_ET_LIBRAIRIES.md](./Common/01_MODULES_ET_LIBRAIRIES.md) | Modules, graphe de dépendances, visibilité, Koin, bibliothèques | Vue d'ensemble, création d'un fichier ou d'un module, choix d'une lib |
 | [Common/02_CONVENTIONS.md](./Common/02_CONVENTIONS.md) | Langue, nommage, style, gestion d'erreur, heure, textes et traductions | Toute contribution, en complément du document ciblé |
 | [Common/03_TESTS.md](./Common/03_TESTS.md) | Source sets de test, outillage, FIRST, quoi tester et à quel niveau | Écriture ou modification d'un test |
@@ -42,6 +42,9 @@ en sont les pages. Tout le reste en est exclu par `_config.yml`.
 | [adr/0003-firebase-en-kotlin-commun-avec-gitlive.md](./adr/0003-firebase-en-kotlin-commun-avec-gitlive.md) | SDK Firebase de GitLive épinglé, isolé dans `data`, mesures, paquet de liaison | Toute dépendance Firebase, toute montée de version de GitLive |
 | [adr/0004-firestore-et-le-serveur-source-de-verite.md](./adr/0004-firestore-et-le-serveur-source-de-verite.md) | Firestore à `europe-west1`, callables, règles, horodatage serveur | Toute écriture, toute lecture de données de partie |
 | [adr/0005-le-contrat-des-callables.md](./adr/0005-le-contrat-des-callables.md) | Raison d'erreur stable, profil par `ensureProfile`, suppression du compte | Tout appel à une fonction, toute nouvelle fonction |
+| [adr/0006-une-fonction-par-theme.md](./adr/0006-une-fonction-par-theme.md) | Trois callables par thème (`account`, `game`, `scenario`) qui lancent les actions, contre le démarrage à froid | Toute nouvelle action, tout appel du backend depuis `data` |
+| [adr/0007-un-premium-qui-finance-le-confort.md](./adr/0007-un-premium-qui-finance-le-confort.md) | App gratuite en entier, premium payé par le maître du jeu, limites du compte gratuit, fin du premium, achat | Toute limite d'un compte, tout achat intégré |
+| [adr/0008-un-historique-des-parties-garde-un-an.md](./adr/0008-un-historique-des-parties-garde-un-an.md) | Partie terminée gardée un an, allégée 24 h après sa fin, retrait de son historique, anonymisation d'un compte supprimé | Toute suppression d'une partie, de ses données ou d'un compte |
 
 ## Résumé rapide des modules
 

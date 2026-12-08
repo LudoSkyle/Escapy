@@ -7,8 +7,14 @@ internal class CreateGameUseCaseImpl(
     private val gameRepository: GameRepository,
 ) : CreateGameUseCase {
 
-    override suspend fun invoke(title: String, durationMinutes: Int, maxPlayers: Int?, scenarioId: String?): String =
+    override suspend fun invoke(title: String, durationMinutes: Int, maxPlayers: Int?, hintLimit: Int?, scenarioId: String?): String =
         withDomainExceptions {
-            gameRepository.createGame(title = title, durationMinutes = durationMinutes, maxPlayers = maxPlayers, scenarioId = scenarioId)
+            gameRepository.createGame(
+                title = title,
+                durationMinutes = durationMinutes,
+                maxPlayers = maxPlayers,
+                hintLimit = hintLimit,
+                scenarioId = scenarioId,
+            )
         }
 }

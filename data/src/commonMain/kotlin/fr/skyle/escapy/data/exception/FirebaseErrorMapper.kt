@@ -30,8 +30,9 @@ internal fun authFailureOf(errorCode: String?): AuthFailure =
 
 /**
  * Whether a failure to refresh the token of the user means their session is over: the account was
- * deleted or disabled, or the server refuses the token. Android tells a refused refresh token as an
- * internal error, its code in the message. A lost network is no end of the session.
+ * deleted or disabled, or the server refuses the token. Neither SDK knows a refused refresh token
+ * (INVALID_REFRESH_TOKEN): both tell an internal error, its reason in the message (see
+ * refreshIdToken). A lost network, or an internal error for another reason, is no end of the session.
  */
 internal fun isRevokedSession(errorCode: String?, message: String?): Boolean =
     errorCode in REVOKED_SESSION_CODES || REVOKED_SESSION_MESSAGES.any { reason -> message?.contains(reason) == true }

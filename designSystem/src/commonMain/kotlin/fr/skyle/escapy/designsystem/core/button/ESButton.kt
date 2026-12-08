@@ -62,7 +62,7 @@ fun ESButton(
             }
         },
         enabled = isEnabled,
-        shape = ESTheme.shapes.medium,
+        shape = ESTheme.shapes.full,
         colors = ButtonDefaults.buttonColors(
             containerColor = style.containerColor,
             contentColor = style.contentColor,
@@ -91,7 +91,7 @@ fun ESButton(
 
                 ESText(
                     text = text,
-                    style = ESTheme.typography.label,
+                    style = ESTheme.typography.button,
                     textAlign = TextAlign.Center,
                 )
             }

@@ -1,7 +1,12 @@
 package fr.skyle.escapy.di
 
 import fr.skyle.escapy.domain.di.domainModule
+import fr.skyle.escapy.platform.sound.SoundSettings
+import fr.skyle.escapy.ui.core.game.GameEndViewModel
+import fr.skyle.escapy.ui.core.mission.ScannedMissions
 import fr.skyle.escapy.ui.main.MainViewModel
+import fr.skyle.escapy.ui.main.link.OpenedGameLinks
+import fr.skyle.escapy.ui.main.navigation.MissionTarget
 import fr.skyle.escapy.ui.screen.about.ui.AboutViewModel
 import fr.skyle.escapy.ui.screen.changeemail.ui.ChangeEmailViewModel
 import fr.skyle.escapy.ui.screen.changepassword.ui.ChangePasswordViewModel
@@ -9,22 +14,24 @@ import fr.skyle.escapy.ui.screen.chat.ui.ChatViewModel
 import fr.skyle.escapy.ui.screen.creategame.ui.CreateGameViewModel
 import fr.skyle.escapy.ui.screen.deleteaccount.ui.DeleteAccountViewModel
 import fr.skyle.escapy.ui.screen.editavatar.ui.EditAvatarViewModel
-import fr.skyle.escapy.ui.main.navigation.MissionTarget
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel
 import fr.skyle.escapy.ui.screen.editmission.ui.GameMissionStore
 import fr.skyle.escapy.ui.screen.editmission.ui.ScenarioMissionStore
 import fr.skyle.escapy.ui.screen.editusername.ui.EditUsernameViewModel
+import fr.skyle.escapy.ui.screen.forgotpassword.ui.ForgotPasswordViewModel
+import fr.skyle.escapy.ui.screen.history.ui.HistoryViewModel
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
 import fr.skyle.escapy.ui.screen.journal.ui.JournalViewModel
+import fr.skyle.escapy.ui.screen.linkaccount.ui.LinkAccountViewModel
+import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel
+import fr.skyle.escapy.ui.screen.premium.ui.PremiumViewModel
+import fr.skyle.escapy.ui.screen.profile.ui.ProfileViewModel
+import fr.skyle.escapy.ui.screen.scancode.ui.ScanCodeViewModel
+import fr.skyle.escapy.ui.screen.scanmission.ui.ScanMissionViewModel
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel
 import fr.skyle.escapy.ui.screen.scenarios.ui.ScenariosViewModel
-import fr.skyle.escapy.ui.screen.linkaccount.ui.LinkAccountViewModel
-import fr.skyle.escapy.ui.screen.profile.ui.ProfileViewModel
-import fr.skyle.escapy.ui.screen.forgotpassword.ui.ForgotPasswordViewModel
-import fr.skyle.escapy.ui.screen.scancode.ui.ScanCodeViewModel
 import fr.skyle.escapy.ui.screen.signin.ui.SignInViewModel
 import fr.skyle.escapy.ui.screen.signup.ui.SignUpViewModel
-import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel
 import fr.skyle.escapy.ui.screen.waitingroom.ui.WaitingRoomViewModel
 import fr.skyle.escapy.ui.screen.welcome.ui.WelcomeViewModel
 import org.koin.core.module.Module
@@ -34,6 +41,13 @@ import org.koin.dsl.module
 
 val sharedModule = module {
     includes(domainModule, platformSharedModule)
+
+    // The choice to mute the sounds of a game, for as long as the app runs
+    single { SoundSettings() }
+
+    // The link of a game that opened the app, until it is joined
+    single { OpenedGameLinks() }
+    single { ScannedMissions() }
 
     viewModelOf(::MainViewModel)
     viewModelOf(::WelcomeViewModel)
@@ -47,6 +61,8 @@ val sharedModule = module {
     viewModelOf(::ChangeEmailViewModel)
     viewModelOf(::ChangePasswordViewModel)
     viewModelOf(::DeleteAccountViewModel)
+    viewModelOf(::PremiumViewModel)
+    viewModelOf(::HistoryViewModel)
     viewModelOf(::HomeViewModel)
     viewModel { parameters ->
         CreateGameViewModel(
@@ -66,6 +82,7 @@ val sharedModule = module {
             cancelGameUseCase = get(),
             startGameUseCase = get(),
             watchMissionsUseCase = get(),
+            shareSheet = get(),
         )
     }
     viewModel { parameters ->
@@ -86,6 +103,7 @@ val sharedModule = module {
                     deleteScenarioMissionUseCase = get(),
                 )
             },
+            shareSheet = get(),
         )
     }
     viewModelOf(::ScenariosViewModel)
@@ -96,9 +114,20 @@ val sharedModule = module {
             saveScenarioUseCase = get(),
             deleteScenarioUseCase = get(),
             addScenarioHintUseCase = get(),
+            saveScenarioHintSettingsUseCase = get(),
             deleteScenarioHintUseCase = get(),
             loadHintImageUseCase = get(),
+            exportScenarioUseCase = get(),
+            shareSheet = get(),
+            soundPlayer = get(),
             clock = get(),
+        )
+    }
+    viewModel { parameters ->
+        ScanMissionViewModel(
+            gameId = parameters.get(),
+            scanMissionQrCodeUseCase = get(),
+            scannedMissions = get(),
         )
     }
     viewModel { parameters ->
@@ -108,12 +137,19 @@ val sharedModule = module {
         )
     }
     viewModel { parameters ->
+        GameEndViewModel(
+            gameId = parameters.get(),
+            watchGameUseCase = get(),
+        )
+    }
+    viewModel { parameters ->
         ChatViewModel(
             gameId = parameters.get(),
             watchGameUseCase = get(),
             watchMessagesUseCase = get(),
             sendMessageUseCase = get(),
             expireGameUseCase = get(),
+            watchMissionsUseCase = get(),
         )
     }
     viewModel { parameters ->
@@ -142,7 +178,14 @@ val sharedModule = module {
             loadHintImageUseCase = get(),
             watchPreparedHintsUseCase = get(),
             sendPreparedHintUseCase = get(),
+            sendDueHintsUseCase = get(),
+            cancelHintTriggerUseCase = get(),
+            getEpilogueUseCase = get(),
+            countMessagesUseCase = get(),
             gameAlert = get(),
+            scannedMissions = get(),
+            soundPlayer = get(),
+            soundSettings = get(),
             clock = get(),
         )
     }

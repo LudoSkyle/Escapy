@@ -1,23 +1,27 @@
 package fr.skyle.escapy.domain.mapper
 
+import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredGame
-import fr.skyle.escapy.data.model.StoredMessage
-import fr.skyle.escapy.data.model.StoredMission
 import fr.skyle.escapy.data.model.StoredGameEntry
 import fr.skyle.escapy.data.model.StoredMember
+import fr.skyle.escapy.data.model.StoredMessage
+import fr.skyle.escapy.data.model.StoredMission
 import fr.skyle.escapy.domain.model.ChatMessage
 import fr.skyle.escapy.domain.model.Game
 import fr.skyle.escapy.domain.model.GameEnd
+import fr.skyle.escapy.domain.model.GameMember
 import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.model.GameTimer
+import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.model.MissionSolver
 import fr.skyle.escapy.domain.model.MissionState
 import fr.skyle.escapy.domain.model.MissionTrigger
 import fr.skyle.escapy.domain.model.MissionType
-import fr.skyle.escapy.domain.model.GameMember
-import fr.skyle.escapy.domain.model.GameSummary
+import fr.skyle.escapy.domain.model.StoryCharacter
+import fr.skyle.escapy.domain.validation.MissionQrCode
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
@@ -40,7 +44,18 @@ internal fun StoredGame.toGame(currentUserId: String): Game =
             GameEnd(result = gameResult, played = (playedMs ?: 0L).milliseconds)
         },
         intro = intro,
+        hintLimit = hintLimit,
+        sentHintCount = sentHintCount,
+        // A sound of a newer version plays nothing here
+        introSound = IntroSound.entries.firstOrNull { it.name == introSound },
+        character = character?.toStoryCharacter(),
     )
+
+internal fun StoredCharacter.toStoryCharacter(): StoryCharacter =
+    StoryCharacter(name = name, avatarId = avatarId)
+
+internal fun StoryCharacter.toStoredCharacter(): StoredCharacter =
+    StoredCharacter(name = name, avatarId = avatarId)
 
 internal fun StoredMember.toGameMember(currentUserId: String): GameMember =
     GameMember(
@@ -60,6 +75,8 @@ internal fun StoredGameEntry.toGameSummary(): GameSummary =
         status = status.toGameStatus(),
         durationMinutes = durationMinutes,
         playerCount = playerCount,
+        result = result?.toGameResult(),
+        finishedAt = finishedAtMs?.let { ms -> Instant.fromEpochMilliseconds(ms) },
     )
 
 // A status this version does not know, from a newer server, reads as a game not started
@@ -86,7 +103,8 @@ internal fun StoredMission.toMission(currentUserId: String): Mission =
         id = id,
         title = title,
         statement = statement,
-        type = MissionType.entries.firstOrNull { missionType -> missionType.name == type } ?: MissionType.TEXT,
+        type = MissionType.entries.firstOrNull { missionType -> missionType.name == type && missionType != MissionType.UNKNOWN }
+            ?: MissionType.UNKNOWN,
         codeLength = codeLength,
         isFinal = isFinal,
         state = MissionState.entries.firstOrNull { missionState -> missionState.name == state } ?: MissionState.LOCKED,
@@ -99,6 +117,14 @@ internal fun StoredMission.toMission(currentUserId: String): Mission =
             "ON_START" -> MissionTrigger.OnStart
             "AFTER_MISSION" -> triggerMissionId?.let { missionId -> MissionTrigger.AfterMission(missionId = missionId) } ?: MissionTrigger.Manual
             "CHAT_KEYWORD" -> MissionTrigger.ChatKeyword(keywords = triggerKeywords)
-            else -> MissionTrigger.Manual
+            "QR_SCAN" -> MissionTrigger.QrScan
+            "MANUAL" -> MissionTrigger.Manual
+            else -> MissionTrigger.Unknown
         },
+        solveQrCode = solveQrToken?.let(MissionQrCode::contentOf),
+        unlockQrCode = unlockQrToken?.let(MissionQrCode::contentOf),
+        unlockedPlayed = unlockedPlayedMs?.milliseconds,
+        solvedPlayed = solvedPlayedMs?.milliseconds,
+        wrongAnswerCount = wrongAnswerCount,
+        maxAttempts = maxAttempts,
     )

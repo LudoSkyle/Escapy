@@ -1,6 +1,7 @@
 package fr.skyle.escapy.ui.screen.home.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
@@ -24,59 +26,63 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.skyle.escapy.designsystem.core.button.ESButton
 import fr.skyle.escapy.designsystem.core.button.ESButtonDefaults
 import fr.skyle.escapy.designsystem.core.card.ESCard
 import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
+import fr.skyle.escapy.designsystem.core.codefield.ESCodeField
+import fr.skyle.escapy.designsystem.core.codefield.ESCodeFieldDefaults
+import fr.skyle.escapy.designsystem.core.icon.ESIcon
+import fr.skyle.escapy.designsystem.core.icon.ESIconDefaults
 import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButton
 import fr.skyle.escapy.designsystem.core.iconbutton.ESIconButtonDefaults
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
-import fr.skyle.escapy.designsystem.core.row.ESRow
 import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructure
 import fr.skyle.escapy.designsystem.core.screenstructure.ESScreenStructureDefaults
 import fr.skyle.escapy.designsystem.core.snackbar.ESSnackbarState
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.designsystem.core.text.ESText
-import fr.skyle.escapy.designsystem.core.textfield.ESTextField
-import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
-import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
+import fr.skyle.escapy.domain.model.GameLimits
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.validation.GameRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_create_game
+import fr.skyle.escapy.resources.action_discover_premium
+import fr.skyle.escapy.resources.action_game_history
 import fr.skyle.escapy.resources.action_join
 import fr.skyle.escapy.resources.action_my_scenarios
 import fr.skyle.escapy.resources.action_retry
 import fr.skyle.escapy.resources.action_scan_qr_code
 import fr.skyle.escapy.resources.field_join_code
-import fr.skyle.escapy.resources.game_players
-import fr.skyle.escapy.resources.game_summary_master
-import fr.skyle.escapy.resources.game_summary_player
 import fr.skyle.escapy.resources.home_background
 import fr.skyle.escapy.resources.home_games_failed
+import fr.skyle.escapy.resources.home_games_full_free
+import fr.skyle.escapy.resources.home_games_full_premium
 import fr.skyle.escapy.resources.home_join_code_help
 import fr.skyle.escapy.resources.home_join_title
 import fr.skyle.escapy.resources.home_my_games
 import fr.skyle.escapy.resources.home_no_games
 import fr.skyle.escapy.resources.home_welcome
 import fr.skyle.escapy.resources.home_welcome_anonymous
+import fr.skyle.escapy.resources.ic_arrow_forward
+import fr.skyle.escapy.resources.ic_history
+import fr.skyle.escapy.resources.ic_key
+import fr.skyle.escapy.resources.ic_menu_book
 import fr.skyle.escapy.resources.ic_person
 import fr.skyle.escapy.resources.ic_qr_code_scanner
+import fr.skyle.escapy.resources.ic_workspace_premium
 import fr.skyle.escapy.resources.profile_title
-import fr.skyle.escapy.ui.core.avatar.AvatarImage
 import fr.skyle.escapy.ui.core.error.message
-import fr.skyle.escapy.ui.core.game.GameStatusChip
-import fr.skyle.escapy.ui.core.game.durationText
+import fr.skyle.escapy.ui.core.game.GameCell
+import fr.skyle.escapy.ui.core.premium.PremiumBadge
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeGames
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeUIState
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -89,7 +95,9 @@ fun HomeScreen(
     onJoinClicked: () -> Unit,
     onScanClicked: () -> Unit,
     onCreateGameClicked: () -> Unit,
+    onPremiumClicked: () -> Unit,
     onScenariosClicked: () -> Unit,
+    onHistoryClicked: () -> Unit,
     onGameClicked: (gameId: String) -> Unit,
     onGamesRetryClicked: () -> Unit,
 ) {
@@ -98,21 +106,7 @@ fun HomeScreen(
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
         background = { HomeBackground() },
-        topBar = {
-            ESTopAppBar(
-                // The welcome below says where the user is
-                title = "",
-                actions = {
-                    ESIconButton(
-                        icon = painterResource(Res.drawable.ic_person),
-                        contentDescription = stringResource(Res.string.profile_title),
-                        onClick = onProfileClicked,
-                        style = ESIconButtonDefaults.Style.STANDARD,
-                        size = ESIconButtonDefaults.Size.MEDIUM,
-                    )
-                },
-            )
-        },
+        // No bar: the welcome says where the user is, the way to the profile beside it
         snackbarState = snackbarState,
     ) { padding ->
         Column(
@@ -120,64 +114,105 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(ESTheme.spacing.l),
+                .padding(
+                    start = ESTheme.spacing.l,
+                    top = ESTheme.spacing.s,
+                    end = ESTheme.spacing.l,
+                    bottom = ESTheme.spacing.l,
+                ),
         ) {
-            Welcome(username = uiState.username)
+            Row(verticalAlignment = Alignment.Top) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = ESTheme.spacing.s),
+                ) {
+                    Welcome(username = uiState.username)
+
+                    if (uiState.isPremium) {
+                        Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
+
+                        PremiumBadge()
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
+
+                ESIconButton(
+                    icon = painterResource(Res.drawable.ic_menu_book),
+                    contentDescription = stringResource(Res.string.action_my_scenarios),
+                    onClick = onScenariosClicked,
+                    style = ESIconButtonDefaults.Style.STANDARD,
+                    size = ESIconButtonDefaults.Size.MEDIUM,
+                )
+
+                ESIconButton(
+                    icon = painterResource(Res.drawable.ic_person),
+                    contentDescription = stringResource(Res.string.profile_title),
+                    onClick = onProfileClicked,
+                    style = ESIconButtonDefaults.Style.STANDARD,
+                    size = ESIconButtonDefaults.Size.MEDIUM,
+                )
+            }
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
+            // The one block put forward: the code that opens a game, typed or scanned
             ESCard(
                 modifier = Modifier.fillMaxWidth(),
-                style = ESCardDefaults.Style.STANDARD,
+                style = ESCardDefaults.Style.PRIMARY,
             ) {
                 Column(modifier = Modifier.padding(ESTheme.spacing.m)) {
                     ESText(
                         text = stringResource(Res.string.home_join_title),
-                        style = ESTheme.typography.subtitle,
+                        style = ESTheme.typography.title,
+                    )
+
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
+
+                    ESText(
+                        text = stringResource(Res.string.home_join_code_help),
+                        style = ESTheme.typography.bodySmall,
+                    )
+
+                    Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+                    ESCodeField(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = joinCode,
+                        onValueChange = onJoinCodeChanged,
+                        length = GameRules.JOIN_CODE_LENGTH,
+                        label = stringResource(Res.string.field_join_code),
+                        style = ESCodeFieldDefaults.Style.ON_PRIMARY,
+                        isEnabled = !uiState.isJoining,
+                        errorMessage = uiState.joinCodeError?.message(),
+                        onImeAction = onJoinClicked,
                     )
 
                     Spacer(modifier = Modifier.height(ESTheme.spacing.s))
 
-                    Row(verticalAlignment = Alignment.Top) {
-                        ESTextField(
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ESButton(
                             modifier = Modifier.weight(1f),
-                            value = joinCode,
-                            onValueChange = onJoinCodeChanged,
-                            label = stringResource(Res.string.field_join_code),
-                            kind = ESTextFieldDefaults.Kind.CODE,
-                            style = ESTextFieldDefaults.Style.STANDARD,
-                            isEnabled = !uiState.isJoining,
-                            supportingText = stringResource(Res.string.home_join_code_help),
-                            errorMessage = uiState.joinCodeError?.message(),
-                            imeAction = ImeAction.Go,
-                            onImeAction = onJoinClicked,
+                            text = stringResource(Res.string.action_join),
+                            onClick = onJoinClicked,
+                            style = ESButtonDefaults.Style.ON_PRIMARY,
+                            size = ESButtonDefaults.Size.MEDIUM,
+                            isEnabled = isJoinCodeComplete || uiState.isJoining,
+                            isLoading = uiState.isJoining,
                         )
 
                         Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
 
                         ESIconButton(
-                            // Level with the box of the field, under the room of its label
-                            modifier = Modifier.padding(top = 12.dp),
                             icon = painterResource(Res.drawable.ic_qr_code_scanner),
                             contentDescription = stringResource(Res.string.action_scan_qr_code),
                             onClick = onScanClicked,
-                            style = ESIconButtonDefaults.Style.FILLED,
+                            style = ESIconButtonDefaults.Style.ON_PRIMARY,
                             size = ESIconButtonDefaults.Size.MEDIUM,
                             isEnabled = !uiState.isJoining,
                         )
                     }
-
-                    Spacer(modifier = Modifier.height(ESTheme.spacing.s))
-
-                    ESButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(Res.string.action_join),
-                        onClick = onJoinClicked,
-                        style = ESButtonDefaults.Style.SECONDARY,
-                        size = ESButtonDefaults.Size.MEDIUM,
-                        isEnabled = isJoinCodeComplete || uiState.isJoining,
-                        isLoading = uiState.isJoining,
-                    )
                 }
             }
 
@@ -187,28 +222,38 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.action_create_game),
                 onClick = onCreateGameClicked,
-                style = ESButtonDefaults.Style.PRIMARY,
-                size = ESButtonDefaults.Size.LARGE,
-            )
-
-            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
-
-            ESButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.action_my_scenarios),
-                onClick = onScenariosClicked,
                 style = ESButtonDefaults.Style.SECONDARY,
-                size = ESButtonDefaults.Size.LARGE,
+                size = ESButtonDefaults.Size.MEDIUM,
+                leadingIcon = painterResource(Res.drawable.ic_key),
+                isEnabled = !uiState.isGameLimitReached,
             )
+
+            if (uiState.isGameLimitReached) {
+                Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+
+                GameLimitReached(isPremium = uiState.isPremium, onPremiumClicked = onPremiumClicked)
+            }
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
 
-            ESText(
-                text = stringResource(Res.string.home_my_games),
-                style = ESTheme.typography.subtitle,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ESText(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(Res.string.home_my_games),
+                    style = ESTheme.typography.title,
+                )
 
-            Spacer(modifier = Modifier.height(ESTheme.spacing.s))
+                // The finished games, kept a year (ADR-0008)
+                ESIconButton(
+                    icon = painterResource(Res.drawable.ic_history),
+                    contentDescription = stringResource(Res.string.action_game_history),
+                    onClick = onHistoryClicked,
+                    style = ESIconButtonDefaults.Style.STANDARD,
+                    size = ESIconButtonDefaults.Size.MEDIUM,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.xs))
 
             HomeGames(
                 games = uiState.games,
@@ -219,10 +264,86 @@ fun HomeScreen(
     }
 }
 
-/** "Welcome, Player_ABC234!", the name in the accent color, as the first version of the app said it. */
+/**
+ * The unfinished games the user runs fill their limit, told under the creation of a game. A free user
+ * reads it in a discreet card that opens the premium, the whole card one button; a premium user, who
+ * has nothing more to get, reads it alone.
+ */
+@Composable
+private fun GameLimitReached(isPremium: Boolean, onPremiumClicked: () -> Unit) {
+    if (isPremium) {
+        ESText(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.home_games_full_premium, GameLimits.PREMIUM.toString()),
+            style = ESTheme.typography.bodySmall,
+            color = ESTheme.colors.textSecondary,
+        )
+        return
+    }
+
+    ESCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ESTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onPremiumClicked),
+        style = ESCardDefaults.Style.STANDARD,
+    ) {
+        Row(
+            modifier = Modifier.padding(ESTheme.spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(PREMIUM_ICON_CONTAINER_SIZE)
+                    .background(color = ESTheme.colors.surfaceHigh, shape = ESTheme.shapes.full),
+                contentAlignment = Alignment.Center,
+            ) {
+                ESIcon(
+                    painter = painterResource(Res.drawable.ic_workspace_premium),
+                    contentDescription = null,
+                    size = ESIconDefaults.Size.MEDIUM,
+                    tint = ESTheme.colors.primary,
+                )
+            }
+
+            Spacer(modifier = Modifier.width(ESTheme.spacing.s))
+
+            Column(modifier = Modifier.weight(1f)) {
+                ESText(
+                    text = stringResource(Res.string.action_discover_premium),
+                    style = ESTheme.typography.label,
+                )
+
+                Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
+
+                ESText(
+                    text = stringResource(Res.string.home_games_full_free, GameLimits.PREMIUM.toString()),
+                    style = ESTheme.typography.bodySmall,
+                    color = ESTheme.colors.textSecondary,
+                )
+            }
+
+            Spacer(modifier = Modifier.width(ESTheme.spacing.s))
+
+            ESIcon(
+                painter = painterResource(Res.drawable.ic_arrow_forward),
+                contentDescription = null,
+                size = ESIconDefaults.Size.MEDIUM,
+                tint = ESTheme.colors.primary,
+            )
+        }
+    }
+}
+
+private val PREMIUM_ICON_CONTAINER_SIZE = 40.dp
+
+/**
+ * "Welcome, Player_ABC234!", discreet above the code of a game: the sentence secondary, the name in the
+ * color of the texts.
+ */
 @Composable
 private fun Welcome(username: String?) {
-    val primary = ESTheme.colors.primary
+    val namePrimary = ESTheme.colors.textPrimary
     val text = if (username == null) {
         AnnotatedString(stringResource(Res.string.home_welcome_anonymous))
     } else {
@@ -231,18 +352,19 @@ private fun Welcome(username: String?) {
         buildAnnotatedString {
             append(sentence)
             if (start >= 0) {
-                addStyle(style = SpanStyle(color = primary), start = start, end = start + username.length)
+                addStyle(style = SpanStyle(color = namePrimary), start = start, end = start + username.length)
             }
         }
     }
     ESText(
         modifier = Modifier.fillMaxWidth(),
         text = text,
-        style = ESTheme.typography.headline,
+        style = ESTheme.typography.subtitle,
+        color = ESTheme.colors.textSecondary,
     )
 }
 
-/** The rings of the first version of the app, at the top left, faint behind the bar and the welcome. */
+/** The rings of the first version of the app, at the top left, faint behind the welcome. */
 @Composable
 private fun HomeBackground() {
     Image(
@@ -316,82 +438,6 @@ private fun HomeGames(
     }
 }
 
-/**
- * A game of the user: who leads it, its title and where it is at a glance, then the user's role, its
- * duration and its players. The whole card opens the game, and reads as one button.
- */
-@Composable
-private fun GameCell(game: GameSummary, onClick: () -> Unit) {
-    ESCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(ESTheme.shapes.large)
-            .clickable(role = Role.Button, onClick = onClick),
-        style = ESCardDefaults.Style.STANDARD,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(ESTheme.spacing.m),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // The name under the title tells who leads it
-            AvatarImage(
-                avatarId = game.masterAvatarId,
-                size = GAME_CELL_AVATAR_SIZE,
-                contentDescription = null,
-            )
-
-            Spacer(modifier = Modifier.width(ESTheme.spacing.s))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ESText(
-                        modifier = Modifier.weight(1f),
-                        text = game.title,
-                        style = ESTheme.typography.subtitle,
-                    )
-
-                    Spacer(modifier = Modifier.width(ESTheme.spacing.xs))
-
-                    GameStatusChip(status = game.status)
-                }
-
-                Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
-
-                ESText(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = if (game.isMaster) {
-                        stringResource(Res.string.game_summary_master)
-                    } else {
-                        stringResource(Res.string.game_summary_player, game.masterUsername)
-                    },
-                    style = ESTheme.typography.bodySmall,
-                    color = ESTheme.colors.textSecondary,
-                )
-
-                // Unknown for a game listed before the home screen showed them
-                val details = listOfNotNull(
-                    game.durationMinutes?.let { minutes -> durationText(minutes = minutes) },
-                    game.playerCount?.let { count -> pluralStringResource(Res.plurals.game_players, count, count) },
-                )
-                if (details.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(ESTheme.spacing.xxs))
-
-                    ESText(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = details.joinToString(" · "),
-                        style = ESTheme.typography.caption,
-                        color = ESTheme.colors.textSecondary,
-                    )
-                }
-            }
-        }
-    }
-}
-
-private val GAME_CELL_AVATAR_SIZE = 48.dp
-
 @Preview
 @Composable
 private fun PreviewHomeScreen() {
@@ -399,6 +445,8 @@ private fun PreviewHomeScreen() {
         HomeScreen(
             joinCode = "ABC2",
             uiState = HomeUIState(
+                username = "Player_ABC234",
+                isPremium = true,
                 games = HomeGames.Loaded(
                     games = listOf(
                         previewGame(id = "manor", title = "Le manoir", isMaster = true),
@@ -412,7 +460,9 @@ private fun PreviewHomeScreen() {
             onJoinClicked = {},
             onScanClicked = {},
             onCreateGameClicked = {},
+            onPremiumClicked = {},
             onScenariosClicked = {},
+            onHistoryClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},
         )
@@ -432,7 +482,9 @@ private fun PreviewHomeScreenWithoutGames() {
             onJoinClicked = {},
             onScanClicked = {},
             onCreateGameClicked = {},
+            onPremiumClicked = {},
             onScenariosClicked = {},
+            onHistoryClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},
         )
@@ -452,7 +504,9 @@ private fun PreviewHomeScreenWhenTheGamesFailed() {
             onJoinClicked = {},
             onScanClicked = {},
             onCreateGameClicked = {},
+            onPremiumClicked = {},
             onScenariosClicked = {},
+            onHistoryClicked = {},
             onGameClicked = {},
             onGamesRetryClicked = {},
         )

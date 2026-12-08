@@ -1,11 +1,11 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
 import { validateHintId } from "../game/hint";
 import {
-  expiresAtFrom,
+  nextExpiresAt,
   hintsOf,
   pendingHintImagesOf,
   readOwnedScenario,
@@ -19,7 +19,7 @@ import {
  * image: the Storage rules take only the image of a reserved hint, and the reservation counts with
  * the hints of the scenario. Called again, a reservation is kept. Keeps the scenario 48 hours more.
  */
-export const reserveScenarioHintImage = onCall(async (request): Promise<{ hintId: string }> => {
+export const reserveScenarioHintImage: Action = async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const scenarioId = validateScenarioId(data.scenarioId);
@@ -28,6 +28,7 @@ export const reserveScenarioHintImage = onCall(async (request): Promise<{ hintId
   await db().runTransaction(async (transaction) => {
     const nowMs = Date.now();
     const scenario = await readOwnedScenario(transaction, scenarioId, uid, nowMs);
+    const expiresAt = await nextExpiresAt(transaction, uid, nowMs, scenario);
     const hints = hintsOf(scenario);
     const pending = pendingHintImagesOf(scenario);
     if (pending.includes(hintId) || hints.some((hint) => hint.id === hintId)) return;
@@ -37,8 +38,8 @@ export const reserveScenarioHintImage = onCall(async (request): Promise<{ hintId
     transaction.update(scenarioOf(scenarioId), {
       pendingHintImages: FieldValue.arrayUnion(hintId),
       updatedAt: FieldValue.serverTimestamp(),
-      expiresAt: expiresAtFrom(nowMs),
+      expiresAt,
     });
   });
   return { hintId };
-});
+};

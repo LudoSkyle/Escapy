@@ -48,6 +48,7 @@ import fr.skyle.escapy.resources.action_keep_game
 import fr.skyle.escapy.resources.action_kick
 import fr.skyle.escapy.resources.action_leave
 import fr.skyle.escapy.resources.action_leave_game
+import fr.skyle.escapy.resources.action_share_game_link
 import fr.skyle.escapy.resources.action_start_game
 import fr.skyle.escapy.resources.cancel_game_dialog_message
 import fr.skyle.escapy.resources.cancel_game_dialog_title
@@ -92,6 +93,7 @@ fun WaitingRoomScreen(
     onCancelClicked: () -> Unit,
     onCancelDismissed: () -> Unit,
     onCancelConfirmed: () -> Unit,
+    onShareLinkClicked: () -> Unit,
 ) {
     val state = uiState.state
 
@@ -143,6 +145,7 @@ fun WaitingRoomScreen(
                         onKickClicked = onKickClicked,
                         onLeaveClicked = onLeaveClicked,
                         onCancelClicked = onCancelClicked,
+                        onShareLinkClicked = onShareLinkClicked,
                     )
 
                     GameState.Deleted, GameState.Excluded -> {
@@ -203,10 +206,11 @@ private fun WaitingRoomContent(
     onKickClicked: (GameMember) -> Unit,
     onLeaveClicked: () -> Unit,
     onCancelClicked: () -> Unit,
+    onShareLinkClicked: () -> Unit,
 ) {
     val game = state.game
 
-    JoinCodeCard(game = game)
+    JoinCodeCard(game = game, onShareLinkClicked = onShareLinkClicked)
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
 
@@ -301,7 +305,7 @@ private fun StartBar(isStarting: Boolean, onStartClicked: () -> Unit) {
 
 /** The code to give to the players, large enough to be read from across the room. */
 @Composable
-private fun JoinCodeCard(game: Game) {
+private fun JoinCodeCard(game: Game, onShareLinkClicked: () -> Unit) {
     ESCard(
         modifier = Modifier.fillMaxWidth(),
         style = ESCardDefaults.Style.STANDARD,
@@ -337,15 +341,13 @@ private fun JoinCodeCard(game: Game) {
                 color = ESTheme.colors.textSecondary,
             )
 
-            // The QR code is for the game master to show around: a player reads the code only
-            if (game.isMaster) {
-                Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+            // Shown to every member: a player already in may show it to a friend who joins
+            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
-                JoinCodeQrCode(
-                    joinCode = game.joinCode,
-                    size = 200.dp,
-                )
-            }
+            JoinCodeQrCode(
+                joinCode = game.joinCode,
+                size = 200.dp,
+            )
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
 
@@ -355,6 +357,17 @@ private fun JoinCodeCard(game: Game) {
                 ),
                 style = ESTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
+            )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+            // The link opens the app and joins the game, or shows the code where the app is not
+            ESButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.action_share_game_link),
+                onClick = onShareLinkClicked,
+                style = ESButtonDefaults.Style.SECONDARY,
+                size = ESButtonDefaults.Size.MEDIUM,
             )
         }
     }
@@ -461,6 +474,7 @@ private fun PreviewWaitingRoomScreenForTheMaster() {
             onCancelClicked = {},
             onCancelDismissed = {},
             onCancelConfirmed = {},
+            onShareLinkClicked = {},
         )
     }
 }
@@ -494,6 +508,7 @@ private fun PreviewWaitingRoomScreenForAPlayer() {
             onCancelClicked = {},
             onCancelDismissed = {},
             onCancelConfirmed = {},
+            onShareLinkClicked = {},
         )
     }
 }
@@ -522,6 +537,7 @@ private fun PreviewWaitingRoomScreenDeleted() {
             onCancelClicked = {},
             onCancelDismissed = {},
             onCancelConfirmed = {},
+            onShareLinkClicked = {},
         )
     }
 }

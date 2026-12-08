@@ -25,9 +25,10 @@ documentation.
 
 ### Parcours du maître du jeu
 
-1. **Préparer** (optionnel, en amont) : il crée un scénario, avec l'histoire d'intro (du texte, plus
-   tard une image ou un audio d'ambiance), les missions avec leurs réponses et leurs déclencheurs, et
-   les indices préparés. Le scénario est gardé 48 h après sa dernière modification, puis supprimé ;
+1. **Préparer** (optionnel, en amont) : il crée un scénario, avec l'histoire d'intro (du texte et un
+   son), un épilogue pour la victoire et un pour la défaite, un personnage (un nom et un avatar) qui
+   parle aux joueurs à sa place, les missions avec leurs réponses et leurs déclencheurs, et les
+   indices préparés. Le scénario est gardé 48 h après sa dernière modification, puis supprimé ;
    une partie créée depuis lui garde sa copie.
 2. **Créer la partie**, depuis un scénario ou de zéro : titre, durée, nombre maximum de joueurs
    (optionnel).
@@ -38,11 +39,18 @@ documentation.
    - le minuteur, avec pause, reprise et ajout de temps ;
    - l'état de chaque mission (verrouillée, active, réussie) ; il peut en débloquer une à la main, ou
      la valider à la place des joueurs s'ils ont trouvé « en vrai » ;
-   - l'envoi d'indices : préparés, en un geste, ou improvisés (texte, photo, galerie, audio) ;
+   - l'envoi d'indices : préparés, en un geste ou seuls à leur heure, ou improvisés (texte, photo,
+     galerie, audio) ;
    - le chat avec les joueurs, et la liste des joueurs, qu'il peut exclure ;
    - le journal de la partie.
-6. **Fin** : victoire (les missions finales réussies), défaite (temps écoulé) ou fin manuelle.
-   Un récapitulatif : temps, indices utilisés, journal.
+6. **Fin** : victoire (les missions finales réussies), défaite (temps écoulé) ou fin manuelle, où
+   le MJ choisit la victoire ou la défaite. L'épilogue du scénario qui raconte cette fin, s'il en a
+   un, puis un récapitulatif chiffré, le même pour tous : le temps joué et ajouté, les missions
+   résolues, les indices donnés, les messages échangés, les mauvaises réponses, et mission par
+   mission, dans l'ordre de leur déblocage, le temps passé (pauses exclues) et les mauvaises réponses.
+   Une mission débloquée avant cette version n'a pas ses chiffres.
+   Quel que soit l'écran où il est (chat, journal, scan), chaque membre revient à l'écran de jeu
+   pour voir la fin.
 
 ### Parcours du joueur
 
@@ -52,15 +60,18 @@ documentation.
    le minuteur tourne déjà. Elle se relit depuis l'écran de jeu.
 4. **Écran de jeu** : le minuteur toujours visible, les missions actives à résoudre (un champ de
    code ou de texte, un retour immédiat bon ou mauvais), les indices reçus (avec vibration), le chat.
-5. **Fin** : un écran de succès ou de défaite, avec le récapitulatif.
+   Quand le scénario a un personnage, les messages du MJ et ses indices arrivent à son nom et avec son
+   avatar ; le MJ voit sous ses messages au nom de qui les joueurs les lisent.
+5. **Fin** : un écran de succès ou de défaite, l'épilogue du scénario s'il en a un, tapé lettre à
+   lettre quand la fin arrive sous ses yeux, puis le récapitulatif.
 
 ### Versions
 
 | Version | Contenu |
 |---|---|
 | **v1** | Parité avec l'ancienne app, sur Android et iOS. Parties : créer, rejoindre (code, QR, lien), salle d'attente, exclure, lancer. Minuteur serveur avec ajout de temps et pause. Chat. Intro en texte. Missions code et texte, avec les quatre déclencheurs. Indices texte et image. Fin, victoire ou défaite. Scénarios à durée de vie limitée. |
-| **v1.1** | Indices audio (enregistrement et fichier). Notifications push. Journal complet côté MJ. Indices liés aux missions. |
-| **v2** | Premium (scénarios sans expiration, médias plus lourds). Nouveaux types de mission. Mode écran partagé. Historique et statistiques. |
+| **v1.1** | Missions par QR code, imprimés et cachés par le MJ, qui résolvent ou débloquent une mission (12a). Règles automatiques : un indice préparé envoyé seul (12b). Paliers d'indices, compteur et limite (12c). Puis une passe de mise en scène (12d). Indices audio (enregistrement et fichier). Notifications push. Journal complet côté MJ. |
+| **v2** | Premium, payé par le MJ, l'app restant gratuite en entier : scénarios sans expiration, sons personnels, plusieurs parties à la fois ([ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md)). Nouveaux types de mission. Mode écran partagé. Historique et statistiques. |
 
 Idées non engagées : une pénalité de temps par indice et un score final ; un bouton « Demander un
 indice » côté joueur ; une tablette posée dans la pièce qui affiche le minuteur en grand ; une

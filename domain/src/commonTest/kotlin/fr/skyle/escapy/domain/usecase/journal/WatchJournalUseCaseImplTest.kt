@@ -8,12 +8,12 @@ import fr.skyle.escapy.domain.fake.storedJournalEntry
 import fr.skyle.escapy.domain.model.JournalEvent
 import fr.skyle.escapy.domain.model.JournalUser
 import fr.skyle.escapy.domain.model.UnlockCause
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class WatchJournalUseCaseImplTest {
 
@@ -53,6 +53,39 @@ class WatchJournalUseCaseImplTest {
             actual = entries.map { entry -> entry.event },
         )
         assertEquals(expected = 1_000L, actual = entries.first().atMs)
+    }
+
+    @Test
+    fun `the game master reads who scanned a QR code and what it did`() = runTest {
+        // Given
+        journalRepository.journal = flowOf(
+            listOf(
+                storedJournalEntry(id = "1", type = "QR_SCANNED", userId = "player"),
+                storedJournalEntry(id = "0", type = "MISSION_UNLOCKED", cause = "QR_SCAN", userId = "player"),
+            ),
+        )
+
+        // When
+        val entries = watchJournalUseCase(gameId = "game").toList().single()
+
+        // Then
+        val player = JournalUser(userId = "player", username = "Name of player", isCurrentUser = false)
+        assertEquals(
+            expected = listOf(JournalEvent.QrScanned(user = player), JournalEvent.Unlocked(cause = UnlockCause.QrScan(user = player))),
+            actual = entries.map { entry -> entry.event },
+        )
+    }
+
+    @Test
+    fun `the game master reads a mission closed when its attempts ran out`() = runTest {
+        // Given
+        journalRepository.journal = flowOf(listOf(storedJournalEntry(id = "0", type = "MISSION_CLOSED")))
+
+        // When
+        val entries = watchJournalUseCase(gameId = "game").toList().single()
+
+        // Then
+        assertEquals(expected = listOf<JournalEvent>(JournalEvent.Closed), actual = entries.map { entry -> entry.event })
     }
 
     @Test

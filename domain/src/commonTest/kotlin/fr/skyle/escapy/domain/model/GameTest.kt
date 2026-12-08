@@ -49,4 +49,11 @@ class GameTest {
         // Then
         assertEquals(expected = 5.minutes, actual = paused.remainingAt(now + 1.minutes))
     }
+
+    @Test
+    fun `a game reaches its limit of hints once it sent as many and has none without limit`() {
+        assertEquals(expected = false, actual = game(status = GameStatus.RUNNING).copy(hintLimit = null, sentHintCount = 50).isHintLimitReached)
+        assertEquals(expected = false, actual = game(status = GameStatus.RUNNING).copy(hintLimit = 3, sentHintCount = 2).isHintLimitReached)
+        assertEquals(expected = true, actual = game(status = GameStatus.RUNNING).copy(hintLimit = 3, sentHintCount = 3).isHintLimitReached)
+    }
 }

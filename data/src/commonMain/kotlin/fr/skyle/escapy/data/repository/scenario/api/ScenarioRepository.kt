@@ -1,6 +1,10 @@
 package fr.skyle.escapy.data.repository.scenario.api
 
+import fr.skyle.escapy.data.archive.ScenarioArchive
+import fr.skyle.escapy.data.model.StoredCharacter
+import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredScenario
+import fr.skyle.escapy.data.model.StoredScenarioArchive
 import kotlinx.coroutines.flow.Flow
 
 interface ScenarioRepository {
@@ -15,7 +19,17 @@ interface ScenarioRepository {
     fun watchScenario(scenarioId: String): Flow<StoredScenario?>
 
     /** Creates or changes a scenario of the user; [scenarioId] is new for a creation. */
-    suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String)
+    suspend fun saveScenario(
+        scenarioId: String,
+        title: String,
+        durationMinutes: Int,
+        intro: String,
+        hintLimit: Int?,
+        introSound: String?,
+        epilogueWon: String,
+        epilogueLost: String,
+        character: StoredCharacter?,
+    )
 
     suspend fun deleteScenario(scenarioId: String)
 
@@ -31,6 +45,8 @@ interface ScenarioRepository {
         triggerMissionId: String?,
         triggerKeywords: List<String>,
         isFinal: Boolean,
+        // The wrong answers it takes at most before it closes, null for no limit
+        maxAttempts: Int?,
     )
 
     suspend fun deleteScenarioMission(scenarioId: String, missionId: String)
@@ -44,5 +60,24 @@ interface ScenarioRepository {
     /** Adds a hint to a scenario, its image sent first for [hasImage], or changes its text. */
     suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean)
 
+    /**
+     * Sets the settings of a hint of a scenario: the mission it helps with, and what sends it on its
+     * own in its games; each maybe none.
+     */
+    suspend fun saveScenarioHintSettings(scenarioId: String, hintId: String, missionId: String?, trigger: StoredHintTrigger?)
+
     suspend fun deleteScenarioHint(scenarioId: String, hintId: String)
+
+    /**
+     * The scenario [scenarioId] of the user as a zip archive: its settings, missions and hints in a
+     * scenario.json, the images of its hints beside. Null when it is gone.
+     */
+    suspend fun exportScenario(scenarioId: String): StoredScenarioArchive?
+
+    /**
+     * Creates the scenario [scenarioId] from [archive]: the whole of it at once, then the images of its
+     * hints, sent one after the other. A failure on the way deletes it, so that none is left half
+     * made. Returns the image hints dropped, their image never sent.
+     */
+    suspend fun importScenario(scenarioId: String, archive: ScenarioArchive): List<String>
 }

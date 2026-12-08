@@ -39,6 +39,7 @@ fun ScenarioRoute(
     var hintDraft by rememberSaveable { mutableStateOf("") }
     var hintIdToRemove by rememberSaveable { mutableStateOf<String?>(null) }
     var hintIdToView by rememberSaveable { mutableStateOf<String?>(null) }
+    var isCharacterAvatarSheetShown by rememberSaveable { mutableStateOf(false) }
     var hintImageFailure by remember { mutableStateOf<ImagePickerFailure?>(null) }
     val imagePicker = rememberImagePicker(
         onImagePicked = { jpeg ->
@@ -78,6 +79,7 @@ fun ScenarioRoute(
         isDeleteDialogShown = isDeleteDialogShown,
         hintDraft = if (isHintDialogShown) hintDraft else null,
         hintIdToRemove = hintIdToRemove,
+        isCharacterAvatarSheetShown = isCharacterAvatarSheetShown,
         hintImageToView = hintIdToView?.let { hintId -> uiState.hintImages[hintId] },
         canTakePhoto = imagePicker.canTakePhoto,
         hintImageError = when (hintImageFailure) {
@@ -89,17 +91,32 @@ fun ScenarioRoute(
         onBackClicked = navigateBack,
         onTitleChanged = viewModel::onTitleChanged,
         onIntroChanged = viewModel::onIntroChanged,
+        onEpilogueWonChanged = viewModel::onEpilogueWonChanged,
+        onEpilogueLostChanged = viewModel::onEpilogueLostChanged,
+        onCharacterNameChanged = viewModel::onCharacterNameChanged,
+        onCharacterAvatarClicked = { isCharacterAvatarSheetShown = true },
+        onCharacterAvatarChosen = { avatarId ->
+            viewModel.onCharacterAvatarChosen(avatarId = avatarId)
+            isCharacterAvatarSheetShown = false
+        },
+        onCharacterAvatarDismissed = { isCharacterAvatarSheetShown = false },
         onDurationDecreased = viewModel::onDurationDecreased,
         onDurationIncreased = viewModel::onDurationIncreased,
+        onHintLimitDecreased = viewModel::onHintLimitDecreased,
+        onHintLimitIncreased = viewModel::onHintLimitIncreased,
+        onIntroSoundChosen = viewModel::onIntroSoundChosen,
         onSaveClicked = viewModel::onSaveClicked,
         onMissionClicked = { missionId -> navigateToEditMission(missionId) },
         onAddMissionClicked = { navigateToEditMission(null) },
         onCreateGameClicked = navigateToCreateGame,
         onDeleteClicked = { isDeleteDialogShown = true },
+        onExportClicked = viewModel::onExportClicked,
         onDeleteDismissed = { if (!uiState.isDeleting) isDeleteDialogShown = false },
         onDeleteConfirmed = viewModel::onDeleteConfirmed,
         onAddHintClicked = {
+            hintDraft = ""
             hintImageFailure = null
+            viewModel.onHintSheetOpened()
             isHintDialogShown = true
         },
         onHintDraftChanged = { text -> hintDraft = text },
@@ -114,5 +131,16 @@ fun ScenarioRoute(
         onHintImageClicked = { hintId -> hintIdToView = hintId },
         onHintImageRetried = viewModel::onHintImageRetried,
         onHintImageDismissed = { hintIdToView = null },
+        onHintTriggerClicked = viewModel::onHintTriggerClicked,
+        onHintMissionChosen = viewModel::onHintMissionChosen,
+        onTriggerManualChosen = viewModel::onTriggerManualChosen,
+        onTriggerAfterPlayChosen = viewModel::onTriggerAfterPlayChosen,
+        onTriggerBeforeEndChosen = viewModel::onTriggerBeforeEndChosen,
+        onTriggerMissionChosen = viewModel::onTriggerMissionChosen,
+        onTriggerMinutesDecreased = viewModel::onTriggerMinutesDecreased,
+        onTriggerMinutesIncreased = viewModel::onTriggerMinutesIncreased,
+        onTriggerConditionChosen = viewModel::onTriggerConditionChosen,
+        onTriggerConfirmed = viewModel::onTriggerConfirmed,
+        onTriggerDismissed = viewModel::onTriggerDismissed,
     )
 }

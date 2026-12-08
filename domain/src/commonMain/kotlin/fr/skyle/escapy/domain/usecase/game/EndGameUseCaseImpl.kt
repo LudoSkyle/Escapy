@@ -7,7 +7,7 @@ internal class EndGameUseCaseImpl(
     private val gameRepository: GameRepository,
 ) : EndGameUseCase {
 
-    override suspend fun invoke(gameId: String) {
-        withDomainExceptions { gameRepository.endGame(gameId = gameId) }
+    override suspend fun invoke(gameId: String, isWon: Boolean) {
+        withDomainExceptions { gameRepository.endGame(gameId = gameId, isWon = isWon) }
     }
 }

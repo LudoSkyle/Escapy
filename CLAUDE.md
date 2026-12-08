@@ -73,8 +73,15 @@ l'appareil photo, envoyées sur Storage (9b). Le maître du jeu prépare des sc�
 intro, missions), gardés 48 h après leur dernière modification, et crée une partie depuis l'un
 d'eux, dont l'intro s'affiche au lancement (10a) ; il y prépare des indices, texte ou image, qu'il
 envoie en un geste pendant la partie (10b). Les crashs d'une release remontent à Crashlytics (11a).
-Les écrans de jeu ont été retouchés (11b, en cours) : l'écran du maître du jeu autour des indices et
-du chat, les retours d'une réponse, les états d'erreur et d'attente, la lisibilité à grande police.
+Les écrans de jeu ont été retouchés (11b) : l'écran du maître du jeu autour des indices et du chat,
+les retours d'une réponse, les états d'erreur et d'attente, la lisibilité à grande police. L'app est
+en douze langues et sa chaîne de publication Android est prête (11c). La v1.1 commence (lot 12) :
+une mission se résout ou se débloque par un QR code que le maître du jeu imprime et cache (12a) ;
+un indice préparé part seul après un temps de jeu, avant la fin ou quand une mission est résolue
+(12b) ; les indices d'une mission sont ses paliers, une limite d'indices facultative se règle avec
+son compteur pour les joueurs, et le maître du jeu envoie des messages tout prêts d'un geste (12c) ;
+la partie se met en scène chez les joueurs (12d) : indices tapés lettre à lettre, effets sonores, son
+d'intro choisi dans le scénario.
 La suite arrive dans l'ordre de la [feuille de route](./docs/ROADMAP.md).
 
 ## Commandes
@@ -133,12 +140,12 @@ document du projet (JUnit 4 et Robolectric partout), c'est le document du projet
   document correspondant dans `docs/`, pas seulement appliquée au code. Une décision structurante
   devient un ADR dans `docs/adr/`.
 - La [feuille de route](./docs/ROADMAP.md) est tenue à jour dans le commit qui termine un élément.
-- La documentation interne vit dans `docs/`, à côté du site public (GitHub Pages, servi depuis
-  `main:/docs`) : tout nouveau dossier ou fichier interne de `docs/` s'ajoute à la liste `exclude:`
-  de `docs/_config.yml`, pour ne pas être publié. `docs/index.md` et `docs/privacy-policy.html` sont
-  le site public : l'URL de la politique de confidentialité ne change pas.
-- Le sommaire s'appelle `SOMMAIRE.md` et non `INDEX.md` : sur un disque macOS insensible à la casse,
-  `INDEX.md` serait le même fichier que la page d'accueil du site, `index.md`.
+- **Le site public** (accueil et politique de confidentialité, en anglais et en français) vit sur la
+  branche `gh-pages`, statique, publiée telle quelle par GitHub Pages
+  (https://ludoskyle.github.io/Escapy/) : il se modifie par un commit sur cette branche, sans passer
+  par une sortie. L'URL de la politique de confidentialité (`privacy-policy.html`) ne change pas : le
+  Play Store et l'app y renvoient. `docs/` ne porte que la documentation interne.
+- Le sommaire s'appelle `SOMMAIRE.md`, nom gardé depuis que `docs/` servait aussi le site.
 - Le dépôt étant public, la documentation ne décrit ni le contenu de `private/`, ni une empreinte, un
   mot de passe ou un identifiant d'app Firebase.
 - La documentation ne cite aucun autre projet qu'Escapy.

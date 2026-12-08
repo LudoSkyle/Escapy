@@ -2,14 +2,18 @@ package fr.skyle.escapy.ui.screen.home
 
 import fr.skyle.escapy.domain.exception.GameNotFoundException
 import fr.skyle.escapy.domain.exception.NetworkUnavailableException
+import fr.skyle.escapy.domain.model.GameLimits
+import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.Profile
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.fake.FakeJoinGameUseCase
 import fr.skyle.escapy.fake.FakeWatchMyGamesUseCase
+import fr.skyle.escapy.fake.FakeWatchPremiumUseCase
 import fr.skyle.escapy.fake.FakeWatchProfileUseCase
 import fr.skyle.escapy.fake.FakeWatchSessionUseCase
 import fr.skyle.escapy.fake.gameSummary
 import fr.skyle.escapy.test.MainDispatcherTest
+import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel
 import fr.skyle.escapy.ui.screen.home.ui.HomeViewModel.HomeEvent
@@ -23,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest : MainDispatcherTest() {
@@ -31,12 +36,16 @@ class HomeViewModelTest : MainDispatcherTest() {
     private val joinGameUseCase = FakeJoinGameUseCase()
     private val watchSessionUseCase = FakeWatchSessionUseCase()
     private val watchProfileUseCase = FakeWatchProfileUseCase()
+    private val watchPremiumUseCase = FakeWatchPremiumUseCase()
 
+    private val openedGameLinks = OpenedGameLinks()
     private val viewModel = HomeViewModel(
         watchMyGamesUseCase = watchMyGamesUseCase,
         joinGameUseCase = joinGameUseCase,
         watchSessionUseCase = watchSessionUseCase,
         watchProfileUseCase = watchProfileUseCase,
+        watchPremiumUseCase = watchPremiumUseCase,
+        openedGameLinks = openedGameLinks,
     )
 
     @Test
@@ -52,6 +61,78 @@ class HomeViewModelTest : MainDispatcherTest() {
         // Then
         assertNull(beforeProfile)
         assertEquals(expected = "Player_ABC234", actual = viewModel.uiState.value.username)
+    }
+
+    @Test
+    fun `a premium member is shown as premium and no longer once it is over`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "member", isGuest = false, email = "member@escapy.app", hasPassword = true))
+        watchProfileUseCase.profiles.emit(Profile(username = "Player_ABC234", avatarId = 7))
+        val before = viewModel.uiState.value.isPremium
+
+        // When
+        watchPremiumUseCase.premiumUntil.value = Instant.parse("2027-01-07T10:00:00Z")
+        val during = viewModel.uiState.value.isPremium
+        watchPremiumUseCase.premiumUntil.value = null
+
+        // Then
+        assertEquals(expected = listOf(false, true, false), actual = listOf(before, during, viewModel.uiState.value.isPremium))
+    }
+
+    @Test
+    fun `a free game master running a game reaches the limit while a finished game or a joined one does not count`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        // When
+        watchMyGamesUseCase.games.emit(
+            listOf(gameSummary(isMaster = true, status = GameStatus.FINISHED), gameSummary(isMaster = false, status = GameStatus.RUNNING)),
+        )
+        val withoutGameRun = viewModel.uiState.value.isGameLimitReached
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = true, status = GameStatus.PAUSED)))
+
+        // Then
+        assertEquals(expected = false, actual = withoutGameRun)
+        assertTrue(viewModel.uiState.value.isGameLimitReached)
+    }
+
+    @Test
+    fun `a premium game master runs more games before the limit`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "member", isGuest = false, email = "member@escapy.app", hasPassword = true))
+        watchProfileUseCase.profiles.emit(Profile(username = "Player_ABC234", avatarId = 7))
+        watchPremiumUseCase.premiumUntil.value = Instant.parse("2027-01-07T10:00:00Z")
+
+        // When
+        watchMyGamesUseCase.games.emit(listOf(gameSummary(isMaster = true)))
+        val withOneGame = viewModel.uiState.value.isGameLimitReached
+        watchMyGamesUseCase.games.emit(List(GameLimits.PREMIUM) { gameSummary(isMaster = true) })
+
+        // Then
+        assertEquals(expected = false, actual = withOneGame)
+        assertTrue(viewModel.uiState.value.isGameLimitReached)
+    }
+
+    @Test
+    fun `a finished game leaves the home screen for the history`() = runTest {
+        // Given
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        // When
+        watchMyGamesUseCase.games.emit(
+            listOf(
+                gameSummary(isMaster = true, status = GameStatus.RUNNING, gameId = "running"),
+                gameSummary(isMaster = true, status = GameStatus.FINISHED, gameId = "finished"),
+            ),
+        )
+
+        // Then
+        assertEquals(
+            expected = HomeGames.Loaded(games = listOf(gameSummary(isMaster = true, status = GameStatus.RUNNING, gameId = "running"))),
+            actual = viewModel.uiState.value.games,
+        )
     }
 
     @Test
@@ -127,6 +208,22 @@ class HomeViewModelTest : MainDispatcherTest() {
         // Then
         assertEquals(expected = listOf("ABC234"), actual = joinGameUseCase.calls)
         assertEquals(expected = HomeEvent.OpenGame(gameId = "game"), actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `the link of a game that opened the app is joined once shown and then done with`() = runTest {
+        // Given
+        openedGameLinks.open(url = "https://escapy-6bbda.web.app/join/ABC234")
+        val opened = viewModel.openedJoinCode.value
+
+        // When
+        viewModel.onOpenedLinkShown(code = "ABC234")
+
+        // Then
+        assertEquals(expected = "ABC234", actual = opened)
+        assertEquals(expected = listOf("ABC234"), actual = joinGameUseCase.calls)
+        assertEquals(expected = HomeEvent.OpenGame(gameId = "game"), actual = viewModel.event.first())
+        assertEquals(expected = null, actual = viewModel.openedJoinCode.value)
     }
 
     @Test

@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import fr.skyle.escapy.domain.usecase.game.JoinGameUseCase
 import fr.skyle.escapy.domain.validation.JoinCodeQr
+import fr.skyle.escapy.domain.validation.MissionQrCode
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -17,7 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * The QR code of a game read by the camera, then the game joined. The camera reads the same code many
@@ -52,6 +53,11 @@ class ScanCodeViewModel(
     fun onQrCodeRead(content: String) {
         if (!_uiState.value.isReading || content in refusedContents || content == failedContent) return
 
+        // A code of a mission is read in its game, never sent to join one
+        if (MissionQrCode.isMissionQrCode(content = content)) {
+            refuse(content = content, error = GameError.MISSION_QR_CODE_AT_HOME)
+            return
+        }
         val joinCode = JoinCodeQr.joinCodeOf(content = content)
         if (joinCode == null) {
             refuse(content = content, error = GameError.NOT_A_GAME_QR_CODE)

@@ -1,9 +1,24 @@
+import { createHash } from "node:crypto";
 import { DocumentData, DocumentReference, FieldValue, Transaction } from "firebase-admin/firestore";
 import { failure } from "../core/errors";
 import { db, GAMES, isNotFound, JOIN_CODES, PLAYERS, USER_GAMES, USERS } from "../core/firestore";
 import { bucket } from "../core/storage";
-import { GameMember } from "./game";
-import { gameFilesPrefix } from "./hint";
+import { GameMember, HEAVY_DATA_EXPIRES_AT, PARTICIPANT_IDS } from "./game";
+import { gameFilesPrefix, HINTS, PENDING_HINT_IMAGES, PREPARED_HINTS } from "./hint";
+import { EVENTS } from "./journal";
+import { MASTER_MISSIONS, MISSIONS } from "./missionData";
+
+/** What a game keeps of a deleted account: no name, the first avatar. The app names them itself. */
+export const DELETED_MEMBER: GameMember = { username: "", avatarId: 1 };
+
+/**
+ * The id that stands for [uid] in the kept game [gameId] once their account is deleted (ADR-0008):
+ * the same everywhere in that game, so that the chat still tells who wrote what, and another in
+ * each game.
+ */
+export function anonymousIdOf(gameId: string, uid: string): string {
+  return `deleted-${createHash("sha256").update(`${gameId}:${uid}`).digest("hex").slice(0, 20)}`;
+}
 
 /** Where a game keeps what no client reads: the players its game master excluded. */
 export function accessOf(game: DocumentReference): DocumentReference {
@@ -16,6 +31,15 @@ export function accessOf(game: DocumentReference): DocumentReference {
  */
 export function setupOf(game: DocumentReference): DocumentReference {
   return game.collection("private").doc("setup");
+}
+
+/**
+ * What the story of a game created from a scenario tells at its end (games/{gameId}/story/epilogue):
+ * the epilogue of a victory (`won`) and of a defeat (`lost`). Its game master reads it at any time,
+ * its players once the game is over, as the rules allow: no function has to copy it at the end.
+ */
+export function epilogueOf(game: DocumentReference): DocumentReference {
+  return game.collection("story").doc("epilogue");
 }
 
 /**
@@ -109,7 +133,11 @@ export async function deleteGame(game: DocumentReference): Promise<void> {
       return;
     }
     const data = snapshot.data()!;
-    transaction.delete(db().collection(JOIN_CODES).doc(data.joinCode as string));
+    const code = await transaction.get(db().collection(JOIN_CODES).doc(data.joinCode as string));
+    // A finished game frees its code: another game may have it since
+    if (code.exists && code.data()!.gameId === game.id) {
+      transaction.delete(code.ref);
+    }
     for (const memberId of data.memberIds as string[]) {
       transaction.delete(userGameOf(memberId, game.id));
     }
@@ -122,22 +150,136 @@ export async function deleteGame(game: DocumentReference): Promise<void> {
 }
 
 /**
- * Takes a user out of every game, before their account is deleted: the games they run are deleted
- * for everyone, they leave the others.
+ * Takes away from a finished game what weighs, once its end screen no longer needs it (ADR-0008): its
+ * hints and their images, its prepared hints, what prepared it, and its code, free for another game.
+ * Keeps its history: the chat, the journal, the missions, who played and the story. Safe to run
+ * again: the due date goes last, so a run that stops is taken up by the next.
+ */
+export async function trimGame(game: DocumentReference): Promise<void> {
+  await db().recursiveDelete(game.collection(HINTS));
+  await db().recursiveDelete(game.collection(PREPARED_HINTS));
+  await db().recursiveDelete(game.collection("private"));
+  await bucket().deleteFiles({ prefix: gameFilesPrefix(game.id) });
+  await db().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(game);
+    if (!snapshot.exists) return;
+    const code = await transaction.get(db().collection(JOIN_CODES).doc(snapshot.data()!.joinCode as string));
+    if (code.exists && code.data()!.gameId === game.id) {
+      transaction.delete(code.ref);
+    }
+    transaction.update(game, { [HEAVY_DATA_EXPIRES_AT]: FieldValue.delete(), [PENDING_HINT_IMAGES]: FieldValue.delete() });
+  });
+}
+
+/**
+ * Takes a finished game out of the history of [uid], and only theirs (ADR-0008): their entry and
+ * their place in memberIds go, what they wrote and their player document stay for the others. The
+ * game is deleted once nobody keeps it. Nothing happens to a user who is not in the game.
+ */
+export async function removeFromHistory(game: DocumentReference, uid: string): Promise<void> {
+  const isLeftToNobody = await db().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(game);
+    if (!snapshot.exists) return false;
+    const memberIds = snapshot.data()!.memberIds as string[];
+    if (!memberIds.includes(uid)) return false;
+    transaction.delete(userGameOf(uid, game.id));
+    transaction.update(game, { memberIds: FieldValue.arrayRemove(uid) });
+    return memberIds.length === 1;
+  });
+  if (isLeftToNobody) {
+    await deleteGame(game);
+  }
+}
+
+/**
+ * Takes a deleted account out of a finished game, kept for the others (ADR-0008): wherever the game
+ * copied them, in the chat, the journal, the missions solved and the players, their id becomes
+ * [anonymousIdOf] and their name [DELETED_MEMBER]; their entry and their place in memberIds go. The
+ * game is deleted once nobody keeps it. Safe to run again: the game goes last, and still lists them
+ * among who played until then.
+ */
+export async function anonymizeInGame(game: DocumentReference, uid: string): Promise<void> {
+  const anonymousId = anonymousIdOf(game.id, uid);
+  const anonymousUser = { userId: anonymousId, username: DELETED_MEMBER.username };
+  const writer = db().bulkWriter();
+  const [messages, events, masterMissions, missions, player] = await Promise.all([
+    game.collection("messages").where("authorId", "==", uid).get(),
+    game.collection(EVENTS).where("user.userId", "==", uid).get(),
+    game.collection(MASTER_MISSIONS).where("solvedBy.userId", "==", uid).get(),
+    game.collection(MISSIONS).where("solvedBy.userId", "==", uid).get(),
+    game.collection(PLAYERS).doc(uid).get(),
+  ]);
+  const writes: Promise<unknown>[] = [
+    ...messages.docs.map((message) => writer.update(message.ref, { authorId: anonymousId, author: DELETED_MEMBER })),
+    ...events.docs.map((event) => writer.update(event.ref, { user: anonymousUser })),
+    ...[...masterMissions.docs, ...missions.docs].map((mission) => writer.update(mission.ref, { solvedBy: anonymousUser })),
+  ];
+  if (player.exists) {
+    writes.push(writer.set(game.collection(PLAYERS).doc(anonymousId), { ...player.data(), ...DELETED_MEMBER }));
+    writes.push(writer.delete(player.ref));
+  }
+  // Settled as they are made: a write that fails is no unhandled rejection, and stops the game from
+  // being changed, so that a next run still finds it by participantIds
+  const settled = Promise.allSettled(writes);
+  await writer.close();
+  const failed = (await settled).find((result) => result.status === "rejected");
+  if (failed) {
+    throw (failed as PromiseRejectedResult).reason;
+  }
+
+  const isLeftToNobody = await db().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(game);
+    if (!snapshot.exists) return false;
+    const data = snapshot.data()!;
+    const memberIds = (data.memberIds as string[]).filter((memberId) => memberId !== uid);
+    const change: DocumentData = { memberIds };
+    const participantIds = data[PARTICIPANT_IDS] as string[] | undefined;
+    if (participantIds) {
+      change[PARTICIPANT_IDS] = participantIds.map((participantId) => (participantId === uid ? anonymousId : participantId));
+    }
+    if (data.masterId === uid) {
+      change.masterId = anonymousId;
+      change.master = DELETED_MEMBER;
+      for (const memberId of memberIds) {
+        transaction.set(userGameOf(memberId, game.id), { master: DELETED_MEMBER }, { merge: true });
+      }
+    }
+    transaction.delete(userGameOf(uid, game.id));
+    transaction.update(game, change);
+    return memberIds.length === 0;
+  });
+  if (isLeftToNobody) {
+    await deleteGame(game);
+  }
+}
+
+/**
+ * Takes a user out of every game they ever were in, before their account is deleted: the unfinished
+ * games they run are deleted for everyone; they leave the others, and are anonymized in what each
+ * game copied of them, which a finished game keeps for the others (ADR-0008).
  */
 export async function removeUserFromGames(uid: string): Promise<void> {
-  const games = await db().collection(GAMES).where("memberIds", "array-contains", uid).get();
-  for (const game of games.docs) {
-    if (game.data().masterId === uid) {
+  const [asMember, asParticipant] = await Promise.all([
+    db().collection(GAMES).where("memberIds", "array-contains", uid).get(),
+    db().collection(GAMES).where(PARTICIPANT_IDS, "array-contains", uid).get(),
+  ]);
+  const games = new Map([...asMember.docs, ...asParticipant.docs].map((game) => [game.id, game]));
+  for (const game of games.values()) {
+    const isFinished = game.data().status === "FINISHED";
+    if (!isFinished && game.data().masterId === uid) {
       await deleteGame(game.ref);
-    } else {
+      continue;
+    }
+    if (!isFinished) {
+      // A player who leaves an unfinished game leaves its players and its count
       await db().runTransaction(async (transaction) => {
         const current = await transaction.get(game.ref);
-        if (current.exists) {
+        if (current.exists && current.data()!.status !== "FINISHED") {
           removePlayer(transaction, game.ref, current.data()!, uid);
         }
       });
     }
+    await anonymizeInGame(game.ref, uid);
   }
 }
 

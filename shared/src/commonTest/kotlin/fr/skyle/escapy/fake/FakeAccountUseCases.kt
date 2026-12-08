@@ -8,6 +8,7 @@ import fr.skyle.escapy.domain.usecase.account.ChangePasswordUseCase
 import fr.skyle.escapy.domain.usecase.account.DeleteAccountUseCase
 import fr.skyle.escapy.domain.usecase.account.LinkGuestAccountUseCase
 import fr.skyle.escapy.domain.usecase.account.LinkGuestWithGoogleUseCase
+import fr.skyle.escapy.domain.usecase.account.SignOutGuestUseCase
 import fr.skyle.escapy.domain.usecase.auth.SendPasswordResetUseCase
 import fr.skyle.escapy.domain.usecase.auth.SignInAsGuestUseCase
 import fr.skyle.escapy.domain.usecase.auth.SignInWithEmailUseCase
@@ -106,6 +107,10 @@ class FakeChangeEmailUseCase : FakeAction(), ChangeEmailUseCase {
 
 class FakeChangePasswordUseCase : FakeAction(), ChangePasswordUseCase {
     override suspend fun invoke(currentPassword: String, newPassword: String) = record("change")
+}
+
+class FakeSignOutGuestUseCase : FakeAction(), SignOutGuestUseCase {
+    override suspend fun invoke() = record("signOutGuest")
 }
 
 class FakeDeleteAccountUseCase : FakeAction(), DeleteAccountUseCase {

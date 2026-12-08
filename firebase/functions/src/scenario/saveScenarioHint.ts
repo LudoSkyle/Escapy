@@ -1,12 +1,12 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db } from "../core/firestore";
 import { bucket } from "../core/storage";
 import { HINT_IMAGE_MAX_BYTES, validateHintId, validateHintText } from "../game/hint";
 import {
-  expiresAtFrom,
+  nextExpiresAt,
   hintsOf,
   pendingHintImagesOf,
   readOwnedScenario,
@@ -22,7 +22,7 @@ import {
  * image already sent under its reserved id, with a caption that may be empty. A new hint goes last.
  * Keeps the scenario 48 hours more.
  */
-export const saveScenarioHint = onCall(async (request): Promise<{ hintId: string }> => {
+export const saveScenarioHint: Action = async (request): Promise<{ hintId: string }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const scenarioId = validateScenarioId(data.scenarioId);
@@ -34,10 +34,11 @@ export const saveScenarioHint = onCall(async (request): Promise<{ hintId: string
   await db().runTransaction(async (transaction) => {
     const nowMs = Date.now();
     const scenario = await readOwnedScenario(transaction, scenarioId, uid, nowMs);
+    const expiresAt = await nextExpiresAt(transaction, uid, nowMs, scenario);
     const hints = hintsOf(scenario);
     const pending = pendingHintImagesOf(scenario);
     const existing = hints.find((hint) => hint.id === hintId);
-    const change: Record<string, unknown> = { updatedAt: FieldValue.serverTimestamp(), expiresAt: expiresAtFrom(nowMs) };
+    const change: Record<string, unknown> = { updatedAt: FieldValue.serverTimestamp(), expiresAt };
 
     if (existing) {
       // A hint keeps its image: only its text changes
@@ -67,4 +68,4 @@ export const saveScenarioHint = onCall(async (request): Promise<{ hintId: string
     transaction.update(scenarioOf(scenarioId), change);
   });
   return { hintId };
-});
+};

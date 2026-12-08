@@ -49,6 +49,43 @@ class MissionRulesTest {
     }
 
     @Test
+    fun `a limit of attempts is 1 to 10 and only a mission neither final nor QR sends one`() {
+        assertTrue(MissionRules.isValid(code.copy(maxAttempts = 1)))
+        assertTrue(MissionRules.isValid(code.copy(maxAttempts = 10)))
+        assertFalse(MissionRules.isValid(code.copy(maxAttempts = 11)))
+        assertFalse(MissionRules.isValid(code.copy(maxAttempts = 0)))
+        assertEquals(expected = 3, actual = MissionRules.maxAttemptsOf(code.copy(maxAttempts = 3)))
+        assertEquals(expected = null, actual = MissionRules.maxAttemptsOf(code.copy(maxAttempts = 3, isFinal = true)))
+        assertEquals(expected = null, actual = MissionRules.maxAttemptsOf(code.copy(maxAttempts = 3, type = MissionType.QR)))
+        // Kept aside on a final mission, the limit is never sent: it cannot break the mission
+        assertTrue(MissionRules.isValid(code.copy(maxAttempts = 11, isFinal = true)))
+    }
+
+    @Test
+    fun `the limit of attempts steps from none to 10 and back`() {
+        assertEquals(expected = 1, actual = MissionRules.raiseMaxAttempts(null))
+        assertEquals(expected = 10, actual = MissionRules.raiseMaxAttempts(10))
+        assertEquals(expected = null, actual = MissionRules.lowerMaxAttempts(1))
+        assertEquals(expected = 4, actual = MissionRules.lowerMaxAttempts(5))
+        assertEquals(expected = null, actual = MissionRules.lowerMaxAttempts(null))
+    }
+
+    @Test
+    fun `a QR mission has no answer to write and sends none`() {
+        val qr = code.copy(type = MissionType.QR, answers = listOf("0427", " "))
+        assertTrue(MissionRules.isValid(qr))
+        assertTrue(MissionRules.isValid(qr.copy(answers = emptyList(), trigger = MissionTrigger.QrScan)))
+        assertEquals(expected = emptyList(), actual = MissionRules.answersOf(qr))
+        assertEquals(expected = listOf("0427"), actual = MissionRules.answersOf(code.copy(answers = listOf(" 0427 "))))
+    }
+
+    @Test
+    fun `a type or a trigger of a newer version is never sent`() {
+        assertFalse(MissionRules.isValid(code.copy(type = MissionType.UNKNOWN)))
+        assertFalse(MissionRules.isValid(code.copy(trigger = MissionTrigger.Unknown)))
+    }
+
+    @Test
     fun `the answers are sent trimmed without the empty ones nor twice the same`() {
         assertEquals(expected = listOf("clé", "Clé"), actual = MissionRules.cleanAnswers(listOf(" clé ", "", "clé", "Clé")))
     }

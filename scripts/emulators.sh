@@ -2,6 +2,8 @@
 # Starts the Firebase emulators on the demo project, which needs no credentials and can never reach
 # the real one, with the Cloud Functions built. Every Android device connected gets its ports
 # forwarded: an app targeting Android 17 cannot reach the Mac through 10.0.2.2, it uses localhost.
+# A stub of RevenueCat runs beside them: the functions of the demo project call it
+# (functions/.env.demo-escapy), and it is stopped with them.
 set -euo pipefail
 
 cd "$(dirname "$0")/../firebase/functions"
@@ -16,4 +18,8 @@ if command -v adb >/dev/null 2>&1; then
   done
 fi
 
-exec npx firebase --config ../firebase.json emulators:start --project demo-escapy
+node test/support/revenueCatStub.mjs &
+stub=$!
+trap 'kill "$stub" 2>/dev/null || true' EXIT
+
+npx firebase --config ../firebase.json emulators:start --project demo-escapy

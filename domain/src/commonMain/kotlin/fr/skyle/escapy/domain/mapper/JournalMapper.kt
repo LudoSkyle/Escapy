@@ -12,11 +12,14 @@ internal fun StoredJournalEntry.toJournalEntry(currentUserId: String): JournalEn
     val event = when (type) {
         "ANSWER" -> user?.let { author -> JournalEvent.Answer(user = author, answer = answer.orEmpty(), isCorrect = correct == true) }
         "MISSION_VALIDATED" -> user?.let { master -> JournalEvent.Validated(user = master) }
+        "QR_SCANNED" -> user?.let { scanner -> JournalEvent.QrScanned(user = scanner) }
+        "MISSION_CLOSED" -> JournalEvent.Closed
         "MISSION_UNLOCKED" -> when (cause) {
             "ON_START" -> UnlockCause.OnStart
             "AFTER_MISSION" -> UnlockCause.AfterMission(missionTitle = afterMissionTitle.orEmpty())
             "MANUAL" -> UnlockCause.Manual
             "CHAT_KEYWORD" -> user?.let { author -> UnlockCause.ChatKeyword(user = author, keyword = keyword.orEmpty()) }
+            "QR_SCAN" -> user?.let { scanner -> UnlockCause.QrScan(user = scanner) }
             else -> null
         }?.let { unlockCause -> JournalEvent.Unlocked(cause = unlockCause) }
         else -> null

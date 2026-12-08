@@ -73,10 +73,19 @@ service cloud.firestore {
         allow write: if false;
       }
 
-      // The journal: the answers sent, the missions unlocked and validated, answers included. For
-      // the game master only, observed by their app only, as above
+      // The journal: the answers sent, the missions unlocked, validated and closed, answers included.
+      // For the game master only, observed by their app only, as above
       match /events/{eventId} {
         allow read: if request.auth != null && request.auth.uid == game(gameId).data.masterId;
+        allow write: if false;
+      }
+
+      // The epilogues of the scenario of the game: for its game master, and for its players once the
+      // game is over, so that none reads its end ahead. The app reads it then only, as above
+      match /story/{storyId} {
+        allow read: if request.auth != null
+          && (request.auth.uid == game(gameId).data.masterId
+            || (request.auth.uid in game(gameId).data.memberIds && game(gameId).data.status == 'FINISHED'));
         allow write: if false;
       }
 

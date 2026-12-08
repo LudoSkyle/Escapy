@@ -43,6 +43,8 @@ import fr.skyle.escapy.domain.model.Profile
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_cancel
 import fr.skyle.escapy.resources.ic_edit
+import fr.skyle.escapy.resources.premium_active_until
+import fr.skyle.escapy.resources.premium_title
 import fr.skyle.escapy.resources.profile_about
 import fr.skyle.escapy.resources.profile_account
 import fr.skyle.escapy.resources.profile_change_avatar
@@ -60,6 +62,7 @@ import fr.skyle.escapy.resources.sign_out
 import fr.skyle.escapy.resources.sign_out_guest_dialog_message
 import fr.skyle.escapy.resources.sign_out_guest_dialog_title
 import fr.skyle.escapy.ui.core.avatar.AvatarImage
+import fr.skyle.escapy.ui.core.premium.numericDate
 import fr.skyle.escapy.ui.screen.profile.ui.ProfileViewModel.ProfileUIState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -75,6 +78,7 @@ fun ProfileScreen(
     onChangeEmailClicked: () -> Unit,
     onChangePasswordClicked: () -> Unit,
     onAboutClicked: () -> Unit,
+    onPremiumClicked: () -> Unit,
     onSignOutClicked: () -> Unit,
     onDeleteAccountClicked: () -> Unit,
     onGuestSignOutConfirmed: () -> Unit,
@@ -220,12 +224,23 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth(),
                 style = ESCardDefaults.Style.STANDARD,
             ) {
+                val premiumUntil = uiState.premiumUntil
+                ESRow(
+                    label = stringResource(Res.string.premium_title),
+                    onClick = onPremiumClicked,
+                    style = ESRowDefaults.Style.STANDARD,
+                    supportingText = premiumUntil?.let { until ->
+                        stringResource(Res.string.premium_active_until, numericDate(instant = until))
+                    },
+                )
+
+                ESDivider()
+
                 ESRow(
                     label = stringResource(Res.string.profile_about),
                     onClick = onAboutClicked,
                     style = ESRowDefaults.Style.STANDARD,
                 )
-
 
                 ESDivider()
 
@@ -293,6 +308,7 @@ private fun PreviewProfileScreen() {
             onChangeEmailClicked = {},
             onChangePasswordClicked = {},
             onAboutClicked = {},
+            onPremiumClicked = {},
             onSignOutClicked = {},
             onDeleteAccountClicked = {},
             onGuestSignOutConfirmed = {},
@@ -318,6 +334,7 @@ private fun PreviewProfileScreen_Guest() {
             onChangeEmailClicked = {},
             onChangePasswordClicked = {},
             onAboutClicked = {},
+            onPremiumClicked = {},
             onSignOutClicked = {},
             onDeleteAccountClicked = {},
             onGuestSignOutConfirmed = {},

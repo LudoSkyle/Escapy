@@ -48,11 +48,17 @@ class InvalidMissionException(cause: Throwable? = null) : Exception("Invalid mis
 /** No mission the user may see has this id: deleted, or locked for a player. */
 class MissionNotFoundException(cause: Throwable? = null) : Exception("Mission not found", cause)
 
+/** The mission has no attempt left: it is closed, and takes no more answers. */
+class MissionClosedException(cause: Throwable? = null) : Exception("Mission closed", cause)
+
 /** The game has as many missions as it may. */
 class TooManyMissionsException(cause: Throwable? = null) : Exception("Too many missions", cause)
 
 /** Too many answers were sent to this mission this minute, by all the players together. */
 class TooManyAnswersException(cause: Throwable? = null) : Exception("Too many answers", cause)
+
+/** No mission the players of this game see has this QR code, or what was scanned is no code of a mission. */
+class QrCodeUnknownException(cause: Throwable? = null) : Exception("QR code unknown", cause)
 
 /** The hint written breaks a rule of HintRules. */
 class InvalidHintException(cause: Throwable? = null) : Exception("Invalid hint", cause)
@@ -74,3 +80,12 @@ class HintNotFoundException(cause: Throwable? = null) : Exception("Hint not foun
 
 /** The game has as many hints as it may. */
 class TooManyHintsException(cause: Throwable? = null) : Exception("Too many hints", cause)
+
+/** The game sent all the hints its game master allowed. */
+class HintLimitReachedException(cause: Throwable? = null) : Exception("Hint limit reached", cause)
+
+/** The file is no archive of a scenario the app reads, or what it holds is refused. */
+class InvalidScenarioArchiveException(cause: Throwable? = null) : Exception("Invalid scenario archive", cause)
+
+/** The archive was made by a newer version of the app. */
+class ScenarioArchiveTooNewException(cause: Throwable? = null) : Exception("Scenario archive too new", cause)

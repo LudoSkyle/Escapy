@@ -3,20 +3,26 @@ package fr.skyle.escapy.data.repository.game
 import dev.gitlive.firebase.firestore.Direction
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.toMilliseconds
+import fr.skyle.escapy.data.document.EpilogueDocument
 import fr.skyle.escapy.data.document.GameDocument
 import fr.skyle.escapy.data.document.MemberDocument
 import fr.skyle.escapy.data.document.UserGameDocument
+import fr.skyle.escapy.data.document.toStoredCharacter
 import fr.skyle.escapy.data.exception.FirebaseUnavailableException
 import fr.skyle.escapy.data.exception.functionCall
 import fr.skyle.escapy.data.exception.withFirestoreErrors
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.FirebaseServices
 import fr.skyle.escapy.data.function.AddTimeRequest
+import fr.skyle.escapy.data.function.BackendAction
 import fr.skyle.escapy.data.function.CreateGameRequest
+import fr.skyle.escapy.data.function.EndGameRequest
 import fr.skyle.escapy.data.function.GameIdResponse
 import fr.skyle.escapy.data.function.GameRequest
 import fr.skyle.escapy.data.function.JoinGameRequest
 import fr.skyle.escapy.data.function.KickPlayerRequest
+import fr.skyle.escapy.data.function.action
+import fr.skyle.escapy.data.model.StoredEpilogue
 import fr.skyle.escapy.data.model.StoredGame
 import fr.skyle.escapy.data.model.StoredGameEntry
 import fr.skyle.escapy.data.model.StoredMember
@@ -62,68 +68,89 @@ internal class GameRepositoryImpl(
             .distinctUntilChanged()
             .withFirestoreErrors()
 
-    override suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?, scenarioId: String?): String {
-        val callable = services().functions.httpsCallable(CREATE_GAME)
-        val request = CreateGameRequest(title = title, durationMinutes = durationMinutes, maxPlayers = maxPlayers, scenarioId = scenarioId)
+    override fun watchEpilogue(gameId: String): Flow<StoredEpilogue?> =
+        services().firestore.collection(GAMES).document(gameId).collection(STORY).document(EPILOGUE).snapshots
+            .map { snapshot ->
+                if (snapshot.exists) snapshot.data<EpilogueDocument>().let { StoredEpilogue(won = it.won, lost = it.lost) } else null
+            }
+            .distinctUntilChanged()
+            .withFirestoreErrors()
+
+    override suspend fun createGame(title: String, durationMinutes: Int, maxPlayers: Int?, hintLimit: Int?, scenarioId: String?): String {
+        val callable = services().functions.action(CREATE_GAME)
+        val request = CreateGameRequest(
+            title = title,
+            durationMinutes = durationMinutes,
+            maxPlayers = maxPlayers,
+            hintLimit = hintLimit,
+            scenarioId = scenarioId,
+        )
         return functionCall { callable.invoke(request).data<GameIdResponse>() }.gameId
     }
 
     override suspend fun joinGame(code: String): String {
-        val callable = services().functions.httpsCallable(JOIN_GAME)
+        val callable = services().functions.action(JOIN_GAME)
         return functionCall { callable.invoke(JoinGameRequest(code = code)).data<GameIdResponse>() }.gameId
     }
 
     override suspend fun leaveGame(gameId: String) {
-        val callable = services().functions.httpsCallable(LEAVE_GAME)
+        val callable = services().functions.action(LEAVE_GAME)
         functionCall { callable.invoke(GameRequest(gameId = gameId)) }
     }
 
     override suspend fun kickPlayer(gameId: String, playerId: String) {
-        val callable = services().functions.httpsCallable(KICK_PLAYER)
+        val callable = services().functions.action(KICK_PLAYER)
         functionCall { callable.invoke(KickPlayerRequest(gameId = gameId, playerId = playerId)) }
     }
 
-    override suspend fun cancelGame(gameId: String) = callOnGame(name = CANCEL_GAME, gameId = gameId)
+    override suspend fun cancelGame(gameId: String) = callOnGame(action = CANCEL_GAME, gameId = gameId)
 
-    override suspend fun startGame(gameId: String) = callOnGame(name = START_GAME, gameId = gameId)
+    override suspend fun startGame(gameId: String) = callOnGame(action = START_GAME, gameId = gameId)
 
-    override suspend fun pauseGame(gameId: String) = callOnGame(name = PAUSE_GAME, gameId = gameId)
+    override suspend fun pauseGame(gameId: String) = callOnGame(action = PAUSE_GAME, gameId = gameId)
 
-    override suspend fun resumeGame(gameId: String) = callOnGame(name = RESUME_GAME, gameId = gameId)
+    override suspend fun resumeGame(gameId: String) = callOnGame(action = RESUME_GAME, gameId = gameId)
 
     override suspend fun addTime(gameId: String, minutes: Int, addedMinutes: Int) {
-        val callable = services().functions.httpsCallable(ADD_TIME)
+        val callable = services().functions.action(ADD_TIME)
         functionCall { callable.invoke(AddTimeRequest(gameId = gameId, minutes = minutes, addedMinutes = addedMinutes)) }
     }
 
-    override suspend fun endGame(gameId: String) = callOnGame(name = END_GAME, gameId = gameId)
+    override suspend fun endGame(gameId: String, isWon: Boolean) {
+        val callable = services().functions.action(END_GAME)
+        functionCall { callable.invoke(EndGameRequest(gameId = gameId, result = if (isWon) RESULT_WON else RESULT_LOST)) }
+    }
 
-    override suspend fun expireGame(gameId: String) = callOnGame(name = EXPIRE_GAME, gameId = gameId)
+    override suspend fun expireGame(gameId: String) = callOnGame(action = EXPIRE_GAME, gameId = gameId)
 
     // The answer of these calls is the game itself, which the screens already observe
-    private suspend fun callOnGame(name: String, gameId: String) {
-        val callable = services().functions.httpsCallable(name)
+    private suspend fun callOnGame(action: BackendAction, gameId: String) {
+        val callable = services().functions.action(action)
         functionCall { callable.invoke(GameRequest(gameId = gameId)) }
     }
 
     private companion object {
         const val GAMES = "games"
         const val PLAYERS = "players"
+        const val STORY = "story"
+        const val EPILOGUE = "epilogue"
         const val USERS = "users"
         const val USER_GAMES = "games"
         const val CREATED_AT = "createdAt"
         const val JOINED_AT = "joinedAt"
-        const val CREATE_GAME = "createGame"
-        const val JOIN_GAME = "joinGame"
-        const val LEAVE_GAME = "leaveGame"
-        const val KICK_PLAYER = "kickPlayer"
-        const val CANCEL_GAME = "cancelGame"
-        const val START_GAME = "startGame"
-        const val PAUSE_GAME = "pauseGame"
-        const val RESUME_GAME = "resumeGame"
-        const val ADD_TIME = "addTime"
-        const val END_GAME = "endGame"
-        const val EXPIRE_GAME = "expireGame"
+        val CREATE_GAME = BackendAction(BackendAction.GAME, "createGame")
+        val JOIN_GAME = BackendAction(BackendAction.GAME, "joinGame")
+        val LEAVE_GAME = BackendAction(BackendAction.GAME, "leaveGame")
+        val KICK_PLAYER = BackendAction(BackendAction.GAME, "kickPlayer")
+        val CANCEL_GAME = BackendAction(BackendAction.GAME, "cancelGame")
+        val START_GAME = BackendAction(BackendAction.GAME, "startGame")
+        val PAUSE_GAME = BackendAction(BackendAction.GAME, "pauseGame")
+        val RESUME_GAME = BackendAction(BackendAction.GAME, "resumeGame")
+        val ADD_TIME = BackendAction(BackendAction.GAME, "addTime")
+        val END_GAME = BackendAction(BackendAction.GAME, "endGame")
+        val EXPIRE_GAME = BackendAction(BackendAction.GAME, "expireGame")
+        const val RESULT_WON = "WON"
+        const val RESULT_LOST = "LOST"
     }
 }
 
@@ -145,6 +172,10 @@ private fun DocumentSnapshot.toStoredGame(): StoredGame {
         result = document.result,
         playedMs = document.playedMs,
         intro = document.intro?.takeIf { intro -> intro.isNotEmpty() },
+        hintLimit = document.hintLimit,
+        sentHintCount = document.sentHintCount,
+        introSound = document.introSound,
+        character = document.character?.toStoredCharacter(),
     )
 }
 
@@ -158,6 +189,8 @@ private fun UserGameDocument.toStoredGameEntry(gameId: String): StoredGameEntry 
         status = status,
         durationMinutes = durationMinutes,
         playerCount = playerCount,
+        result = result,
+        finishedAtMs = finishedAt?.toMilliseconds()?.toLong(),
     )
 
 private fun MemberDocument.toStoredMember(userId: String): StoredMember =

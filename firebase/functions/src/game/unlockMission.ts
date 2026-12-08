@@ -1,16 +1,16 @@
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { Journal } from "./journal";
 import { validateMissionId } from "./mission";
 import { readMissions, unlock } from "./missionData";
-import { onGame, requireStarted } from "./timer";
+import { onGame, playedMsAt, requireStarted } from "./timer";
 
 /**
  * Unlocks a mission by hand, for the game master of a started game, whatever its trigger. Safe to
  * call again: a mission already unlocked is left as it is.
  */
-export const unlockMission = onCall(async (request): Promise<{ unlocked: true }> => {
+export const unlockMission: Action = async (request): Promise<{ unlocked: true }> => {
   const uid = requireUid(request);
   const data = requestData(request);
   const missionId = validateMissionId(data.missionId);
@@ -22,7 +22,7 @@ export const unlockMission = onCall(async (request): Promise<{ unlocked: true }>
     if (!mission) {
       throw failure("not-found", "MISSION_NOT_FOUND", "No mission has this id");
     }
-    unlock(transaction, game, mission, new Journal(transaction, game, nowMs), { cause: "MANUAL" });
+    unlock(transaction, game, mission, new Journal(transaction, game, nowMs), { cause: "MANUAL" }, playedMsAt(current, nowMs));
     return "UNLOCKED";
   });
 
@@ -30,4 +30,4 @@ export const unlockMission = onCall(async (request): Promise<{ unlocked: true }>
     throw failure("failed-precondition", "GAME_FINISHED", "The game is over");
   }
   return { unlocked: true };
-});
+};

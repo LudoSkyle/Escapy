@@ -36,6 +36,9 @@ fun EntryProviderScope<Route>.profileRouteEntry(
             navigateToAbout = {
                 backStack.navigateTo(route = Route.About)
             },
+            navigateToPremium = {
+                backStack.navigateTo(route = Route.Premium)
+            },
         )
     }
 }

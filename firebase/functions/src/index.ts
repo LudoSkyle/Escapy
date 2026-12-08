@@ -1,42 +1,24 @@
+// First: the options every function is made with
+import "./core/options";
 import { initializeApp } from "firebase-admin/app";
-import { setGlobalOptions } from "firebase-functions/v2";
+import { themed } from "./core/actions";
+import { REVENUECAT_SECRET_KEY } from "./account/revenueCat";
+import { ACCOUNT_ACTIONS, GAME_ACTIONS, SCENARIO_ACTIONS } from "./themes";
 
 initializeApp();
 
-// Next to the Firestore database: a function and its data in the same region
-setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
+// The callables, one per theme, each running the actions of its theme: a warm instance serves them
+// all, rather than each action waiting for its own to start
+// The account reads the purchases of the premium, and deletes them with the account
+export const account = themed(ACCOUNT_ACTIONS, { secrets: [REVENUECAT_SECRET_KEY] });
+export const game = themed(GAME_ACTIONS);
+export const scenario = themed(SCENARIO_ACTIONS);
 
-export { deleteAccount } from "./account/deleteAccount";
-export { addTime } from "./game/addTime";
-export { cancelGame } from "./game/cancelGame";
-export { createGame } from "./game/createGame";
-export { deleteHint } from "./game/deleteHint";
-export { deleteMission } from "./game/deleteMission";
+// What runs on its own: on a write, on a schedule
+export { deleteIdleGuests } from "./account/deleteIdleGuests";
+export { endPremiums } from "./account/endPremiums";
+export { revenueCatWebhook } from "./account/revenueCatWebhook";
 export { deleteStaleGames } from "./game/deleteStaleGames";
 export { detectChatKeywords } from "./game/detectChatKeywords";
-export { endGame } from "./game/endGame";
-export { expireGame } from "./game/expireGame";
-export { getServerTime } from "./game/getServerTime";
-export { joinGame } from "./game/joinGame";
-export { kickPlayer } from "./game/kickPlayer";
-export { leaveGame } from "./game/leaveGame";
-export { pauseGame } from "./game/pauseGame";
-export { reserveHintImage } from "./game/reserveHintImage";
-export { resumeGame } from "./game/resumeGame";
-export { saveMission } from "./game/saveMission";
-export { sendHint } from "./game/sendHint";
-export { sendPreparedHint } from "./game/sendPreparedHint";
-export { startGame } from "./game/startGame";
-export { submitAnswer } from "./game/submitAnswer";
-export { unlockMission } from "./game/unlockMission";
-export { validateMission } from "./game/validateMission";
-export { ensureProfile } from "./profile/ensureProfile";
-export { updateProfile } from "./profile/updateProfile";
-export { deleteScenario } from "./scenario/deleteScenario";
-export { deleteScenarioMission } from "./scenario/deleteScenarioMission";
-export { saveScenario } from "./scenario/saveScenario";
-export { saveScenarioMission } from "./scenario/saveScenarioMission";
+export { sendTriggeredHints } from "./game/sendTriggeredHints";
 export { cleanScenarioFiles } from "./scenario/cleanScenarioFiles";
-export { deleteScenarioHint } from "./scenario/deleteScenarioHint";
-export { reserveScenarioHintImage } from "./scenario/reserveScenarioHintImage";
-export { saveScenarioHint } from "./scenario/saveScenarioHint";

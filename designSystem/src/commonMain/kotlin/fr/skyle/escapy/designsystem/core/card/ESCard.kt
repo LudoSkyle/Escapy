@@ -15,8 +15,9 @@ import fr.skyle.escapy.designsystem.core.text.ESText
 import fr.skyle.escapy.designsystem.theme.ESTheme
 
 /**
- * A block of content detached from the background, by its color and by its edge: its color alone is
- * too close to the background to be seen by everyone.
+ * A block of content detached from the background. STANDARD by its color and by its edge: its color
+ * alone is too close to the background to be seen by everyone. PRIMARY drawn in the accent, the one
+ * block a screen puts forward (the code that opens a game on the home screen), with its content dark.
  */
 @Composable
 fun ESCard(
@@ -28,8 +29,8 @@ fun ESCard(
         modifier = modifier,
         shape = ESTheme.shapes.large,
         color = style.containerColor,
-        contentColor = ESTheme.colors.textPrimary,
-        border = BorderStroke(width = 1.dp, color = ESTheme.colors.outlineVariant),
+        contentColor = style.contentColor,
+        border = style.border,
     ) {
         Column(content = content)
     }
@@ -38,12 +39,28 @@ fun ESCard(
 object ESCardDefaults {
 
     enum class Style {
-        STANDARD;
+        STANDARD,
+        PRIMARY;
 
         val containerColor: Color
             @Composable
             get() = when (this) {
                 STANDARD -> ESTheme.colors.surface
+                PRIMARY -> ESTheme.colors.primary
+            }
+
+        val contentColor: Color
+            @Composable
+            get() = when (this) {
+                STANDARD -> ESTheme.colors.textPrimary
+                PRIMARY -> ESTheme.colors.onPrimary
+            }
+
+        val border: BorderStroke?
+            @Composable
+            get() = when (this) {
+                STANDARD -> BorderStroke(width = 1.dp, color = ESTheme.colors.outlineVariant)
+                PRIMARY -> null
             }
     }
 }

@@ -1,5 +1,6 @@
 package fr.skyle.escapy.domain.usecase.scenario
 
+import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
 import fr.skyle.escapy.domain.exception.InvalidScenarioException
 import fr.skyle.escapy.domain.mapper.withDomainExceptions
@@ -20,6 +21,13 @@ internal class SaveScenarioUseCaseImpl(
                 title = draft.title.trim(),
                 durationMinutes = draft.durationMinutes,
                 intro = draft.intro.trim(),
+                hintLimit = draft.hintLimit,
+                introSound = draft.introSound,
+                epilogueWon = draft.epilogueWon.trim(),
+                epilogueLost = draft.epilogueLost.trim(),
+                character = draft.character?.let { character ->
+                    StoredCharacter(name = ScenarioRules.cleanCharacterName(character.name), avatarId = character.avatarId)
+                },
             )
         }
         return scenarioId

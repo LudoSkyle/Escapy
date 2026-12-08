@@ -12,6 +12,7 @@ import fr.skyle.escapy.domain.usecase.game.LeaveGameUseCase
 import fr.skyle.escapy.domain.usecase.game.StartGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchGameUseCase
 import fr.skyle.escapy.domain.usecase.mission.WatchMissionsUseCase
+import fr.skyle.escapy.platform.share.ShareSheet
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
 import kotlinx.coroutines.CancellationException
@@ -40,6 +41,7 @@ class WaitingRoomViewModel(
     private val cancelGameUseCase: CancelGameUseCase,
     private val startGameUseCase: StartGameUseCase,
     private val watchMissionsUseCase: WatchMissionsUseCase,
+    private val shareSheet: ShareSheet,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WaitingRoomUIState())
@@ -97,6 +99,21 @@ class WaitingRoomViewModel(
                         uiState.copy(missions = missions)
                     }
                 }
+        }
+    }
+
+    /** Hands [message], the invitation with the link of the game, to the share sheet of the system. */
+    fun onShareLinkClicked(message: String) {
+        viewModelScope.launch {
+            try {
+                shareSheet.shareText(text = message)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.w(throwable = exception) { "Failed to share the link of a game" }
+
+                _event.send(WaitingRoomEvent.ShowError(error = GameError.UNKNOWN))
+            }
         }
     }
 

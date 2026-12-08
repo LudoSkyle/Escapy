@@ -5,7 +5,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * The colors of Escapy, dark only, around a single bright accent: the amber. Every pair a component
+ * The colors of Escapy, dark only and warm, around a single bright accent: the amber, on surfaces
+ * of a warm near-black, with cream texts. Every pair a component
  * draws is checked against WCAG AA by ESColorsContrastTest: 4.5:1 for a text, 3:1 for the boundary
  * of a control.
  */
@@ -28,6 +29,8 @@ data class ESColors(
     // The accent, and what is drawn on it
     val primary: Color,
     val onPrimary: Color,
+    // A light block on the accent (a box of a code, on an amber card), drawn on in onPrimary
+    val primaryContainer: Color,
     val error: Color,
     val onError: Color,
     val success: Color,
@@ -39,22 +42,23 @@ data class ESColors(
 )
 
 internal val escapyColors = ESColors(
-    background = Color(0xFF121416),
-    surface = Color(0xFF1E2225),
-    surfaceHigh = Color(0xFF2A2F33),
-    surfaceHighest = Color(0xFF363C41),
-    outline = Color(0xFF7C8388),
-    outlineVariant = Color(0xFF3A4045),
-    textPrimary = Color(0xFFF3F1EC),
-    textSecondary = Color(0xFFB8BCBF),
-    textTertiary = Color(0xFF9AA0A5),
+    background = Color(0xFF17130F),
+    surface = Color(0xFF221C16),
+    surfaceHigh = Color(0xFF2E261E),
+    surfaceHighest = Color(0xFF3A3026),
+    outline = Color(0xFF8C8072),
+    outlineVariant = Color(0xFF43382C),
+    textPrimary = Color(0xFFF6EEDF),
+    textSecondary = Color(0xFFC9BCA6),
+    textTertiary = Color(0xFFA99B86),
     primary = Color(0xFFF5B856),
-    onPrimary = Color(0xFF121416),
+    onPrimary = Color(0xFF1E1407),
+    primaryContainer = Color(0xFFFFF4DF),
     error = Color(0xFFFF8576),
-    onError = Color(0xFF121416),
+    onError = Color(0xFF1E1407),
     success = Color(0xFF5CCB8F),
-    disabledContainer = Color(0xFF2A2F33),
-    disabledContent = Color(0xFF6B7277),
+    disabledContainer = Color(0xFF2E261E),
+    disabledContent = Color(0xFF776B5C),
     scrim = Color(0x99000000),
 )
 
@@ -71,6 +75,7 @@ internal val LocalColors = staticCompositionLocalOf {
         textTertiary = Color.Unspecified,
         primary = Color.Unspecified,
         onPrimary = Color.Unspecified,
+        primaryContainer = Color.Unspecified,
         error = Color.Unspecified,
         onError = Color.Unspecified,
         success = Color.Unspecified,

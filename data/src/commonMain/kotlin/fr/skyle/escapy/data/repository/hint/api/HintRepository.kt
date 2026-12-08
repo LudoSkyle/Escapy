@@ -39,6 +39,18 @@ interface HintRepository {
     /** Sends a prepared hint to the players of a started game; sent again, it is sent once. */
     suspend fun sendPreparedHint(gameId: String, hintId: String)
 
+    /**
+     * Asks the server to send the prepared hints of a game whose trigger happened, for its game
+     * master: the server decides by its own clock. Returns the hints sent.
+     */
+    suspend fun sendDueHints(gameId: String): List<String>
+
+    /**
+     * Cancels for good the sending on its own of a prepared hint of a game, for its game master: it
+     * goes by hand only. Cancelled again, or already sent, it is left as it is.
+     */
+    suspend fun cancelHintTrigger(gameId: String, hintId: String)
+
     /** Removes a hint; a hint already removed is no error. */
     suspend fun deleteHint(gameId: String, hintId: String)
 }

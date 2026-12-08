@@ -11,4 +11,7 @@ data class StoredGameEntry(
     // Null in an entry written before the home screen showed them
     val durationMinutes: Int? = null,
     val playerCount: Int? = null,
+    // Once the game is over, null in an entry written before its history was kept
+    val result: String? = null,
+    val finishedAtMs: Long? = null,
 )

@@ -1,6 +1,7 @@
 package fr.skyle.escapy.data.repository.mission.api
 
 import fr.skyle.escapy.data.model.StoredMission
+import fr.skyle.escapy.data.model.StoredQrScan
 import kotlinx.coroutines.flow.Flow
 
 interface MissionRepository {
@@ -30,6 +31,8 @@ interface MissionRepository {
         // The words of a CHAT_KEYWORD trigger, empty for the others
         triggerKeywords: List<String>,
         isFinal: Boolean,
+        // The wrong answers it takes at most before it closes, null for no limit
+        maxAttempts: Int?,
     )
 
     suspend fun deleteMission(gameId: String, missionId: String)
@@ -40,4 +43,7 @@ interface MissionRepository {
 
     /** Sends an answer to a mission; returns whether the server found it right. */
     suspend fun submitAnswer(gameId: String, missionId: String, answer: String): Boolean
+
+    /** Sends the content of a QR code of a mission, scanned in a game; returns what it did. */
+    suspend fun scanQrCode(gameId: String, code: String): StoredQrScan
 }

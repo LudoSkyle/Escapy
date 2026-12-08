@@ -21,7 +21,9 @@ object ESButtonDefaults {
         DESTRUCTIVE,
         // The same, a text only, out of the way of the frequent actions (the end of a game, at the
         // bottom of its screen)
-        DESTRUCTIVE_TEXT;
+        DESTRUCTIVE_TEXT,
+        // The action of a block drawn in the accent (an ESCard PRIMARY): dark on the amber
+        ON_PRIMARY;
 
         val containerColor: Color
             @Composable
@@ -29,6 +31,7 @@ object ESButtonDefaults {
                 PRIMARY -> ESTheme.colors.primary
                 SECONDARY, TEXT, DESTRUCTIVE_TEXT -> Color.Transparent
                 DESTRUCTIVE -> ESTheme.colors.error
+                ON_PRIMARY -> ESTheme.colors.onPrimary
             }
 
         val contentColor: Color
@@ -39,6 +42,7 @@ object ESButtonDefaults {
                 TEXT -> ESTheme.colors.primary
                 DESTRUCTIVE -> ESTheme.colors.onError
                 DESTRUCTIVE_TEXT -> ESTheme.colors.error
+                ON_PRIMARY -> ESTheme.colors.primary
             }
 
         val disabledContainerColor: Color
@@ -46,13 +50,15 @@ object ESButtonDefaults {
             get() = when (this) {
                 PRIMARY, DESTRUCTIVE -> ESTheme.colors.disabledContainer
                 SECONDARY, TEXT, DESTRUCTIVE_TEXT -> Color.Transparent
+                // Still dark on the amber: a disabled container would vanish into it
+                ON_PRIMARY -> ESTheme.colors.onPrimary
             }
 
         val border: BorderStroke?
             @Composable
             get() = when (this) {
                 SECONDARY -> BorderStroke(width = 1.dp, color = ESTheme.colors.outline)
-                PRIMARY, TEXT, DESTRUCTIVE, DESTRUCTIVE_TEXT -> null
+                PRIMARY, TEXT, DESTRUCTIVE, DESTRUCTIVE_TEXT, ON_PRIMARY -> null
             }
     }
 
@@ -63,7 +69,7 @@ object ESButtonDefaults {
         // A minimum: the button grows with a larger font
         val minHeight: Dp
             get() = when (this) {
-                MEDIUM -> 48.dp
+                MEDIUM -> 52.dp
                 LARGE -> 56.dp
             }
 

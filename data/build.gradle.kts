@@ -16,6 +16,8 @@ kotlin {
             // Kotlinx
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.core)
+            // The scenario.json of an archive, written for people to read and edit
+            implementation(libs.kotlinx.serialization.json)
 
             // Koin
             implementation(libs.koin.core)
@@ -31,6 +33,10 @@ kotlin {
         androidMain.dependencies {
             // Koin
             implementation(libs.koin.android)
+
+            // RevenueCat, the purchases of the premium: on Android only until the products of the
+            // App Store exist (ADR-0007); its Kotlin API is the multiplatform one
+            implementation(libs.revenuecat.purchases)
         }
 
         commonTest.dependencies {

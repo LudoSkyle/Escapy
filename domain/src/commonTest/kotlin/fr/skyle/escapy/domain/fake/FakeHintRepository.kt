@@ -44,6 +44,15 @@ class FakeHintRepository : HintRepository {
 
     override suspend fun sendPreparedHint(gameId: String, hintId: String) = record("sendPrepared:$hintId")
 
+    override suspend fun cancelHintTrigger(gameId: String, hintId: String) = record("cancelTrigger:$hintId")
+
+    var dueHintIds: List<String> = emptyList()
+
+    override suspend fun sendDueHints(gameId: String): List<String> {
+        record("sendDue:$gameId")
+        return dueHintIds
+    }
+
     private fun record(call: String) {
         calls += call
         failure?.let { exception -> throw exception }

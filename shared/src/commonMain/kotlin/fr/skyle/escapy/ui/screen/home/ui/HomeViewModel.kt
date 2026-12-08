@@ -3,13 +3,17 @@ package fr.skyle.escapy.ui.screen.home.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import fr.skyle.escapy.domain.model.GameLimits
+import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameSummary
 import fr.skyle.escapy.domain.model.Session
 import fr.skyle.escapy.domain.usecase.game.JoinGameUseCase
 import fr.skyle.escapy.domain.usecase.game.WatchMyGamesUseCase
+import fr.skyle.escapy.domain.usecase.premium.WatchPremiumUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
 import fr.skyle.escapy.domain.validation.GameRules
+import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import fr.skyle.escapy.ui.core.error.GameError
 import fr.skyle.escapy.ui.core.error.toGameError
 import kotlinx.coroutines.CancellationException
@@ -36,7 +40,12 @@ class HomeViewModel(
     private val joinGameUseCase: JoinGameUseCase,
     private val watchSessionUseCase: WatchSessionUseCase,
     private val watchProfileUseCase: WatchProfileUseCase,
+    private val watchPremiumUseCase: WatchPremiumUseCase,
+    private val openedGameLinks: OpenedGameLinks,
 ) : ViewModel() {
+
+    // The code of a link of a game that opened the app, joined once the screen shows
+    val openedJoinCode: StateFlow<String?> = openedGameLinks.joinCode
 
     // What the user does here; the games come from their own observation
     private val _uiState = MutableStateFlow(HomeUIState())
@@ -48,12 +57,14 @@ class HomeViewModel(
      * The games are observed only while the screen is shown, and read again when it shows again: the
      * Android SDK may leave a game the user just lost access to in an observation that stays open
      * meanwhile, until its next change (see docs/KMP/01_MODULE_DATA.md). A failed read is told, not
-     * shown as no game.
+     * shown as no game. A finished game goes to the history of the user (ADR-0008).
      */
     private val games: StateFlow<HomeGames> = gamesReadAttempt
         .flatMapLatest {
             watchMyGamesUseCase()
-                .map<List<GameSummary>, HomeGames> { games -> HomeGames.Loaded(games = games) }
+                .map<List<GameSummary>, HomeGames> { games ->
+                    HomeGames.Loaded(games = games.filter { game -> game.status != GameStatus.FINISHED })
+                }
                 .onStart { emit(HomeGames.Loading) }
                 .catch { exception ->
                     Logger.e(throwable = exception) { "Failed to read the games" }
@@ -62,23 +73,28 @@ class HomeViewModel(
         }
         .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = HomeGames.Loading)
 
-    // The name the screen welcomes the user by
-    private val username: StateFlow<String?> = watchSessionUseCase()
+    // The name the screen welcomes the user by, and whether they are premium
+    private val welcome: StateFlow<HomeWelcome> = watchSessionUseCase()
         .flatMapLatest { session ->
             if (session is Session.SignedIn) {
-                watchProfileUseCase(userId = session.userId).map { profile -> profile?.username }
+                combine(
+                    watchProfileUseCase(userId = session.userId),
+                    watchPremiumUseCase(userId = session.userId),
+                ) { profile, premiumUntil ->
+                    HomeWelcome(username = profile?.username, isPremium = premiumUntil != null)
+                }
             } else {
-                flowOf(null)
+                flowOf(HomeWelcome())
             }
         }
         .catch { exception ->
             Logger.e(throwable = exception) { "Failed to read the profile" }
-            emit(null)
+            emit(HomeWelcome())
         }
-        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = null)
+        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = HomeWelcome())
 
-    val uiState: StateFlow<HomeUIState> = combine(_uiState, games, username) { uiState, games, username ->
-        uiState.copy(games = games, username = username)
+    val uiState: StateFlow<HomeUIState> = combine(_uiState, games, welcome) { uiState, games, welcome ->
+        uiState.copy(games = games, username = welcome.username, isPremium = welcome.isPremium)
     }.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = HomeUIState())
 
     private val _event = Channel<HomeEvent>(Channel.BUFFERED)
@@ -92,6 +108,12 @@ class HomeViewModel(
         _uiState.update { uiState ->
             uiState.copy(joinCodeError = null)
         }
+    }
+
+    /** The code of a link of a game that opened the app, shown in the field: its game is joined. */
+    fun onOpenedLinkShown(code: String) {
+        openedGameLinks.consume(code = code)
+        onJoinClicked(code = code)
     }
 
     // The code being typed stays in the screen, where each key is shown at once: given on joining
@@ -131,8 +153,21 @@ class HomeViewModel(
         val games: HomeGames = HomeGames.Loading,
         // Null until the profile is read
         val username: String? = null,
+        val isPremium: Boolean = false,
         val joinCodeError: GameError? = null,
         val isJoining: Boolean = false,
+    ) {
+        /**
+         * The user runs as many unfinished games as they may (ADR-0007): told before the form, rather
+         * than refused once filled in. The server checks it anyway.
+         */
+        val isGameLimitReached: Boolean
+            get() = games is HomeGames.Loaded && games.games.count { game -> game.isMaster } >= GameLimits.of(isPremium)
+    }
+
+    private data class HomeWelcome(
+        val username: String? = null,
+        val isPremium: Boolean = false,
     )
 
     sealed interface HomeGames {

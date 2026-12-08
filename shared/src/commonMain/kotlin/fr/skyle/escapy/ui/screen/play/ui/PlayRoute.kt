@@ -16,19 +16,25 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.skyle.escapy.designsystem.core.snackbar.rememberESSnackbarState
 import fr.skyle.escapy.domain.model.GameState
+import fr.skyle.escapy.domain.model.GameStatus
+import fr.skyle.escapy.domain.model.QrScanResult
 import fr.skyle.escapy.platform.image.ImagePickerFailure
 import fr.skyle.escapy.platform.image.rememberImagePicker
+import fr.skyle.escapy.platform.screen.KeepScreenOn
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_see_hint
 import fr.skyle.escapy.resources.error_camera_denied
 import fr.skyle.escapy.resources.error_image_unreadable
 import fr.skyle.escapy.resources.hint_received
 import fr.skyle.escapy.resources.mission_answer_right
+import fr.skyle.escapy.resources.mission_solved_notice
+import fr.skyle.escapy.resources.mission_unlocked_notice
 import fr.skyle.escapy.ui.core.error.gameErrorMessages
 import fr.skyle.escapy.ui.core.event.ObserveEvents
 import fr.skyle.escapy.ui.core.mission.WrongAnswer
 import fr.skyle.escapy.ui.screen.play.ui.PlayViewModel.PlayEvent
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -46,6 +52,7 @@ fun PlayRoute(
     navigateHome: () -> Unit,
     navigateToChat: () -> Unit,
     navigateToJournal: () -> Unit,
+    navigateToScan: () -> Unit,
     // A mission to change, or null for a new one
     navigateToEditMission: (missionId: String?) -> Unit,
     viewModel: PlayViewModel = koinViewModel(key = gameId) { parametersOf(gameId) },
@@ -54,17 +61,38 @@ fun PlayRoute(
     var playerIdToKick by rememberSaveable { mutableStateOf<String?>(null) }
     var minutesToAdd by rememberSaveable { mutableStateOf<Int?>(null) }
     var isEndDialogShown by rememberSaveable { mutableStateOf(false) }
+    // How the game master ends the game, once chosen in its dialog: true for a victory
+    var isEndWon by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var isLeaveDialogShown by rememberSaveable { mutableStateOf(false) }
     var isDeleteDialogShown by rememberSaveable { mutableStateOf(false) }
     var missionIdToValidate by rememberSaveable { mutableStateOf<String?>(null) }
-    // The hint being written stays when its dialog closes on a failure, to be sent again
+    // The sheet of a hint opens empty, whatever the last one held: its text, its image, its error
     var isHintDialogShown by rememberSaveable { mutableStateOf(false) }
     var hintDraft by rememberSaveable { mutableStateOf("") }
     var hintIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    var hintIdToCancelTrigger by rememberSaveable { mutableStateOf<String?>(null) }
     var hintImageFailure by remember { mutableStateOf<ImagePickerFailure?>(null) }
     var hintIdToView by rememberSaveable { mutableStateOf<String?>(null) }
     // Shown once at the launch, kept closed through a rotation or a return from the chat
     var isIntroShown by rememberSaveable { mutableStateOf(isLaunch) }
+    // At the launch, the count of three seconds then the intro, which the ViewModel runs once
+    LaunchedEffect(Unit) {
+        if (isLaunch) viewModel.onLaunched()
+    }
+    // Each second of the count of the launch, and each of the last ten seconds of the game, is felt
+    // on the phone of a player
+    val haptics = LocalHapticFeedback.current
+    val playedGame = (uiState.state as? GameState.Available)?.game
+    val isPlayer = playedGame?.isMaster == false
+    LaunchedEffect(uiState.countdown) {
+        if (uiState.countdown != null && isPlayer) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+    val lastSecond = uiState.remaining?.inWholeSeconds?.takeIf { seconds ->
+        playedGame?.status == GameStatus.RUNNING && seconds in 1..LAST_SECONDS_FELT
+    }
+    LaunchedEffect(lastSecond) {
+        if (lastSecond != null && isPlayer) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
     val imagePicker = rememberImagePicker(
         onImagePicked = { jpeg ->
             hintImageFailure = null
@@ -101,11 +129,13 @@ fun PlayRoute(
         playerIdToKick = null
         minutesToAdd = null
         isEndDialogShown = false
+        isEndWon = null
         isLeaveDialogShown = false
         isDeleteDialogShown = false
         missionIdToValidate = null
         isHintDialogShown = false
         hintIdToDelete = null
+        hintIdToCancelTrigger = null
     }
 
     ObserveEvents(viewModel.event) { event ->
@@ -136,11 +166,24 @@ fun PlayRoute(
                 }
             }
             PlayEvent.HintSent -> hintDraft = ""
+            is PlayEvent.MissionScanned -> scope.launch {
+                snackbarState.show(
+                    message = getString(
+                        if (event.scan.result == QrScanResult.SOLVED) Res.string.mission_solved_notice else Res.string.mission_unlocked_notice,
+                        event.scan.missionTitle,
+                    ),
+                )
+            }
         }
     }
 
     val isActing = uiState.action != null
     // A player who left meanwhile is no longer to exclude: the dialog goes with them
+    // The phone stays awake until the game is over: a locked phone hears neither hints nor sounds
+    if ((uiState.state as? GameState.Available)?.game?.status != GameStatus.FINISHED) {
+        KeepScreenOn()
+    }
+
     val playerToKick = (uiState.state as? GameState.Available)?.players?.firstOrNull { player ->
         player.userId == playerIdToKick
     }
@@ -150,17 +193,20 @@ fun PlayRoute(
 
     // A hint removed meanwhile is no longer to remove: the dialog goes with it
     val hintToDelete = uiState.hints?.firstOrNull { hint -> hint.id == hintIdToDelete }
+    val hintToCancelTrigger = uiState.preparedHints?.firstOrNull { hint -> hint.id == hintIdToCancelTrigger }
 
     PlayScreen(
         uiState = uiState,
         playerToKick = playerToKick,
         minutesToAdd = minutesToAdd,
         isEndDialogShown = isEndDialogShown,
+        isEndWon = isEndWon,
         isLeaveDialogShown = isLeaveDialogShown,
         isDeleteDialogShown = isDeleteDialogShown,
         missionToValidate = missionToValidate,
         hintDraft = if (isHintDialogShown) hintDraft else null,
         hintToDelete = hintToDelete,
+        hintToCancelTrigger = hintToCancelTrigger,
         canTakePhoto = imagePicker.canTakePhoto,
         hintImageError = when (hintImageFailure) {
             ImagePickerFailure.UNREADABLE -> stringResource(Res.string.error_image_unreadable)
@@ -181,6 +227,8 @@ fun PlayRoute(
             navigateToChat()
         },
         onJournalClicked = navigateToJournal,
+        onScanClicked = navigateToScan,
+        onSoundToggled = viewModel::onSoundToggled,
         onAnswerChanged = { missionId, answer ->
             answerDrafts[missionId] = answer
             if (wrongAnswer?.missionId == missionId) wrongAnswer = null
@@ -194,7 +242,9 @@ fun PlayRoute(
         onValidateDismissed = { if (!isActing) missionIdToValidate = null },
         onValidateConfirmed = { missionToValidate?.let { mission -> viewModel.onValidateConfirmed(missionId = mission.id) } },
         onSendHintClicked = {
+            hintDraft = ""
             hintImageFailure = null
+            viewModel.onHintSheetOpened()
             isHintDialogShown = true
         },
         onPickImageClicked = imagePicker::pickFromGallery,
@@ -203,6 +253,10 @@ fun PlayRoute(
         onHintImageClicked = { hintId -> hintIdToView = hintId },
         onHintImageRetried = viewModel::onHintImageRetried,
         onPreparedHintSendClicked = viewModel::onPreparedHintSendClicked,
+        onHintTyped = viewModel::onHintTyped,
+        onCancelHintTriggerClicked = { hintId -> hintIdToCancelTrigger = hintId },
+        onCancelHintTriggerDismissed = { if (!isActing) hintIdToCancelTrigger = null },
+        onCancelHintTriggerConfirmed = { hintToCancelTrigger?.let { hint -> viewModel.onHintTriggerCancelConfirmed(hintId = hint.id) } },
         onHintImageDismissed = { hintIdToView = null },
         onHintDraftChanged = { text -> hintDraft = text },
         onSendHintDismissed = { if (!isActing) isHintDialogShown = false },
@@ -216,9 +270,13 @@ fun PlayRoute(
         onMinutesToAddChanged = { minutes -> minutesToAdd = minutes },
         onAddTimeDismissed = { if (!isActing) minutesToAdd = null },
         onAddTimeConfirmed = { minutesToAdd?.let(viewModel::onAddTimeConfirmed) },
-        onEndClicked = { isEndDialogShown = true },
+        onEndClicked = {
+            isEndWon = null
+            isEndDialogShown = true
+        },
+        onEndResultChosen = { isWon -> isEndWon = isWon },
         onEndDismissed = { if (!isActing) isEndDialogShown = false },
-        onEndConfirmed = viewModel::onEndConfirmed,
+        onEndConfirmed = { isEndWon?.let { isWon -> viewModel.onEndConfirmed(isWon = isWon) } },
         onKickClicked = { player -> playerIdToKick = player.userId },
         onKickDismissed = { if (!isActing) playerIdToKick = null },
         onKickConfirmed = { playerToKick?.let { player -> viewModel.onKickConfirmed(playerId = player.userId) } },
@@ -230,3 +288,6 @@ fun PlayRoute(
         onDeleteConfirmed = viewModel::onDeleteConfirmed,
     )
 }
+
+// The last seconds of a game, each felt on the phone of a player
+private const val LAST_SECONDS_FELT = 10L

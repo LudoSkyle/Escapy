@@ -1,6 +1,10 @@
 package fr.skyle.escapy.domain.fake
 
+import fr.skyle.escapy.data.archive.ScenarioArchive
+import fr.skyle.escapy.data.model.StoredCharacter
+import fr.skyle.escapy.data.model.StoredHintTrigger
 import fr.skyle.escapy.data.model.StoredScenario
+import fr.skyle.escapy.data.model.StoredScenarioArchive
 import fr.skyle.escapy.data.repository.scenario.api.ScenarioRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -12,6 +16,24 @@ class FakeScenarioRepository : ScenarioRepository {
     var failure: Exception? = null
     val calls = mutableListOf<String>()
 
+    /** What exportScenario returns, and the archives importScenario received with the hints it drops. */
+    var exported: StoredScenarioArchive? = null
+    val imported = mutableListOf<ScenarioArchive>()
+    var droppedHintIds: List<String> = emptyList()
+
+    override suspend fun exportScenario(scenarioId: String): StoredScenarioArchive? {
+        calls += "export:$scenarioId"
+        failure?.let { exception -> throw exception }
+        return exported
+    }
+
+    override suspend fun importScenario(scenarioId: String, archive: ScenarioArchive): List<String> {
+        calls += "import:${archive.title}"
+        failure?.let { exception -> throw exception }
+        imported += archive
+        return droppedHintIds
+    }
+
     override fun watchScenarios(ownerId: String): Flow<List<StoredScenario>> {
         calls += "watchScenarios:$ownerId"
         return scenarios
@@ -19,8 +41,22 @@ class FakeScenarioRepository : ScenarioRepository {
 
     override fun watchScenario(scenarioId: String): Flow<StoredScenario?> = scenario
 
-    override suspend fun saveScenario(scenarioId: String, title: String, durationMinutes: Int, intro: String) =
-        record("save:$scenarioId:$title:$durationMinutes:$intro")
+    override suspend fun saveScenario(
+        scenarioId: String,
+        title: String,
+        durationMinutes: Int,
+        intro: String,
+        hintLimit: Int?,
+        introSound: String?,
+        epilogueWon: String,
+        epilogueLost: String,
+        character: StoredCharacter?,
+    ) = record(
+        "save:$scenarioId:$title:$durationMinutes:$intro" + (if (hintLimit == null) "" else ":$hintLimit") +
+            (if (introSound == null) "" else ":$introSound") +
+            (if (epilogueWon.isEmpty() && epilogueLost.isEmpty()) "" else ":$epilogueWon|$epilogueLost") +
+            (if (character == null) "" else ":${character.name}@${character.avatarId}"),
+    )
 
     override suspend fun deleteScenario(scenarioId: String) = record("delete:$scenarioId")
 
@@ -35,7 +71,11 @@ class FakeScenarioRepository : ScenarioRepository {
         triggerMissionId: String?,
         triggerKeywords: List<String>,
         isFinal: Boolean,
-    ) = record("saveMission:$scenarioId:$missionId:$title:$type:${answers.joinToString("|")}:$triggerType:$triggerMissionId:$isFinal")
+        maxAttempts: Int?,
+    ) = record(
+        "saveMission:$scenarioId:$missionId:$title:$type:${answers.joinToString("|")}:$triggerType:$triggerMissionId:$isFinal" +
+            if (maxAttempts == null) "" else ":attempts=$maxAttempts",
+    )
 
     override suspend fun deleteScenarioMission(scenarioId: String, missionId: String) = record("deleteMission:$scenarioId:$missionId")
 
@@ -48,6 +88,9 @@ class FakeScenarioRepository : ScenarioRepository {
 
     override suspend fun saveScenarioHint(scenarioId: String, hintId: String, text: String, hasImage: Boolean) =
         record("saveHint:$hintId:$text:$hasImage")
+
+    override suspend fun saveScenarioHintSettings(scenarioId: String, hintId: String, missionId: String?, trigger: StoredHintTrigger?) =
+        record("saveHintSettings:$hintId:$missionId:$trigger")
 
     override suspend fun deleteScenarioHint(scenarioId: String, hintId: String) = record("deleteHint:$scenarioId:$hintId")
 

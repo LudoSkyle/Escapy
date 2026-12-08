@@ -11,6 +11,7 @@ import fr.skyle.escapy.fake.FakeWatchProfileUseCase
 import fr.skyle.escapy.fake.FakeWatchSessionUseCase
 import fr.skyle.escapy.test.MainDispatcherTest
 import fr.skyle.escapy.ui.main.MainViewModel.MainUIState
+import fr.skyle.escapy.ui.main.link.OpenedGameLinks
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,12 +24,14 @@ class MainViewModelTest : MainDispatcherTest() {
     private val signOutUseCase = FakeSignOutUseCase()
     private val isSessionRevokedUseCase = FakeIsSessionRevokedUseCase()
 
+    private val openedGameLinks = OpenedGameLinks()
     private val viewModel = MainViewModel(
         watchSessionUseCase = watchSessionUseCase,
         watchProfileUseCase = watchProfileUseCase,
         ensureProfileUseCase = ensureProfileUseCase,
         signOutUseCase = signOutUseCase,
         isSessionRevokedUseCase = isSessionRevokedUseCase,
+        openedGameLinks = openedGameLinks,
     )
 
     private val profile = Profile(
@@ -207,6 +210,7 @@ class MainViewModelTest : MainDispatcherTest() {
             ensureProfileUseCase = ensureProfileUseCase,
             signOutUseCase = signOutUseCase,
             isSessionRevokedUseCase = isSessionRevokedUseCase,
+            openedGameLinks = openedGameLinks,
         )
 
         // Then
@@ -226,5 +230,21 @@ class MainViewModelTest : MainDispatcherTest() {
             expected = listOf("signOut"),
             actual = signOutUseCase.calls,
         )
+    }
+
+    @Test
+    fun `a link of a game that opened the app is told until it is joined`() = runTest {
+        // Given
+        val before = viewModel.hasOpenedGameLink.value
+
+        // When
+        openedGameLinks.open(url = "escapy://join/ABC234")
+        val opened = viewModel.hasOpenedGameLink.value
+        openedGameLinks.consume(code = "ABC234")
+
+        // Then
+        assertFalse(before)
+        assertTrue(opened)
+        assertFalse(viewModel.hasOpenedGameLink.value)
     }
 }

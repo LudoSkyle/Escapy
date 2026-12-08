@@ -23,6 +23,7 @@ import fr.skyle.escapy.designsystem.core.card.ESCard
 import fr.skyle.escapy.designsystem.core.card.ESCardDefaults
 import fr.skyle.escapy.designsystem.core.dialog.ESDialog
 import fr.skyle.escapy.designsystem.core.dialog.ESDialogDefaults
+import fr.skyle.escapy.designsystem.core.divider.ESDivider
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicator
 import fr.skyle.escapy.designsystem.core.progress.ESProgressIndicatorDefaults
 import fr.skyle.escapy.designsystem.core.row.ESRow
@@ -38,6 +39,7 @@ import fr.skyle.escapy.designsystem.core.textfield.ESTextField
 import fr.skyle.escapy.designsystem.core.textfield.ESTextFieldDefaults
 import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
+import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.Mission
 import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.resources.Res
@@ -48,6 +50,7 @@ import fr.skyle.escapy.resources.action_create_game_from_scenario
 import fr.skyle.escapy.resources.action_create_scenario
 import fr.skyle.escapy.resources.action_delete_hint
 import fr.skyle.escapy.resources.action_delete_scenario
+import fr.skyle.escapy.resources.action_export_scenario
 import fr.skyle.escapy.resources.action_keep_scenario
 import fr.skyle.escapy.resources.action_save_scenario
 import fr.skyle.escapy.resources.add_prepared_hint_dialog_message
@@ -63,14 +66,22 @@ import fr.skyle.escapy.resources.error_scenario_not_found
 import fr.skyle.escapy.resources.field_game_title
 import fr.skyle.escapy.resources.mission_final
 import fr.skyle.escapy.resources.missions_title
+import fr.skyle.escapy.resources.scenario_character_avatar_title
+import fr.skyle.escapy.resources.scenario_epilogue_lost_field
+import fr.skyle.escapy.resources.scenario_epilogue_lost_help
+import fr.skyle.escapy.resources.scenario_epilogue_won_field
+import fr.skyle.escapy.resources.scenario_epilogue_won_help
+import fr.skyle.escapy.resources.scenario_export_help
 import fr.skyle.escapy.resources.scenario_intro_field
 import fr.skyle.escapy.resources.scenario_intro_help
 import fr.skyle.escapy.resources.scenario_missions_empty
 import fr.skyle.escapy.resources.scenario_new_title
 import fr.skyle.escapy.resources.scenario_title
+import fr.skyle.escapy.ui.core.avatar.AvatarPickerSheet
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.hint.HintComposer
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
+import fr.skyle.escapy.ui.core.hint.HintLimitStepper
 import fr.skyle.escapy.ui.core.hint.PreparedHintsSection
 import fr.skyle.escapy.ui.core.scenario.expiryText
 import fr.skyle.escapy.ui.screen.scenario.ui.ScenarioViewModel.ScenarioUIState
@@ -84,6 +95,7 @@ fun ScenarioScreen(
     hintDraft: String?,
     // The hint the removal dialog is about, or null when it is closed
     hintIdToRemove: String?,
+    isCharacterAvatarSheetShown: Boolean,
     // The image of a hint shown full screen, or null
     hintImageToView: ByteArray?,
     canTakePhoto: Boolean,
@@ -92,13 +104,23 @@ fun ScenarioScreen(
     onBackClicked: () -> Unit,
     onTitleChanged: (String) -> Unit,
     onIntroChanged: (String) -> Unit,
+    onEpilogueWonChanged: (String) -> Unit,
+    onEpilogueLostChanged: (String) -> Unit,
+    onCharacterNameChanged: (String) -> Unit,
+    onCharacterAvatarClicked: () -> Unit,
+    onCharacterAvatarChosen: (avatarId: Int) -> Unit,
+    onCharacterAvatarDismissed: () -> Unit,
     onDurationDecreased: () -> Unit,
     onDurationIncreased: () -> Unit,
+    onHintLimitDecreased: () -> Unit,
+    onHintLimitIncreased: () -> Unit,
+    onIntroSoundChosen: (IntroSound?) -> Unit,
     onSaveClicked: () -> Unit,
     onMissionClicked: (missionId: String) -> Unit,
     onAddMissionClicked: () -> Unit,
     onCreateGameClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
+    onExportClicked: () -> Unit,
     onDeleteDismissed: () -> Unit,
     onDeleteConfirmed: () -> Unit,
     onAddHintClicked: () -> Unit,
@@ -114,6 +136,17 @@ fun ScenarioScreen(
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
     onHintImageDismissed: () -> Unit,
+    onHintTriggerClicked: (hintId: String) -> Unit,
+    onHintMissionChosen: (missionId: String?) -> Unit,
+    onTriggerManualChosen: () -> Unit,
+    onTriggerAfterPlayChosen: () -> Unit,
+    onTriggerBeforeEndChosen: () -> Unit,
+    onTriggerMissionChosen: (missionId: String) -> Unit,
+    onTriggerMinutesDecreased: () -> Unit,
+    onTriggerMinutesIncreased: () -> Unit,
+    onTriggerConditionChosen: (missionId: String?) -> Unit,
+    onTriggerConfirmed: () -> Unit,
+    onTriggerDismissed: () -> Unit,
 ) {
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
@@ -149,20 +182,59 @@ fun ScenarioScreen(
                     uiState = uiState,
                     onTitleChanged = onTitleChanged,
                     onIntroChanged = onIntroChanged,
+                    onEpilogueWonChanged = onEpilogueWonChanged,
+                    onEpilogueLostChanged = onEpilogueLostChanged,
+                    onCharacterNameChanged = onCharacterNameChanged,
+                    onCharacterAvatarClicked = onCharacterAvatarClicked,
                     onDurationDecreased = onDurationDecreased,
                     onDurationIncreased = onDurationIncreased,
+                    onHintLimitDecreased = onHintLimitDecreased,
+                    onHintLimitIncreased = onHintLimitIncreased,
+                    onIntroSoundChosen = onIntroSoundChosen,
                     onSaveClicked = onSaveClicked,
                     onMissionClicked = onMissionClicked,
                     onAddMissionClicked = onAddMissionClicked,
                     onCreateGameClicked = onCreateGameClicked,
                     onDeleteClicked = onDeleteClicked,
+                    onExportClicked = onExportClicked,
                     onAddHintClicked = onAddHintClicked,
                     onRemoveHintClicked = onRemoveHintClicked,
                     onHintImageClicked = onHintImageClicked,
                     onHintImageRetried = onHintImageRetried,
+                    onHintTriggerClicked = onHintTriggerClicked,
                 )
             }
         }
+    }
+
+    if (isCharacterAvatarSheetShown) {
+        AvatarPickerSheet(
+            title = stringResource(Res.string.scenario_character_avatar_title),
+            avatarId = uiState.characterAvatarId,
+            onAvatarChosen = onCharacterAvatarChosen,
+            onDismiss = onCharacterAvatarDismissed,
+        )
+    }
+
+    uiState.triggerEditor?.let { editor ->
+        HintSettingsSheet(
+            missionId = editor.missionId,
+            trigger = editor.trigger,
+            missions = uiState.missions,
+            minutesMax = uiState.triggerMinutesMax,
+            isSaving = editor.isSaving,
+            canSave = uiState.canSaveTrigger,
+            onMissionChosen = onHintMissionChosen,
+            onManualChosen = onTriggerManualChosen,
+            onAfterPlayChosen = onTriggerAfterPlayChosen,
+            onBeforeEndChosen = onTriggerBeforeEndChosen,
+            onAfterMissionChosen = onTriggerMissionChosen,
+            onMinutesDecreased = onTriggerMinutesDecreased,
+            onMinutesIncreased = onTriggerMinutesIncreased,
+            onConditionChosen = onTriggerConditionChosen,
+            onConfirm = onTriggerConfirmed,
+            onDismiss = onTriggerDismissed,
+        )
     }
 
     if (isDeleteDialogShown) {
@@ -230,19 +302,28 @@ private fun ScenarioForm(
     uiState: ScenarioUIState,
     onTitleChanged: (String) -> Unit,
     onIntroChanged: (String) -> Unit,
+    onEpilogueWonChanged: (String) -> Unit,
+    onEpilogueLostChanged: (String) -> Unit,
+    onCharacterNameChanged: (String) -> Unit,
+    onCharacterAvatarClicked: () -> Unit,
     onDurationDecreased: () -> Unit,
     onDurationIncreased: () -> Unit,
+    onHintLimitDecreased: () -> Unit,
+    onHintLimitIncreased: () -> Unit,
+    onIntroSoundChosen: (IntroSound?) -> Unit,
     onSaveClicked: () -> Unit,
     onMissionClicked: (missionId: String) -> Unit,
     onAddMissionClicked: () -> Unit,
     onCreateGameClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
+    onExportClicked: () -> Unit,
     onAddHintClicked: () -> Unit,
     onRemoveHintClicked: (hintId: String) -> Unit,
     onHintImageClicked: (hintId: String) -> Unit,
     onHintImageRetried: (hintId: String) -> Unit,
+    onHintTriggerClicked: (hintId: String) -> Unit,
 ) {
-    expiryText(hoursLeft = uiState.hoursLeft)?.let { expiry ->
+    expiryText(hoursLeft = uiState.hoursLeft, isKeptWhilePremium = uiState.isKeptWhilePremium)?.let { expiry ->
         ESText(
             modifier = Modifier.padding(bottom = ESTheme.spacing.m),
             text = expiry,
@@ -277,6 +358,10 @@ private fun ScenarioForm(
             isDecreaseEnabled = uiState.canShorten,
             isIncreaseEnabled = uiState.canLengthen,
         )
+
+        ESDivider()
+
+        HintLimitStepper(limit = uiState.hintLimit, onDecrease = onHintLimitDecreased, onIncrease = onHintLimitIncreased)
     }
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.m))
@@ -289,6 +374,43 @@ private fun ScenarioForm(
         kind = ESTextFieldDefaults.Kind.MESSAGE,
         style = ESTextFieldDefaults.Style.STANDARD,
         supportingText = stringResource(Res.string.scenario_intro_help),
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    IntroSoundChoices(introSound = uiState.introSound, onIntroSoundChosen = onIntroSoundChosen)
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    ScenarioCharacterSection(
+        name = uiState.characterName,
+        avatarId = uiState.characterAvatarId,
+        onNameChanged = onCharacterNameChanged,
+        onAvatarClicked = onCharacterAvatarClicked,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+    ESTextField(
+        modifier = Modifier.fillMaxWidth(),
+        value = uiState.epilogueWon,
+        onValueChange = onEpilogueWonChanged,
+        label = stringResource(Res.string.scenario_epilogue_won_field),
+        kind = ESTextFieldDefaults.Kind.MESSAGE,
+        style = ESTextFieldDefaults.Style.STANDARD,
+        supportingText = stringResource(Res.string.scenario_epilogue_won_help),
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+    ESTextField(
+        modifier = Modifier.fillMaxWidth(),
+        value = uiState.epilogueLost,
+        onValueChange = onEpilogueLostChanged,
+        label = stringResource(Res.string.scenario_epilogue_lost_field),
+        kind = ESTextFieldDefaults.Kind.MESSAGE,
+        style = ESTextFieldDefaults.Style.STANDARD,
+        supportingText = stringResource(Res.string.scenario_epilogue_lost_help),
     )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.l))
@@ -321,6 +443,8 @@ private fun ScenarioForm(
         onImageRetried = onHintImageRetried,
         onAddClicked = onAddHintClicked,
         onRemoveClicked = onRemoveHintClicked,
+        missionTitles = uiState.missions.associate { mission -> mission.id to mission.title },
+        onTriggerClicked = onHintTriggerClicked,
     )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.xl))
@@ -331,6 +455,25 @@ private fun ScenarioForm(
         onClick = onCreateGameClicked,
         style = ESButtonDefaults.Style.PRIMARY,
         size = ESButtonDefaults.Size.LARGE,
+    )
+
+    Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+
+    ESButton(
+        modifier = Modifier.fillMaxWidth(),
+        text = stringResource(Res.string.action_export_scenario),
+        onClick = onExportClicked,
+        style = ESButtonDefaults.Style.SECONDARY,
+        size = ESButtonDefaults.Size.LARGE,
+        isEnabled = !uiState.isExporting,
+        isLoading = uiState.isExporting,
+    )
+
+    ESText(
+        modifier = Modifier.padding(top = ESTheme.spacing.xs),
+        text = stringResource(Res.string.scenario_export_help),
+        style = ESTheme.typography.bodySmall,
+        color = ESTheme.colors.textSecondary,
     )
 
     Spacer(modifier = Modifier.height(ESTheme.spacing.m))
@@ -389,19 +532,38 @@ private fun ScenarioMissions(missions: List<Mission>, onMissionClicked: (mission
 private fun PreviewScenarioScreen() {
     ESTheme {
         ScenarioScreen(
-            uiState = ScenarioUIState(isNew = false, isLoaded = true, title = "Le manoir", intro = "Minuit sonne.", hoursLeft = 47),
+            uiState = ScenarioUIState(
+                isNew = false,
+                isLoaded = true,
+                title = "Le manoir",
+                intro = "Minuit sonne.",
+                characterName = "Le Professeur",
+                characterAvatarId = 7,
+                hoursLeft = 47,
+            ),
             isDeleteDialogShown = false,
+            isCharacterAvatarSheetShown = false,
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
             onTitleChanged = {},
             onIntroChanged = {},
+            onEpilogueWonChanged = {},
+            onEpilogueLostChanged = {},
+            onCharacterNameChanged = {},
+            onCharacterAvatarClicked = {},
+            onCharacterAvatarChosen = {},
+            onCharacterAvatarDismissed = {},
             onDurationDecreased = {},
             onDurationIncreased = {},
+            onHintLimitDecreased = {},
+            onHintLimitIncreased = {},
+            onIntroSoundChosen = {},
             onSaveClicked = {},
             onMissionClicked = {},
             onAddMissionClicked = {},
             onCreateGameClicked = {},
             onDeleteClicked = {},
+            onExportClicked = {},
             onDeleteDismissed = {},
             onDeleteConfirmed = {},
             hintDraft = null,
@@ -421,6 +583,17 @@ private fun PreviewScenarioScreen() {
             onRemoveHintConfirmed = {},
             onHintImageClicked = {},
             onHintImageRetried = {},
+            onHintTriggerClicked = {},
+            onHintMissionChosen = {},
+            onTriggerManualChosen = {},
+            onTriggerAfterPlayChosen = {},
+            onTriggerBeforeEndChosen = {},
+            onTriggerMissionChosen = {},
+            onTriggerMinutesDecreased = {},
+            onTriggerMinutesIncreased = {},
+            onTriggerConditionChosen = {},
+            onTriggerConfirmed = {},
+            onTriggerDismissed = {},
             onHintImageDismissed = {},
         )
     }

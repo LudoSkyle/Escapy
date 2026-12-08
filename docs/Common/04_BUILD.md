@@ -152,8 +152,7 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
 - La CI ne clone pas le sous-module privé, qu'un fork n'atteint pas : elle construit sans lui (voir
   ci-dessus). Aucun secret n'y est lu.
 - Une pull request n'est fusionnée qu'une fois la CI verte.
-- Un second workflow, `jekyll-gh-pages.yml`, publie le site public de `docs/` à chaque push sur
-  `main` ; `docs/_config.yml` en exclut la documentation interne.
+- Le site public vit sur la branche `gh-pages`, que GitHub Pages publie telle quelle, sans workflow.
 
 ### Publication (fastlane)
 
@@ -169,17 +168,46 @@ Le job des apps, sur un runner `macos-26` (le Xcode du projet, le SDK Android), 
 | Promote Android | `android promote` | La release de la version, d'une piste à une autre (interne vers production par défaut), à tous ou à une part des utilisateurs, sans nouveau build |
 
 - **La fiche du Play Store est dans le dépôt** : `fastlane/metadata/android/<langue>` (titre,
-  descriptions, notes « Nouveautés » par `versionCode`, `changelogs/20000.txt`), en douze langues ;
+  descriptions, notes « Nouveautés » par `versionCode`, `changelogs/20001.txt`), en douze langues ;
   l'icône 512 px, l'image de présentation et les captures sont dans `en-US/images` (et des captures
   françaises dans `fr-FR/images`), que le Play Store montre aux autres langues. Chaque publication
   l'envoie avec l'app ; elle se change par une pull request. Les notes d'une release GitHub sont
   `fastlane/release_notes/X.Y.md` ; celles des testeurs, `fastlane/release_notes/X.Y-testers.txt`, en
   français, prises quand le workflow n'en donne pas.
-- **Une version suit toujours le même chemin** : Release and Publish la publie en test interne, puis
-  Promote la passe en production, sans rien reconstruire : ce qui sort est ce qui a été testé.
+- **Une version suit toujours le même chemin** : Distribute Android l'envoie d'abord, en release, aux
+  testeurs de Firebase App Distribution ; une fois essayée là, Release and Publish la publie en test
+  interne, jamais avant ; puis Promote la passe en production, sans rien reconstruire : ce qui sort
+  est ce qui a été testé.
 - **La toute première version d'une app** ne passe pas par l'API du Play Store : son premier bundle
   s'envoie à la main dans la Play Console (Test interne > Créer une release), après la création de la
-  fiche. Les workflows prennent le relais ensuite.
+  fiche. Les workflows prennent le relais ensuite ; la version suivante monte `APP_VERSION_NAME`, car
+  le Play Store refuse un `versionCode` déjà envoyé. Les produits du premium ne se créent dans la Play
+  Console (Monétiser avec Play) qu'une fois envoyé un bundle qui déclare la permission
+  `com.android.vending.BILLING` ; la console demande aussi une bibliothèque Play Billing récente (8 ou
+  plus), sans quoi elle lit une facturation AIDL ancienne. RevenueCat, dans `data/androidMain`, apporte
+  les deux.
+- **La clé publique de RevenueCat** (`REVENUECAT_KEY`, faite pour être dans l'app) n'est donnée qu'au
+  build release, par `buildConfigField`, puis à `startEscapyKoin(purchasesKey = …)`. Un build debug
+  (`fr.skyle.escapy.debug`, sans produit dans le store) n'en a pas : il ne vend rien et n'atteint
+  jamais RevenueCat, émulateurs compris, où il ferait des clients RevenueCat de comptes de test.
+  L'achat ne s'essaie donc qu'avec un build release de `fr.skyle.escapy`, sur un téléphone dont le
+  compte Google est testeur de licence dans la Play Console.
+- **Les produits du premium** (ADR-0007) se créent par `scripts/play_products.py`, avec la clé du
+  compte de service des workflows : `premium` (offres de base `monthly` et `yearly`) et `event_pass`
+  (offre prépayée `week`), leurs textes et leurs prix y sont écrits. `convert` montre les prix sans
+  rien écrire, `create` crée les abonnements en brouillon, `activate` les met en vente, `list` dit
+  leur état. Google convertit depuis un prix hors taxes et ajoute la taxe de chaque pays : le script
+  part du prix français hors TVA, et chaque pays qui paie en euros reçoit le prix TTC de l'ADR.
+- Les appels de monétisation (prix, abonnements) ont été refusés au compte de service (403), quels
+  que soient ses droits sur l'app et sur le compte, alors qu'il publiait sans peine. Ils sont passés
+  avec le rôle admin, donné le temps de l'opération par le propriétaire du compte, puis retiré.
+- **Le catalogue RevenueCat** se remplit par `scripts/revenuecat_catalog.py`, une fois les produits
+  créés sur Google Play : les trois produits rattachés à l'app Play Store, l'entitlement `premium` qui
+  les porte tous, et l'offering courante `default` que l'app affiche, avec ses packages `$rc_monthly`,
+  `$rc_annual` et `event_pass`. `show` dit ce que le catalogue contient sans rien écrire, `apply` crée
+  ce qui manque ; relancé, il ne crée rien deux fois. Il lui faut une clé secrète v2 du projet
+  (Project configuration : apps en lecture ; products, entitlements, offerings et packages en
+  écriture), lue depuis un fichier, jamais commitée, supprimée une fois le catalogue fait.
 - La release GitHub porte les fichiers mêmes envoyés au store : créée sur le commit publié, ou
   complétée si elle existe (`gh`).
 - Les secrets des workflows (Settings > Secrets and variables > Actions) :

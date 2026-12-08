@@ -7,7 +7,7 @@ plugins {
 }
 
 // The version of the app, changed by a pull request; iOS follows it (iosApp/project.yml)
-val APP_VERSION_NAME = "2.0"
+val APP_VERSION_NAME = "2.0.3"
 
 // One version code per version name, the same on every build: 2.0 gives 20000, 2.1.3 gives 20103
 fun String.toVersionCode(): Int {
@@ -70,9 +70,15 @@ android {
                 "USE_FIREBASE_EMULATOR",
                 (findProperty("escapy.firebaseEmulator") == "true").toString(),
             )
+            // No key of RevenueCat: a debug build (fr.skyle.escapy.debug) has no product in the store,
+            // and on the emulators it would make customers of RevenueCat out of test accounts
+            buildConfigField("String", "REVENUECAT_KEY", "\"\"")
         }
         release {
             buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
+            // The public key of RevenueCat for Google Play, made to be in the app: it sells the premium
+            // (ADR-0007) and reads nothing a secret key reads
+            buildConfigField("String", "REVENUECAT_KEY", "\"goog_uMmJCwPdOSVnqhsAWAajVsQoKAy\"")
             manifestPlaceholders["crashlyticsCollectionEnabled"] = "true"
             isMinifyEnabled = true
             isShrinkResources = true

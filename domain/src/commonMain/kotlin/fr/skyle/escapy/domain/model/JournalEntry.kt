@@ -19,6 +19,12 @@ sealed interface JournalEvent {
 
     // The game master solved it in the place of the players
     data class Validated(val user: JournalUser) : JournalEvent
+
+    // [user] scanned the QR code of a QR mission, which solved it
+    data class QrScanned(val user: JournalUser) : JournalEvent
+
+    // Its attempts ran out: it can no longer be solved, and the story goes on without it
+    data object Closed : JournalEvent
 }
 
 /** Why a mission unlocked: its trigger, or the game master by hand. */
@@ -31,6 +37,9 @@ sealed interface UnlockCause {
 
     // [user] wrote [keyword] in the chat
     data class ChatKeyword(val user: JournalUser, val keyword: String) : UnlockCause
+
+    // [user] scanned the QR code that unlocks it
+    data class QrScan(val user: JournalUser) : UnlockCause
 }
 
 data class JournalUser(

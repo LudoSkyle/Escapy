@@ -1,6 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireUid } from "../core/auth";
+import { TriggeringEvent } from "./hintTrigger";
 import { Journal } from "./journal";
 import { setupOf } from "./gameData";
 import { readMissions, unlockOnStart } from "./missionData";
@@ -10,9 +11,11 @@ import { MINUTE_MS, onGame, setStatus, timerResponse, TimerResponse } from "./ti
  * Starts a waiting game, for its game master: the timer counts down from its duration, and the
  * missions of the start unlock. Safe to call again: a game already started is left as it is.
  */
-export const startGame = onCall(async (request): Promise<TimerResponse> => {
+export const startGame: Action = async (request): Promise<TimerResponse> => {
   const uid = requireUid(request);
-  return onGame(uid, requestData(request).gameId, true, async ({ transaction, game, data, nowMs }) => {
+  // A hint whose minutes before the end are more than the game has goes at once
+  const triggering = new TriggeringEvent();
+  const response = await onGame(uid, requestData(request).gameId, true, async ({ transaction, game, data, nowMs }) => {
     if (data.status !== "WAITING") {
       return timerResponse(data, nowMs);
     }
@@ -30,6 +33,9 @@ export const startGame = onCall(async (request): Promise<TimerResponse> => {
       ...(intro ? { intro } : {}),
     });
     unlockOnStart(transaction, game, missions, new Journal(transaction, game, nowMs));
+    triggering.record(game, data);
     return timerResponse({ ...data, status: "RUNNING", endsAt }, nowMs);
   });
-});
+  await triggering.sendHints();
+  return response;
+};

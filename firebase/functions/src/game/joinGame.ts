@@ -1,9 +1,9 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { Action } from "../core/actions";
 import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db, GAMES, JOIN_ATTEMPTS, JOIN_CODES, PLAYERS } from "../core/firestore";
-import { hasRoomLeft, JOIN_FAILURES_LIMIT, JOIN_FAILURES_WINDOW_MINUTES, validateJoinCode } from "./game";
+import { hasRoomLeft, JOIN_FAILURES_LIMIT, JOIN_FAILURES_WINDOW_MINUTES, PARTICIPANT_IDS, validateJoinCode } from "./game";
 import { accessOf, readMember, setEntriesPlayerCount, userGameData, userGameOf } from "./gameData";
 
 export interface JoinGameResponse {
@@ -14,7 +14,7 @@ export interface JoinGameResponse {
  * Lets the user who calls into the waiting game of a code, and returns its id. Safe to call again:
  * a member of the game, its game master too, gets its id without any change.
  */
-export const joinGame = onCall(async (request): Promise<JoinGameResponse> => {
+export const joinGame: Action = async (request): Promise<JoinGameResponse> => {
   const uid = requireUid(request);
   const joinCode = validateJoinCode(requestData(request).code);
   await requireExistingAccount(uid);
@@ -54,13 +54,14 @@ export const joinGame = onCall(async (request): Promise<JoinGameResponse> => {
     setEntriesPlayerCount(transaction, game.id, data.memberIds as string[], playerCount);
     transaction.update(game, {
       memberIds: FieldValue.arrayUnion(uid),
+      [PARTICIPANT_IDS]: FieldValue.arrayUnion(uid),
       playerCount: FieldValue.increment(1),
       updatedAt: FieldValue.serverTimestamp(),
     });
   });
 
   return { gameId: game.id };
-});
+};
 
 function windowStart(): Timestamp {
   return Timestamp.fromMillis(Date.now() - JOIN_FAILURES_WINDOW_MINUTES * 60 * 1000);

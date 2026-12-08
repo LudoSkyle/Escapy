@@ -37,6 +37,8 @@ Chaque lot est livré par une pull request vers `develop` (voir la section Git d
 - [x] Missions « code » et « mot ou phrase », avec leurs déclencheurs : manuel, dès le début, après
       une autre mission, mot ou phrase écrit dans le chat (voir
       [Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md))
+- [x] Missions par QR code, imprimé et caché par le maître du jeu : un code résout une mission, un
+      autre en débloque une (lot 12a)
 - [ ] Indices envoyés à tout moment : texte et image (v1), audio (v1.1) ; le texte est fait (lot 9a)
 - [x] Fin de partie : victoire, défaite ou fin manuelle, et son récapitulatif
 - [x] Scénarios : une partie préparée et réutilisable, gardée un temps limité (48 h après sa dernière
@@ -44,6 +46,9 @@ Chaque lot est livré par une pull request vers `develop` (voir la section Git d
 - Plus tard (v1.1 et v2) : notifications push, journal complet côté maître du jeu, indices liés aux
   missions, nouveaux types de mission, mode écran partagé, historique, premium. Le détail est dans
   [Produit/01_VISION_ET_VOCABULAIRE.md](./Produit/01_VISION_ET_VOCABULAIRE.md).
+- [ ] Premium, payé par le maître du jeu, l'app restant entièrement gratuite : plus de scénarios
+      gardés sans expiration, ses propres sons, plusieurs parties à la fois ; le compte gratuit garde
+      2 scénarios et 1 partie à la fois ([ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md))
 
 ## Lots techniques
 
@@ -222,6 +227,27 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
            chemin de la caméra (session, aperçu, lecture), que le simulateur ne peut pas exécuter
    - 6c, **les liens qui ouvrent l'app** (App Links, liens universels) : demande un domaine, et sur
      iOS un compte Apple payant (Associated Domains). Reporté en v1.1 (décidé le 2026-11-30).
+     Décidé le 2026-12-01 : le domaine est celui de Firebase Hosting du projet (gratuit, changeable
+     plus tard pour un vrai domaine) ; un lien `https://…/join/<code>` ouvre l'app et rejoint la
+     partie ; sur iPhone, en attendant le compte Apple, il ouvre une page qui propose « Ouvrir
+     Escapy » (schéma `escapy://`) ; le maître du jeu partage le lien depuis la salle d'attente, le QR
+     code de la partie le porte, et sans l'app la page montre le code et mène au store.
+     - [x] 6c-1, **le site des liens** (2026-12-01) : Firebase Hosting sert la page d'un lien de
+           partie (`/join/<code>`, en douze langues : le code, « Ouvrir dans Escapy », l'installation)
+           et le fichier de vérification des App Links, fait depuis `private/` et jamais commité. Le
+           lien vers Google Play ne mène à rien tant que l'app n'y est pas. Vérifié sur l'émulateur
+           Hosting (fichiers, réécriture, redirection de la racine, en-têtes) et dans un navigateur
+           (lien valide, code en minuscules, lien invalide)
+     - [x] 6c-2, **l'app ouvre les liens, les partage, et le QR code les porte** (2026-12-02) : un lien
+           reçu, connecté ou après la connexion, ramène à l'accueil qui rejoint sa partie (le maître du
+           jeu retrouve la sienne) ; App Links vérifiés sur Android, schéma `escapy://` sur les deux ;
+           « Partager le lien » dans la salle d'attente ; le QR code porte le lien. Vérifié sur
+           l'émulateur Android (le domaine vérifié pour la version debug, un lien `https` ouvert sans
+           navigateur dans l'app déjà ouverte, le schéma à froid et déconnecté, le partage, le QR code
+           affiché décodé, le scanner de l'app, le lien de sa propre partie) et le simulateur iOS (le
+           schéma à froid et déconnecté, à chaud depuis une autre partie, la feuille de partage), contre
+           les émulateurs Firebase et le site déployé. Les liens universels iOS attendent le compte
+           Apple payant
 7. **Partie en cours**, en deux pull requests :
    - 7a, **lancer, minuteur, fin** : le maître du jeu lance la partie ; minuteur tenu par le serveur
      (pause, reprise, ajout de temps), affiché d'après l'écart estimé entre l'horloge de l'appareil
@@ -500,6 +526,10 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
           se termine si le compte n'existe plus ou si son jeton est refusé, et l'accueil des
           déconnectés le dit. Avant, l'app restait connectée sur son cache, et chaque action
           échouait sans rien dire. Vérifié sur l'émulateur Android, émulateurs Firebase relancés
+    - [x] La même chose sur iOS (2026-12-01), où le SDK dit un jeton refusé par une erreur interne :
+          la session refusée se termine au lancement, avec le message. Un invité dont le compte ne
+          peut plus être supprimé (session refusée) est déconnecté de l'appareil quand même, au
+          lieu d'une erreur. Vérifié sur le simulateur iOS, émulateurs Firebase relancés
     - 11c, **les langues et la publication** : l'app et ses fiches en douze langues (anglais,
       français, allemand, espagnol, italien, japonais, coréen, néerlandais, portugais du Brésil,
       russe, turc, chinois simplifié) ; build de release, fiches des stores, politique de
@@ -516,14 +546,224 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
             en français ; la politique de confidentialité complète. Pas encore lancée : les secrets
             sont à ajouter, et le premier bundle s'envoie à la main dans la Play Console
       - [ ] 11c-3, la première sortie : `develop` vers `main`, les secrets, le premier bundle en test
-            interne, une vraie partie, puis la production
+            interne, une vraie partie, puis la production ; ajouter alors l'empreinte de la clé de
+            Google Play (App Signing) à `scripts/hosting_assetlinks.sh`, pour que les liens d'une
+            partie ouvrent l'app installée depuis le store
     - [x] Retouches après un premier essai sur un téléphone (2026-11-27) : les transitions de la
           première version (glissements, fondu entre les deux côtés de la session) ; l'accueil qui
           souhaite la bienvenue par le pseudo, avec les anneaux de la première version en fond ; la
           politique de confidentialité dans « À propos » seulement. Vérifié sur un Galaxy S21 FE
           (Android) contre les émulateurs
-12. **v1.1 et au-delà** : indices audio, notifications push, indices liés aux missions, les liens qui
-    ouvrent l'app (6c).
+12. **v1.1, l'enrichissement** (décidé le 2026-11-30, après un tour des logiciels d'escape game) :
+    rester sur le téléphone, sans écran ni accessoire dans la pièce, et donner au maître du jeu ce
+    que ces logiciels ont. Une pull request par enrichissement.
+    - [x] 12a, **les missions par QR code** (2026-12-01) : le type « QR code », que le scan de son
+          code résout, et le déclencheur « QR code scanné », que le scan de son code débloque. Le
+          serveur tire les codes (80 bits), les garde quand la mission change et les copie du
+          scénario dans la partie : imprimés une fois, ils servent à chaque partie. Le maître du jeu
+          les voit dans l'éditeur et les partage en image à imprimer (le code, le titre de la mission
+          et son rôle) ; les joueurs scannent depuis l'écran de jeu. Le code d'une mission
+          verrouillée se lit comme un code inconnu ; le journal dit qui a scanné. Une mission d'un
+          type ou d'un déclencheur à venir s'affiche sans se modifier. Vérifié sur l'émulateur
+          Android (API 36) et le simulateur iOS contre les émulateurs Firebase (caméra simulée)
+    - [x] 12b, **les règles automatiques** (2026-12-01) : un indice préparé d'un scénario part seul
+          après un temps de jeu (pauses et temps ajouté à part), un temps avant la fin (que le temps
+          ajouté repousse), ou quand une mission est résolue. Le maître du jeu le choisit sur chaque
+          indice du scénario ; en jeu, il voit quand un indice partira. Une seule fonction du serveur
+          envoie les indices dus : après une mission résolue, au lancement, chaque minute pour les
+          parties en cours, et à l'heure dite quand l'app du maître du jeu le demande. Seuls les
+          indices préparés partent seuls, jamais un message. Ensuite (2026-12-01, à la demande de
+          l'utilisateur) : une condition facultative sur un déclencheur de temps, « sauf si cette
+          mission est résolue d'ici là », et l'annulation d'un envoi automatique par le maître du jeu en
+          cours de partie, après confirmation ; vérifiées sur l'émulateur Android et le simulateur iOS
+          (condition réglée et relue, indice retenu par sa mission résolue, annulation confirmée, rien
+          d'envoyé ensuite, l'indice « avant la fin » parti seul). Le 12b lui-même a été vérifié sur l'émulateur Android (API 36)
+          et le simulateur iOS contre les émulateurs Firebase : les trois déclencheurs réglés,
+          relus et remis à « jamais », l'indice parti après une minute de jeu, à la bonne réponse et
+          cinq minutes avant la fin ; la fonction planifiée, que l'émulateur ne lance pas, est testée
+          sur l'émulateur par son code
+    - [x] 12c, **les indices** : des paliers par énigme, un compteur visible des joueurs (« Indices :
+          2 sur 5 ») avec une limite facultative qui bloque l'envoi, des messages tout prêts pour le
+          maître du jeu. Décidé le 2026-12-01 : l'ordre des paliers est suggéré, pas imposé ; la limite
+          se règle dans le scénario et à la création de la partie, sans limite par défaut ; les indices
+          qui partent seuls comptent et s'arrêtent à la limite ; les messages sont une liste traduite
+          fournie par l'app. Une pull request par partie
+      - [x] 12c-1, **les paliers** (2026-12-01) : un indice préparé se rattache à une mission du
+            scénario, dans ses réglages, à côté de son envoi automatique ; les indices d'une mission sont
+            ses paliers, dans leur ordre. Les indices préparés se montrent par mission, chacun avec son
+            palier ; en jeu, le prochain palier à envoyer ressort. Vérifié sur l'émulateur Android
+            (réglage, groupes, palier suivant en jeu, palier envoyé hors ordre) et le simulateur iOS
+            (groupes et paliers du scénario) contre les émulateurs Firebase
+      - [x] 12c-2, **le compteur et la limite** (2026-12-01) : une limite d'indices facultative, de 1 à
+            20, se règle dans le scénario et à la création de la partie, qui reprend celle du
+            scénario ; chaque membre lit « Indices : 2 sur 5 ». Une fois la limite atteinte, plus
+            rien ne part, à la main, préparé ou seul ; un indice retiré est rendu. Vérifié sur
+            l'émulateur Android (limite du scénario reprise à la création, « 2 sur 2 » et envoi
+            grisé, un indice retiré rendu) et le simulateur iOS (limite reprise, compteur) contre les
+            émulateurs Firebase
+      - [x] 12c-3, **les messages tout prêts** (2026-12-01) : dans le chat, le maître du jeu trouve dix
+            messages traduits au-dessus de son champ (« Vous chauffez ! », « Plus que cinq
+            minutes ! »…) ; un geste en envoie un, comme s'il l'avait écrit. Vérifié sur l'émulateur
+            Android (message envoyé d'un geste) et le simulateur iOS (messages en français)
+    - [x] 12d, **la mise en scène** (2026-12-01) : son ou vidéo d'intro, effets sonores
+          (mission résolue, dernière minute, victoire, défaite), indices tapés lettre à lettre. Décidé
+          le 2026-12-01 : les sons sont fabriqués pour l'app (synthétisés, libres de droits), les mêmes
+          pour toutes les parties ; l'intro gagne un son choisi dans le scénario parmi ceux de l'app ;
+          les sons ne jouent que chez les joueurs, que chacun peut couper. L'ambiance en boucle, un temps
+          faite, a été retirée le même jour : le maître du jeu passe sa propre musique sur une enceinte
+      - [x] 12d-1, **les indices tapés** (2026-12-01) : chez un joueur, un indice qui arrive s'écrit
+            lettre à lettre (2,5 s au plus), à sa place dès la première lettre, lu d'un coup par un
+            lecteur d'écran ; un indice déjà là s'affiche entier. Vérifié sur l'émulateur Android,
+            l'app en joueur d'une partie menée par un script, contre les émulateurs Firebase
+      - [x] 12d-2, **les effets sonores** (2026-12-01) : chez un joueur, un carillon quand une mission
+            est résolue (sauf la dernière finale, que la fanfare de victoire remplace), un signal à la
+            dernière minute (de nouveau après du temps ajouté), une fanfare de victoire, un son de
+            défaite sur le temps ; rien pour une partie terminée par le maître du jeu. Chaque joueur
+            coupe les sons depuis l'écran de jeu ; un téléphone silencieux se tait. Les sons sont
+            fabriqués par un script du dépôt (`scripts/generate_sounds.py`). Vérifié sur l'émulateur
+            Android (journal du lecteur : carillon, dernière minute, fanfare sans carillon pour la
+            finale, défaite ; rien en mode silencieux) et le simulateur iOS (carillon, dernière minute,
+            défaite), l'app en joueur d'une partie menée par un script ; personne n'a encore écouté les
+            sons sur un vrai téléphone
+      - [x] 12d-3, **le son d'intro** (2026-12-01) : le scénario choisit un son d'intro (gong,
+            suspense, cloches), qu'un choix fait entendre ; une partie créée depuis lui le copie. Chez
+            un joueur, il joue une fois au lancement, dès la première lecture de la partie. Un son d'une
+            version plus récente reste tel quel. Vérifié sur l'émulateur Android (le formulaire fait
+            entendre le son, le scénario enregistré le garde ; chez le joueur, le son au lancement, rien
+            en sourdine) et le simulateur iOS (le son au lancement), l'app en joueur d'une partie menée
+            par un script
+
+13. **Au-delà**, dans cet ordre (décidé le 2026-12-01, la première sortie attendant la v1.1 ou
+    plus) : les liens qui ouvrent l'app (6c, livrés le 2026-12-02), les notifications push, d'autres touches de mise en
+    scène ; plus tard, les indices audio.
+    - [x] **L'écran allumé** pendant une partie (2026-12-02), à la place des notifications push : les
+          sons et alertes de l'app ne jouent que l'app ouverte et l'écran allumé, et le téléphone se
+          verrouillait en pleine partie ; il reste allumé dans la salle d'attente et en jeu, jusqu'à la
+          fin. Les push sont écartées pour l'instant (décidé le 2026-12-02) : elles ne serviraient plus
+          qu'à l'app fermée, et demandent le compte Apple pour iOS. Vérifié sur l'émulateur Android
+          (le drapeau de la fenêtre en salle d'attente et en jeu, retiré à la fin et à l'accueil) ; sur
+          iOS, compilé seulement, le simulateur ne se verrouillant pas
+    - [x] **D'autres touches de mise en scène** (2026-12-02), choisies par l'utilisateur : un compte à
+          rebours de trois secondes sur chaque téléphone au lancement, avec un tic et une vibration
+          chez les joueurs, avant l'intro et son son ; le minuteur rouge les cinq dernières minutes, qui
+          bat chaque seconde la dernière, et une vibration chaque seconde des dix dernières ; une mission
+          tout juste débloquée qui se retourne comme une carte, avec une vibration ; une fin atteinte
+          sous les yeux du joueur révélée par une grande serrure aux couleurs du résultat, puis le titre.
+          Moins d'animations demandé, tout se montre au repos. Les trois secondes du compte à rebours
+          sont prises sur la partie, déjà lancée sur le serveur. Vérifié sur l'émulateur Android (le
+          compte à rebours, ses sons et vibrations, la mission révélée et sa vibration, le minuteur
+          rouge, les dix vibrations de la fin, la serrure au ralenti) et le simulateur iOS (le compte
+          à rebours et ses sons, la fin sur le temps), l'app en joueur d'une partie menée par un script
+    - [x] **Les retours de la première vraie partie** (2026-12-02), jouée sur deux téléphones :
+          chaque membre revient à l'écran de jeu quand la partie se termine (le chat, le journal, le
+          scan, une mission en cours d'écriture se ferment), et le temps écoulé s'enregistre même
+          quand l'écran de jeu est couvert (personne ne le voyait finir, tous dans le chat) ; une
+          mission débloquée se dit en haut du chat, avec une vibration et « Voir » (un joueur qui
+          écrivait le mot-clé ne voyait pas qu'il avait débloqué une mission) ; le QR code de la
+          partie se montre aussi aux joueurs, en salle d'attente ; un QR code de mission qui fait
+          quelque chose referme le scanner, et l'écran de jeu dit quoi (la page « Scanner un autre
+          code » disparaît) ; le MJ termine la partie en victoire ou en défaite (`endGame` écrit `WON`
+          ou `LOST`, `ENDED_BY_MASTER` disparaît, un appel sans résultat d'une app plus ancienne fait
+          une défaite). Vérifié sur l'émulateur Android (le QR code chez le joueur, le bandeau du chat
+          et sa vibration, « Voir », le retour du joueur à la fin, la défaite, le retour du MJ au temps
+          écoulé, le choix de la fin et la victoire enregistrée) et le simulateur iOS (le QR code chez
+          le joueur, le scan qui ramène à la partie, le code déjà utilisé qui laisse la caméra), contre
+          des scripts en MJ et en joueur
+    - [x] **Le personnage et les épilogues** (2026-12-02), choisis par l'utilisateur parmi d'autres
+          idées de mise en scène (les effets déclenchés par le MJ, un temps proposés, sont écartés) : un
+          scénario a un épilogue de victoire et un de défaite (le temps écoulé compris), lus à la fin,
+          tapés lettre à lettre quand la fin arrive sous les yeux ; et un personnage, un nom et un des
+          avatars de l'app, au nom duquel arrivent tous les messages du MJ et ses indices, le MJ voyant
+          « En tant que … » sous les siens. Les épilogues attendent dans `story/epilogue`, que les
+          règles n'ouvrent aux joueurs qu'une fois la partie terminée. Vérifié sur l'émulateur Android
+          (le formulaire, le choix de l'avatar et le scénario enregistré ; chez le joueur, le message et
+          l'indice au nom du personnage, l'épilogue de victoire tapé ; chez le MJ, « En tant que … »)
+          et le simulateur iOS (chez le joueur, le message et l'indice au nom du personnage,
+          l'épilogue de défaite), contre un script en MJ
+    - [x] **Exporter et importer un scénario** (2026-12-02) : un fichier `.zip` avec un
+          `scenario.json` lisible et modifiable à la main (réglages, personnage, épilogues, missions,
+          indices préparés, codes des QR codes) et les images des indices
+          ([Produit/03_ARCHIVE_DE_SCENARIO.md](./Produit/03_ARCHIVE_DE_SCENARIO.md)). L'export se
+          partage depuis l'écran du scénario ; l'import se choisit dans les fichiers depuis la liste
+          des scénarios, crée tout le scénario d'un coup sur le serveur (`importScenario`), envoie les
+          images, normalisées comme une photo choisie, puis les confirme
+          (`completeScenarioImport`). Le zip se lit en Kotlin commun, compressé ou non, tel qu'un
+          ordinateur le fait. Vérifié sur l'émulateur Android (le sélecteur de documents, une archive
+          faite à la main de 12 missions et 13 indices, une archive avec une image, l'export partagé,
+          le même `scenario.json` après export, import et export) et le simulateur iOS (l'import
+          d'une archive avec image par l'archive simulée, l'export partagé). L'image est réencodée à
+          chaque import
+    - [x] **Un récapitulatif chiffré à la fin** (2026-12-03), demandé le 2026-12-02 : sous le temps
+          joué, les missions résolues, les indices donnés, les messages échangés et les mauvaises
+          réponses ; puis mission par mission, dans l'ordre de leur déblocage, le temps passé et les
+          mauvaises réponses. Le même pour le MJ et les joueurs : il se calcule dans l'app à partir
+          des missions que les joueurs ont vues, des indices et d'un comptage des messages par le
+          serveur (le chat n'en lit que les 200 derniers). Chaque mission garde le temps joué à son
+          déblocage et à sa résolution, pauses exclues, et ses mauvaises réponses, que les joueurs
+          lisent aussi ; aucune fonction de plus. Une mission débloquée avant n'a pas ses chiffres
+    - [x] **Les fonctions regroupées par thème** (2026-12-03), demandé par l'utilisateur contre le
+          démarrage à froid : les 37 callables deviennent les actions de trois, `account`, `game` et
+          `scenario`, que l'app appelle par `{ action, data }`
+          ([ADR-0006](./adr/0006-une-fonction-par-theme.md)) ; les quatre fonctions déclenchées ou
+          planifiées restent à part. Pendant une partie, tous les appels vont à `game`. Vérifié par
+          les tests du backend, qui passent tous par les thèmes, et sur l'émulateur Android (une
+          partie jouée de bout en bout, un scénario, le profil)
+    - [ ] **Le premium** ([ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md)), demandé le
+          2026-12-03, en quatre pull requests :
+          - [x] **13a, le statut premium sur le serveur** (2026-12-04) : le profil garde le premium et
+                l'heure jusqu'à laquelle il dure, que seules les fonctions écrivent ; tant qu'il dure,
+                les scénarios sont gardés sans expiration, et les limites de scénarios et de parties
+                sont celles du premium. Quand il finit, chaque scénario gardé expire 48 h plus tard,
+                et un compte au-delà de la limite gratuite ne repousse plus l'expiration en modifiant ;
+                `endPremiums` finit chaque heure un premium dont l'heure est passée. Les limites
+                restent de 10 scénarios et 5 parties, gratuit ou premium, jusqu'à 13c. Vérifié par les
+                tests du backend
+          - [x] **13b, les limites dans l'app** (2026-12-04) : la liste des scénarios montre les
+                places prises (« 3 scénarios gardés sur 10 ») ; sans place libre, elle le dit et grise
+                « Nouveau scénario » et « Importer », avant le formulaire plutôt qu'au premier
+                enregistrement ; une suppression libère la place aussitôt. Un scénario gardé par le
+                premium le dit, dans la liste et dans l'éditeur ; au-delà de la limite, après un
+                premium, la liste prévient que modifier ne repousse plus l'expiration. Les textes des
+                limites de scénarios et de parties ne portent plus de nombre. L'app lit le premium dans
+                le profil et reprend les limites du serveur (`ScenarioLimits`, dans `domain`). Vérifié
+                par les tests et sur l'émulateur Android (0 puis 10 sur 10, boutons grisés, une
+                suppression qui rend la place, le premium qui garde les scénarios)
+          - [x] **13c, l'achat** : RevenueCat, l'écran du premium, la restauration, le webhook et
+                l'action qui relit le statut ; un invité lie d'abord son compte. Les limites gratuites
+                passent à 2 scénarios et 1 partie. Fait : le serveur (le webhook, `refreshPremium`,
+                déployés le 2026-12-06), les produits de Google Play et le catalogue RevenueCat
+                (2026-12-07) ; l'app Android (2026-12-07) : l'écran du premium, ouvert depuis le
+                profil, avec le statut lu dans le profil, les trois offres au prix du store, l'achat,
+                la restauration, la gestion des abonnements, et un invité renvoyé vers la liaison de
+                son compte ; la suppression du compte rappelle de résilier l'abonnement. Un achat
+                vérifié sur un téléphone testeur et la politique de confidentialité (2026-12-07) ;
+                une pastille « Premium » sur l'accueil, et un premium passé dont le serveur relit
+                les achats, une fois, pour un renouvellement pas encore notifié. Les limites
+                gratuites à 2 scénarios et 1 partie (2026-12-07), dites avant le formulaire sur
+                l'accueil et dans les scénarios, avec un lien vers le premium
+          - [ ] **13d, les sons personnels**
+          - [x] **L'historique des parties** ([ADR-0008](./adr/0008-un-historique-des-parties-garde-un-an.md)),
+                pour tous : une partie terminée gardée un an, allégée 24 h après sa fin. Fait : le
+                serveur (2026-12-07) : la fin écrite dans l'historique de chaque membre, une partie
+                laissée en cours finie sur le temps, l'allègement, la suppression après un an, le
+                retrait de son seul historique, l'anonymisation d'un compte supprimé ; l'app
+                (2026-12-07) : l'écran d'historique, l'accueil sans les parties terminées, le
+                retrait depuis l'écran de fin, le nombre d'indices du récapitulatif, « Joueur
+                supprimé » pour un compte anonymisé, les textes ; la politique de confidentialité
+                (2026-12-07)
+    - [x] **Les essais limités** (2026-12-07), proposés par l'utilisateur : une mission qui n'est
+          pas finale peut n'accepter que de 1 à 10 essais, réglés dans l'éditeur, d'un scénario comme
+          d'une partie, et repris du scénario dans la partie. Chaque mauvaise réponse en consomme un ;
+          les joueurs voient leurs essais restants (des points, « Dernier essai »), le MJ aussi. Le
+          dernier épuisé, le serveur ferme la mission : elle ne se résout plus, l'histoire continue
+          sans elle (les missions qui la suivent se débloquent), le journal du MJ le dit, et le
+          récapitulatif la dit « Fermée ». Le MJ peut toujours la valider, ou la rouvrir en relevant
+          la limite ([Produit/02_MISSIONS.md](./Produit/02_MISSIONS.md)). Vérifié par les tests et sur
+          l'émulateur Android, contre un script en MJ puis en joueur : chez le joueur, les points,
+          « Dernier essai », la mission fermée et celle qui la suivait débloquée ; chez le MJ, le réglage
+          dans l'éditeur (caché pour une mission finale, gardé quand elle ne l'est plus), les essais
+          restants, la mission fermée au journal, le refus d'une réponse de plus et « Fermée » au
+          récapitulatif. Sur iOS, compilé seulement
 
 ## Décisions prises
 
@@ -541,6 +781,13 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   démarrage à froid (1,3 à 2,3 s) se tolère pour les gestes du maître du jeu, et la validation des
   réponses se mesurera sur un vrai téléphone après le déploiement avant de décider. L'option
   s'ajoute en une ligne, fonction par fonction.
+- **Un premium qui finance le confort de tous** (décidé le 2026-12-03,
+  [ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md)) : l'app reste entièrement utilisable
+  gratuitement, seul le maître du jeu paie, et les revenus paient le confort de toutes les parties
+  (l'instance chaude de `game`, le stockage). Le compte gratuit garde 2 scénarios (48 h après leur
+  dernière modification) et 1 partie non terminée à la fois, à appliquer au lot du premium ; le
+  premium en garde 10 sans expiration. Un pass de 7 jours à 0,99 €, le mois à 1,99 €, l'an à
+  14,99 €, achetés par RevenueCat, jamais par un compte invité.
 - **Le backend se déploie librement tant que l'app n'est pas publiée** (décidé le 2026-11-30) :
   personne ne l'utilise encore. Tout le backend des lots 1 à 10 est déployé ce jour-là (35 fonctions,
   règles Firestore et Storage, index, TTL des scénarios), pour essayer l'app de prod sur deux
@@ -551,14 +798,19 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   et à l'action principale. Le trou de serrure est la seule forme de signature. L'écran de jeu du
   maître du jeu est réorganisé autour des indices et du chat ; l'ajout d'un indice passe dans une
   feuille du bas.
+- **La v1.1 enrichit le jeu sans quitter le téléphone** (décidé le 2026-11-30) : les missions par
+  QR code (12a), dans les deux sens (un code résout une mission, un autre en débloque une) ; les
+  règles automatiques (12b), qui n'envoient que des indices préparés ; les indices (12c), avec une
+  limite facultative qui bloque l'envoi ; puis une passe de mise en scène (12d). Ni écran ni
+  accessoire dans la pièce. La v1 peut sortir avant ou après : l'utilisateur décide.
 - **Lot 11 découpé en 11a, 11b et 11c** (décidé le 2026-11-30) : les crashs, puis l'accessibilité,
   les animations et le soin visuel, puis les langues et la publication. **Crashlytics collecte en
   release, sans réglage** pour l'utilisateur ; aucun identifiant d'utilisateur ne lui est donné.
   **Douze langues en v1** (voir 11c). **Les liens qui ouvrent l'app (6c) passent en v1.1** : le code
   et le QR code d'une partie suffisent à la v1.
 - **Lot 10 découpé en 10a et 10b** (décidé le 2026-11-29) : les scénarios, puis leurs indices
-  préparés. **Un scénario est gardé 48 h après sa dernière modification** (à vie pour les premiums,
-  plus tard) : le TTL de Firestore le supprime ensuite, en général dans les 24 h, et le code le tient
+  préparés. **Un scénario est gardé 48 h après sa dernière modification** (sans expiration pour les
+  premiums, plus tard : [ADR-0007](./adr/0007-un-premium-qui-finance-le-confort.md)) : le TTL de Firestore le supprime ensuite, en général dans les 24 h, et le code le tient
   pour absent dès son heure passée. L'intro s'affiche en plein écran pour tous au lancement, puis se
   relit depuis l'écran de jeu.
 - **Lot 9 découpé en 9a et 9b** (décidé le 2026-11-29) : les indices texte, puis les images
@@ -585,8 +837,8 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   [Common/04_BUILD.md](./Common/04_BUILD.md)).
 - **Material 3** : 1.12.0-alpha03, l'alpha compilée sur Compose Multiplatform 1.12 (la dernière
   stable, 1.9.0, est compilée contre Compose 1.9). Seul `designSystem` en dépend.
-- **Le site public** (`docs/index.md`, `docs/privacy-policy.html`) reste servi depuis `main:/docs`,
-  à la même URL ; la documentation interne en est exclue.
+- **Le site public** vit sur la branche `gh-pages` (décidé le 2026-12-02), statique, en anglais et
+  en français, à la même URL ; `docs/` ne porte plus que la documentation interne.
 
 ## Décisions ouvertes
 

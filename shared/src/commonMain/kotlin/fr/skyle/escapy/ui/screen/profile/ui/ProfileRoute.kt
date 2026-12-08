@@ -19,6 +19,7 @@ fun ProfileRoute(
     navigateToChangePassword: () -> Unit,
     navigateToDeleteAccount: () -> Unit,
     navigateToAbout: () -> Unit,
+    navigateToPremium: () -> Unit,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -41,6 +42,7 @@ fun ProfileRoute(
         onChangeEmailClicked = navigateToChangeEmail,
         onChangePasswordClicked = navigateToChangePassword,
         onAboutClicked = navigateToAbout,
+        onPremiumClicked = navigateToPremium,
         onSignOutClicked = viewModel::onSignOutClicked,
         onDeleteAccountClicked = navigateToDeleteAccount,
         onGuestSignOutConfirmed = viewModel::onGuestSignOutConfirmed,

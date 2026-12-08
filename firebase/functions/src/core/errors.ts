@@ -31,15 +31,19 @@ export type FailureReason =
   | "GAME_PAUSED"
   | "MISSION_INVALID"
   | "MISSION_NOT_FOUND"
+  | "MISSION_CLOSED"
+  | "QR_CODE_UNKNOWN"
   | "TOO_MANY_MISSIONS"
   | "TOO_MANY_ANSWERS"
   | "HINT_INVALID"
   | "TOO_MANY_HINTS"
   | "HINT_IMAGE_MISSING"
+  | "HINT_LIMIT_REACHED"
   | "SCENARIO_INVALID"
   | "SCENARIO_NOT_FOUND"
   | "TOO_MANY_SCENARIOS"
-  | "HINT_NOT_FOUND";
+  | "HINT_NOT_FOUND"
+  | "PURCHASES_UNAVAILABLE";
 
 export function failure(code: FunctionsErrorCode, reason: FailureReason, message: string): HttpsError {
   return new HttpsError(code, message, { reason });

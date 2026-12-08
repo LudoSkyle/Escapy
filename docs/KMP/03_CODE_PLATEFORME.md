@@ -14,6 +14,7 @@ document dit où et comment écrire ce qui ne peut pas l'être.
 | Affichage de `EscapyApp` | `MainActivity.setContent` | `MainViewController()` (`ComposeUIViewController`), dans `ContentView.swift` |
 | Logs et crashs | `EscapyApplication` : logcat en debug ; en release, si Firebase a démarré, `enableCrashlytics()` puis `CrashlyticsLogWriter` de Kermit (sans `enableCrashlytics()`, CrashKiOS n'envoie rien, sans erreur) | `startFirebase()` : la console en debug ; en release, `CrashlyticsLogWriter` et `setCrashlyticsUnhandledExceptionHook()` de Kermit (un crash de Kotlin arrive avec sa pile Kotlin), si Firebase a démarré |
 | Jetons de connexion Google | `rememberGoogleSignInLauncher()` : Credential Manager, qui ne donne que le jeton d'identité, avec le client web `default_web_client_id` écrit par le plugin Google Services (gardé de la réduction des ressources par `androidApp/src/main/res/raw/keep.xml`) | `rememberGoogleSignInLauncher()` : `GIDSignIn`, avec `CLIENT_ID` du fichier Firebase, qui donne aussi le jeton d'accès ; l'app transmet ses URL par `handleGoogleSignInUrl` |
+| Rafraîchir le jeton (session refusée ?) | `refreshIdToken` (`data/androidMain`) : `getIdToken` de GitLive, le motif dans le message de l'exception | `refreshIdToken` (`data/iosMain`) : `getIDTokenResultForcingRefresh` du `FIRUser` natif, le motif dans les erreurs sous-jacentes de l'`NSError` |
 | SDK Firebase natif | Dépendances Maven de GitLive | Paquet de liaison SwiftPM (voir [iosApp/CLAUDE.md](../../iosApp/CLAUDE.md)) |
 
 `FirebaseProvider` est une `fun interface` commune, `internal` à `data` ; chaque plateforme la fournit
@@ -94,11 +95,88 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
 | Permission caméra | ✅ `RequestPermission` | ✅ `AVCaptureDevice.requestAccess` | `expect` composable `rememberCameraPermissionState` | 6 |
 | Ouvrir l'app par le lien d'une partie | App Links | Universal Links | hôtes + route | 6 |
 | Partager le lien d'une partie | `ACTION_SEND` | `UIActivityViewController` | interface | 6 |
+| Partager l'image du QR code d'une mission, pour l'imprimer | ✅ `ACTION_SEND` d'un PNG du cache (`shared_images/`), par le `FileProvider` de l'app | `UIActivityViewController` d'un PNG du dossier temporaire, livré ; à vérifier sur un appareil | interface `ShareSheet` | 12a |
+| Partager le lien d'une partie | ✅ `ACTION_SEND` en texte | ✅ `UIActivityViewController` du texte | interface `ShareSheet` | 6c |
+| Ouvrir l'app par le lien d'une partie | ✅ App Link vérifié (`https://escapy-6bbda.web.app/join/…`, `autoVerify`) et schéma `escapy://join/…`, `MainActivity` en `singleTask` (`onCreate`, `onNewIntent`) | ✅ schéma `escapy://` (`onOpenURL` de `iOSApp.swift`) ; liens universels avec le compte Apple payant | `openGameLink(url)`, commun | 6c |
 | Son et vibration à la réception d'un indice, son d'un message du chat | Son de notification (`RingtoneManager`, muet si le téléphone l'est) ; un indice ajoute deux impulsions (`Vibrator`, permission `VIBRATE`), livré | `AudioServicesPlayAlertSound` pour un indice (son et vibration, vibration seule en silencieux), `AudioServicesPlaySystemSound` pour un message, livré ; à vérifier sur un appareil | interface `GameAlert` | 9a |
+| Sons de la partie chez un joueur (effets, intro) | `MediaPlayer` sur le flux d'un jeu, fichier copié une fois dans le cache ; muet si la sonnerie l'est, livré | `AVAudioPlayer` dans la catégorie `ambient` (se mêle à la musique, muet en silencieux, arrêté en arrière-plan), chaque lecteur gardé tant qu'il joue, livré ; à vérifier sur un appareil | interface `SoundPlayer` | 12d |
 | Choisir ou prendre l'image d'un indice | Photo Picker (`PickVisualMedia`) et appareil photo (`TakePicture`, dans le cache par le `FileProvider` de l'app), livré | `PHPickerViewController` et `UIImagePickerController`, livré | `expect` composable `rememberImagePicker` | 9b |
 | Jetons de connexion Google | Credential Manager (`GetSignInWithGoogleOption`) | GoogleSignIn, importé dans `iosMain` par SwiftPM | `expect` composable | 5 |
 | Enregistrer et jouer un indice audio | `MediaRecorder`, lecteur | `AVAudioRecorder`, `AVPlayer` | interface | 12 |
-| Notifications push | Firebase Messaging | Firebase Messaging, APNs | à décider | 12 |
+| Notifications push | Firebase Messaging | Firebase Messaging, APNs | écartées pour l'instant (voir la feuille de route) | — |
+| Garder l'écran allumé pendant une partie | ✅ `View.keepScreenOn` | `idleTimerDisabled` de `UIApplication`, livré ; à vérifier sur un appareil | `KeepScreenOn()`, `@Composable` `expect` | 13 |
+| Acheter le premium | RevenueCat (`purchases-kmp-core`) sur Google Play, livré ; un achat à vérifier sur un téléphone testeur | Rien de vendu jusqu'aux produits de l'App Store | `PurchaseRepository` de `data`, fourni par `platformDataModule` | 13c |
+
+### Les achats du premium
+
+- `PurchaseRepository` (`data`) donne les offres de l'offering courante, achète et restaure, pour
+  l'`uid` Firebase de l'utilisateur, l'identifiant que le serveur lit chez RevenueCat
+  ([ADR-0007](../adr/0007-un-premium-qui-finance-le-confort.md)). Chaque plateforme le fournit dans
+  son `platformDataModule` : `RevenueCatPurchaseRepository` sur Android quand l'hôte donne la clé de
+  RevenueCat (le build release seul), `UnavailablePurchaseRepository` sinon, et sur iOS jusqu'aux
+  produits de l'App Store. Le SDK n'est déclaré que dans `data/androidMain` : le framework iOS et le
+  paquet de liaison SwiftPM n'en savent rien. Son API est celle, multiplateforme, de `purchases-kmp` :
+  le passer en `commonMain` le moment venu ne change pas le code.
+- Le SDK démarre au premier appel, avec l'`uid`, jamais sans : un achat fait sous un identifiant
+  anonyme de RevenueCat serait un achat que le serveur ne lit pas. Chaque appel se connecte d'abord
+  avec l'`uid` de la session (`logIn`) si l'utilisateur a changé. Le SDK ne collecte aucun identifiant
+  de l'appareil (`DeviceIdentifierCollectionMode.MANUAL_ONLY`). Un invité est refusé dans le domaine,
+  avant tout appel au SDK.
+- Le SDK trouve seul l'activité depuis laquelle acheter, par AndroidX App Startup : le fournisseur
+  `androidx.startup.InitializationProvider` ne se retire jamais du manifest.
+- `MainActivity` est en `singleTask`, pour les liens d'une partie. RevenueCat le déconseille : un
+  utilisateur que Google Play envoie valider son paiement dans l'app de sa banque, et qui revient par
+  l'icône d'Escapy plutôt que par les apps récentes, ferme la feuille de Google Play, et l'achat se lit
+  comme annulé alors qu'il peut aboutir. Le statut ne vient jamais du résultat de l'achat : l'écran du
+  premium le lit dans le profil, que le serveur écrit à la notification de RevenueCat, et un achat
+  abouti s'y montre quand même.
+- L'écran du premium lit le prix écrit par le store (`price.formatted`), jamais un prix de l'app.
+
+### L'écran allumé
+
+- `KeepScreenOn()` (`platform/screen/`) garde l'écran allumé tant qu'elle est composée : la salle
+  d'attente, et l'écran de jeu jusqu'à la fin de la partie. Un téléphone verrouillé n'entend plus ni
+  ses indices ni ses sons (iOS suspend l'app). Les écrans qui la demandent sont comptés : deux se
+  chevauchent pendant une transition, et le premier qui part ne doit pas éteindre l'écran du second.
+
+### Le lien d'une partie
+
+- `openGameLink(url)` (`ui/main/link/`), appelée par chaque plateforme pour un lien reçu, garde son
+  code dans `OpenedGameLinks` (Koin, unique) ; un autre lien est laissé au reste de l'app (Google).
+  Connecté, la navigation revient à l'accueil (`RootNavDisplay`), qui met le code dans son champ et
+  rejoint la partie par le même chemin qu'un code tapé : mêmes erreurs, sous le champ ou en message.
+  Déconnecté, le code attend la connexion, qui mène à l'accueil. `joinGame` rend sa partie à un membre
+  et à son maître du jeu : le lien de sa propre partie y ramène.
+- Android ne lit le lien qu'à la création de l'activité (pas à sa recréation) et dans `onNewIntent` :
+  `singleTask` ramène l'app ouverte au lieu d'en empiler une autre dans l'app qui a ouvert le lien.
+- Le QR code d'une partie porte le lien (`JoinCodeQr.contentOf`) : l'appareil photo du téléphone
+  l'ouvre aussi. Le partage envoie une invitation traduite, le titre et le lien, par la feuille de
+  partage (`ShareSheet.shareText`), depuis la salle d'attente.
+
+### L'image du QR code d'une mission
+
+- `ShareSheet` (`platform/share/`) donne une image à la feuille de partage du système, en PNG nommé
+  par la mission et ce que fait le code (`missionQrCodeFileName`) : le maître du jeu l'imprime,
+  l'enregistre ou l'envoie avec ce que le téléphone propose. C'est une interface, appelée par le
+  ViewModel de l'éditeur de mission ; la Route dessine l'image (`missionQrCodeImage`, le code noir sur
+  blanc, puis le titre de la mission et son rôle), car la mesure du texte vient de la composition.
+- Android : le PNG s'écrit dans le cache (`shared_images/`, vidé à chaque partage), servi par le même
+  `FileProvider` que la photo d'un indice. L'URI passe aussi en `ClipData` : sans elle, la feuille de
+  partage n'a pas le droit de lire le fichier pour son aperçu.
+- iOS : le PNG s'écrit dans le dossier temporaire, sous son nom, et la feuille reçoit le fichier ; le
+  contrôleur qui la présente se cherche au moment du partage.
+
+### Les sons de la partie
+
+- `SoundPlayer` (`platform/sound/`) joue un son de l'app une fois (`play`). Les sons sont fabriqués
+  par `scripts/generate_sounds.py`, sans source extérieure, et rangés en AAC dans les ressources
+  Compose (`files/sounds/`). Chaque plateforme lit les octets par `Res.readBytes`. Pas de musique
+  d'ambiance : le maître du jeu en passe une sur son enceinte s'il le souhaite.
+- `GameSoundscape` (écran de jeu) tire les sons de l'état lu : la première lecture ne dit rien, le
+  maître du jeu n'entend rien, ni un joueur qui a coupé le son (`SoundSettings`, un choix pour toutes
+  les parties, tant que l'app tourne). Au lancement, le son de l'intro joue dès la première lecture de
+  la partie, une fois.
+- Le formulaire du scénario fait entendre le son d'intro choisi.
 
 ### L'alerte d'un indice ou d'un message
 
@@ -146,6 +224,11 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
   se met en pause avant tout appel, un contenu qui n'est pas celui d'une partie n'est jamais envoyé au
   serveur, et un contenu refusé n'est plus envoyé tant que l'écran reste ouvert. Le serveur compte
   les codes inconnus d'un utilisateur, et la caméra lit le même code plusieurs fois par seconde.
+- Deux scanners partagent l'écran `QrScanScreen` (`ui/core/scan/`), avec leurs textes : celui de
+  l'accueil, qui rejoint une partie, et celui de l'écran de jeu (`ScanMissionViewModel`), qui envoie
+  le QR code d'une mission (`MissionQrCode`, module `domain`) à `scanQrCode`. Chacun refuse le code de
+  l'autre sans l'envoyer, avec un message qui dit où le scanner. En jeu, un code inconnu n'est mis de
+  côté que quelques secondes : celui d'une mission encore verrouillée vaudra une fois débloquée.
 - Le contenu du QR code est fabriqué et lu par `JoinCodeQr` (module `domain`) : le code de la partie
   aujourd'hui, un lien au lot 6c. La lecture accepte déjà les deux.
 - **Caméra simulée** : le simulateur iOS n'a pas de caméra, et celle de l'émulateur Android ne montre
@@ -155,3 +238,12 @@ livrée et vérifiée ; le tableau est mis à jour dans le même commit.
   `simulatedQr` sur Android (`adb shell am start -n fr.skyle.escapy.debug/fr.skyle.escapy.ui.MainActivity
   --es simulatedQr ABC234`). Un build release ne les lit jamais. La lecture d'un vrai QR code ne se
   vérifie que sur un appareil.
+- **Archive d'un scénario** : le zip s'écrit et se lit en Kotlin commun (`ZipArchive`, module `data`),
+  écrit sans compression, lu stocké ou compressé (DEFLATE) par le zlib de la plateforme
+  (`inflateRaw` : `java.util.zip.Inflater` sur Android, `platform.zlib` sur iOS). Elle se choisit par
+  `rememberArchivePicker` (le sélecteur de documents d'Android, `UIDocumentPickerViewController` en
+  copie sur iOS) et se partage par `ShareSheet.shareFile`. Ses images passent par
+  `HintImageNormalizer`, le réencodage du sélecteur d'images. **Archive simulée** : un build debug
+  lancé avec un chemin lit ce fichier au lieu d'ouvrir le sélecteur, pour le simulateur iOS dont les
+  fichiers sont hors de portée : `ESCAPY_SIMULATED_ARCHIVE` sur iOS (un fichier copié dans le conteneur
+  de l'app), extra `simulatedArchive` sur Android.

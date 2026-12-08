@@ -1,6 +1,7 @@
 package fr.skyle.escapy.ui.core.game
 
 import androidx.compose.runtime.Composable
+import fr.skyle.escapy.domain.model.GameResult
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.duration_hours
@@ -11,13 +12,34 @@ import fr.skyle.escapy.resources.duration_spoken_minutes
 import fr.skyle.escapy.resources.duration_spoken_seconds
 import fr.skyle.escapy.resources.game_players
 import fr.skyle.escapy.resources.game_players_of_max
+import fr.skyle.escapy.resources.game_result_lost
+import fr.skyle.escapy.resources.game_result_time_up
+import fr.skyle.escapy.resources.game_result_won
 import fr.skyle.escapy.resources.game_status_finished
 import fr.skyle.escapy.resources.game_status_paused
 import fr.skyle.escapy.resources.game_status_running
 import fr.skyle.escapy.resources.game_status_waiting
+import fr.skyle.escapy.resources.member_deleted
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
+
+/** How a game ended, in a word: a victory, the time up, a defeat. */
+@Composable
+fun resultText(result: GameResult): String =
+    when (result) {
+        GameResult.WON -> stringResource(Res.string.game_result_won)
+        GameResult.TIME_UP -> stringResource(Res.string.game_result_time_up)
+        GameResult.LOST -> stringResource(Res.string.game_result_lost)
+    }
+
+/**
+ * The name of a member of a game, as the others see it: a deleted account keeps no name in the games
+ * it was in (ADR-0008), and reads as a deleted player.
+ */
+@Composable
+fun memberName(username: String): String =
+    username.ifBlank { stringResource(Res.string.member_deleted) }
 
 /** A duration as people say it: "45 min", "1 h", "1 h 30". */
 @Composable

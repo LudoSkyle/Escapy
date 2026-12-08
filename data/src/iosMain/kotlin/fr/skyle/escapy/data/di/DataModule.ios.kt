@@ -6,6 +6,8 @@ import dev.gitlive.firebase.initialize
 import fr.skyle.escapy.data.firebase.FirebaseEmulator
 import fr.skyle.escapy.data.firebase.FirebaseProvider
 import fr.skyle.escapy.data.firebase.defaultServices
+import fr.skyle.escapy.data.repository.purchase.UnavailablePurchaseRepository
+import fr.skyle.escapy.data.repository.purchase.api.PurchaseRepository
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -27,4 +29,7 @@ internal actual val platformDataModule: Module = module {
         }
         FirebaseProvider { services }
     }
+
+    // Nothing sold on iOS until the products of the App Store exist (ADR-0007)
+    single<PurchaseRepository> { UnavailablePurchaseRepository() }
 }

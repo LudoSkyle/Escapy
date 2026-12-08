@@ -59,6 +59,10 @@ sealed interface Route : NavKey {
     @Serializable
     data class Chat(val gameId: String) : Route
 
+    /** The scan of the QR codes of missions, in a game, opened from the game screen. */
+    @Serializable
+    data class ScanMission(val gameId: String) : Route
+
     /** The journal of a game, for its game master, opened from the game screen. */
     @Serializable
     data class Journal(val gameId: String) : Route
@@ -87,4 +91,12 @@ sealed interface Route : NavKey {
 
     @Serializable
     data object About : Route
+
+    /** The premium: what it gives, its offers, and until when the user has it. */
+    @Serializable
+    data object Premium : Route
+
+    /** The finished games of the user, kept a year (ADR-0008). */
+    @Serializable
+    data object History : Route
 }

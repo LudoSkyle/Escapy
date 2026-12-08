@@ -1,6 +1,7 @@
 package fr.skyle.escapy.domain.usecase.game
 
 import fr.skyle.escapy.data.exception.AccessDeniedException
+import fr.skyle.escapy.data.model.StoredCharacter
 import fr.skyle.escapy.data.model.StoredMember
 import fr.skyle.escapy.data.model.StoredSession
 import fr.skyle.escapy.domain.fake.FakeGameRepository
@@ -9,19 +10,22 @@ import fr.skyle.escapy.domain.fake.storedGame
 import fr.skyle.escapy.domain.model.GameEnd
 import fr.skyle.escapy.domain.model.GameMember
 import fr.skyle.escapy.domain.model.GameResult
+import fr.skyle.escapy.domain.model.GameState
 import fr.skyle.escapy.domain.model.GameStatus
 import fr.skyle.escapy.domain.model.GameTimer
-import fr.skyle.escapy.domain.model.GameState
+import fr.skyle.escapy.domain.model.IntroSound
+import fr.skyle.escapy.domain.model.StoryCharacter
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
-import kotlin.test.assertTrue
 
 class WatchGameUseCaseImplTest {
 
@@ -53,6 +57,46 @@ class WatchGameUseCaseImplTest {
             expected = listOf(GameMember(userId = "player", username = "Joueuse", avatarId = 8, isCurrentUser = true)),
             actual = state.players,
         )
+    }
+
+    @Test
+    fun `a game comes with its limit of hints and the hints it sent`() = runTest {
+        // Given
+        gameRepository.game = flowOf(storedGame(status = "RUNNING").copy(hintLimit = 3, sentHintCount = 2))
+        gameRepository.players = flowOf(listOf(player))
+
+        // When
+        val game = assertIs<GameState.Available>(watchGameUseCase(gameId = "game").toList().single()).game
+
+        // Then
+        assertEquals(expected = 3, actual = game.hintLimit)
+        assertEquals(expected = 2, actual = game.sentHintCount)
+    }
+
+    @Test
+    fun `a game comes with the sound of the intro of its scenario and one of a newer version reads as none`() = runTest {
+        // Given
+        gameRepository.game = flowOf(storedGame(status = "RUNNING").copy(introSound = "BELLS"), storedGame(status = "RUNNING").copy(introSound = "THUNDER"))
+        gameRepository.players = flowOf(listOf(player))
+
+        // When
+        val games = watchGameUseCase(gameId = "game").toList().map { state -> assertIs<GameState.Available>(state).game }
+
+        // Then
+        assertEquals(expected = listOf(IntroSound.BELLS, null), actual = games.map { game -> game.introSound })
+    }
+
+    @Test
+    fun `a game comes with the character of its scenario`() = runTest {
+        // Given
+        gameRepository.game = flowOf(storedGame(character = StoredCharacter(name = "Le Professeur", avatarId = 7)))
+        gameRepository.players = flowOf(listOf(player))
+
+        // When
+        val state = watchGameUseCase(gameId = "game").first()
+
+        // Then
+        assertEquals(expected = StoryCharacter(name = "Le Professeur", avatarId = 7), actual = assertIs<GameState.Available>(state).game.character)
     }
 
     @Test

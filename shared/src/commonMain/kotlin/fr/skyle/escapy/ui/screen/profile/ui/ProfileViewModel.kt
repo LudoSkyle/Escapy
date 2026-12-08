@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import fr.skyle.escapy.domain.model.Profile
-import fr.skyle.escapy.domain.model.Reauthentication
 import fr.skyle.escapy.domain.model.Session
-import fr.skyle.escapy.domain.usecase.account.DeleteAccountUseCase
+import fr.skyle.escapy.domain.usecase.account.SignOutGuestUseCase
 import fr.skyle.escapy.domain.usecase.auth.SignOutUseCase
+import fr.skyle.escapy.domain.usecase.premium.WatchPremiumUseCase
 import fr.skyle.escapy.domain.usecase.profile.WatchProfileUseCase
 import fr.skyle.escapy.domain.usecase.session.WatchSessionUseCase
 import fr.skyle.escapy.ui.core.error.AccountError
@@ -19,11 +19,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Instant
 
 /** The profile of the user: their name, their avatar, their account, and the way out of it. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -31,7 +33,8 @@ class ProfileViewModel(
     private val watchSessionUseCase: WatchSessionUseCase,
     private val watchProfileUseCase: WatchProfileUseCase,
     private val signOutUseCase: SignOutUseCase,
-    private val deleteAccountUseCase: DeleteAccountUseCase,
+    private val signOutGuestUseCase: SignOutGuestUseCase,
+    private val watchPremiumUseCase: WatchPremiumUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUIState())
@@ -52,7 +55,10 @@ class ProfileViewModel(
                                 hasPassword = session.hasPassword,
                             )
                         }
-                        watchProfileUseCase(userId = session.userId)
+                        combine(
+                            watchProfileUseCase(userId = session.userId),
+                            watchPremiumUseCase(userId = session.userId),
+                        ) { profile, premiumUntil -> profile to premiumUntil }
                     } else {
                         emptyFlow()
                     }
@@ -60,9 +66,12 @@ class ProfileViewModel(
                 .catch { exception ->
                     Logger.e(throwable = exception) { "Failed to read the profile" }
                 }
-                .collect { profile ->
+                .collect { (profile, premiumUntil) ->
                     _uiState.update { uiState ->
-                        uiState.copy(profile = profile)
+                        uiState.copy(
+                            profile = profile,
+                            premiumUntil = premiumUntil,
+                        )
                     }
                 }
         }
@@ -101,7 +110,7 @@ class ProfileViewModel(
                 // A guest account nobody can sign in to again is deleted, not left on the server.
                 // The session changes: the app opens the welcome screen
                 if (_uiState.value.isGuest) {
-                    deleteAccountUseCase(reauthentication = Reauthentication.None)
+                    signOutGuestUseCase()
                 } else {
                     signOutUseCase()
                 }
@@ -124,6 +133,8 @@ class ProfileViewModel(
 
     data class ProfileUIState(
         val profile: Profile? = null,
+        // Until when the premium of the user lasts, null for none
+        val premiumUntil: Instant? = null,
         val isGuest: Boolean = false,
         val email: String? = null,
         val hasPassword: Boolean = false,
