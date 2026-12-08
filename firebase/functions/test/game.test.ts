@@ -804,6 +804,89 @@ describe("games", () => {
     });
   });
 
+  describe("one game played at a time", () => {
+    test("a player of a game not finished joins no other, until they leave it", async () => {
+      // Given
+      const player = await user();
+      const first = await (await user()).call<Created>("createGame", NEW_GAME);
+      const second = await (await user()).call<Created>("createGame", NEW_GAME);
+      await player.call("joinGame", { code: first.joinCode });
+
+      // When
+      const refused = await failureOf(player.call("joinGame", { code: second.joinCode }));
+      await player.call("leaveGame", { gameId: first.gameId });
+      const joined = await player.call<{ gameId: string }>("joinGame", { code: second.joinCode });
+
+      // Then
+      expect(refused).toEqual({ code: "functions/failed-precondition", reason: "ALREADY_PLAYING" });
+      expect(joined.gameId).toBe(second.gameId);
+      expect((await game(second.gameId).get()).data()?.memberIds).toContain(player.uid);
+    });
+
+    test("a player excluded from their game joins another", async () => {
+      // Given
+      const master = await user();
+      const player = await user();
+      const first = await master.call<Created>("createGame", NEW_GAME);
+      const second = await (await user()).call<Created>("createGame", NEW_GAME);
+      await player.call("joinGame", { code: first.joinCode });
+      await master.call("kickPlayer", { gameId: first.gameId, playerId: player.uid });
+
+      // When
+      const joined = await player.call<{ gameId: string }>("joinGame", { code: second.joinCode });
+
+      // Then
+      expect(joined.gameId).toBe(second.gameId);
+    });
+
+    test("a player creates no game until theirs is finished", async () => {
+      // Given
+      const master = await user();
+      const player = await user();
+      const { gameId, joinCode } = await master.call<Created>("createGame", NEW_GAME);
+      await player.call("joinGame", { code: joinCode });
+      await master.call("startGame", { gameId });
+
+      // When
+      const refused = await failureOf(player.call("createGame", NEW_GAME));
+      await master.call("endGame", { gameId, result: "LOST" });
+      const created = await player.call<Created>("createGame", NEW_GAME);
+
+      // Then
+      expect(refused).toEqual({ code: "functions/failed-precondition", reason: "ALREADY_PLAYING" });
+      expect((await game(created.gameId).get()).data()?.masterId).toBe(player.uid);
+    });
+
+    test("a game master joins no game until they cancel theirs", async () => {
+      // Given
+      const master = await user();
+      const own = await master.call<Created>("createGame", NEW_GAME);
+      const other = await (await user()).call<Created>("createGame", NEW_GAME);
+
+      // When
+      const refused = await failureOf(master.call("joinGame", { code: other.joinCode }));
+      await master.call("cancelGame", { gameId: own.gameId });
+      const joined = await master.call<{ gameId: string }>("joinGame", { code: other.joinCode });
+
+      // Then
+      expect(refused).toEqual({ code: "functions/failed-precondition", reason: "ALREADY_MASTERING" });
+      expect(joined.gameId).toBe(other.gameId);
+    });
+
+    test("a game master creates another game within the limit of the premium", async () => {
+      // Given
+      const master = await user();
+      await makePremium(master.uid);
+      await master.call("createGame", NEW_GAME);
+
+      // When
+      const second = await master.call<Created>("createGame", NEW_GAME);
+
+      // Then
+      expect((await game(second.gameId).get()).data()?.masterId).toBe(master.uid);
+    });
+  });
+
   describe("with the account and the profile", () => {
     test("deleting an account deletes the games the user runs and takes them out of the others", async () => {
       // Given
@@ -811,7 +894,11 @@ describe("games", () => {
       const player = await user();
       const own = await player.call<Created>("createGame", NEW_GAME);
       const other = await master.call<Created>("createGame", NEW_GAME);
+      // An account in both roles, as one could be before a player played one game at a time
+      const ownEntry = adminFirestore().collection("users").doc(player.uid).collection("games").doc(own.gameId);
+      await ownEntry.update({ status: "FINISHED" });
       await player.call("joinGame", { code: other.joinCode });
+      await ownEntry.update({ status: "WAITING" });
 
       // When
       await player.call("deleteAccount");

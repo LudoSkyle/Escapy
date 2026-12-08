@@ -451,10 +451,12 @@ describe("hint triggers", () => {
       const owner = await user();
       // Several games at once: a premium game master
       await makePremium(owner.uid);
+      // A player plays one game at a time
       const player = await user();
+      const otherPlayer = await user();
       await scenario(owner, { carpet: { type: "AFTER_PLAY", minutes: 10 } });
       const running = await startedGame(owner, player);
-      const paused = await startedGame(owner, player);
+      const paused = await startedGame(owner, otherPlayer);
       await endsIn(running, 30);
       await endsIn(paused, 30);
       await owner.call("pauseGame", { gameId: paused });

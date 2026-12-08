@@ -3,7 +3,7 @@ import { DocumentData, DocumentReference, FieldValue, Transaction } from "fireba
 import { failure } from "../core/errors";
 import { db, GAMES, isNotFound, JOIN_CODES, PLAYERS, USER_GAMES, USERS } from "../core/firestore";
 import { bucket } from "../core/storage";
-import { GameMember, HEAVY_DATA_EXPIRES_AT, PARTICIPANT_IDS } from "./game";
+import { ACTIVE_STATUSES, GameMember, HEAVY_DATA_EXPIRES_AT, PARTICIPANT_IDS } from "./game";
 import { gameFilesPrefix, HINTS, PENDING_HINT_IMAGES, PREPARED_HINTS } from "./hint";
 import { EVENTS } from "./journal";
 import { MASTER_MISSIONS, MISSIONS } from "./missionData";
@@ -49,6 +49,26 @@ export function epilogueOf(game: DocumentReference): DocumentReference {
  */
 export function userGameOf(uid: string, gameId: string): DocumentReference {
   return db().collection(USERS).doc(uid).collection(USER_GAMES).doc(gameId);
+}
+
+/** What a user does in the games not finished yet: one they play, one they run. */
+export interface ActiveRoles {
+  isPlaying: boolean;
+  isMastering: boolean;
+}
+
+/**
+ * Reads, in [transaction], the roles of a user in their games not finished yet, from their entries:
+ * a player plays one game at a time, and never plays while running games (the home screen follows).
+ */
+export async function readActiveRoles(uid: string, transaction: Transaction): Promise<ActiveRoles> {
+  const entries = await transaction.get(
+    db().collection(USERS).doc(uid).collection(USER_GAMES).where("status", "in", ACTIVE_STATUSES),
+  );
+  return {
+    isPlaying: entries.docs.some((entry) => entry.data().isMaster !== true),
+    isMastering: entries.docs.some((entry) => entry.data().isMaster === true),
+  };
 }
 
 /**

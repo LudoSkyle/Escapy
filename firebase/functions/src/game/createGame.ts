@@ -15,7 +15,7 @@ import {
   validateGameTitle,
   validateMaxPlayers,
 } from "./game";
-import { epilogueOf, readMember, setupOf, userGameOf } from "./gameData";
+import { epilogueOf, readActiveRoles, readMember, setupOf, userGameOf } from "./gameData";
 import { MISSION_STATE_LOCKED, masterMissionOf } from "./missionData";
 import { hintsOf, missionsOf, readOwnedScenario, scenarioHintImagePath, validateScenarioId } from "../scenario/scenario";
 import { bucket } from "../core/storage";
@@ -33,7 +33,7 @@ export interface CreateGameResponse {
 
 /**
  * Creates a waiting game run by the user who calls, with a code nobody else has, and returns both.
- * The user joins no game: they run it. From a scenario of theirs, the game takes a copy of its
+ * The user joins no game: they run it, as long as they play none not finished yet. From a scenario of theirs, the game takes a copy of its
  * missions, their ids and order kept, of its intro, its epilogues and its character: a later change of the scenario, or its end,
  * leaves the game as it is.
  */
@@ -70,6 +70,10 @@ export const createGame: Action = async (request): Promise<CreateGameResponse> =
     const created = await db().runTransaction(async (transaction) => {
       if ((await transaction.get(code)).exists) {
         return false;
+      }
+      // A player runs no game while they play one; a game master may run several, within the limit
+      if ((await readActiveRoles(uid, transaction)).isPlaying) {
+        throw failure("failed-precondition", "ALREADY_PLAYING", "This user plays an unfinished game: they cannot create one");
       }
       // Read in the same transaction: a scenario expired or deleted meanwhile reads as none
       const scenario = scenarioId === null ? null : await readOwnedScenario(transaction, scenarioId, uid, Date.now());
