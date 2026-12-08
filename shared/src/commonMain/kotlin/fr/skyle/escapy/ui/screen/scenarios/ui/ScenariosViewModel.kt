@@ -63,6 +63,28 @@ class ScenariosViewModel(
         // Only while shown, read again when the screen comes back
         .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(), initialValue = ScenariosUIState())
 
+    /**
+     * A new scenario, never refused by a disabled button: at the limit, a free user is shown the
+     * premium, which keeps more, and a premium user is told why.
+     */
+    fun onNewScenarioClicked() = whenRoomLeft(event = ScenariosEvent.OpenNewScenario)
+
+    /** An archive to import, at the limit as a new scenario is. */
+    fun onImportClicked() = whenRoomLeft(event = ScenariosEvent.PickArchive)
+
+    private fun whenRoomLeft(event: ScenariosEvent) {
+        val uiState = uiState.value
+        viewModelScope.launch {
+            _event.send(
+                when {
+                    !uiState.isFull -> event
+                    uiState.isPremium -> ScenariosEvent.ShowError(error = GameError.TOO_MANY_SCENARIOS)
+                    else -> ScenariosEvent.OpenPremium
+                },
+            )
+        }
+    }
+
     /** Imports the archive picked, once at a time. */
     fun onArchivePicked(archive: ByteArray) {
         if (!isImporting.compareAndSet(expect = false, update = true)) return
@@ -102,6 +124,9 @@ class ScenariosViewModel(
         // Some image hints were left out, their image not sent
         data class Imported(val scenarioId: String, val hasDroppedImages: Boolean) : ScenariosEvent
         data class ShowError(val error: GameError) : ScenariosEvent
+        data object OpenNewScenario : ScenariosEvent
+        data object PickArchive : ScenariosEvent
+        data object OpenPremium : ScenariosEvent
     }
 
     data class ScenarioItem(

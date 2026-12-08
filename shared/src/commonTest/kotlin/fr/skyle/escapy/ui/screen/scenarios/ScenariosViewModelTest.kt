@@ -90,6 +90,47 @@ class ScenariosViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `with room left a new scenario and an import open`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+        watchScenariosUseCase.kept.emit(KeptScenarios(scenarios = emptyList(), isPremium = false))
+
+        // When
+        viewModel.onNewScenarioClicked()
+        val newScenario = viewModel.event.first()
+        viewModel.onImportClicked()
+        val import = viewModel.event.first()
+
+        // Then
+        assertEquals(expected = ScenariosEvent.OpenNewScenario, actual = newScenario)
+        assertEquals(expected = ScenariosEvent.PickArchive, actual = import)
+    }
+
+    @Test
+    fun `at the limit a free user is shown the premium and a premium user is told why`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+        val free = List(ScenarioLimits.FREE) { index -> scenario(id = "s$index", expiresAtMs = NOW_MS + 60 * 60_000L) }
+        val premium = List(ScenarioLimits.PREMIUM) { index -> scenario(id = "s$index", expiresAtMs = NOW_MS + 60 * 60_000L) }
+
+        // When
+        watchScenariosUseCase.kept.emit(KeptScenarios(scenarios = free, isPremium = false))
+        viewModel.onNewScenarioClicked()
+        val toFree = viewModel.event.first()
+        watchScenariosUseCase.kept.emit(KeptScenarios(scenarios = premium, isPremium = true))
+        viewModel.onImportClicked()
+        val toPremium = viewModel.event.first()
+
+        // Then
+        assertEquals(expected = ScenariosEvent.OpenPremium, actual = toFree)
+        assertEquals(expected = ScenariosEvent.ShowError(error = GameError.TOO_MANY_SCENARIOS), actual = toPremium)
+    }
+
+    @Test
     fun `an archive picked is imported and opens and a refusal is told`() = runTest {
         // Given
         val viewModel = viewModel()

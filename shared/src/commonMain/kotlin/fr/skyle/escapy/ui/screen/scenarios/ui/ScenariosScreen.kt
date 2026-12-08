@@ -147,7 +147,6 @@ fun ScenariosScreen(
                 onClick = onNewScenarioClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = !uiState.isFull,
             )
 
             Spacer(modifier = Modifier.height(ESTheme.spacing.m))
@@ -159,7 +158,6 @@ fun ScenariosScreen(
                 onClick = onImportClicked,
                 style = ESButtonDefaults.Style.SECONDARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = !uiState.isImporting && !uiState.isFull,
                 isLoading = uiState.isImporting,
             )
         }
