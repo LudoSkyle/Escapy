@@ -1,5 +1,6 @@
 <resources>
     <string name="about_description">Escape games at home: a game master prepares the missions and the hints, the players solve them against the clock.</string>
+    <string name="about_icons_credit">Icons: Tabler Icons by Paweł Kuna, under the MIT license.</string>
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_source_code">Source code on GitHub</string>
     <string name="about_title">About</string>

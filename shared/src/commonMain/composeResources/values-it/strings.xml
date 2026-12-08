@@ -1,5 +1,6 @@
 <resources>
     <string name="about_description">L’escape game a casa: un game master prepara le missioni e gli indizi, i giocatori risolvono gli enigmi contro il tempo.</string>
+    <string name="about_icons_credit">Icone: Tabler Icons, di Paweł Kuna, con licenza MIT.</string>
     <string name="about_privacy_policy">Informativa sulla privacy</string>
     <string name="about_source_code">Codice sorgente su GitHub</string>
     <string name="about_title">Informazioni</string>

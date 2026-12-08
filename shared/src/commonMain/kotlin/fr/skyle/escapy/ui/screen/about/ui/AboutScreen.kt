@@ -28,6 +28,7 @@ import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.about_description
+import fr.skyle.escapy.resources.about_icons_credit
 import fr.skyle.escapy.resources.about_privacy_policy
 import fr.skyle.escapy.resources.about_source_code
 import fr.skyle.escapy.resources.about_title
@@ -108,6 +109,16 @@ fun AboutScreen(
                     style = ESRowDefaults.Style.STANDARD,
                 )
             }
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.l))
+
+            ESText(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.about_icons_credit),
+                style = ESTheme.typography.bodySmall,
+                color = ESTheme.colors.textTertiary,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

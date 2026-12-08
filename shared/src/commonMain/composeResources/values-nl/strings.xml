@@ -1,5 +1,6 @@
 <resources>
     <string name="about_description">Escape games thuis: een spelleider bereidt de missies en hints voor, de spelers lossen ze op tegen de klok.</string>
+    <string name="about_icons_credit">Iconen: Tabler Icons van Paweł Kuna, onder de MIT-licentie.</string>
     <string name="about_privacy_policy">Privacybeleid</string>
     <string name="about_source_code">Broncode op GitHub</string>
     <string name="about_title">Over</string>
