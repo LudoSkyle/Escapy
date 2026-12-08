@@ -39,16 +39,19 @@ fun ScenariosRoute(
                 snackbarState.show(message = if (event.hasDroppedImages) importedWithoutImagesMessage else importedMessage)
             }
             is ScenariosEvent.ShowError -> snackbarState.show(message = errorMessages.getValue(event.error))
+            ScenariosEvent.OpenNewScenario -> navigateToScenario(null)
+            ScenariosEvent.PickArchive -> archivePicker.pick()
+            ScenariosEvent.OpenPremium -> navigateToPremium()
         }
     }
 
     ScenariosScreen(
         uiState = uiState,
         snackbarState = snackbarState,
-        onImportClicked = archivePicker::pick,
+        onImportClicked = viewModel::onImportClicked,
         onBackClicked = navigateBack,
         onScenarioClicked = { scenarioId -> navigateToScenario(scenarioId) },
-        onNewScenarioClicked = { navigateToScenario(null) },
+        onNewScenarioClicked = viewModel::onNewScenarioClicked,
         onPremiumClicked = navigateToPremium,
     )
 }
