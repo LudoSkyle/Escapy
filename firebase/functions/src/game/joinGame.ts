@@ -4,7 +4,7 @@ import { requestData, requireExistingAccount, requireUid } from "../core/auth";
 import { failure } from "../core/errors";
 import { db, GAMES, JOIN_ATTEMPTS, JOIN_CODES, PLAYERS } from "../core/firestore";
 import { hasRoomLeft, JOIN_FAILURES_LIMIT, JOIN_FAILURES_WINDOW_MINUTES, PARTICIPANT_IDS, validateJoinCode } from "./game";
-import { accessOf, readMember, setEntriesPlayerCount, userGameData, userGameOf } from "./gameData";
+import { accessOf, readActiveRoles, readMember, setEntriesPlayerCount, userGameData, userGameOf } from "./gameData";
 
 export interface JoinGameResponse {
   gameId: string;
@@ -12,7 +12,8 @@ export interface JoinGameResponse {
 
 /**
  * Lets the user who calls into the waiting game of a code, and returns its id. Safe to call again:
- * a member of the game, its game master too, gets its id without any change.
+ * a member of the game, its game master too, gets its id without any change. A user who plays or
+ * runs a game not finished yet joins no other.
  */
 export const joinGame: Action = async (request): Promise<JoinGameResponse> => {
   const uid = requireUid(request);
@@ -36,8 +37,16 @@ export const joinGame: Action = async (request): Promise<JoinGameResponse> => {
       throw failure("not-found", "GAME_NOT_FOUND", "The game of this code was deleted");
     }
     const data = snapshot.data()!;
+    // A member comes back to their game by its code, its link or its QR code
     if ((data.memberIds as string[]).includes(uid)) {
       return;
+    }
+    const roles = await readActiveRoles(uid, transaction);
+    if (roles.isPlaying) {
+      throw failure("failed-precondition", "ALREADY_PLAYING", "This user already plays an unfinished game");
+    }
+    if (roles.isMastering) {
+      throw failure("failed-precondition", "ALREADY_MASTERING", "This user runs a game: they cannot join one");
     }
     if (((access.data()?.excludedIds as string[] | undefined) ?? []).includes(uid)) {
       throw failure("permission-denied", "PLAYER_EXCLUDED", "The game master excluded this user");

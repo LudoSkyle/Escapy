@@ -13,7 +13,7 @@ documentation.
 | Terme | Code | Définition |
 |---|---|---|
 | **Maître du jeu (MJ)** | `master` | Celui qui crée et pilote la partie. Il voit tout, réponses comprises. |
-| **Joueur** | `player` | Participant invité dans une partie. |
+| **Joueur** | `player` | Participant invité dans une partie. Il ne joue qu'une partie non terminée à la fois, et n'en joue aucune quand il en mène une : on rejoint ou on crée, pas les deux. Un maître du jeu mène plusieurs parties dans la limite de son offre. |
 | **Scénario** | `scenario` | La *préparation* d'un escape game, réutilisable : histoire d'intro, missions, indices préparés, durée. Gardé un temps limité. |
 | **Partie** | `game` | Une *instance* jouée d'un scénario, ou improvisée sans scénario : des joueurs, un minuteur, un chat, l'état des missions. Remplace le terme « salon » (*lobby*) de l'ancienne app. |
 | **Mission** | `mission` | Une épreuve que les joueurs résolvent dans l'app : saisir un code, un mot ou une phrase. Voir [02_MISSIONS.md](./02_MISSIONS.md). |
