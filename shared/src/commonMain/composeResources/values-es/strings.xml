@@ -235,6 +235,8 @@
     <string name="error_too_many_answers">Demasiadas respuestas a esta misión: espera un minuto.</string>
     <string name="error_too_many_attempts">Demasiados intentos. Vuelve a intentarlo en unos minutos.</string>
     <string name="error_too_many_games">Ya diriges tantas partidas a la vez como puedes. Termina o cancela una para crear otra.</string>
+    <string name="error_already_playing">Ya juegas una partida. Sal de ella o espera a que termine para unirte a otra o crear una.</string>
+    <string name="error_already_mastering">Diriges una partida, así que no puedes unirte a otra. Cancela la tuya o espera a que termine.</string>
     <string name="error_too_many_hints">Una partida tiene 100 pistas como máximo.</string>
     <string name="error_too_many_missions">Una partida tiene 30 misiones como máximo.</string>
     <string name="error_too_many_scenarios">Ya guardas tantos escenarios como puedes. Elimina o exporta uno para hacer sitio.</string>

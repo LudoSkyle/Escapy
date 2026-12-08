@@ -235,6 +235,8 @@
     <string name="error_too_many_answers">Bu göreve çok fazla cevap verildi: bir dakika bekleyin.</string>
     <string name="error_too_many_attempts">Çok fazla deneme. Birkaç dakika sonra tekrar deneyin.</string>
     <string name="error_too_many_games">Aynı anda yönetebileceğiniz en fazla oyunu zaten yönetiyorsunuz. Yenisini oluşturmak için birini bitirin ya da iptal edin.</string>
+    <string name="error_already_playing">Zaten bir oyun oynuyorsunuz. Başka birine katılmak ya da oyun oluşturmak için ondan çıkın veya bitmesini bekleyin.</string>
+    <string name="error_already_mastering">Bir oyun yönetiyorsunuz, bu yüzden başka birine katılamazsınız. Kendi oyununuzu iptal edin veya bitmesini bekleyin.</string>
     <string name="error_too_many_hints">Bir oyunda en fazla 100 ipucu olabilir.</string>
     <string name="error_too_many_missions">Bir oyunda en fazla 30 görev olabilir.</string>
     <string name="error_too_many_scenarios">Saklayabileceğiniz en fazla senaryoyu zaten saklıyorsunuz. Yer açmak için birini silin ya da dışa aktarın.</string>

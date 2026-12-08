@@ -231,6 +231,8 @@
     <string name="error_too_many_answers">이 미션에 답을 너무 많이 보냈어요. 1분 뒤에 다시 시도해 주세요.</string>
     <string name="error_too_many_attempts">시도 횟수가 너무 많아요. 몇 분 뒤에 다시 시도해 주세요.</string>
     <string name="error_too_many_games">동시에 진행할 수 있는 게임 수가 가득 찼어요. 새로 만들려면 하나를 끝내거나 취소해 주세요.</string>
+    <string name="error_already_playing">이미 다른 게임에 참여 중이에요. 다른 게임에 참여하거나 새로 만들려면 나가거나 끝날 때까지 기다려 주세요.</string>
+    <string name="error_already_mastering">게임을 진행 중이라 다른 게임에 참여할 수 없어요. 진행 중인 게임을 취소하거나 끝날 때까지 기다려 주세요.</string>
     <string name="error_too_many_hints">게임당 힌트는 최대 100개예요.</string>
     <string name="error_too_many_missions">게임당 미션은 최대 30개예요.</string>
     <string name="error_too_many_scenarios">보관할 수 있는 시나리오 수가 가득 찼어요. 자리를 만들려면 하나를 삭제하거나 내보내 주세요.</string>

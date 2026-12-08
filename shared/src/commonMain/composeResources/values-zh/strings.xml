@@ -231,6 +231,8 @@
     <string name="error_too_many_answers">此任务的作答次数过多：请稍等一分钟。</string>
     <string name="error_too_many_attempts">尝试次数过多。请几分钟后重试。</string>
     <string name="error_too_many_games">你同时主持的游戏已达上限。结束或取消一场才能再创建。</string>
+    <string name="error_already_playing">你已经在玩一场游戏。退出或等它结束后，才能加入或创建另一场。</string>
+    <string name="error_already_mastering">你正在主持一场游戏，无法加入其他游戏。取消你的游戏或等它结束。</string>
     <string name="error_too_many_hints">一场游戏最多 100 条提示。</string>
     <string name="error_too_many_missions">一场游戏最多 30 个任务。</string>
     <string name="error_too_many_scenarios">你保留的剧本已达上限。删除或导出一个即可腾出位置。</string>

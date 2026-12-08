@@ -235,6 +235,8 @@
     <string name="error_too_many_answers">Te veel antwoorden op deze missie: wacht een minuut.</string>
     <string name="error_too_many_attempts">Te veel pogingen. Probeer het over een paar minuten opnieuw.</string>
     <string name="error_too_many_games">Je leidt al zoveel spellen tegelijk als mogelijk. Beëindig of annuleer er een om een nieuw spel aan te maken.</string>
+    <string name="error_already_playing">Je speelt al een spel. Verlaat het of wacht tot het afgelopen is om een ander te spelen of er een aan te maken.</string>
+    <string name="error_already_mastering">Je leidt een spel, dus je kunt niet aan een ander meedoen. Annuleer het jouwe of wacht tot het afgelopen is.</string>
     <string name="error_too_many_hints">Een spel heeft maximaal 100 hints.</string>
     <string name="error_too_many_missions">Een spel heeft maximaal 30 missies.</string>
     <string name="error_too_many_scenarios">Je bewaart al zoveel scenario's als mogelijk. Verwijder of exporteer er een om ruimte te maken.</string>

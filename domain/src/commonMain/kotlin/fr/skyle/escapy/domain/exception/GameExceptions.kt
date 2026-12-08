@@ -6,6 +6,12 @@ class InvalidGameTitleException(cause: Throwable? = null) : Exception("Invalid g
 /** The user already runs as many games as they may at once. */
 class TooManyGamesException(cause: Throwable? = null) : Exception("Too many games", cause)
 
+/** The user plays a game not finished yet: they join or create no other. */
+class AlreadyPlayingException(cause: Throwable? = null) : Exception("Already playing a game", cause)
+
+/** The user runs a game not finished yet: they join no other. */
+class AlreadyMasteringException(cause: Throwable? = null) : Exception("Already running a game", cause)
+
 /** The code typed cannot be the code of a game: its length, or a character no code has. */
 class InvalidJoinCodeException(cause: Throwable? = null) : Exception("Invalid join code", cause)
 

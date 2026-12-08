@@ -235,6 +235,8 @@
     <string name="error_too_many_answers">Zu viele Antworten auf diese Mission: Warte eine Minute.</string>
     <string name="error_too_many_attempts">Zu viele Versuche. Versuche es in ein paar Minuten noch einmal.</string>
     <string name="error_too_many_games">Du leitest schon so viele Spiele gleichzeitig wie möglich. Beende eins oder sag eins ab, um ein neues zu erstellen.</string>
+    <string name="error_already_playing">Du spielst schon ein Spiel. Verlass es oder warte auf sein Ende, um einem anderen beizutreten oder eins zu erstellen.</string>
+    <string name="error_already_mastering">Du leitest ein Spiel und kannst keinem anderen beitreten. Sag deins ab oder warte auf sein Ende.</string>
     <string name="error_too_many_hints">Ein Spiel hat höchstens 100 Hinweise.</string>
     <string name="error_too_many_missions">Ein Spiel hat höchstens 30 Missionen.</string>
     <string name="error_too_many_scenarios">Du behältst schon so viele Szenarien wie möglich. Lösche oder exportiere eins, um Platz zu schaffen.</string>

@@ -1,6 +1,8 @@
 package fr.skyle.escapy.ui.core.error
 
 import androidx.compose.runtime.Composable
+import fr.skyle.escapy.domain.exception.AlreadyMasteringException
+import fr.skyle.escapy.domain.exception.AlreadyPlayingException
 import fr.skyle.escapy.domain.exception.ExcludedFromGameException
 import fr.skyle.escapy.domain.exception.GameFinishedException
 import fr.skyle.escapy.domain.exception.GameFullException
@@ -34,6 +36,8 @@ import fr.skyle.escapy.domain.exception.TooManyMissionsException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.error_added_time_invalid
+import fr.skyle.escapy.resources.error_already_mastering
+import fr.skyle.escapy.resources.error_already_playing
 import fr.skyle.escapy.resources.error_archive_unreadable
 import fr.skyle.escapy.resources.error_excluded_from_game
 import fr.skyle.escapy.resources.error_game_finished
@@ -76,6 +80,8 @@ import org.jetbrains.compose.resources.stringResource
 enum class GameError {
     INVALID_GAME_TITLE,
     TOO_MANY_GAMES,
+    ALREADY_PLAYING,
+    ALREADY_MASTERING,
     INVALID_JOIN_CODE,
     GAME_NOT_FOUND,
     GAME_FULL,
@@ -129,6 +135,8 @@ internal fun Throwable.toGameError(): GameError =
     when (this) {
         is InvalidGameTitleException -> GameError.INVALID_GAME_TITLE
         is TooManyGamesException -> GameError.TOO_MANY_GAMES
+        is AlreadyPlayingException -> GameError.ALREADY_PLAYING
+        is AlreadyMasteringException -> GameError.ALREADY_MASTERING
         is InvalidJoinCodeException -> GameError.INVALID_JOIN_CODE
         is GameNotFoundException -> GameError.GAME_NOT_FOUND
         is GameFullException -> GameError.GAME_FULL
@@ -167,6 +175,8 @@ internal fun GameError.message(): String =
         when (this) {
             GameError.INVALID_GAME_TITLE -> Res.string.error_game_title_invalid
             GameError.TOO_MANY_GAMES -> Res.string.error_too_many_games
+            GameError.ALREADY_PLAYING -> Res.string.error_already_playing
+            GameError.ALREADY_MASTERING -> Res.string.error_already_mastering
             GameError.INVALID_JOIN_CODE -> Res.string.error_join_code_invalid
             GameError.GAME_NOT_FOUND -> Res.string.error_game_not_found
             GameError.GAME_FULL -> Res.string.error_game_full
