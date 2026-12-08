@@ -336,7 +336,14 @@ class PlayViewModel(
     /** A hint just arrived is typed: it shows whole from now on. */
     fun onHintTyped(hintId: String) = _uiState.update { uiState -> uiState.copy(typedHintIds = uiState.typedHintIds - hintId) }
 
+    // At the limit of hints, told rather than sent: the server refuses it anyway
     fun onPreparedHintSendClicked(hintId: String) {
+        if (availableGame()?.isHintLimitReached == true) {
+            viewModelScope.launch {
+                _event.send(PlayEvent.ShowError(error = GameError.HINT_LIMIT_REACHED))
+            }
+            return
+        }
         runAction(action = PlayAction.SEND_PREPARED_HINT, failureMessage = "Failed to send a prepared hint", hintId = hintId) {
             sendPreparedHintUseCase(gameId = gameId, hintId = hintId)
         }
@@ -434,7 +441,25 @@ class PlayViewModel(
 
     /** The image the game master picked for the hint they write, as a JPEG. */
     /** The sheet of a hint opens empty: nothing picked for a hint before, sent or not, comes back. */
-    fun onHintSheetOpened() = _uiState.update { uiState -> uiState.copy(hintImage = null) }
+    /**
+     * The game master asks to write a hint: at the limit of hints, they are told it; otherwise its sheet
+     * opens, empty.
+     */
+    fun onSendHintClicked() {
+        viewModelScope.launch {
+            if (availableGame()?.isHintLimitReached == true) {
+                _event.send(PlayEvent.ShowError(error = GameError.HINT_LIMIT_REACHED))
+            } else {
+                onHintSheetOpened()
+                _event.send(PlayEvent.HintSheetOpened)
+            }
+        }
+    }
+
+    fun onHintSheetOpened() = _uiState.update { uiState -> uiState.copy(hintImage = null, hintTextError = null) }
+
+    /** The text of the hint changed: its error no longer applies. */
+    fun onHintDraftEdited() = _uiState.update { uiState -> uiState.copy(hintTextError = null) }
 
     fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg) }
 
@@ -445,8 +470,13 @@ class PlayViewModel(
      * or [text] alone. The dialog closes once it is sent.
      */
     fun onHintSendClicked(text: String) {
+        if (_uiState.value.action != null) return
         val image = _uiState.value.hintImage
-        if (image == null && text.isBlank()) return
+        // A text is needed alone, a caption may be empty: what breaks the rule is told under it
+        if (if (image == null) !HintRules.isValidText(text) else !HintRules.isValidCaption(text)) {
+            _uiState.update { uiState -> uiState.copy(hintTextError = GameError.INVALID_HINT) }
+            return
+        }
         runAction(action = PlayAction.SEND_HINT, failureMessage = "Failed to send a hint") {
             try {
                 if (image == null) {
@@ -472,9 +502,15 @@ class PlayViewModel(
         }
     }
 
-    /** Sends [answer] to a mission; the server alone says whether it is right. */
+    /** Sends [answer] to a mission; the server alone says whether it is right. An empty one is told. */
     fun onAnswerSubmitted(missionId: String, answer: String) {
-        if (answer.isBlank() || _uiState.value.answeringMissionId != null) return
+        if (_uiState.value.answeringMissionId != null) return
+        if (answer.isBlank()) {
+            viewModelScope.launch {
+                _event.send(PlayEvent.ShowError(error = GameError.MISSING_ANSWER))
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(answeringMissionId = missionId)
@@ -692,7 +728,15 @@ class PlayViewModel(
     }
 
     /** Ends the game for good, as a victory when [isWon], else a defeat, as the game master chose. */
-    fun onEndConfirmed(isWon: Boolean) {
+    /** The game master opened the end of the game, or chose how it ends: the reminder to choose goes. */
+    fun onEndResultEdited() = _uiState.update { uiState -> uiState.copy(isEndResultMissing = false) }
+
+    // The game master says how it ends, nothing is chosen for them: without a choice, they are reminded
+    fun onEndConfirmed(isWon: Boolean?) {
+        if (isWon == null) {
+            _uiState.update { uiState -> uiState.copy(isEndResultMissing = true) }
+            return
+        }
         runAction(action = PlayAction.END, failureMessage = "Failed to end the game") {
             endGameUseCase(gameId = gameId, isWon = isWon)
         }
@@ -824,6 +868,10 @@ class PlayViewModel(
         // The image picked for the hint being written, and the part of it sent while it is sent
         val hintImage: ByteArray? = null,
         val hintUploadProgress: Float? = null,
+        // What is wrong with the text of the hint being written, told under it when sent
+        val hintTextError: GameError? = null,
+        // The end of the game was confirmed without saying whether it is a victory or a defeat
+        val isEndResultMissing: Boolean = false,
         // For the game master: the hints prepared in the scenario of the game; null until read
         val preparedHints: List<PreparedHint>? = null,
         // The second of the count at the launch, 3 to 1, or null: the intro follows it
@@ -881,6 +929,9 @@ class PlayViewModel(
 
         /** A hint the player had not seen arrived: the screen shows a banner. */
         data object HintReceived : PlayEvent
+
+        /** The game master may write a hint: its sheet opens, empty. */
+        data object HintSheetOpened : PlayEvent
 
         /** The hint of the game master is sent: its dialog empties. */
         data object HintSent : PlayEvent

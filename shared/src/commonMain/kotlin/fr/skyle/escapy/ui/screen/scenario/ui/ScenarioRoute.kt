@@ -119,7 +119,10 @@ fun ScenarioRoute(
             viewModel.onHintSheetOpened()
             isHintDialogShown = true
         },
-        onHintDraftChanged = { text -> hintDraft = text },
+        onHintDraftChanged = { text ->
+            hintDraft = text
+            viewModel.onHintDraftEdited()
+        },
         onPickImageClicked = imagePicker::pickFromGallery,
         onTakePhotoClicked = imagePicker::takePhoto,
         onHintImageRemoved = viewModel::onHintImageRemoved,

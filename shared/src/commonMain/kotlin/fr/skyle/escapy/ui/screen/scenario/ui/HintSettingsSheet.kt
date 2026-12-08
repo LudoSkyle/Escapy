@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheet
 import fr.skyle.escapy.designsystem.core.bottomsheet.ESBottomSheetDefaults
@@ -61,7 +64,8 @@ fun HintSettingsSheet(
     // The most minutes a trigger of time waits
     minutesMax: Int,
     isSaving: Boolean,
-    canSave: Boolean,
+    // Why it cannot be saved, once tried: a mission gone since, or a trigger of a newer version
+    error: String?,
     onMissionChosen: (missionId: String?) -> Unit,
     onManualChosen: () -> Unit,
     onAfterPlayChosen: () -> Unit,
@@ -84,8 +88,20 @@ fun HintSettingsSheet(
         onDismiss = onDismiss,
         style = ESBottomSheetDefaults.Style.STANDARD,
         isConfirmLoading = isSaving,
-        isConfirmEnabled = canSave,
     ) {
+        if (error != null) {
+            ESText(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                text = error,
+                style = ESTheme.typography.bodySmall,
+                color = ESTheme.colors.error,
+            )
+
+            Spacer(modifier = Modifier.height(ESTheme.spacing.m))
+        }
+
         if (missions.isNotEmpty()) {
             HintMissionChoices(missionId = missionId, missions = missions, onMissionChosen = onMissionChosen)
 

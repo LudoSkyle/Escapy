@@ -193,6 +193,7 @@
     <string name="end_game_defeat_supporting">De spelers hebben gefaald</string>
     <string name="end_game_dialog_message">De timer stopt voor iedereen en het spel is definitief afgelopen. Hoe loopt het af?</string>
     <string name="end_game_dialog_title">Spel beëindigen?</string>
+    <string name="end_game_result_missing">Kies eerst of het een overwinning of een nederlaag is.</string>
     <string name="end_game_victory">Overwinning</string>
     <string name="end_game_victory_supporting">De spelers zijn geslaagd</string>
     <string name="error_account_exists_with_password">Dit e-mailadres heeft al een account met wachtwoord: log daarmee in.</string>
@@ -215,6 +216,7 @@
     <string name="error_hint_invalid">Een hint heeft 1 tot 1.000 tekens.</string>
     <string name="error_hint_limit_reached">Het spel heeft zijn hintlimiet bereikt.</string>
     <string name="error_hint_not_found">Deze hint bestaat niet meer.</string>
+    <string name="error_hint_settings_invalid">Een hier gekozen missie bestaat niet meer: kies opnieuw.</string>
     <string name="error_image_unreadable">Deze afbeelding kon niet worden gelezen.</string>
     <string name="error_invalid_credentials">Onjuist e-mailadres of wachtwoord.</string>
     <string name="error_invalid_email">Dit e-mailadres is ongeldig.</string>
@@ -222,10 +224,12 @@
     <string name="error_join_code_invalid">Een code bestaat uit 6 letters en cijfers.</string>
     <string name="error_message_invalid">Een bericht heeft 1 tot 500 tekens.</string>
     <string name="error_message_refused">Dit bericht kon niet worden verstuurd: misschien is het spel afgelopen.</string>
+    <string name="error_mission_answer_missing">Schrijf eerst je antwoord.</string>
     <string name="error_mission_closed">Deze missie is gesloten: er zijn geen pogingen meer over.</string>
     <string name="error_mission_invalid">Deze missie overtreedt een regel: controleer de titel en de antwoorden.</string>
     <string name="error_mission_not_found">Deze missie bestaat niet meer.</string>
     <string name="error_mission_qr_code_at_home">Deze QR code hoort bij een missie: scan hem vanuit het scherm van het spel.</string>
+    <string name="error_mission_title_invalid">Een missie heeft een titel van 1 tot 60 tekens.</string>
     <string name="error_network">Geen verbinding. Controleer je netwerk en probeer het opnieuw.</string>
     <string name="error_not_a_game_qr_code">Deze QR code hoort niet bij een Escapy-spel.</string>
     <string name="error_not_a_mission_qr_code">Deze QR code is geen code van Escapy.</string>

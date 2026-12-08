@@ -193,6 +193,7 @@
     <string name="end_game_defeat_supporting">Los jugadores han fracasado</string>
     <string name="end_game_dialog_message">El temporizador se detiene para todos y la partida termina definitivamente. ¿Cómo termina?</string>
     <string name="end_game_dialog_title">¿Terminar la partida?</string>
+    <string name="end_game_result_missing">Elige primero si es una victoria o una derrota.</string>
     <string name="end_game_victory">Victoria</string>
     <string name="end_game_victory_supporting">Los jugadores lo han logrado</string>
     <string name="error_account_exists_with_password">Este correo ya tiene una cuenta con contraseña: inicia sesión con ella.</string>
@@ -215,6 +216,7 @@
     <string name="error_hint_invalid">Una pista tiene de 1 a 1000 caracteres.</string>
     <string name="error_hint_limit_reached">La partida alcanzó su límite de pistas.</string>
     <string name="error_hint_not_found">Esta pista ya no existe.</string>
+    <string name="error_hint_settings_invalid">Una misión elegida aquí ya no existe: vuelve a elegir.</string>
     <string name="error_image_unreadable">No se pudo leer esta imagen.</string>
     <string name="error_invalid_credentials">Correo o contraseña incorrectos.</string>
     <string name="error_invalid_email">Esta dirección de correo no es válida.</string>
@@ -222,10 +224,12 @@
     <string name="error_join_code_invalid">Un código tiene 6 letras y dígitos.</string>
     <string name="error_message_invalid">Un mensaje tiene de 1 a 500 caracteres.</string>
     <string name="error_message_refused">No se pudo enviar este mensaje: puede que la partida haya terminado.</string>
+    <string name="error_mission_answer_missing">Escribe primero tu respuesta.</string>
     <string name="error_mission_closed">Esta misión está cerrada: no le quedan intentos.</string>
     <string name="error_mission_invalid">Esta misión incumple una regla: revisa su título y sus respuestas.</string>
     <string name="error_mission_not_found">Esta misión ya no existe.</string>
     <string name="error_mission_qr_code_at_home">Este código QR es de una misión: escanéalo desde la pantalla de su partida.</string>
+    <string name="error_mission_title_invalid">Una misión tiene un título de 1 a 60 caracteres.</string>
     <string name="error_network">Sin conexión. Revisa tu red e inténtalo de nuevo.</string>
     <string name="error_not_a_game_qr_code">Este código QR no es el de una partida de Escapy.</string>
     <string name="error_not_a_mission_qr_code">Este código QR no es un código de Escapy.</string>

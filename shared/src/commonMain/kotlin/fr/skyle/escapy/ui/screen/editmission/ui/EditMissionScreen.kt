@@ -96,6 +96,7 @@ import fr.skyle.escapy.resources.max_attempts_fewer
 import fr.skyle.escapy.resources.max_attempts_help
 import fr.skyle.escapy.resources.max_attempts_more
 import fr.skyle.escapy.resources.mission_qr_code_description
+import fr.skyle.escapy.ui.core.error.message
 import fr.skyle.escapy.ui.core.mission.MissionQrCode
 import fr.skyle.escapy.ui.core.mission.MissionQrCodeRole
 import fr.skyle.escapy.ui.screen.editmission.ui.EditMissionViewModel.EditMissionUIState
@@ -233,6 +234,7 @@ private fun MissionForm(
         label = stringResource(Res.string.edit_mission_title_field),
         kind = ESTextFieldDefaults.Kind.TEXT,
         style = ESTextFieldDefaults.Style.STANDARD,
+        errorMessage = uiState.titleError?.message(),
         imeAction = ImeAction.Next,
     )
 
@@ -347,7 +349,6 @@ private fun MissionForm(
         onClick = onSaveClicked,
         style = ESButtonDefaults.Style.PRIMARY,
         size = ESButtonDefaults.Size.LARGE,
-        isEnabled = uiState.canSave || uiState.isSaving,
         isLoading = uiState.isSaving,
     )
 

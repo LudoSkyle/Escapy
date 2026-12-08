@@ -81,7 +81,7 @@ class EditMissionViewModel(
         return missions.filter { mission -> mission.id != missionId && !followsThis(mission.id) }
     }
 
-    fun onTitleChanged(title: String) = _uiState.update { uiState -> uiState.copy(title = title) }
+    fun onTitleChanged(title: String) = _uiState.update { uiState -> uiState.copy(title = title, titleError = null) }
 
     fun onStatementChanged(statement: String) = _uiState.update { uiState -> uiState.copy(statement = statement) }
 
@@ -144,9 +144,26 @@ class EditMissionViewModel(
         }
     }
 
+    // What breaks a rule is told rather than sent: the title under its field, the rest by a message
     fun onSaveClicked() {
         val uiState = _uiState.value
-        if (!uiState.canSave) return
+        if (!uiState.isLoaded || uiState.isSaving || uiState.isDeleting) return
+        val error = when {
+            uiState.isMissing -> GameError.MISSION_NOT_FOUND
+            uiState.isUnknown -> GameError.MISSION_TOO_NEW
+            !MissionRules.isValidTitle(uiState.title) -> {
+                _uiState.update { current -> current.copy(titleError = GameError.INVALID_MISSION_TITLE) }
+                return
+            }
+            !MissionRules.isValid(uiState.draft(missionId = null)) -> GameError.INVALID_MISSION
+            else -> null
+        }
+        if (error != null) {
+            viewModelScope.launch {
+                _event.send(EditMissionEvent.ShowError(error = error))
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { current -> current.copy(isSaving = true) }
             try {
@@ -196,6 +213,8 @@ class EditMissionViewModel(
         // The mission was deleted meanwhile
         val isMissing: Boolean = false,
         val title: String = "",
+        // Shown under the title: one that breaks the rule, once saved
+        val titleError: GameError? = null,
         val statement: String = "",
         val type: MissionType = MissionType.CODE,
         // The answers of each type, kept while the other type is tried: the chosen type's are saved

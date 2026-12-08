@@ -129,7 +129,10 @@ class ScenarioViewModel(
 
     /** The image picked for the hint being prepared, as a JPEG. */
     /** The sheet of a hint opens empty: nothing picked for a hint before, added or not, comes back. */
-    fun onHintSheetOpened() = _uiState.update { uiState -> uiState.copy(hintImage = null) }
+    fun onHintSheetOpened() = _uiState.update { uiState -> uiState.copy(hintImage = null, hintTextError = null) }
+
+    /** The text of the hint changed: its error no longer applies. */
+    fun onHintDraftEdited() = _uiState.update { uiState -> uiState.copy(hintTextError = null) }
 
     fun onHintImagePicked(jpeg: ByteArray) = _uiState.update { uiState -> uiState.copy(hintImage = jpeg) }
 
@@ -140,7 +143,12 @@ class ScenarioViewModel(
         val id = scenarioId ?: return
         val uiState = _uiState.value
         val image = uiState.hintImage
-        if (uiState.isAddingHint || (image == null && text.isBlank())) return
+        if (uiState.isAddingHint) return
+        // A text is needed alone, a caption may be empty: what breaks the rule is told under it
+        if (if (image == null) !HintRules.isValidText(text) else !HintRules.isValidCaption(text)) {
+            _uiState.update { current -> current.copy(hintTextError = GameError.INVALID_HINT) }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { current -> current.copy(isAddingHint = true) }
             try {
@@ -198,7 +206,7 @@ class ScenarioViewModel(
     /** The mission the hint helps with, whose hints are its tiers, or none. */
     fun onHintMissionChosen(missionId: String?) = _uiState.update { uiState ->
         val editor = uiState.triggerEditor ?: return@update uiState
-        if (editor.isSaving) uiState else uiState.copy(triggerEditor = editor.copy(missionId = missionId))
+        if (editor.isSaving) uiState else uiState.copy(triggerEditor = editor.copy(missionId = missionId, error = null))
     }
 
     fun onTriggerManualChosen() = updateTrigger { null }
@@ -244,7 +252,12 @@ class ScenarioViewModel(
         val id = scenarioId ?: return
         val uiState = _uiState.value
         val editor = uiState.triggerEditor ?: return
-        if (!uiState.canSaveTrigger) return
+        if (editor.isSaving) return
+        // A mission gone since, or a trigger of a newer version: told in the sheet, to choose again
+        if (!uiState.canSaveTrigger) {
+            _uiState.update { current -> current.copy(triggerEditor = current.triggerEditor?.copy(error = GameError.INVALID_HINT_SETTINGS)) }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { current -> current.copy(triggerEditor = current.triggerEditor?.copy(isSaving = true)) }
             try {
@@ -264,7 +277,7 @@ class ScenarioViewModel(
 
     private fun updateTrigger(change: (HintTrigger?) -> HintTrigger?) = _uiState.update { uiState ->
         val editor = uiState.triggerEditor ?: return@update uiState
-        if (editor.isSaving) uiState else uiState.copy(triggerEditor = editor.copy(trigger = change(editor.trigger)))
+        if (editor.isSaving) uiState else uiState.copy(triggerEditor = editor.copy(trigger = change(editor.trigger), error = null))
     }
 
     private fun updateMinutes(change: (Int) -> Int) = updateTrigger { trigger ->
@@ -276,7 +289,9 @@ class ScenarioViewModel(
         }
     }
 
-    fun onTitleChanged(title: String) = _uiState.update { uiState -> uiState.copy(title = title.take(GameRules.TITLE_MAX_LENGTH)) }
+    fun onTitleChanged(title: String) = _uiState.update { uiState ->
+        uiState.copy(title = title.take(GameRules.TITLE_MAX_LENGTH), titleError = null)
+    }
 
     fun onIntroChanged(intro: String) = _uiState.update { uiState -> uiState.copy(intro = intro) }
 
@@ -331,9 +346,26 @@ class ScenarioViewModel(
     }
 
     /** Creates the scenario, which then opens with its missions, or saves its changes. */
+    // What breaks a rule is told rather than sent: the title under its field, the rest by a message
     fun onSaveClicked() {
         val uiState = _uiState.value
-        if (!uiState.canSave) return
+        if (!uiState.isLoaded || uiState.isSaving || uiState.isDeleting) return
+        if (uiState.isMissing) {
+            viewModelScope.launch {
+                _event.send(ScenarioEvent.ShowError(error = GameError.SCENARIO_NOT_FOUND))
+            }
+            return
+        }
+        if (uiState.title.trim().length !in GameRules.TITLE_MIN_LENGTH..GameRules.TITLE_MAX_LENGTH) {
+            _uiState.update { current -> current.copy(titleError = GameError.INVALID_GAME_TITLE) }
+            return
+        }
+        if (!ScenarioRules.isValid(uiState.draft(scenarioId = null))) {
+            viewModelScope.launch {
+                _event.send(ScenarioEvent.ShowError(error = GameError.INVALID_SCENARIO))
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { current -> current.copy(isSaving = true) }
             try {
@@ -381,6 +413,8 @@ class ScenarioViewModel(
         // Deleted or expired meanwhile
         val isMissing: Boolean = false,
         val title: String = "",
+        // Shown under the title: one that breaks the rule, once saved
+        val titleError: GameError? = null,
         val durationMinutes: Int = GameRules.DURATION_DEFAULT_MINUTES,
         val intro: String = "",
         val epilogueWon: String = "",
@@ -400,6 +434,8 @@ class ScenarioViewModel(
         // The image picked for the hint being prepared, the part of it sent, and the hint being removed
         val hintImage: ByteArray? = null,
         val hintUploadProgress: Float? = null,
+        // What is wrong with the text of the hint being prepared, told under it when added
+        val hintTextError: GameError? = null,
         val isAddingHint: Boolean = false,
         val removingHintId: String? = null,
         // What sends a prepared hint, being changed, or null when its sheet is closed
@@ -473,6 +509,8 @@ class ScenarioViewModel(
         val missionId: String?,
         val trigger: HintTrigger?,
         val isSaving: Boolean = false,
+        // Told in the sheet when it cannot be saved: a mission gone since, or a trigger of a newer version
+        val error: GameError? = null,
     )
 
     sealed interface ScenarioEvent {

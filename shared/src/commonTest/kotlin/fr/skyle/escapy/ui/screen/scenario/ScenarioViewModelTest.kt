@@ -6,6 +6,7 @@ import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.domain.model.HintTrigger
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.StoryCharacter
+import fr.skyle.escapy.domain.validation.ScenarioRules
 import fr.skyle.escapy.fake.FakeAddScenarioHintUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioHintUseCase
 import fr.skyle.escapy.fake.FakeDeleteScenarioUseCase
@@ -81,6 +82,55 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         assertFalse(canSaveEmpty)
         assertEquals(expected = 55, actual = saveScenarioUseCase.drafts.single().durationMinutes)
         assertEquals(expected = ScenarioEvent.Created(scenarioId = "new"), actual = viewModel.event.first())
+    }
+
+    @Test
+    fun `a title too short is told under it until it changes and nothing is saved`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = null)
+
+        // When
+        viewModel.onTitleChanged("Le")
+        viewModel.onSaveClicked()
+        val told = viewModel.uiState.value.titleError
+        viewModel.onTitleChanged("Le manoir")
+
+        // Then
+        assertEquals(expected = GameError.INVALID_GAME_TITLE, actual = told)
+        assertEquals(expected = null, actual = viewModel.uiState.value.titleError)
+        assertTrue(saveScenarioUseCase.drafts.isEmpty())
+    }
+
+    @Test
+    fun `an intro too long is told by a message and nothing is saved`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = null)
+        viewModel.onTitleChanged("Le manoir")
+        viewModel.onIntroChanged("a".repeat(n = ScenarioRules.INTRO_MAX_LENGTH + 1))
+
+        // When
+        viewModel.onSaveClicked()
+
+        // Then
+        assertEquals(expected = ScenarioEvent.ShowError(error = GameError.INVALID_SCENARIO), actual = viewModel.event.first())
+        assertTrue(saveScenarioUseCase.drafts.isEmpty())
+    }
+
+    @Test
+    fun `a prepared hint without text is told under it until the text changes`() = runTest {
+        // Given
+        val viewModel = viewModel(scenarioId = "manor")
+        watchScenarioUseCase.scenario.emit(scenario(id = "manor"))
+
+        // When
+        viewModel.onHintAddClicked(text = " ")
+        val told = viewModel.uiState.value.hintTextError
+        viewModel.onHintDraftEdited()
+
+        // Then
+        assertEquals(expected = GameError.INVALID_HINT, actual = told)
+        assertEquals(expected = null, actual = viewModel.uiState.value.hintTextError)
+        assertTrue(addScenarioHintUseCase.calls.isEmpty())
     }
 
     @Test
@@ -338,10 +388,15 @@ class ScenarioViewModelTest : MainDispatcherTest() {
         // When
         viewModel.onTriggerMissionChosen(missionId = "gone")
         viewModel.onTriggerConfirmed()
+        val canSave = viewModel.uiState.value.canSaveTrigger
+        val told = viewModel.uiState.value.triggerEditor?.error
+        viewModel.onTriggerManualChosen()
 
         // Then
-        assertFalse(viewModel.uiState.value.canSaveTrigger)
+        assertFalse(canSave)
         assertTrue(saveScenarioHintSettingsUseCase.calls.isEmpty())
+        assertEquals(expected = GameError.INVALID_HINT_SETTINGS, actual = told)
+        assertEquals(expected = null, actual = viewModel.uiState.value.triggerEditor?.error)
     }
 
     @Test

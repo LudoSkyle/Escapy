@@ -2,7 +2,6 @@ package fr.skyle.escapy.ui.core.hint
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.runComposeUiTest
@@ -57,12 +56,12 @@ internal class HintsSectionTest : ComposeTest() {
     }
 
     @Test
-    fun `at the limit no hint can be sent and the game master is told why`() = runComposeUiTest {
+    fun `at the limit the button still answers and the game master is told why`() = runComposeUiTest {
         // Given
         section(hintLimit = 2, sentHintCount = 2)
 
         // Then
-        onNode(hasText(sendLabel) and hasClickAction()).assertIsNotEnabled()
+        onNode(hasText(sendLabel) and hasClickAction()).assertIsEnabled()
         onNode(hasText(reached)).assertExists()
     }
 }

@@ -35,6 +35,7 @@ import fr.skyle.escapy.domain.exception.TooManyHintsException
 import fr.skyle.escapy.domain.exception.TooManyMissionsException
 import fr.skyle.escapy.domain.exception.TooManyScenariosException
 import fr.skyle.escapy.resources.Res
+import fr.skyle.escapy.resources.edit_mission_unknown
 import fr.skyle.escapy.resources.error_added_time_invalid
 import fr.skyle.escapy.resources.error_already_mastering
 import fr.skyle.escapy.resources.error_already_playing
@@ -51,14 +52,17 @@ import fr.skyle.escapy.resources.error_game_title_invalid
 import fr.skyle.escapy.resources.error_hint_image
 import fr.skyle.escapy.resources.error_hint_invalid
 import fr.skyle.escapy.resources.error_hint_limit_reached
+import fr.skyle.escapy.resources.error_hint_settings_invalid
 import fr.skyle.escapy.resources.error_hint_not_found
 import fr.skyle.escapy.resources.error_join_code_invalid
 import fr.skyle.escapy.resources.error_message_invalid
 import fr.skyle.escapy.resources.error_message_refused
+import fr.skyle.escapy.resources.error_mission_answer_missing
 import fr.skyle.escapy.resources.error_mission_closed
 import fr.skyle.escapy.resources.error_mission_invalid
 import fr.skyle.escapy.resources.error_mission_not_found
 import fr.skyle.escapy.resources.error_mission_qr_code_at_home
+import fr.skyle.escapy.resources.error_mission_title_invalid
 import fr.skyle.escapy.resources.error_network
 import fr.skyle.escapy.resources.error_not_a_game_qr_code
 import fr.skyle.escapy.resources.error_not_a_mission_qr_code
@@ -123,6 +127,13 @@ enum class GameError {
     NOT_A_MISSION_QR_CODE,
     // The QR code of a game, read in a game: it joins one from the home screen
     GAME_QR_CODE_IN_GAME,
+    // What a form lacks, told when it is sent rather than by a disabled button: never sent to the server
+    MISSING_ANSWER,
+    INVALID_MISSION_TITLE,
+    // A mission written with a newer version, which this one does not save
+    MISSION_TOO_NEW,
+    // What sends a prepared hint names a mission gone, or comes from a newer version
+    INVALID_HINT_SETTINGS,
     NETWORK,
     UNKNOWN;
 
@@ -210,6 +221,10 @@ internal fun GameError.message(): String =
             GameError.QR_CODE_UNKNOWN -> Res.string.error_qr_code_unknown
             GameError.NOT_A_MISSION_QR_CODE -> Res.string.error_not_a_mission_qr_code
             GameError.GAME_QR_CODE_IN_GAME -> Res.string.error_game_qr_code_in_game
+            GameError.MISSING_ANSWER -> Res.string.error_mission_answer_missing
+            GameError.INVALID_MISSION_TITLE -> Res.string.error_mission_title_invalid
+            GameError.MISSION_TOO_NEW -> Res.string.edit_mission_unknown
+            GameError.INVALID_HINT_SETTINGS -> Res.string.error_hint_settings_invalid
             GameError.NETWORK -> Res.string.error_network
             GameError.UNKNOWN -> Res.string.error_unknown
         },

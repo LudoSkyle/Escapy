@@ -93,9 +93,9 @@ fun HintsSection(
                 onClick = onSendHintClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = !isLimitReached,
             )
 
+            // Told before the touch too, which tells it again
             if (isLimitReached) {
                 ESText(
                     modifier = Modifier.padding(top = ESTheme.spacing.xs),

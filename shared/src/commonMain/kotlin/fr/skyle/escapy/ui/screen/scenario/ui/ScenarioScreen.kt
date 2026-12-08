@@ -41,7 +41,6 @@ import fr.skyle.escapy.designsystem.core.topappbar.ESTopAppBar
 import fr.skyle.escapy.designsystem.theme.ESTheme
 import fr.skyle.escapy.domain.model.IntroSound
 import fr.skyle.escapy.domain.model.Mission
-import fr.skyle.escapy.domain.validation.HintRules
 import fr.skyle.escapy.resources.Res
 import fr.skyle.escapy.resources.action_add_mission
 import fr.skyle.escapy.resources.action_add_prepared_hint
@@ -78,6 +77,7 @@ import fr.skyle.escapy.resources.scenario_missions_empty
 import fr.skyle.escapy.resources.scenario_new_title
 import fr.skyle.escapy.resources.scenario_title
 import fr.skyle.escapy.ui.core.avatar.AvatarPickerSheet
+import fr.skyle.escapy.ui.core.error.message
 import fr.skyle.escapy.ui.core.game.durationText
 import fr.skyle.escapy.ui.core.hint.HintComposer
 import fr.skyle.escapy.ui.core.hint.HintImageViewer
@@ -223,7 +223,7 @@ fun ScenarioScreen(
             missions = uiState.missions,
             minutesMax = uiState.triggerMinutesMax,
             isSaving = editor.isSaving,
-            canSave = uiState.canSaveTrigger,
+            error = editor.error?.message(),
             onMissionChosen = onHintMissionChosen,
             onManualChosen = onTriggerManualChosen,
             onAfterPlayChosen = onTriggerAfterPlayChosen,
@@ -251,7 +251,6 @@ fun ScenarioScreen(
     }
 
     if (hintDraft != null) {
-        val hasImage = uiState.hintImage != null
         // From the bottom, over the keyboard: a short task with a text to type
         ESBottomSheet(
             title = stringResource(Res.string.action_add_prepared_hint),
@@ -262,7 +261,6 @@ fun ScenarioScreen(
             onDismiss = onAddHintDismissed,
             style = ESBottomSheetDefaults.Style.STANDARD,
             isConfirmLoading = uiState.isAddingHint,
-            isConfirmEnabled = if (hasImage) HintRules.isValidCaption(hintDraft) else HintRules.isValidText(hintDraft),
         ) {
             HintComposer(
                 draft = hintDraft,
@@ -271,6 +269,7 @@ fun ScenarioScreen(
                 isSending = uiState.isAddingHint,
                 canTakePhoto = canTakePhoto,
                 error = hintImageError,
+                textError = uiState.hintTextError?.message(),
                 onDraftChanged = onHintDraftChanged,
                 onPickImageClicked = onPickImageClicked,
                 onTakePhotoClicked = onTakePhotoClicked,
@@ -340,6 +339,7 @@ private fun ScenarioForm(
         kind = ESTextFieldDefaults.Kind.TEXT,
         style = ESTextFieldDefaults.Style.STANDARD,
         supportingText = stringResource(Res.string.create_game_title_help),
+        errorMessage = uiState.titleError?.message(),
         imeAction = ImeAction.Next,
     )
 
@@ -421,7 +421,6 @@ private fun ScenarioForm(
         onClick = onSaveClicked,
         style = if (uiState.isNew) ESButtonDefaults.Style.PRIMARY else ESButtonDefaults.Style.SECONDARY,
         size = ESButtonDefaults.Size.LARGE,
-        isEnabled = uiState.canSave || uiState.isSaving,
         isLoading = uiState.isSaving,
     )
 

@@ -194,6 +194,7 @@
     <string name="end_game_defeat_supporting">The players failed</string>
     <string name="end_game_dialog_message">The timer stops for everyone, and the game is over for good. How does it end?</string>
     <string name="end_game_dialog_title">End the game?</string>
+    <string name="end_game_result_missing">Choose first whether it is a victory or a defeat.</string>
     <string name="end_game_victory">Victory</string>
     <string name="end_game_victory_supporting">The players made it</string>
     <string name="error_account_exists_with_password">This email already has an account with a password: sign in with it.</string>
@@ -216,6 +217,7 @@
     <string name="error_hint_invalid">A hint has 1 to 1,000 characters.</string>
     <string name="error_hint_limit_reached">The game reached its limit of hints.</string>
     <string name="error_hint_not_found">This hint no longer exists.</string>
+    <string name="error_hint_settings_invalid">A mission chosen here no longer exists: choose again.</string>
     <string name="error_image_unreadable">This image could not be read.</string>
     <string name="error_invalid_credentials">Wrong email or password.</string>
     <string name="error_invalid_email">This email address is not valid.</string>
@@ -223,10 +225,12 @@
     <string name="error_join_code_invalid">A code has 6 letters and digits.</string>
     <string name="error_message_invalid">A message has 1 to 500 characters.</string>
     <string name="error_message_refused">This message could not be sent: the game may be over.</string>
+    <string name="error_mission_answer_missing">Write your answer first.</string>
     <string name="error_mission_closed">This mission is closed: it has no attempts left.</string>
     <string name="error_mission_invalid">This mission breaks a rule: check its title and answers.</string>
     <string name="error_mission_not_found">This mission no longer exists.</string>
     <string name="error_mission_qr_code_at_home">This QR code belongs to a mission: scan it from the screen of its game.</string>
+    <string name="error_mission_title_invalid">A mission has a title of 1 to 60 characters.</string>
     <string name="error_network">No connection. Check your network and try again.</string>
     <string name="error_not_a_game_qr_code">This QR code is not the one of an Escapy game.</string>
     <string name="error_not_a_mission_qr_code">This QR code is not a code of Escapy.</string>
