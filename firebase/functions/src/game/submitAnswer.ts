@@ -7,7 +7,7 @@ import { TriggeringEvent } from "./hintTrigger";
 import { Journal } from "./journal";
 import {
   afterClosing,
-  answersThisMinute,
+  answersInLastMinute,
   closedChange,
   countedAnswer,
   hasNoAttemptLeft,
@@ -25,9 +25,9 @@ export interface SubmitAnswerResponse {
 /**
  * Checks the answer of a member to an active mission of a running game, by the server only: the
  * answer is right or wrong, nothing more. A right answer solves the mission, with what follows. The
- * answers to one mission are limited per minute, all the players together, against guessing. A wrong
- * answer is an answer, not a failure: it counts, and the one that uses the last attempt of a mission
- * with a limit closes it. A closed mission refuses any answer.
+ * answers to one mission are limited over the last minute, all the players together, against
+ * guessing. A wrong answer is an answer, not a failure: it counts, and the one that uses the last
+ * attempt of a mission with a limit closes it. A closed mission refuses any answer.
  */
 export const submitAnswer: Action = async (request): Promise<SubmitAnswerResponse> => {
   const uid = requireUid(request);
@@ -61,8 +61,8 @@ export const submitAnswer: Action = async (request): Promise<SubmitAnswerRespons
     if (mission.data.type === "QR") {
       throw failure("invalid-argument", "INVALID_REQUEST", "A QR code mission is solved by scanning its code, not by an answer");
     }
-    if (answersThisMinute(mission.data, nowMs) >= ANSWERS_PER_MINUTE) {
-      throw failure("resource-exhausted", "TOO_MANY_ANSWERS", `${ANSWERS_PER_MINUTE} answers a minute at most`);
+    if (answersInLastMinute(mission.data, nowMs) >= ANSWERS_PER_MINUTE) {
+      throw failure("resource-exhausted", "TOO_MANY_ANSWERS", `${ANSWERS_PER_MINUTE} answers in the last minute at most`);
     }
 
     const counted = countedAnswer(mission.data, nowMs);

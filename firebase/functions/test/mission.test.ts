@@ -2,6 +2,7 @@ import { signInAnonymously } from "firebase/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { ANSWERS_PER_MINUTE, isCorrectAnswer, keywordFound, MISSIONS_PER_GAME_LIMIT, normalizeText, validateMission } from "../src/game/mission";
+import { answersInLastMinute, countedAnswer } from "../src/game/missionData";
 import { adminFirestore, clearEmulators, failureOf, newClient, TestClient } from "./support/emulators";
 
 interface Created {
@@ -207,7 +208,7 @@ describe("missions", () => {
       const profile = (await adminFirestore().collection("users").doc(player.uid).get()).data()!;
       expect(solved).toMatchObject({ state: "SOLVED", solvedBy: { userId: player.uid, username: profile.username } });
       expect((await visibleMission(gameId, "word"))?.state).toBe("ACTIVE");
-      expect((await masterMission(gameId, "safe"))?.answerWindow.count).toBe(2);
+      expect((await masterMission(gameId, "safe"))?.recentAnswerTimes).toHaveLength(2);
     });
 
     test("the recap counts the wrong answers on both sides and keeps the time played, pauses left out", async () => {
@@ -268,11 +269,11 @@ describe("missions", () => {
       expect(paused).toEqual({ code: "functions/failed-precondition", reason: "GAME_PAUSED" });
     });
 
-    test("answers are limited per minute for a mission, all the players together", async () => {
+    test("answers are limited over the last minute for a mission, all the players together", async () => {
       // Given
       const { player, gameId } = await runningGame();
       await game(gameId).collection("masterMissions").doc("safe").update({
-        answerWindow: { startedAt: Timestamp.now(), count: ANSWERS_PER_MINUTE },
+        recentAnswerTimes: Array.from({ length: ANSWERS_PER_MINUTE }, () => Timestamp.now()),
       });
 
       // When
@@ -682,6 +683,23 @@ describe("missions", () => {
 });
 
 describe("mission values", () => {
+  test("the limit of answers counts the last minute, which slides with each answer", () => {
+    const nowMs = Date.now();
+    const secondsAgo = (seconds: number) => Timestamp.fromMillis(nowMs - seconds * 1000);
+    const mission = { recentAnswerTimes: [secondsAgo(61), ...Array.from({ length: 9 }, () => secondsAgo(30))] };
+
+    // The answer of 61 s ago has left the minute: one more is let through
+    expect(answersInLastMinute(mission, nowMs)).toBe(9);
+    const times = countedAnswer(mission, nowMs).recentAnswerTimes as Timestamp[];
+    expect(times).toHaveLength(ANSWERS_PER_MINUTE);
+    expect(times.at(-1)!.toMillis()).toBe(nowMs);
+    expect(answersInLastMinute({ recentAnswerTimes: times }, nowMs)).toBe(ANSWERS_PER_MINUTE);
+    // 31 s later, the nine answers of 30 s ago have left it too
+    expect(answersInLastMinute({ recentAnswerTimes: times }, nowMs + 31_000)).toBe(1);
+    // A mission of a game played before has no times yet
+    expect(answersInLastMinute({}, nowMs)).toBe(0);
+  });
+
   test("a keyword is found as whole words, apostrophes and hyphens apart, without case nor accents", () => {
     expect(keywordFound("Regardez sous l'escalier !", ["escalier"])).toBe("escalier");
     expect(keywordFound("C'est l’ÉTÉ", ["été"])).toBe("été");

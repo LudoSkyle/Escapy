@@ -39,7 +39,7 @@ export const SUBMITTED_ANSWER_MAX_LENGTH = 200;
 /** The missions of a game at most: every action on a mission reads them all, in its transaction. */
 export const MISSIONS_PER_GAME_LIMIT = 30;
 
-/** The answers all the players together may send to one mission in a minute, against guessing. */
+/** The answers all the players together may send to one mission over the last minute, against guessing. */
 export const ANSWERS_PER_MINUTE = 10;
 
 /** The attempts a mission may allow, when it has a limit: none by default. */
