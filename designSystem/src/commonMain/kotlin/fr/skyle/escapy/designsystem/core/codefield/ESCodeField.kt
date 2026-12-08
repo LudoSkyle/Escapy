@@ -175,11 +175,21 @@ private fun CodeBox(
                     .height(24.dp)
                     .background(color = style.characterColor),
             )
+        } else {
+            // An empty box shows a dash, for the code to read as boxes to fill
+            ESText(
+                text = CODE_BOX_PLACEHOLDER,
+                style = ESTheme.typography.title,
+                color = style.characterColor.copy(alpha = PLACEHOLDER_ALPHA),
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
 
 private val CODE_BOX_MIN_HEIGHT = 52.dp
+private const val CODE_BOX_PLACEHOLDER = "-"
+private const val PLACEHOLDER_ALPHA = 0.35f
 
 object ESCodeFieldDefaults {
 
