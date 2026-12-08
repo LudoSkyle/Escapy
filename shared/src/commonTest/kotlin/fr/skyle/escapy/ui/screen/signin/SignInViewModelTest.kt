@@ -23,15 +23,57 @@ class SignInViewModelTest : MainDispatcherTest() {
     )
 
     @Test
-    fun `nothing is sent without an email and a password`() = runTest {
+    fun `an empty field is told under it and nothing is sent`() = runTest {
         // When
         viewModel.onSignInClicked(email = "player@escapy.app", password = "")
 
         // Then
-        assertFalse(SignInViewModel.canSignIn(email = "player@escapy.app", password = ""))
+        assertEquals(
+            expected = SignInViewModel.SignInUIState(passwordError = AccountError.MISSING_PASSWORD),
+            actual = viewModel.uiState.value,
+        )
         assertEquals(
             expected = emptyList(),
             actual = signInWithEmailUseCase.calls,
+        )
+    }
+
+    @Test
+    fun `an empty form tells both fields`() = runTest {
+        // When
+        viewModel.onSignInClicked(email = " ", password = "")
+
+        // Then
+        assertEquals(
+            expected = SignInViewModel.SignInUIState(
+                emailError = AccountError.MISSING_EMAIL,
+                passwordError = AccountError.MISSING_PASSWORD,
+            ),
+            actual = viewModel.uiState.value,
+        )
+    }
+
+    @Test
+    fun `editing a field clears its error only`() = runTest {
+        // Given
+        viewModel.onSignInClicked(email = "", password = "")
+
+        // When
+        viewModel.onPasswordEdited()
+
+        // Then
+        assertEquals(
+            expected = SignInViewModel.SignInUIState(emailError = AccountError.MISSING_EMAIL),
+            actual = viewModel.uiState.value,
+        )
+
+        // When
+        viewModel.onEmailEdited()
+
+        // Then
+        assertEquals(
+            expected = SignInViewModel.SignInUIState(),
+            actual = viewModel.uiState.value,
         )
     }
 

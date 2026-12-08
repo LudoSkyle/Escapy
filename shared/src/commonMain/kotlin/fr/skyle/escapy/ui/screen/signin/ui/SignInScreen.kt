@@ -29,13 +29,16 @@ import fr.skyle.escapy.resources.field_password
 import fr.skyle.escapy.resources.sign_in_action
 import fr.skyle.escapy.resources.sign_in_forgot_password
 import fr.skyle.escapy.resources.sign_in_title
+import fr.skyle.escapy.ui.core.error.AccountError
+import fr.skyle.escapy.ui.core.error.message
+import fr.skyle.escapy.ui.screen.signin.ui.SignInViewModel.SignInUIState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SignInScreen(
     email: String,
     password: String,
-    isSigningIn: Boolean,
+    uiState: SignInUIState,
     snackbarState: ESSnackbarState,
     onBackClicked: () -> Unit,
     onEmailChanged: (String) -> Unit,
@@ -43,6 +46,7 @@ fun SignInScreen(
     onSignInClicked: () -> Unit,
     onForgotPasswordClicked: () -> Unit,
 ) {
+    val isSigningIn = uiState.isSigningIn
     ESScreenStructure(
         style = ESScreenStructureDefaults.Style.STANDARD,
         topBar = {
@@ -69,6 +73,7 @@ fun SignInScreen(
                 kind = ESTextFieldDefaults.Kind.EMAIL,
                 style = ESTextFieldDefaults.Style.STANDARD,
                 isEnabled = !isSigningIn,
+                errorMessage = uiState.emailError?.message(),
                 imeAction = ImeAction.Next,
             )
 
@@ -82,6 +87,7 @@ fun SignInScreen(
                 kind = ESTextFieldDefaults.Kind.PASSWORD,
                 style = ESTextFieldDefaults.Style.STANDARD,
                 isEnabled = !isSigningIn,
+                errorMessage = uiState.passwordError?.message(),
                 imeAction = ImeAction.Done,
                 onImeAction = onSignInClicked,
             )
@@ -103,10 +109,30 @@ fun SignInScreen(
                 onClick = onSignInClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = SignInViewModel.canSignIn(email = email, password = password) || isSigningIn,
                 isLoading = isSigningIn,
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSignInScreenMissingFields() {
+    ESTheme {
+        SignInScreen(
+            email = "",
+            password = "",
+            uiState = SignInUIState(
+                emailError = AccountError.MISSING_EMAIL,
+                passwordError = AccountError.MISSING_PASSWORD,
+            ),
+            snackbarState = rememberESSnackbarState(),
+            onBackClicked = {},
+            onEmailChanged = {},
+            onPasswordChanged = {},
+            onSignInClicked = {},
+            onForgotPasswordClicked = {},
+        )
     }
 }
 
@@ -117,7 +143,7 @@ private fun PreviewSignInScreen() {
         SignInScreen(
             email = "player@escapy.app",
             password = "Escapy-2026",
-            isSigningIn = false,
+            uiState = SignInUIState(),
             snackbarState = rememberESSnackbarState(),
             onBackClicked = {},
             onEmailChanged = {},

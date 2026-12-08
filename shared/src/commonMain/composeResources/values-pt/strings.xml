@@ -200,6 +200,7 @@
     <string name="error_archive_unreadable">Não é possível ler este ficheiro.</string>
     <string name="error_camera_denied">A câmera não está permitida: permita nas configurações do aparelho.</string>
     <string name="error_email_already_in_use">Uma conta já usa este e-mail.</string>
+    <string name="error_email_missing">Digite seu e-mail.</string>
     <string name="error_excluded_from_game">O mestre do jogo não deixa mais você entrar nesta partida.</string>
     <string name="error_game_finished">Esta partida terminou.</string>
     <string name="error_game_full">Esta partida está cheia.</string>
@@ -228,6 +229,7 @@
     <string name="error_network">Sem conexão. Verifique sua rede e tente de novo.</string>
     <string name="error_not_a_game_qr_code">Este QR code não é de uma partida do Escapy.</string>
     <string name="error_not_a_mission_qr_code">Este QR code não é um código do Escapy.</string>
+    <string name="error_password_missing">Digite sua senha.</string>
     <string name="error_qr_code_unknown">Este QR code não abre nada nesta partida, por enquanto.</string>
     <string name="error_recent_sign_in_required">Por segurança, saia e entre de novo, depois tente outra vez.</string>
     <string name="error_scenario_archive_invalid">Este ficheiro não é um cenário do Escapy, ou uma parte está incorreta.</string>
@@ -243,6 +245,7 @@
     <string name="error_too_many_missions">Uma partida tem no máximo 30 missões.</string>
     <string name="error_too_many_scenarios">Você já mantém o máximo de cenários. Exclua ou exporte um para abrir espaço.</string>
     <string name="error_unknown">Algo deu errado. Tente de novo.</string>
+    <string name="error_username_missing">Digite um nome de usuário.</string>
     <string name="error_weak_password">Esta senha é fraca demais.</string>
     <string name="error_wrong_google_account">Escolha a conta Google deste perfil.</string>
     <string name="error_wrong_password">Senha incorreta.</string>

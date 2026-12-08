@@ -196,6 +196,7 @@
     <string name="error_archive_unreadable">无法读取此文件。</string>
     <string name="error_camera_denied">未获得相机权限：请在设备设置中允许。</string>
     <string name="error_email_already_in_use">此邮箱已被其他账号使用。</string>
+    <string name="error_email_missing">请输入你的邮箱。</string>
     <string name="error_excluded_from_game">主持人已不再允许你进入此游戏。</string>
     <string name="error_game_finished">此游戏已结束。</string>
     <string name="error_game_full">此游戏人数已满。</string>
@@ -224,6 +225,7 @@
     <string name="error_network">无网络连接。请检查网络后重试。</string>
     <string name="error_not_a_game_qr_code">这不是 Escapy 游戏的 QR code。</string>
     <string name="error_not_a_mission_qr_code">这不是 Escapy 的 QR code。</string>
+    <string name="error_password_missing">请输入你的密码。</string>
     <string name="error_qr_code_unknown">这个 QR code 目前在本游戏中没有作用。</string>
     <string name="error_recent_sign_in_required">为了你的安全，请退出并重新登录，然后再试一次。</string>
     <string name="error_scenario_archive_invalid">此文件不是 Escapy 剧本，或其中部分内容有误。</string>
@@ -239,6 +241,7 @@
     <string name="error_too_many_missions">一场游戏最多 30 个任务。</string>
     <string name="error_too_many_scenarios">你保留的剧本已达上限。删除或导出一个即可腾出位置。</string>
     <string name="error_unknown">出了点问题，请重试。</string>
+    <string name="error_username_missing">请输入用户名。</string>
     <string name="error_weak_password">此密码强度太低。</string>
     <string name="error_wrong_google_account">请选择此个人资料对应的 Google 账号。</string>
     <string name="error_wrong_password">密码错误。</string>

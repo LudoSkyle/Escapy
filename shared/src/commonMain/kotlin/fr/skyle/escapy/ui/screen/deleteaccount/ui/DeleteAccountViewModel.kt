@@ -64,9 +64,16 @@ class DeleteAccountViewModel(
         }
     }
 
-    // The text being written stays in the screen, where each key is shown at once: given on deleting
+    // The text being written stays in the screen, where each key is shown at once: given on deleting.
+    // Only a member with a password has one to give: left empty, it is told under its field
     fun onDeleteClicked(currentPassword: String) {
-        if (!canDelete(method = _uiState.value.method, currentPassword = currentPassword)) return
+        if (_uiState.value.isDeleting) return
+        if (_uiState.value.method == DeletionMethod.PASSWORD && currentPassword.isEmpty()) {
+            _uiState.update { uiState ->
+                uiState.copy(passwordError = AccountError.MISSING_PASSWORD)
+            }
+            return
+        }
         _uiState.update { uiState ->
             uiState.copy(isConfirmationShown = true)
         }
@@ -152,11 +159,5 @@ class DeleteAccountViewModel(
 
     sealed interface DeleteAccountEvent {
         data class ShowError(val error: AccountError) : DeleteAccountEvent
-    }
-
-    companion object {
-        // Only a member with a password has one to give
-        fun canDelete(method: DeletionMethod, currentPassword: String): Boolean =
-            method != DeletionMethod.PASSWORD || currentPassword.isNotEmpty()
     }
 }

@@ -33,11 +33,17 @@ fun SignInRoute(
     SignInScreen(
         email = email,
         password = password,
-        isSigningIn = uiState.isSigningIn,
+        uiState = uiState,
         snackbarState = snackbarState,
         onBackClicked = navigateBack,
-        onEmailChanged = { writtenEmail -> email = writtenEmail },
-        onPasswordChanged = { writtenPassword -> password = writtenPassword },
+        onEmailChanged = { writtenEmail ->
+            email = writtenEmail
+            viewModel.onEmailEdited()
+        },
+        onPasswordChanged = { writtenPassword ->
+            password = writtenPassword
+            viewModel.onPasswordEdited()
+        },
         onSignInClicked = { viewModel.onSignInClicked(email = email, password = password) },
         onForgotPasswordClicked = { navigateToForgotPassword(email) },
     )

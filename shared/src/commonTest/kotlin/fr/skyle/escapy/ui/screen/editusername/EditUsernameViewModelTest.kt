@@ -21,6 +21,22 @@ class EditUsernameViewModelTest : MainDispatcherTest() {
     )
 
     @Test
+    fun `an empty username is told under it and sends nothing`() = runTest {
+        // When
+        viewModel.onSaveClicked(username = " ")
+
+        // Then
+        assertEquals(
+            expected = AccountError.MISSING_USERNAME,
+            actual = viewModel.uiState.value.usernameError,
+        )
+        assertEquals(
+            expected = emptyList(),
+            actual = updateUsernameUseCase.calls,
+        )
+    }
+
+    @Test
     fun `a saved username closes the screen`() = runTest {
         // When
         viewModel.onSaveClicked(username = "Énigme Master")

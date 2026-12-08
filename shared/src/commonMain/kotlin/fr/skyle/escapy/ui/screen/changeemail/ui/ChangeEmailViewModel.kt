@@ -41,9 +41,18 @@ class ChangeEmailViewModel(
         }
     }
 
-    // The text being written stays in the screen, where each key is shown at once: given on sending
+    // The text being written stays in the screen, where each key is shown at once: given on sending.
+    // A field left empty is told under it rather than sent
     fun onChangeClicked(currentPassword: String, newEmail: String) {
-        if (currentPassword.isEmpty() || newEmail.isBlank() || _uiState.value.isChanging) return
+        if (_uiState.value.isChanging) return
+        val passwordError = AccountError.MISSING_PASSWORD.takeIf { currentPassword.isEmpty() }
+        val emailError = AccountError.MISSING_EMAIL.takeIf { newEmail.isBlank() }
+        if (passwordError != null || emailError != null) {
+            _uiState.update { uiState ->
+                uiState.copy(passwordError = passwordError, emailError = emailError)
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(isChanging = true)

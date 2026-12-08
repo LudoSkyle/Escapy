@@ -208,6 +208,7 @@
     <string name="error_archive_unreadable">Не удаётся прочитать этот файл.</string>
     <string name="error_camera_denied">Нет доступа к камере: разрешите его в настройках устройства.</string>
     <string name="error_email_already_in_use">Эта почта уже используется другим аккаунтом.</string>
+    <string name="error_email_missing">Введите адрес почты.</string>
     <string name="error_excluded_from_game">Ведущий больше не пускает вас в эту игру.</string>
     <string name="error_game_finished">Эта игра окончена.</string>
     <string name="error_game_full">В этой игре нет свободных мест.</string>
@@ -236,6 +237,7 @@
     <string name="error_network">Нет соединения. Проверьте сеть и попробуйте ещё раз.</string>
     <string name="error_not_a_game_qr_code">Это не QR-код игры Escapy.</string>
     <string name="error_not_a_mission_qr_code">Это не QR-код Escapy.</string>
+    <string name="error_password_missing">Введите пароль.</string>
     <string name="error_qr_code_unknown">Этот QR-код пока ничего не открывает в этой игре.</string>
     <string name="error_recent_sign_in_required">В целях безопасности выйдите и войдите снова, затем повторите попытку.</string>
     <string name="error_scenario_archive_invalid">Этот файл не является сценарием Escapy, или его часть неверна.</string>
@@ -251,6 +253,7 @@
     <string name="error_too_many_missions">В игре может быть не больше 30 заданий.</string>
     <string name="error_too_many_scenarios">Вы уже храните максимум сценариев. Удалите или экспортируйте один, чтобы освободить место.</string>
     <string name="error_unknown">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="error_username_missing">Введите имя пользователя.</string>
     <string name="error_weak_password">Слишком слабый пароль.</string>
     <string name="error_wrong_google_account">Выберите аккаунт Google, привязанный к этому профилю.</string>
     <string name="error_wrong_password">Неверный пароль.</string>

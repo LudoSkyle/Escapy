@@ -83,6 +83,7 @@ fun SignUpScreen(
                 kind = ESTextFieldDefaults.Kind.NEW_PASSWORD,
                 style = ESTextFieldDefaults.Style.STANDARD,
                 isEnabled = !uiState.isSigningUp,
+                errorMessage = uiState.passwordError?.message(),
                 imeAction = ImeAction.Done,
                 onImeAction = onSignUpClicked,
             )
@@ -102,7 +103,6 @@ fun SignUpScreen(
                 onClick = onSignUpClicked,
                 style = ESButtonDefaults.Style.PRIMARY,
                 size = ESButtonDefaults.Size.LARGE,
-                isEnabled = SignUpViewModel.canSignUp(email = email, password = password) || uiState.isSigningUp,
                 isLoading = uiState.isSigningUp,
             )
         }

@@ -200,6 +200,7 @@
     <string name="error_archive_unreadable">Ce fichier ne peut pas être lu.</string>
     <string name="error_camera_denied">L’appareil photo n’est pas autorisé : autorisez-le dans les réglages de l’appareil.</string>
     <string name="error_email_already_in_use">Un compte utilise déjà cet e-mail.</string>
+    <string name="error_email_missing">Saisissez votre e-mail.</string>
     <string name="error_excluded_from_game">Le maître du jeu ne vous laisse plus entrer dans cette partie.</string>
     <string name="error_game_finished">Cette partie est terminée.</string>
     <string name="error_game_full">Cette partie est complète.</string>
@@ -228,6 +229,7 @@
     <string name="error_network">Pas de connexion. Vérifiez votre réseau et réessayez.</string>
     <string name="error_not_a_game_qr_code">Ce QR code n’est pas celui d’une partie Escapy.</string>
     <string name="error_not_a_mission_qr_code">Ce QR code n’est pas un code d’Escapy.</string>
+    <string name="error_password_missing">Saisissez votre mot de passe.</string>
     <string name="error_qr_code_unknown">Ce QR code n’ouvre rien dans cette partie, pour l’instant.</string>
     <string name="error_recent_sign_in_required">Par sécurité, déconnectez-vous et reconnectez-vous, puis réessayez.</string>
     <string name="error_scenario_archive_invalid">Ce fichier n’est pas un scénario d’Escapy, ou une partie est incorrecte.</string>
@@ -243,6 +245,7 @@
     <string name="error_too_many_missions">Une partie a 30 missions au plus.</string>
     <string name="error_too_many_scenarios">Vous gardez déjà autant de scénarios que possible. Supprimez-en ou exportez-en un pour faire de la place.</string>
     <string name="error_unknown">Une erreur est survenue. Réessayez.</string>
+    <string name="error_username_missing">Saisissez un pseudo.</string>
     <string name="error_weak_password">Ce mot de passe est trop faible.</string>
     <string name="error_wrong_google_account">Choisissez le compte Google de ce profil.</string>
     <string name="error_wrong_password">Mot de passe incorrect.</string>

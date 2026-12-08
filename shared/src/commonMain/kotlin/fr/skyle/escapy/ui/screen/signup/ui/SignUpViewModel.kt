@@ -6,8 +6,8 @@ import co.touchlab.kermit.Logger
 import fr.skyle.escapy.domain.exception.EmailAlreadyInUseException
 import fr.skyle.escapy.domain.exception.InvalidEmailException
 import fr.skyle.escapy.domain.usecase.auth.SignUpWithEmailUseCase
-import fr.skyle.escapy.domain.validation.PasswordPolicy
 import fr.skyle.escapy.ui.core.error.AccountError
+import fr.skyle.escapy.ui.core.error.newPasswordErrorOf
 import fr.skyle.escapy.ui.core.error.toAccountError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -35,9 +35,25 @@ class SignUpViewModel(
         }
     }
 
-    // The text being written stays in the screen, where each key is shown at once: given on sending
+    /** The password changed: its error no longer applies. */
+    fun onPasswordEdited() {
+        _uiState.update { uiState ->
+            uiState.copy(passwordError = null)
+        }
+    }
+
+    // The text being written stays in the screen, where each key is shown at once: given on sending.
+    // A field left empty, or a password that breaks a rule, is told under it rather than sent
     fun onSignUpClicked(email: String, password: String) {
-        if (!canSignUp(email = email, password = password) || _uiState.value.isSigningUp) return
+        if (_uiState.value.isSigningUp) return
+        val emailError = AccountError.MISSING_EMAIL.takeIf { email.isBlank() }
+        val passwordError = newPasswordErrorOf(password)
+        if (emailError != null || passwordError != null) {
+            _uiState.update { uiState ->
+                uiState.copy(emailError = emailError, passwordError = passwordError)
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(isSigningUp = true)
@@ -76,15 +92,12 @@ class SignUpViewModel(
     data class SignUpUIState(
         // Shown under the email: an email already used, or not an email
         val emailError: AccountError? = null,
+        // Shown under the password: empty, or breaking a rule of the policy
+        val passwordError: AccountError? = null,
         val isSigningUp: Boolean = false,
     )
 
     sealed interface SignUpEvent {
         data class ShowError(val error: AccountError) : SignUpEvent
-    }
-
-    companion object {
-        fun canSignUp(email: String, password: String): Boolean =
-            email.isNotBlank() && PasswordPolicy.missingRules(password).isEmpty()
     }
 }

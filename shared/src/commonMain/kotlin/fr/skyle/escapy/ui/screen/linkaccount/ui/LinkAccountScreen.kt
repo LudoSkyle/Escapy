@@ -114,6 +114,7 @@ fun LinkAccountScreen(
             kind = ESTextFieldDefaults.Kind.NEW_PASSWORD,
             style = ESTextFieldDefaults.Style.STANDARD,
             isEnabled = !uiState.isBusy,
+            errorMessage = uiState.passwordError?.message(),
             imeAction = ImeAction.Done,
             onImeAction = onLinkClicked,
         )
@@ -133,8 +134,8 @@ fun LinkAccountScreen(
             onClick = onLinkClicked,
             style = ESButtonDefaults.Style.PRIMARY,
             size = ESButtonDefaults.Size.LARGE,
-            isEnabled = (LinkAccountViewModel.canLink(email = email, password = password) && !uiState.isLinkingWithGoogle) ||
-                uiState.isLinking,
+            // Inert only while Google links the account instead
+            isEnabled = !uiState.isLinkingWithGoogle,
             isLoading = uiState.isLinking,
         )
     }

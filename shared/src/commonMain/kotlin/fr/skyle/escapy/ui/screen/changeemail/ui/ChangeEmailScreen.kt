@@ -78,7 +78,6 @@ fun ChangeEmailScreen(
             onClick = onChangeClicked,
             style = ESButtonDefaults.Style.PRIMARY,
             size = ESButtonDefaults.Size.LARGE,
-            isEnabled = (currentPassword.isNotEmpty() && newEmail.isNotBlank()) || uiState.isChanging,
             isLoading = uiState.isChanging,
         )
     }

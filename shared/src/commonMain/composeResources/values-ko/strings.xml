@@ -196,6 +196,7 @@
     <string name="error_archive_unreadable">이 파일을 읽을 수 없습니다.</string>
     <string name="error_camera_denied">카메라가 허용되지 않았어요. 기기 설정에서 허용해 주세요.</string>
     <string name="error_email_already_in_use">이미 이 이메일을 사용하는 계정이 있어요.</string>
+    <string name="error_email_missing">이메일을 입력해 주세요.</string>
     <string name="error_excluded_from_game">게임 마스터가 이 게임에 더 이상 들어올 수 없게 했어요.</string>
     <string name="error_game_finished">이미 끝난 게임이에요.</string>
     <string name="error_game_full">이 게임은 인원이 다 찼어요.</string>
@@ -224,6 +225,7 @@
     <string name="error_network">인터넷에 연결되어 있지 않아요. 네트워크를 확인하고 다시 시도해 주세요.</string>
     <string name="error_not_a_game_qr_code">Escapy 게임의 QR 코드가 아니에요.</string>
     <string name="error_not_a_mission_qr_code">Escapy의 QR 코드가 아니에요.</string>
+    <string name="error_password_missing">비밀번호를 입력해 주세요.</string>
     <string name="error_qr_code_unknown">이 QR 코드는 아직 이 게임에서 아무것도 열지 않아요.</string>
     <string name="error_recent_sign_in_required">보안을 위해 로그아웃했다가 다시 로그인한 뒤 다시 시도해 주세요.</string>
     <string name="error_scenario_archive_invalid">이 파일은 Escapy 시나리오가 아니거나 일부가 잘못되었습니다.</string>
@@ -239,6 +241,7 @@
     <string name="error_too_many_missions">게임당 미션은 최대 30개예요.</string>
     <string name="error_too_many_scenarios">보관할 수 있는 시나리오 수가 가득 찼어요. 자리를 만들려면 하나를 삭제하거나 내보내 주세요.</string>
     <string name="error_unknown">문제가 발생했어요. 다시 시도해 주세요.</string>
+    <string name="error_username_missing">닉네임을 입력해 주세요.</string>
     <string name="error_weak_password">비밀번호가 너무 약해요.</string>
     <string name="error_wrong_google_account">이 프로필의 Google 계정을 선택해 주세요.</string>
     <string name="error_wrong_password">비밀번호가 틀렸어요.</string>

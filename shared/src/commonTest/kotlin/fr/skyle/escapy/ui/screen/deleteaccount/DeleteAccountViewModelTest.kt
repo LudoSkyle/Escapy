@@ -49,6 +49,22 @@ class DeleteAccountViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `a member without their password is told under it`() = runTest {
+        // Given
+        watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "member", isGuest = false, email = "member@escapy.app", hasPassword = true))
+
+        // When
+        viewModel.onDeleteClicked(currentPassword = "")
+
+        // Then
+        assertEquals(
+            expected = AccountError.MISSING_PASSWORD,
+            actual = viewModel.uiState.value.passwordError,
+        )
+        assertFalse(viewModel.uiState.value.isConfirmationShown)
+    }
+
+    @Test
     fun `a guest is deleted without a password`() = runTest {
         // Given
         watchSessionUseCase.sessions.emit(Session.SignedIn(userId = "guest", isGuest = true))

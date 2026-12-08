@@ -27,14 +27,39 @@ class LinkAccountViewModelTest : MainDispatcherTest() {
     )
 
     @Test
-    fun `a weak password sends nothing`() = runTest {
+    fun `a weak password is told under it and sends nothing`() = runTest {
         // When
         viewModel.onLinkClicked(email = "guest@escapy.app", password = "escapy")
 
         // Then
         assertEquals(
+            expected = AccountError.WEAK_PASSWORD,
+            actual = viewModel.uiState.value.passwordError,
+        )
+        assertEquals(
             expected = emptyList(),
             actual = linkGuestAccountUseCase.calls,
+        )
+    }
+
+    @Test
+    fun `an empty email is told under it until it changes`() = runTest {
+        // When
+        viewModel.onLinkClicked(email = "", password = "Escapy-2026")
+
+        // Then
+        assertEquals(
+            expected = AccountError.MISSING_EMAIL,
+            actual = viewModel.uiState.value.emailError,
+        )
+
+        // When
+        viewModel.onEmailEdited()
+
+        // Then
+        assertEquals(
+            expected = null,
+            actual = viewModel.uiState.value.emailError,
         )
     }
 

@@ -33,9 +33,16 @@ class EditUsernameViewModel(
         }
     }
 
-    // The text being written stays in the screen, where each key is shown at once: given on saving
+    // The text being written stays in the screen, where each key is shown at once: given on saving.
+    // An empty username is told under it rather than sent
     fun onSaveClicked(username: String) {
-        if (username.isBlank() || _uiState.value.isSaving) return
+        if (_uiState.value.isSaving) return
+        if (username.isBlank()) {
+            _uiState.update { uiState ->
+                uiState.copy(usernameError = AccountError.MISSING_USERNAME)
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(isSaving = true)

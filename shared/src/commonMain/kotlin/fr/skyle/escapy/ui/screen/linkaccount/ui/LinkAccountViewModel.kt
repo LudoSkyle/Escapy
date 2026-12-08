@@ -8,8 +8,8 @@ import fr.skyle.escapy.domain.exception.InvalidEmailException
 import fr.skyle.escapy.domain.model.GoogleTokens
 import fr.skyle.escapy.domain.usecase.account.LinkGuestAccountUseCase
 import fr.skyle.escapy.domain.usecase.account.LinkGuestWithGoogleUseCase
-import fr.skyle.escapy.domain.validation.PasswordPolicy
 import fr.skyle.escapy.ui.core.error.AccountError
+import fr.skyle.escapy.ui.core.error.newPasswordErrorOf
 import fr.skyle.escapy.ui.core.error.toAccountError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -38,9 +38,25 @@ class LinkAccountViewModel(
         }
     }
 
-    // The text being written stays in the screen, where each key is shown at once: given on sending
+    /** The password changed: its error no longer applies. */
+    fun onPasswordEdited() {
+        _uiState.update { uiState ->
+            uiState.copy(passwordError = null)
+        }
+    }
+
+    // The text being written stays in the screen, where each key is shown at once: given on sending.
+    // A field left empty, or a password that breaks a rule, is told under it rather than sent
     fun onLinkClicked(email: String, password: String) {
-        if (!canLink(email = email, password = password) || _uiState.value.isBusy) return
+        if (_uiState.value.isBusy) return
+        val emailError = AccountError.MISSING_EMAIL.takeIf { email.isBlank() }
+        val passwordError = newPasswordErrorOf(password)
+        if (emailError != null || passwordError != null) {
+            _uiState.update { uiState ->
+                uiState.copy(emailError = emailError, passwordError = passwordError)
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { uiState ->
                 uiState.copy(isLinking = true)
@@ -112,6 +128,8 @@ class LinkAccountViewModel(
 
     data class LinkAccountUIState(
         val emailError: AccountError? = null,
+        // Shown under the password: empty, or breaking a rule of the policy
+        val passwordError: AccountError? = null,
         val isLinking: Boolean = false,
         val isLinkingWithGoogle: Boolean = false,
         // The email the account is linked to, once linked: the screen says a verification email left
@@ -124,10 +142,5 @@ class LinkAccountViewModel(
 
     sealed interface LinkAccountEvent {
         data class ShowError(val error: AccountError) : LinkAccountEvent
-    }
-
-    companion object {
-        fun canLink(email: String, password: String): Boolean =
-            email.isNotBlank() && PasswordPolicy.missingRules(password).isEmpty()
     }
 }

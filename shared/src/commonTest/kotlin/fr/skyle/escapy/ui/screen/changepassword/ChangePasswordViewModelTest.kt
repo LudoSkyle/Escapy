@@ -19,6 +19,46 @@ class ChangePasswordViewModelTest : MainDispatcherTest() {
     )
 
     @Test
+    fun `an empty form tells both fields and sends nothing`() = runTest {
+        // When
+        viewModel.onChangeClicked(currentPassword = "", newPassword = "")
+
+        // Then
+        assertEquals(
+            expected = ChangePasswordViewModel.ChangePasswordUIState(
+                currentPasswordError = AccountError.MISSING_PASSWORD,
+                newPasswordError = AccountError.MISSING_PASSWORD,
+            ),
+            actual = viewModel.uiState.value,
+        )
+        assertEquals(
+            expected = emptyList(),
+            actual = changePasswordUseCase.calls,
+        )
+    }
+
+    @Test
+    fun `a new password that breaks the policy is told under it until it changes`() = runTest {
+        // When
+        viewModel.onChangeClicked(currentPassword = "Escapy-2026", newPassword = "escapy")
+
+        // Then
+        assertEquals(
+            expected = AccountError.WEAK_PASSWORD,
+            actual = viewModel.uiState.value.newPasswordError,
+        )
+
+        // When
+        viewModel.onNewPasswordEdited()
+
+        // Then
+        assertEquals(
+            expected = null,
+            actual = viewModel.uiState.value.newPasswordError,
+        )
+    }
+
+    @Test
     fun `a valid change is told done`() = runTest {
         // When
         viewModel.onChangeClicked(currentPassword = "Escapy-2026", newPassword = "Escapy-2027")

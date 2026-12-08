@@ -47,7 +47,10 @@ fun LinkAccountRoute(
             email = writtenEmail
             viewModel.onEmailEdited()
         },
-        onPasswordChanged = { writtenPassword -> password = writtenPassword },
+        onPasswordChanged = { writtenPassword ->
+            password = writtenPassword
+            viewModel.onPasswordEdited()
+        },
         onLinkClicked = { viewModel.onLinkClicked(email = email, password = password) },
         onLinkWithGoogleClicked = {
             scope.launch {

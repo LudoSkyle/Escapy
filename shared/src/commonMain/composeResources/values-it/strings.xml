@@ -200,6 +200,7 @@
     <string name="error_archive_unreadable">Impossibile leggere questo file.</string>
     <string name="error_camera_denied">L’accesso alla fotocamera non è consentito: attivalo nelle impostazioni del dispositivo.</string>
     <string name="error_email_already_in_use">Un account usa già questa email.</string>
+    <string name="error_email_missing">Inserisci la tua email.</string>
     <string name="error_excluded_from_game">Il game master non ti lascia più entrare in questa partita.</string>
     <string name="error_game_finished">Questa partita è finita.</string>
     <string name="error_game_full">Questa partita è al completo.</string>
@@ -228,6 +229,7 @@
     <string name="error_network">Nessuna connessione. Controlla la rete e riprova.</string>
     <string name="error_not_a_game_qr_code">Questo QR code non è quello di una partita Escapy.</string>
     <string name="error_not_a_mission_qr_code">Questo QR code non è un codice di Escapy.</string>
+    <string name="error_password_missing">Inserisci la tua password.</string>
     <string name="error_qr_code_unknown">Questo QR code non apre niente in questa partita, per ora.</string>
     <string name="error_recent_sign_in_required">Per sicurezza, esci e accedi di nuovo, poi riprova.</string>
     <string name="error_scenario_archive_invalid">Questo file non è uno scenario di Escapy, o una parte non è corretta.</string>
@@ -243,6 +245,7 @@
     <string name="error_too_many_missions">Una partita ha al massimo 30 missioni.</string>
     <string name="error_too_many_scenarios">Tieni già tutti gli scenari possibili. Eliminane o esportane uno per fare spazio.</string>
     <string name="error_unknown">Qualcosa è andato storto. Riprova.</string>
+    <string name="error_username_missing">Inserisci un nome utente.</string>
     <string name="error_weak_password">Questa password è troppo debole.</string>
     <string name="error_wrong_google_account">Scegli l’account Google di questo profilo.</string>
     <string name="error_wrong_password">Password errata.</string>
