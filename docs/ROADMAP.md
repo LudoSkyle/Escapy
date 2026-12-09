@@ -811,7 +811,8 @@ Dans l'ordre. Chaque lot laisse l'app compilable sur les deux plateformes.
   téléphones.
 - **Un bouton ne se désactive jamais faute d'une condition** (décidé le 2026-12-08) : il reste
   cliquable, et le toucher dit ce qui manque (une erreur sous le champ, un message, l'offre premium).
-  Seule une action en cours le rend inerte. L'accueil l'applique ; les autres écrans suivront.
+  Seule une action en cours le rend inerte. Tous les écrans l'appliquent ; un compteur reste
+  inerte à une borne de sa plage, qui n'est pas une condition manquante.
 - **La retouche visuelle du lot 11b suit une direction validée** (le 2026-11-30) : le compagnon
   d'un escape game à la maison, joué debout, souvent dans la pénombre, téléphone à une main ;
   théâtral, complice, net. L'ambre ne sert qu'au temps qui reste, au cadenas qu'on tente d'ouvrir
